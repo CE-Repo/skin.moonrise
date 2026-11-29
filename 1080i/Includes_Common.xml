@@ -266,8 +266,8 @@
 		</definition>
 	</include>
 	<!-- ===================================================== nav pills -->
-	<!-- Top-line navigation: [Options] · For now · Films · Shows · Music · [Live TV · Pictures · Favourites · Files]
-	     · Search · [custom items 1-3] · system menu (gear). 0.9.23: one horizontal grouplist with a fixed width
+	<!-- Top-line navigation: [Options] · For now · Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites ·
+	     Files] · [custom items 1-3] · system menu (gear). 0.9.23: one horizontal grouplist with a fixed width
 	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
@@ -367,6 +367,7 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$PARAM[options]"/>
 					</include>
+					<!-- order: For now, Films, Search, Shows, Live TV, Music, Pictures, Favourites, Files (optional ones off by default) -->
 					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]1"/>
 						<param name="label" value="$LOCALIZE[31408]"/>
@@ -385,6 +386,13 @@
 						<param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/>
 					</include>
 					<include content="DL_NavPill">
+						<param name="id" value="$PARAM[p]5"/>
+						<param name="label" value="$LOCALIZE[31302]"/>
+						<param name="onclick" value="$PARAM[open](1150)"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+						<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
+					</include>
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]3"/>
 						<param name="label" value="$LOCALIZE[31332]"/>
 						<param name="bg" value="$VAR[DL_NavBg3]"/>
@@ -394,6 +402,13 @@
 						<param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/>
 					</include>
 					<include content="DL_NavPill">
+						<param name="id" value="$PARAM[p]21"/>
+						<param name="label" value="$LOCALIZE[31201]"/>
+						<param name="onclick" value="$PARAM[open](TVChannels)"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+						<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
+					</include>
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]4"/>
 						<param name="label" value="$LOCALIZE[31305]"/>
 						<param name="bg" value="$VAR[DL_NavBg4]"/>
@@ -401,14 +416,6 @@
 						<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
-					</include>
-					<!-- optional pills (Skin settings > Main menu, off by default) -->
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]21"/>
-						<param name="label" value="$LOCALIZE[31201]"/>
-						<param name="onclick" value="$PARAM[open](TVChannels)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
 					</include>
 					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]22"/>
@@ -430,13 +437,6 @@
 						<param name="onclick" value="$PARAM[open](Videos,sources://video/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$EXP[DL_MenuFiles]"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]5"/>
-						<param name="label" value="$LOCALIZE[31302]"/>
-						<param name="onclick" value="$PARAM[open](1150)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
 					</include>
 					<!-- 0.9.17: custom main-menu items 9011-9013 (Home only, param custom) -->
 					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
@@ -466,7 +466,7 @@
 						<onclick>ActivateWindow(1151)</onclick>
 						<!-- into the row from the right: its last pill (hidden ones fall through to the left) -->
 						<onleft condition="$PARAM[custom]">9013</onleft>
-						<onleft condition="!$PARAM[custom]">$PARAM[p]5</onleft>
+						<onleft condition="!$PARAM[custom]">$PARAM[p]24</onleft>
 						<onright>$PARAM[p]7</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
