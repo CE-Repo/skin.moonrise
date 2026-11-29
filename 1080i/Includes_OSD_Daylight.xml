@@ -33,7 +33,7 @@
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="DLOSD_EndLine">
-		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31540] $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
+		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31775] $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
 	</variable>
 	<variable name="DLOSD_SleepLabel">
 		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$LOCALIZE[31608]</value>
@@ -217,52 +217,53 @@
 					</control>
 				</control>
 				<!-- note line: [clock icon] clock (or bedtime note) · weather icon + temperature; icons/dot only when weather=true.
-				     3 px icon-to-text, +5 px (usecontrolcoords left) either side of the dot -->
+				     Same size / line as the sub line on the left (ui_24, 32 px at y 68, 22 px icons):
+				     4 px icon-to-text, +6 px (usecontrolcoords left) either side of the dot -->
 				<control type="grouplist">
 					<left>900</left>
-					<top>62</top>
+					<top>68</top>
 					<width>684</width>
-					<height>30</height>
+					<height>32</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
-					<itemgap>3</itemgap>
+					<itemgap>4</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<!-- clock icon, only while the line shows the plain time (not the bedtime note) -->
 					<control type="image">
 						<top>5</top>
-						<width>20</width>
-						<height>20</height>
+						<width>22</width>
+						<height>22</height>
 						<texture colordiffuse="$VAR[DL_Ink2]">daylight/icons/clock.png</texture>
 						<visible>$PARAM[weather] + String.IsEmpty(Window(Home).Property(daylight.sleepafter)) + !$EXP[DLOSD_ShowBedtime]</visible>
 					</control>
 					<control type="label">
 						<width max="560">auto</width>
-						<height>30</height>
-						<font>small_20</font>
+						<height>32</height>
+						<font>ui_24</font>
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>$VAR[DLOSD_BedtimeNote]</label>
 					</control>
 					<control type="label">
-						<left>5</left>
+						<left>6</left>
 						<width>auto</width>
-						<height>30</height>
-						<font>small_20</font>
+						<height>32</height>
+						<font>ui_24</font>
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>·</label>
 						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
 					</control>
 					<control type="image">
-						<left>5</left>
+						<left>6</left>
 						<top>5</top>
-						<width>20</width>
-						<height>20</height>
+						<width>22</width>
+						<height>22</height>
 						<texture colordiffuse="$VAR[DL_Ink2]">$VAR[DL_WeatherIcon]</texture>
 						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
 					</control>
 					<control type="label">
 						<width>auto</width>
-						<height>30</height>
-						<font>small_20</font>
+						<height>32</height>
+						<font>ui_24</font>
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>$VAR[DL_WeatherShort]</label>
 						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
@@ -409,7 +410,8 @@
 			</control>
 		</control>
 	</include>
-	<!-- time bubble above the playhead while seeking (100 cumulative 1 % slides of 13.3 px) -->
+	<!-- time bubble above the playhead while seeking (100 cumulative 1 % slides of 13.3 px).
+	     32 px tall so it fits between the title row's sub line and the track in the Video OSD -->
 	<include name="DLOSD_Bubble">
 		<param name="top">0</param>
 		<param name="visible">true</param>
@@ -418,23 +420,23 @@
 				<left>232</left>
 				<top>$PARAM[top]</top>
 				<width>120</width>
-				<height>40</height>
+				<height>32</height>
 				<visible>$PARAM[visible]</visible>
 				<include>DLOSD_BubbleSlide</include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>120</width>
-					<height>40</height>
-					<texture border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texture>
+					<height>32</height>
+					<texture border="16,0,16,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_32.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
 					<width>120</width>
-					<height>40</height>
+					<height>32</height>
 					<align>center</align>
-					<font>num_21</font>
+					<font>num_20</font>
 					<textcolor>$VAR[DL_OnAccent]</textcolor>
 					<label>$VAR[OSD_SeekTimeLabel]</label>
 				</control>
