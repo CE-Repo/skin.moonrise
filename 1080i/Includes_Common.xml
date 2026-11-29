@@ -266,13 +266,14 @@
 		</definition>
 	</include>
 	<!-- ===================================================== nav pills -->
-	<!-- Top-line navigation: [Options] · For now · Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites ·
-	     Files] · [custom items 1-3] · System (gear menu). 0.9.23: one horizontal grouplist with a fixed width
+	<!-- Top-line navigation: [Options] · the nine main items in the order of Skin settings > Main menu (default Home ·
+	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8] · System. 0.9.23: one horizontal grouplist with a fixed width
 	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
-	     params: gid (group id), p (id prefix: ids p1..p7, p21..p24), ondown, active1..active4 (unused, the page
-	     highlight comes from DL_NavBg* / DL_NavInk*), click1 (For now action), open, options, custom -->
+	     0.9.23: the nine main items sit in slots p31..p39 whose content follows Skin settings > Main menu.
+	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System, p7 Options), ondown, active1..active4 (unused, the page
+	     highlight comes from DL_NavActive<k>), click1 (Home action), open, options, custom -->
 	<expression name="DL_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
 	<expression name="DL_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="DL_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
@@ -282,37 +283,324 @@
 	<expression name="DL_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="DL_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
 	<expression name="DL_NavOn4">Window.IsActive(music)</expression>
-	<variable name="DL_NavBg1">
-		<value condition="$EXP[DL_NavOn1]">$VAR[DL_Surface]</value>
+	<!-- ===================================================== main menu order (0.9.23)
+	     Slot k of the top line (and of Skin settings > Main menu) shows the item named by Skin.String(daylight.nav.k)
+	     (home films search shows livetv music pictures favourites files; scripts/daylight_slots.py writes all nine,
+	     daylight.nav.1 empty = this default order). DL_NavIs<k>_<key>: slot k holds that item. -->
+	<expression name="DL_NavIs1_home">String.IsEqual(Skin.String(daylight.nav.1),home) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs1_films">String.IsEqual(Skin.String(daylight.nav.1),films)</expression>
+	<expression name="DL_NavIs1_search">String.IsEqual(Skin.String(daylight.nav.1),search)</expression>
+	<expression name="DL_NavIs1_shows">String.IsEqual(Skin.String(daylight.nav.1),shows)</expression>
+	<expression name="DL_NavIs1_livetv">String.IsEqual(Skin.String(daylight.nav.1),livetv)</expression>
+	<expression name="DL_NavIs1_music">String.IsEqual(Skin.String(daylight.nav.1),music)</expression>
+	<expression name="DL_NavIs1_pictures">String.IsEqual(Skin.String(daylight.nav.1),pictures)</expression>
+	<expression name="DL_NavIs1_favourites">String.IsEqual(Skin.String(daylight.nav.1),favourites)</expression>
+	<expression name="DL_NavIs1_files">String.IsEqual(Skin.String(daylight.nav.1),files)</expression>
+	<expression name="DL_NavIs2_home">String.IsEqual(Skin.String(daylight.nav.2),home)</expression>
+	<expression name="DL_NavIs2_films">String.IsEqual(Skin.String(daylight.nav.2),films) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs2_search">String.IsEqual(Skin.String(daylight.nav.2),search)</expression>
+	<expression name="DL_NavIs2_shows">String.IsEqual(Skin.String(daylight.nav.2),shows)</expression>
+	<expression name="DL_NavIs2_livetv">String.IsEqual(Skin.String(daylight.nav.2),livetv)</expression>
+	<expression name="DL_NavIs2_music">String.IsEqual(Skin.String(daylight.nav.2),music)</expression>
+	<expression name="DL_NavIs2_pictures">String.IsEqual(Skin.String(daylight.nav.2),pictures)</expression>
+	<expression name="DL_NavIs2_favourites">String.IsEqual(Skin.String(daylight.nav.2),favourites)</expression>
+	<expression name="DL_NavIs2_files">String.IsEqual(Skin.String(daylight.nav.2),files)</expression>
+	<expression name="DL_NavIs3_home">String.IsEqual(Skin.String(daylight.nav.3),home)</expression>
+	<expression name="DL_NavIs3_films">String.IsEqual(Skin.String(daylight.nav.3),films)</expression>
+	<expression name="DL_NavIs3_search">String.IsEqual(Skin.String(daylight.nav.3),search) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs3_shows">String.IsEqual(Skin.String(daylight.nav.3),shows)</expression>
+	<expression name="DL_NavIs3_livetv">String.IsEqual(Skin.String(daylight.nav.3),livetv)</expression>
+	<expression name="DL_NavIs3_music">String.IsEqual(Skin.String(daylight.nav.3),music)</expression>
+	<expression name="DL_NavIs3_pictures">String.IsEqual(Skin.String(daylight.nav.3),pictures)</expression>
+	<expression name="DL_NavIs3_favourites">String.IsEqual(Skin.String(daylight.nav.3),favourites)</expression>
+	<expression name="DL_NavIs3_files">String.IsEqual(Skin.String(daylight.nav.3),files)</expression>
+	<expression name="DL_NavIs4_home">String.IsEqual(Skin.String(daylight.nav.4),home)</expression>
+	<expression name="DL_NavIs4_films">String.IsEqual(Skin.String(daylight.nav.4),films)</expression>
+	<expression name="DL_NavIs4_search">String.IsEqual(Skin.String(daylight.nav.4),search)</expression>
+	<expression name="DL_NavIs4_shows">String.IsEqual(Skin.String(daylight.nav.4),shows) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs4_livetv">String.IsEqual(Skin.String(daylight.nav.4),livetv)</expression>
+	<expression name="DL_NavIs4_music">String.IsEqual(Skin.String(daylight.nav.4),music)</expression>
+	<expression name="DL_NavIs4_pictures">String.IsEqual(Skin.String(daylight.nav.4),pictures)</expression>
+	<expression name="DL_NavIs4_favourites">String.IsEqual(Skin.String(daylight.nav.4),favourites)</expression>
+	<expression name="DL_NavIs4_files">String.IsEqual(Skin.String(daylight.nav.4),files)</expression>
+	<expression name="DL_NavIs5_home">String.IsEqual(Skin.String(daylight.nav.5),home)</expression>
+	<expression name="DL_NavIs5_films">String.IsEqual(Skin.String(daylight.nav.5),films)</expression>
+	<expression name="DL_NavIs5_search">String.IsEqual(Skin.String(daylight.nav.5),search)</expression>
+	<expression name="DL_NavIs5_shows">String.IsEqual(Skin.String(daylight.nav.5),shows)</expression>
+	<expression name="DL_NavIs5_livetv">String.IsEqual(Skin.String(daylight.nav.5),livetv) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs5_music">String.IsEqual(Skin.String(daylight.nav.5),music)</expression>
+	<expression name="DL_NavIs5_pictures">String.IsEqual(Skin.String(daylight.nav.5),pictures)</expression>
+	<expression name="DL_NavIs5_favourites">String.IsEqual(Skin.String(daylight.nav.5),favourites)</expression>
+	<expression name="DL_NavIs5_files">String.IsEqual(Skin.String(daylight.nav.5),files)</expression>
+	<expression name="DL_NavIs6_home">String.IsEqual(Skin.String(daylight.nav.6),home)</expression>
+	<expression name="DL_NavIs6_films">String.IsEqual(Skin.String(daylight.nav.6),films)</expression>
+	<expression name="DL_NavIs6_search">String.IsEqual(Skin.String(daylight.nav.6),search)</expression>
+	<expression name="DL_NavIs6_shows">String.IsEqual(Skin.String(daylight.nav.6),shows)</expression>
+	<expression name="DL_NavIs6_livetv">String.IsEqual(Skin.String(daylight.nav.6),livetv)</expression>
+	<expression name="DL_NavIs6_music">String.IsEqual(Skin.String(daylight.nav.6),music) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs6_pictures">String.IsEqual(Skin.String(daylight.nav.6),pictures)</expression>
+	<expression name="DL_NavIs6_favourites">String.IsEqual(Skin.String(daylight.nav.6),favourites)</expression>
+	<expression name="DL_NavIs6_files">String.IsEqual(Skin.String(daylight.nav.6),files)</expression>
+	<expression name="DL_NavIs7_home">String.IsEqual(Skin.String(daylight.nav.7),home)</expression>
+	<expression name="DL_NavIs7_films">String.IsEqual(Skin.String(daylight.nav.7),films)</expression>
+	<expression name="DL_NavIs7_search">String.IsEqual(Skin.String(daylight.nav.7),search)</expression>
+	<expression name="DL_NavIs7_shows">String.IsEqual(Skin.String(daylight.nav.7),shows)</expression>
+	<expression name="DL_NavIs7_livetv">String.IsEqual(Skin.String(daylight.nav.7),livetv)</expression>
+	<expression name="DL_NavIs7_music">String.IsEqual(Skin.String(daylight.nav.7),music)</expression>
+	<expression name="DL_NavIs7_pictures">String.IsEqual(Skin.String(daylight.nav.7),pictures) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs7_favourites">String.IsEqual(Skin.String(daylight.nav.7),favourites)</expression>
+	<expression name="DL_NavIs7_files">String.IsEqual(Skin.String(daylight.nav.7),files)</expression>
+	<expression name="DL_NavIs8_home">String.IsEqual(Skin.String(daylight.nav.8),home)</expression>
+	<expression name="DL_NavIs8_films">String.IsEqual(Skin.String(daylight.nav.8),films)</expression>
+	<expression name="DL_NavIs8_search">String.IsEqual(Skin.String(daylight.nav.8),search)</expression>
+	<expression name="DL_NavIs8_shows">String.IsEqual(Skin.String(daylight.nav.8),shows)</expression>
+	<expression name="DL_NavIs8_livetv">String.IsEqual(Skin.String(daylight.nav.8),livetv)</expression>
+	<expression name="DL_NavIs8_music">String.IsEqual(Skin.String(daylight.nav.8),music)</expression>
+	<expression name="DL_NavIs8_pictures">String.IsEqual(Skin.String(daylight.nav.8),pictures)</expression>
+	<expression name="DL_NavIs8_favourites">String.IsEqual(Skin.String(daylight.nav.8),favourites) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<expression name="DL_NavIs8_files">String.IsEqual(Skin.String(daylight.nav.8),files)</expression>
+	<expression name="DL_NavIs9_home">String.IsEqual(Skin.String(daylight.nav.9),home)</expression>
+	<expression name="DL_NavIs9_films">String.IsEqual(Skin.String(daylight.nav.9),films)</expression>
+	<expression name="DL_NavIs9_search">String.IsEqual(Skin.String(daylight.nav.9),search)</expression>
+	<expression name="DL_NavIs9_shows">String.IsEqual(Skin.String(daylight.nav.9),shows)</expression>
+	<expression name="DL_NavIs9_livetv">String.IsEqual(Skin.String(daylight.nav.9),livetv)</expression>
+	<expression name="DL_NavIs9_music">String.IsEqual(Skin.String(daylight.nav.9),music)</expression>
+	<expression name="DL_NavIs9_pictures">String.IsEqual(Skin.String(daylight.nav.9),pictures)</expression>
+	<expression name="DL_NavIs9_favourites">String.IsEqual(Skin.String(daylight.nav.9),favourites)</expression>
+	<expression name="DL_NavIs9_files">String.IsEqual(Skin.String(daylight.nav.9),files) | String.IsEmpty(Skin.String(daylight.nav.1))</expression>
+	<variable name="DL_NavName1">
+		<value condition="$EXP[DL_NavIs1_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs1_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs1_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs1_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs1_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs1_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs1_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs1_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs1_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown1">$EXP[DL_NavIs1_home] | [$EXP[DL_NavIs1_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs1_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs1_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs1_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs1_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs1_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs1_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs1_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive1">[$EXP[DL_NavIs1_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs1_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs1_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs1_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot1">
+		<value condition="$EXP[DL_NavActive1]">$VAR[DL_Surface]</value>
 		<value>00ffffff</value>
 	</variable>
-	<variable name="DL_NavBg2">
-		<value condition="$EXP[DL_NavOn2]">$VAR[DL_Surface]</value>
+	<variable name="DL_NavInkSlot1">
+		<value condition="$EXP[DL_NavActive1]">$VAR[DL_Ink]</value>
+		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState1">
+		<value condition="$EXP[DL_NavIs1_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown1]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName2">
+		<value condition="$EXP[DL_NavIs2_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs2_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs2_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs2_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs2_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs2_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs2_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs2_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs2_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown2">$EXP[DL_NavIs2_home] | [$EXP[DL_NavIs2_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs2_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs2_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs2_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs2_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs2_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs2_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs2_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive2">[$EXP[DL_NavIs2_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs2_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs2_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs2_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot2">
+		<value condition="$EXP[DL_NavActive2]">$VAR[DL_Surface]</value>
 		<value>00ffffff</value>
 	</variable>
-	<variable name="DL_NavBg3">
-		<value condition="$EXP[DL_NavOn3]">$VAR[DL_Surface]</value>
+	<variable name="DL_NavInkSlot2">
+		<value condition="$EXP[DL_NavActive2]">$VAR[DL_Ink]</value>
+		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState2">
+		<value condition="$EXP[DL_NavIs2_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown2]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName3">
+		<value condition="$EXP[DL_NavIs3_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs3_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs3_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs3_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs3_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs3_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs3_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs3_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs3_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown3">$EXP[DL_NavIs3_home] | [$EXP[DL_NavIs3_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs3_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs3_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs3_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs3_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs3_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs3_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs3_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive3">[$EXP[DL_NavIs3_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs3_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs3_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs3_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot3">
+		<value condition="$EXP[DL_NavActive3]">$VAR[DL_Surface]</value>
 		<value>00ffffff</value>
 	</variable>
-	<variable name="DL_NavBg4">
-		<value condition="$EXP[DL_NavOn4]">$VAR[DL_Surface]</value>
+	<variable name="DL_NavInkSlot3">
+		<value condition="$EXP[DL_NavActive3]">$VAR[DL_Ink]</value>
+		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState3">
+		<value condition="$EXP[DL_NavIs3_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown3]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName4">
+		<value condition="$EXP[DL_NavIs4_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs4_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs4_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs4_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs4_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs4_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs4_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs4_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs4_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown4">$EXP[DL_NavIs4_home] | [$EXP[DL_NavIs4_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs4_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs4_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs4_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs4_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs4_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs4_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs4_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive4">[$EXP[DL_NavIs4_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs4_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs4_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs4_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot4">
+		<value condition="$EXP[DL_NavActive4]">$VAR[DL_Surface]</value>
 		<value>00ffffff</value>
 	</variable>
-	<variable name="DL_NavInk1">
-		<value condition="$EXP[DL_NavOn1]">$VAR[DL_Ink]</value>
+	<variable name="DL_NavInkSlot4">
+		<value condition="$EXP[DL_NavActive4]">$VAR[DL_Ink]</value>
 		<value>$VAR[DL_Ink2]</value>
 	</variable>
-	<variable name="DL_NavInk2">
-		<value condition="$EXP[DL_NavOn2]">$VAR[DL_Ink]</value>
+	<variable name="DL_NavState4">
+		<value condition="$EXP[DL_NavIs4_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown4]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName5">
+		<value condition="$EXP[DL_NavIs5_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs5_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs5_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs5_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs5_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs5_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs5_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs5_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs5_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown5">$EXP[DL_NavIs5_home] | [$EXP[DL_NavIs5_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs5_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs5_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs5_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs5_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs5_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs5_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs5_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive5">[$EXP[DL_NavIs5_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs5_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs5_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs5_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot5">
+		<value condition="$EXP[DL_NavActive5]">$VAR[DL_Surface]</value>
+		<value>00ffffff</value>
+	</variable>
+	<variable name="DL_NavInkSlot5">
+		<value condition="$EXP[DL_NavActive5]">$VAR[DL_Ink]</value>
 		<value>$VAR[DL_Ink2]</value>
 	</variable>
-	<variable name="DL_NavInk3">
-		<value condition="$EXP[DL_NavOn3]">$VAR[DL_Ink]</value>
+	<variable name="DL_NavState5">
+		<value condition="$EXP[DL_NavIs5_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown5]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName6">
+		<value condition="$EXP[DL_NavIs6_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs6_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs6_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs6_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs6_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs6_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs6_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs6_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs6_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown6">$EXP[DL_NavIs6_home] | [$EXP[DL_NavIs6_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs6_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs6_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs6_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs6_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs6_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs6_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs6_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive6">[$EXP[DL_NavIs6_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs6_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs6_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs6_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot6">
+		<value condition="$EXP[DL_NavActive6]">$VAR[DL_Surface]</value>
+		<value>00ffffff</value>
+	</variable>
+	<variable name="DL_NavInkSlot6">
+		<value condition="$EXP[DL_NavActive6]">$VAR[DL_Ink]</value>
 		<value>$VAR[DL_Ink2]</value>
 	</variable>
-	<variable name="DL_NavInk4">
-		<value condition="$EXP[DL_NavOn4]">$VAR[DL_Ink]</value>
+	<variable name="DL_NavState6">
+		<value condition="$EXP[DL_NavIs6_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown6]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName7">
+		<value condition="$EXP[DL_NavIs7_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs7_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs7_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs7_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs7_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs7_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs7_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs7_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs7_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown7">$EXP[DL_NavIs7_home] | [$EXP[DL_NavIs7_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs7_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs7_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs7_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs7_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs7_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs7_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs7_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive7">[$EXP[DL_NavIs7_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs7_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs7_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs7_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot7">
+		<value condition="$EXP[DL_NavActive7]">$VAR[DL_Surface]</value>
+		<value>00ffffff</value>
+	</variable>
+	<variable name="DL_NavInkSlot7">
+		<value condition="$EXP[DL_NavActive7]">$VAR[DL_Ink]</value>
 		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState7">
+		<value condition="$EXP[DL_NavIs7_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown7]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName8">
+		<value condition="$EXP[DL_NavIs8_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs8_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs8_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs8_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs8_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs8_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs8_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs8_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs8_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown8">$EXP[DL_NavIs8_home] | [$EXP[DL_NavIs8_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs8_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs8_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs8_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs8_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs8_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs8_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs8_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive8">[$EXP[DL_NavIs8_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs8_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs8_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs8_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot8">
+		<value condition="$EXP[DL_NavActive8]">$VAR[DL_Surface]</value>
+		<value>00ffffff</value>
+	</variable>
+	<variable name="DL_NavInkSlot8">
+		<value condition="$EXP[DL_NavActive8]">$VAR[DL_Ink]</value>
+		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState8">
+		<value condition="$EXP[DL_NavIs8_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown8]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="DL_NavName9">
+		<value condition="$EXP[DL_NavIs9_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[DL_NavIs9_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[DL_NavIs9_search]">$LOCALIZE[31302]</value>
+		<value condition="$EXP[DL_NavIs9_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[DL_NavIs9_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[DL_NavIs9_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[DL_NavIs9_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[DL_NavIs9_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[DL_NavIs9_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="DL_NavShown9">$EXP[DL_NavIs9_home] | [$EXP[DL_NavIs9_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DL_NavIs9_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[DL_NavIs9_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DL_NavIs9_livetv] + $EXP[DL_MenuLiveTV]] | [$EXP[DL_NavIs9_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[DL_NavIs9_pictures] + $EXP[DL_MenuPictures]] | [$EXP[DL_NavIs9_favourites] + $EXP[DL_MenuFavourites]] | [$EXP[DL_NavIs9_files] + $EXP[DL_MenuFiles]]</expression>
+	<expression name="DL_NavActive9">[$EXP[DL_NavIs9_home] + $EXP[DL_NavOn1]] | [$EXP[DL_NavIs9_films] + $EXP[DL_NavOn2]] | [$EXP[DL_NavIs9_shows] + $EXP[DL_NavOn3]] | [$EXP[DL_NavIs9_music] + $EXP[DL_NavOn4]]</expression>
+	<variable name="DL_NavBgSlot9">
+		<value condition="$EXP[DL_NavActive9]">$VAR[DL_Surface]</value>
+		<value>00ffffff</value>
+	</variable>
+	<variable name="DL_NavInkSlot9">
+		<value condition="$EXP[DL_NavActive9]">$VAR[DL_Ink]</value>
+		<value>$VAR[DL_Ink2]</value>
+	</variable>
+	<variable name="DL_NavState9">
+		<value condition="$EXP[DL_NavIs9_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[DL_NavShown9]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<include name="DL_NavPills">
 		<param name="active1">false</param>
@@ -326,7 +614,7 @@
 		<param name="custom">false</param>
 		<definition>
 			<control type="group" id="$PARAM[gid]">
-				<defaultcontrol always="true">$PARAM[p]1</defaultcontrol>
+				<defaultcontrol always="true">$PARAM[p]31</defaultcontrol>
 				<!-- more pills to the left / right -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
@@ -367,78 +655,161 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$PARAM[options]"/>
 					</include>
-					<!-- order: For now, Films, Search, Shows, Live TV, Music, Pictures, Favourites, Files (optional ones off by default) -->
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]1"/>
-						<param name="label" value="$LOCALIZE[31408]"/>
-						<param name="bg" value="$VAR[DL_NavBg1]"/>
-						<param name="ink" value="$VAR[DL_NavInk1]"/>
-						<param name="onclick" value="$PARAM[click1]"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]2"/>
-						<param name="label" value="$LOCALIZE[31331]"/>
-						<param name="bg" value="$VAR[DL_NavBg2]"/>
-						<param name="ink" value="$VAR[DL_NavInk2]"/>
-						<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]5"/>
-						<param name="label" value="$LOCALIZE[31302]"/>
-						<param name="onclick" value="$PARAM[open](1150)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]3"/>
-						<param name="label" value="$LOCALIZE[31332]"/>
-						<param name="bg" value="$VAR[DL_NavBg3]"/>
-						<param name="ink" value="$VAR[DL_NavInk3]"/>
-						<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]21"/>
-						<param name="label" value="$LOCALIZE[31201]"/>
-						<param name="onclick" value="$PARAM[open](TVChannels)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]4"/>
-						<param name="label" value="$LOCALIZE[31305]"/>
-						<param name="bg" value="$VAR[DL_NavBg4]"/>
-						<param name="ink" value="$VAR[DL_NavInk4]"/>
-						<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]22"/>
-						<param name="label" value="$LOCALIZE[1]"/>
-						<param name="onclick" value="$PARAM[open](Pictures)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuPictures]"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]23"/>
-						<param name="label" value="$LOCALIZE[10134]"/>
-						<param name="onclick" value="$PARAM[open](FavouritesBrowser)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuFavourites]"/>
-					</include>
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]24"/>
-						<param name="label" value="$LOCALIZE[744]"/>
-						<param name="onclick" value="$PARAM[open](Videos,sources://video/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuFiles]"/>
-					</include>
-					<!-- 0.9.17: custom main-menu items 9011-9013 (Home only, param custom) -->
+					<!-- the nine main-menu slots (order from Skin settings > Main menu, DL_NavIs*) -->
+					<control type="button" id="$PARAM[p]31">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName1]</label>
+						<textcolor>$VAR[DL_NavInkSlot1]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot1]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs1_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs1_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown1]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]32">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName2]</label>
+						<textcolor>$VAR[DL_NavInkSlot2]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot2]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs2_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs2_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown2]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]33">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName3]</label>
+						<textcolor>$VAR[DL_NavInkSlot3]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot3]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs3_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs3_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown3]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]34">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName4]</label>
+						<textcolor>$VAR[DL_NavInkSlot4]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot4]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs4_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs4_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown4]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]35">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName5]</label>
+						<textcolor>$VAR[DL_NavInkSlot5]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot5]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs5_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs5_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown5]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]36">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName6]</label>
+						<textcolor>$VAR[DL_NavInkSlot6]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot6]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs6_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs6_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown6]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]37">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName7]</label>
+						<textcolor>$VAR[DL_NavInkSlot7]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot7]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs7_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs7_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown7]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]38">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName8]</label>
+						<textcolor>$VAR[DL_NavInkSlot8]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot8]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs8_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs8_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown8]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]39">
+						<include>DL_NavPillLook</include>
+						<label>$VAR[DL_NavName9]</label>
+						<textcolor>$VAR[DL_NavInkSlot9]</textcolor>
+						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[DL_NavBgSlot9]">daylight/pill_52.png</texturenofocus>
+						<onclick condition="$EXP[DL_NavIs9_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[DL_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[DL_NavIs9_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[DL_NavShown9]</visible>
+					</control>
+					<!-- 0.9.17: custom main-menu items 9011-9018 (Home only, param custom) -->
 					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
 						<param name="item" value="1"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
@@ -451,6 +822,26 @@
 						<param name="item" value="3"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
+					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
+						<param name="item" value="4"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+					</include>
+					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
+						<param name="item" value="5"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+					</include>
+					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
+						<param name="item" value="6"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+					</include>
+					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
+						<param name="item" value="7"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+					</include>
+					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
+						<param name="item" value="8"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+					</include>
 					<!-- the system menu, last in the row (it scrolls in like the others) -->
 					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]6"/>
@@ -461,6 +852,17 @@
 				</control>
 			</control>
 		</definition>
+	</include>
+	<!-- the look of a main-menu slot button (DL_NavPills); label, colours, actions per slot -->
+	<include name="DL_NavPillLook">
+		<width>dl_nav_pill_w</width>
+		<height>52</height>
+		<font>ui_22_semibold</font>
+		<align>center</align>
+		<aligny>center</aligny>
+		<textoffsetx>dl_nav_pad</textoffsetx>
+		<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+		<texturefocus border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texturefocus>
 	</include>
 	<!-- One nav pill inside the DL_NavPills grouplist: the label centred in a pill of one shared width
 	     (dl_nav_pill_w), so the row always shows exactly four whole pills and scrolls by whole pills. Left / Right
