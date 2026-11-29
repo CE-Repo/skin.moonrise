@@ -1,228 +1,211 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Daylight time engine: moods + colour tokens, greeting, countdown to bedtime, contextual Home rows,
-	weather, OSD bedtime maths. Settings: daylight.mood (empty/auto, morning, afternoon, evening, night),
+	weather, OSD bedtime maths. Settings: daylight.mood (empty/auto, evening, night), daylight.eveningaccent (RRGGBB),
 	daylight.bedtime (HH:mm from the list below, empty = 00:00 midnight), daylight.noweather,
 	daylight.noartcolour. Palette follows the mood setting; words and rows follow the real clock.
 -->
 <includes>
 	<!-- ============================================================ moods (palette) -->
-	<expression name="DL_MoodAuto">String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto)</expression>
+	<!-- Two palettes: Evening (warm dusk, accent selectable) and Night (deep blue).
+	     daylight.mood: empty/auto = Night 22-06, Evening the rest of the day; evening / night = kept all day. -->
+	<expression name="DL_MoodAuto">String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto) | [!String.IsEqual(Skin.String(daylight.mood),evening) + !String.IsEqual(Skin.String(daylight.mood),night)]</expression>
 	<expression name="DL_IsNight">String.IsEqual(Skin.String(daylight.mood),night) | [$EXP[DL_MoodAuto] + System.Time(22:00,06:00)]</expression>
-	<expression name="DL_IsEvening">String.IsEqual(Skin.String(daylight.mood),evening) | [$EXP[DL_MoodAuto] + System.Time(17:00,22:00)]</expression>
-	<expression name="DL_IsAfternoon">String.IsEqual(Skin.String(daylight.mood),afternoon) | [$EXP[DL_MoodAuto] + System.Time(11:00,17:00)]</expression>
-	<expression name="DL_IsMorning">String.IsEqual(Skin.String(daylight.mood),morning) | [$EXP[DL_MoodAuto] + System.Time(06:00,11:00)]</expression>
+	<expression name="DL_IsEvening">!$EXP[DL_IsNight]</expression>
 	<variable name="DL_MoodName">
 		<value condition="$EXP[DL_IsNight]">$LOCALIZE[31409]</value>
-		<value condition="$EXP[DL_IsEvening]">$LOCALIZE[31410]</value>
-		<value condition="$EXP[DL_IsAfternoon]">$LOCALIZE[31411]</value>
-		<value>$LOCALIZE[31412]</value>
+		<value>$LOCALIZE[31410]</value>
 	</variable>
 	<variable name="DL_MoodHint">
 		<value condition="$EXP[DL_MoodAuto]">$VAR[DL_MoodName] $LOCALIZE[31413] ($INFO[System.Time])</value>
 		<value>$LOCALIZE[31414]</value>
 	</variable>
-	<expression name="DL_IsDark">$EXP[DL_IsNight] | $EXP[DL_IsEvening]</expression>
-	<expression name="DL_IsLight">!$EXP[DL_IsNight] + !$EXP[DL_IsEvening]</expression>
 	<variable name="DL_MoodIcon">
 		<value condition="$EXP[DL_IsNight]">daylight/icons/moon.png</value>
-		<value condition="$EXP[DL_IsEvening]">daylight/icons/sunset.png</value>
-		<value>daylight/icons/sun.png</value>
+		<value>daylight/icons/sunset.png</value>
 	</variable>
 	<variable name="DL_PanelTex">
 		<value condition="$EXP[DL_IsNight]">dialogs/panel_n.png</value>
-		<value condition="$EXP[DL_IsEvening]">dialogs/panel_e.png</value>
-		<value condition="$EXP[DL_IsAfternoon]">dialogs/panel_a.png</value>
-		<value>dialogs/panel_m.png</value>
+		<value>dialogs/panel_e.png</value>
 	</variable>
 	<variable name="DL_ArtGlowTex">
 		<value condition="$EXP[DL_IsNight]">daylight/glow_art_n.png</value>
-		<value condition="$EXP[DL_IsEvening]">daylight/glow_art_e.png</value>
-		<value condition="$EXP[DL_IsAfternoon]">daylight/glow_art_a.png</value>
-		<value>daylight/glow_art_m.png</value>
+		<value>daylight/glow_art_e.png</value>
 	</variable>
 	<variable name="DL_ArtGlowTex2">
 		<value condition="$EXP[DL_IsNight]">daylight/glow_art2_n.png</value>
-		<value condition="$EXP[DL_IsEvening]">daylight/glow_art2_e.png</value>
-		<value condition="$EXP[DL_IsAfternoon]">daylight/glow_art2_a.png</value>
-		<value>daylight/glow_art2_m.png</value>
+		<value>daylight/glow_art2_e.png</value>
+	</variable>
+	<!-- ============================================================ evening accent
+	     Skin.String(daylight.eveningaccent) = 6-digit hex RRGGBB (presets or typed in the skin settings),
+	     empty = the original amber f2a65a. Feeds DL_Accent / DL_AccentText / DL_Halo / DL_GlowA in the Evening mood. -->
+	<expression name="DL_EveAccentCustom">!String.IsEmpty(Skin.String(daylight.eveningaccent))</expression>
+	<expression name="DL_EveAccentAmber">String.IsEmpty(Skin.String(daylight.eveningaccent)) | String.IsEqual(Skin.String(daylight.eveningaccent),f2a65a)</expression>
+	<!-- presets (settings stepper): Amber (default), Gold, Coral, Rose, Lavender, Sky blue, Teal, Sage; anything else = own colour -->
+	<variable name="DL_NextEveAccent">
+		<value condition="$EXP[DL_EveAccentAmber]">e8c15a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e8c15a)">f28b7a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),f28b7a)">e89ab8</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e89ab8)">b49cf0</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),b49cf0)">7ab8f2</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),7ab8f2)">5ac8c0</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),5ac8c0)">9cc97a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),9cc97a)">f2a65a</value>
+		<value>f2a65a</value>
+	</variable>
+	<variable name="DL_PrevEveAccent">
+		<value condition="$EXP[DL_EveAccentAmber]">9cc97a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e8c15a)">f2a65a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),f28b7a)">e8c15a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e89ab8)">f28b7a</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),b49cf0)">e89ab8</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),7ab8f2)">b49cf0</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),5ac8c0)">7ab8f2</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),9cc97a)">5ac8c0</value>
+		<value>9cc97a</value>
+	</variable>
+	<variable name="DL_EveAccentName">
+		<value condition="$EXP[DL_EveAccentAmber]">$LOCALIZE[31998]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e8c15a)">$LOCALIZE[31999]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),f28b7a)">$LOCALIZE[32000]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),e89ab8)">$LOCALIZE[32001]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),b49cf0)">$LOCALIZE[32002]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),7ab8f2)">$LOCALIZE[32003]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),5ac8c0)">$LOCALIZE[32004]</value>
+		<value condition="String.IsEqual(Skin.String(daylight.eveningaccent),9cc97a)">$LOCALIZE[32005]</value>
+		<value>$LOCALIZE[32006]</value>
+	</variable>
+	<!-- the evening accent as RRGGBB (for the settings label) and as a colour (swatch, shown in any mood) -->
+	<variable name="DL_EveAccentHex">
+		<value condition="$EXP[DL_EveAccentCustom]">$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>f2a65a</value>
+	</variable>
+	<variable name="DL_EveAccentColour">
+		<value condition="$EXP[DL_EveAccentCustom]">ff$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>e_accent</value>
 	</variable>
 	<!-- ============================================================ colour tokens -->
-	<!-- One variable per token; values are colour names from colors/defaults.xml (m_/a_/e_/n_). -->
+	<!-- One variable per token; values are colour names from colors/defaults.xml (e_/n_) or AARRGGBB hex. -->
 	<variable name="DL_Ground">
 		<value condition="$EXP[DL_IsNight]">n_ground</value>
-		<value condition="$EXP[DL_IsEvening]">e_ground</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_ground</value>
-		<value>m_ground</value>
+		<value>e_ground</value>
 	</variable>
 	<variable name="DL_Surface">
 		<value condition="$EXP[DL_IsNight]">n_surface</value>
-		<value condition="$EXP[DL_IsEvening]">e_surface</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_surface</value>
-		<value>m_surface</value>
+		<value>e_surface</value>
 	</variable>
 	<variable name="DL_Raised">
 		<value condition="$EXP[DL_IsNight]">n_raised</value>
-		<value condition="$EXP[DL_IsEvening]">e_raised</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_raised</value>
-		<value>m_raised</value>
+		<value>e_raised</value>
 	</variable>
 	<variable name="DL_Ink">
 		<value condition="$EXP[DL_IsNight]">n_ink</value>
-		<value condition="$EXP[DL_IsEvening]">e_ink</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_ink</value>
-		<value>m_ink</value>
+		<value>e_ink</value>
 	</variable>
 	<variable name="DL_Body">
 		<value condition="$EXP[DL_IsNight]">n_body</value>
-		<value condition="$EXP[DL_IsEvening]">e_body</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_body</value>
-		<value>m_body</value>
+		<value>e_body</value>
 	</variable>
 	<variable name="DL_Ink2">
 		<value condition="$EXP[DL_IsNight]">n_ink2</value>
-		<value condition="$EXP[DL_IsEvening]">e_ink2</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_ink2</value>
-		<value>m_ink2</value>
+		<value>e_ink2</value>
 	</variable>
 	<variable name="DL_Ink3">
 		<value condition="$EXP[DL_IsNight]">n_ink3</value>
-		<value condition="$EXP[DL_IsEvening]">e_ink3</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_ink3</value>
-		<value>m_ink3</value>
+		<value>e_ink3</value>
 	</variable>
 	<variable name="DL_Disabled">
 		<value condition="$EXP[DL_IsNight]">n_disabled</value>
-		<value condition="$EXP[DL_IsEvening]">e_disabled</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_disabled</value>
-		<value>m_disabled</value>
+		<value>e_disabled</value>
 	</variable>
 	<variable name="DL_Line">
 		<value condition="$EXP[DL_IsNight]">n_line</value>
-		<value condition="$EXP[DL_IsEvening]">e_line</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_line</value>
-		<value>m_line</value>
+		<value>e_line</value>
 	</variable>
 	<variable name="DL_Line2">
 		<value condition="$EXP[DL_IsNight]">n_line2</value>
-		<value condition="$EXP[DL_IsEvening]">e_line2</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_line2</value>
-		<value>m_line2</value>
+		<value>e_line2</value>
 	</variable>
 	<variable name="DL_Accent">
 		<value condition="$EXP[DL_IsNight]">n_accent</value>
-		<value condition="$EXP[DL_IsEvening]">e_accent</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_accent</value>
-		<value>m_accent</value>
+		<value condition="$EXP[DL_EveAccentCustom]">ff$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>e_accent</value>
 	</variable>
 	<variable name="DL_AccentText">
 		<value condition="$EXP[DL_IsNight]">n_accenttext</value>
-		<value condition="$EXP[DL_IsEvening]">e_accenttext</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_accenttext</value>
-		<value>m_accenttext</value>
+		<value condition="$EXP[DL_EveAccentCustom]">ff$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>e_accenttext</value>
 	</variable>
 	<variable name="DL_OnAccent">
 		<value condition="$EXP[DL_IsNight]">n_onaccent</value>
-		<value condition="$EXP[DL_IsEvening]">e_onaccent</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_onaccent</value>
-		<value>m_onaccent</value>
+		<value>e_onaccent</value>
 	</variable>
 	<variable name="DL_Scrim">
 		<value condition="$EXP[DL_IsNight]">n_ground</value>
-		<value condition="$EXP[DL_IsEvening]">e_ground</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_ground</value>
-		<value>m_ground</value>
+		<value>e_ground</value>
 	</variable>
 	<variable name="DL_ScrimTrack">
 		<value condition="$EXP[DL_IsNight]">n_scrimtrack</value>
-		<value condition="$EXP[DL_IsEvening]">e_scrimtrack</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_scrimtrack</value>
-		<value>m_scrimtrack</value>
+		<value>e_scrimtrack</value>
 	</variable>
 	<variable name="DL_DimDialog">
 		<value condition="$EXP[DL_IsNight]">n_dimdialog</value>
-		<value condition="$EXP[DL_IsEvening]">e_dimdialog</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_dimdialog</value>
-		<value>m_dimdialog</value>
+		<value>e_dimdialog</value>
 	</variable>
 	<variable name="DL_Shadow">
 		<value condition="$EXP[DL_IsNight]">n_shadow</value>
-		<value condition="$EXP[DL_IsEvening]">e_shadow</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_shadow</value>
-		<value>m_shadow</value>
+		<value>e_shadow</value>
 	</variable>
 	<variable name="DL_Halo">
 		<value condition="$EXP[DL_IsNight]">n_halo</value>
-		<value condition="$EXP[DL_IsEvening]">e_halo</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_halo</value>
-		<value>m_halo</value>
+		<value condition="$EXP[DL_EveAccentCustom]">59$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>e_halo</value>
 	</variable>
 	<variable name="DL_GlowA">
 		<value condition="$EXP[DL_IsNight]">n_glowa</value>
-		<value condition="$EXP[DL_IsEvening]">e_glowa</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_glowa</value>
-		<value>m_glowa</value>
+		<value condition="$EXP[DL_EveAccentCustom]">42$INFO[Skin.String(daylight.eveningaccent)]</value>
+		<value>e_glowa</value>
 	</variable>
 	<variable name="DL_GlowB">
 		<value condition="$EXP[DL_IsNight]">n_glowb</value>
-		<value condition="$EXP[DL_IsEvening]">e_glowb</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_glowb</value>
-		<value>m_glowb</value>
+		<value>e_glowb</value>
 	</variable>
 	<variable name="DL_ArtDim">
 		<value condition="$EXP[DL_IsNight]">n_artdim</value>
-		<value condition="$EXP[DL_IsEvening]">e_artdim</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_artdim</value>
-		<value>m_artdim</value>
+		<value>e_artdim</value>
 	</variable>
 	<variable name="DL_DimArt2">
 		<value condition="$EXP[DL_IsNight]">n_artdim</value>
-		<value condition="$EXP[DL_IsEvening]">e_artdim</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_artdim</value>
-		<value>m_artdim</value>
+		<value>e_artdim</value>
 	</variable>
 	<variable name="DL_FloorShade">
 		<value condition="$EXP[DL_IsNight]">n_floor</value>
-		<value condition="$EXP[DL_IsEvening]">e_floor</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_floor</value>
-		<value>m_floor</value>
+		<value>e_floor</value>
 	</variable>
 	<variable name="DL_RainTint">
 		<value condition="$EXP[DL_IsNight]">n_rain</value>
-		<value condition="$EXP[DL_IsEvening]">e_rain</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_rain</value>
-		<value>m_rain</value>
+		<value>e_rain</value>
 	</variable>
 	<variable name="DL_Chip">
 		<value condition="$EXP[DL_IsNight]">n_chip</value>
-		<value condition="$EXP[DL_IsEvening]">e_chip</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_chip</value>
-		<value>m_chip</value>
+		<value>e_chip</value>
 	</variable>
 	<variable name="DL_ChipText">
 		<value condition="$EXP[DL_IsNight]">n_chiptext</value>
-		<value condition="$EXP[DL_IsEvening]">e_chiptext</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_chiptext</value>
-		<value>m_chiptext</value>
+		<value>e_chiptext</value>
 	</variable>
 	<variable name="DL_Panel">
 		<value condition="$EXP[DL_IsNight]">n_panel</value>
-		<value condition="$EXP[DL_IsEvening]">e_panel</value>
-		<value condition="$EXP[DL_IsAfternoon]">a_panel</value>
-		<value>m_panel</value>
+		<value>e_panel</value>
 	</variable>
 	<!-- TMDb Helper Colors.Main normalisation per mood (Skin.String(TMDbHelper.Colors.Luminance/Saturation)) -->
 	<variable name="DL_ColorLum">
 		<value condition="$EXP[DL_IsNight]">0.30</value>
-		<value condition="$EXP[DL_IsEvening]">0.46</value>
-		<value condition="$EXP[DL_IsAfternoon]">0.66</value>
-		<value>0.68</value>
+		<value>0.46</value>
 	</variable>
 	<variable name="DL_ColorSat">
 		<value condition="$EXP[DL_IsNight]">0.42</value>
-		<value condition="$EXP[DL_IsEvening]">0.52</value>
-		<value condition="$EXP[DL_IsAfternoon]">0.62</value>
-		<value>0.60</value>
+		<value>0.52</value>
 	</variable>
 	<expression name="DL_ArtColourOn">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(daylight.noartcolour)</expression>
 	<expression name="DL_HasArtColour">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(daylight.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main))</expression>

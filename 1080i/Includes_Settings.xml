@@ -714,8 +714,62 @@
 			</control>
 		</definition>
 	</include>
+	<!-- read-only value pill (accent while the row has focus) for rows that open a keyboard. params: row, label -->
+	<include name="Dlg_TextValue">
+		<definition>
+			<control type="group">
+				<left>560</left>
+				<top>24</top>
+				<width>300</width>
+				<height>52</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>300</width>
+					<height>52</height>
+					<texture border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texture>
+					<visible>Control.HasFocus($PARAM[row])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>300</width>
+					<height>52</height>
+					<texture border="26,0,26,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_52_line.png</texture>
+					<visible>!Control.HasFocus($PARAM[row])</visible>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>260</width>
+					<height>52</height>
+					<align>center</align>
+					<font>ui_22_bold</font>
+					<textcolor>$VAR[Dlg_StepInk]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- colour dot left of the evening accent stepper: the chosen evening accent, whatever the current mood -->
+	<include name="Dlg_EveAccentSwatch">
+		<control type="image">
+			<left>490</left>
+			<top>28</top>
+			<width>44</width>
+			<height>44</height>
+			<texture colordiffuse="$VAR[DL_Line2]">daylight/pill_52.png</texture>
+		</control>
+		<control type="image">
+			<left>494</left>
+			<top>32</top>
+			<width>36</width>
+			<height>36</height>
+			<texture colordiffuse="$VAR[DL_EveAccentColour]">daylight/pill_52.png</texture>
+		</control>
+	</include>
 	<variable name="Dlg_StepInk">
-		<value condition="Control.HasFocus(9511)">$VAR[DL_OnAccent]</value>
+		<value condition="Control.HasFocus(9511) | Control.HasFocus(9513) | Control.HasFocus(9514)">$VAR[DL_OnAccent]</value>
 		<value>$VAR[DL_Ink]</value>
 	</variable>
 	<variable name="DL_BedtimeLabelLong">
@@ -730,6 +784,8 @@
 		<value condition="Control.HasFocus(9510)">$LOCALIZE[31640].[CR][CR]$LOCALIZE[31641].[CR][CR]$LOCALIZE[31642].</value>
 		<value condition="Control.HasFocus(9511)">$LOCALIZE[31643].</value>
 		<value condition="Control.HasFocus(9512)">$LOCALIZE[31644].[CR][CR]$LOCALIZE[31645].</value>
+		<value condition="Control.HasFocus(9513)">$LOCALIZE[32009].</value>
+		<value condition="Control.HasFocus(9514)">$LOCALIZE[32010].</value>
 		<value condition="Control.HasFocus(9520)">$LOCALIZE[31646].[CR][CR]$LOCALIZE[31647].</value>
 		<value condition="Control.HasFocus(9521)">$LOCALIZE[31648].</value>
 		<value condition="Control.HasFocus(9522)">$LOCALIZE[31649]).</value>
