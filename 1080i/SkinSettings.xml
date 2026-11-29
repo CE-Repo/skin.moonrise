@@ -2,8 +2,8 @@
 <!--
 	Daylight skin settings. Seven groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9556, rows 9510-9541, 9560-9563 (main menu),
-	9570-9572 (custom rows), 9573-9575 (custom menu items), favourites data list 9889.
+	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9556, rows 9510-9541, list 9560 (main menu order),
+	9580-9587 (custom rows), 9590-9597 (custom menu items), favourites data list 9889.
 -->
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
@@ -70,7 +70,7 @@
 				<param name="top" value="596"/>
 				<param name="label" value="$LOCALIZE[31940]"/>
 				<param name="key" value="rows"/>
-				<param name="onright" value="9570"/>
+				<param name="onright" value="9580"/>
 				<param name="onup" value="9554"/>
 				<param name="ondown" value="9556"/>
 			</include>
@@ -79,7 +79,7 @@
 				<param name="top" value="680"/>
 				<param name="label" value="$LOCALIZE[31980]"/>
 				<param name="key" value="menuitems"/>
-				<param name="onright" value="9573"/>
+				<param name="onright" value="9590"/>
 				<param name="onup" value="9555"/>
 				<param name="ondown" value="9550"/>
 			</include>
@@ -104,43 +104,24 @@
 				</include>
 				<control type="button" id="9510">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9512</onup>
+					<onup>9514</onup>
 					<ondown>9511</ondown>
 					<onback>9550</onback>
-					<onclick condition="[String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto)]">Skin.SetString(daylight.mood,morning)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto)]">Skin.SetString(daylight.mood,morning)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto)]">SetFocus(9550)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.mood),morning)">Skin.SetString(daylight.mood,afternoon)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.mood),morning)">Skin.SetString(daylight.mood,afternoon)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.mood),morning)">Skin.SetString(daylight.mood,auto)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.mood),afternoon)">Skin.SetString(daylight.mood,evening)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.mood),afternoon)">Skin.SetString(daylight.mood,evening)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.mood),afternoon)">Skin.SetString(daylight.mood,morning)</onleft>
+					<!-- Auto -> Evening -> Night (older saved morning / afternoon values count as Auto) -->
+					<onclick condition="$EXP[DL_MoodAuto]">Skin.SetString(daylight.mood,evening)</onclick>
+					<onright condition="$EXP[DL_MoodAuto]">Skin.SetString(daylight.mood,evening)</onright>
+					<onleft condition="$EXP[DL_MoodAuto]">SetFocus(9550)</onleft>
 					<onclick condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,night)</onclick>
 					<onright condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,night)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,afternoon)</onleft>
+					<onleft condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,auto)</onleft>
 					<onclick condition="String.IsEqual(Skin.String(daylight.mood),night)">Skin.SetString(daylight.mood,auto)</onclick>
 					<onleft condition="String.IsEqual(Skin.String(daylight.mood),night)">Skin.SetString(daylight.mood,evening)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
-					<param name="left" value="315"/>
+					<param name="left" value="576"/>
 					<param name="width" value="82"/>
 					<param name="label" value="$LOCALIZE[31757]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto)]"/>
-					<param name="row" value="9510"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="397"/>
-					<param name="width" value="116"/>
-					<param name="label" value="$LOCALIZE[31412]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.mood),morning)"/>
-					<param name="row" value="9510"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="513"/>
-					<param name="width" value="145"/>
-					<param name="label" value="$LOCALIZE[31411]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.mood),afternoon)"/>
+					<param name="selected" value="$EXP[DL_MoodAuto]"/>
 					<param name="row" value="9510"/>
 				</include>
 				<include content="Dlg_SegOption">
@@ -158,8 +139,8 @@
 					<param name="row" value="9510"/>
 				</include>
 				<include content="Dlg_SegFrame">
-					<param name="left" value="315"/>
-					<param name="width" value="545"/>
+					<param name="left" value="576"/>
+					<param name="width" value="284"/>
 				</include>
 			</control>
 			<control type="group">
@@ -193,7 +174,7 @@
 				<control type="button" id="9512">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9511</onup>
-					<ondown>9510</ondown>
+					<ondown>9513</ondown>
 					<onback>9550</onback>
 					<onclick condition="!Skin.HasSetting(daylight.noweather)">Skin.SetBool(daylight.noweather)</onclick>
 					<onright condition="!Skin.HasSetting(daylight.noweather)">Skin.SetBool(daylight.noweather)</onright>
@@ -218,6 +199,49 @@
 				<include content="Dlg_SegFrame">
 					<param name="left" value="730"/>
 					<param name="width" value="130"/>
+				</include>
+			</control>
+			<!-- Evening accent: presets (stepper) + own hex colour; scripts/daylight_accent.py derives the Evening palette -->
+			<control type="group">
+				<top>556</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9513"/>
+					<param name="label" value="$LOCALIZE[31996]"/>
+					<param name="hint" value="$LOCALIZE[31997]"/>
+				</include>
+				<control type="button" id="9513">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9512</onup>
+					<ondown>9514</ondown>
+					<onback>9550</onback>
+					<onclick>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onclick>
+					<onright>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onright>
+					<onleft>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_PrevEveAccent])</onleft>
+				</control>
+				<include>Dlg_EveAccentSwatch</include>
+				<include content="Dlg_StepValue">
+					<param name="row" value="9513"/>
+					<param name="label" value="$VAR[DL_EveAccentName]"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>672</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9514"/>
+					<param name="label" value="$LOCALIZE[31033]"/>
+					<param name="hint" value="$LOCALIZE[31034]"/>
+				</include>
+				<control type="button" id="9514">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9513</onup>
+					<ondown>9510</ondown>
+					<onback>9550</onback>
+					<onleft>SetFocus(9550)</onleft>
+					<onclick>RunScript(special://skin/scripts/daylight_accent.py,input)</onclick>
+				</control>
+				<include content="Dlg_TextValue">
+					<param name="row" value="9514"/>
+					<param name="label" value="#$VAR[DL_EveAccentHex]"/>
 				</include>
 			</control>
 		</control>
@@ -547,153 +571,75 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),menu)</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>208</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9560"/>
-					<param name="label" value="$LOCALIZE[31331]"/>
-					<param name="hint" value="$LOCALIZE[31335]"/>
-				</include>
-				<control type="button" id="9560">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9563</onup>
-					<ondown>9561</ondown>
-					<onback>9554</onback>
-					<onclick condition="!Skin.HasSetting(HideMenu.Movies)">Skin.SetBool(HideMenu.Movies)</onclick>
-					<onright condition="!Skin.HasSetting(HideMenu.Movies)">Skin.SetBool(HideMenu.Movies)</onright>
-					<onleft condition="!Skin.HasSetting(HideMenu.Movies)">SetFocus(9554)</onleft>
-					<onclick condition="Skin.HasSetting(HideMenu.Movies)">Skin.Reset(HideMenu.Movies)</onclick>
-					<onleft condition="Skin.HasSetting(HideMenu.Movies)">Skin.Reset(HideMenu.Movies)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="592"/>
-					<param name="width" value="124"/>
-					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(HideMenu.Movies)"/>
-					<param name="row" value="9560"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="716"/>
-					<param name="width" value="144"/>
-					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(HideMenu.Movies)"/>
-					<param name="row" value="9560"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="592"/>
-					<param name="width" value="268"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>324</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9561"/>
-					<param name="label" value="$LOCALIZE[31332]"/>
-					<param name="hint" value="$LOCALIZE[31336]"/>
-				</include>
-				<control type="button" id="9561">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9560</onup>
-					<ondown>9562</ondown>
-					<onback>9554</onback>
-					<onclick condition="!Skin.HasSetting(HideMenu.TVShows)">Skin.SetBool(HideMenu.TVShows)</onclick>
-					<onright condition="!Skin.HasSetting(HideMenu.TVShows)">Skin.SetBool(HideMenu.TVShows)</onright>
-					<onleft condition="!Skin.HasSetting(HideMenu.TVShows)">SetFocus(9554)</onleft>
-					<onclick condition="Skin.HasSetting(HideMenu.TVShows)">Skin.Reset(HideMenu.TVShows)</onclick>
-					<onleft condition="Skin.HasSetting(HideMenu.TVShows)">Skin.Reset(HideMenu.TVShows)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="592"/>
-					<param name="width" value="124"/>
-					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(HideMenu.TVShows)"/>
-					<param name="row" value="9561"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="716"/>
-					<param name="width" value="144"/>
-					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(HideMenu.TVShows)"/>
-					<param name="row" value="9561"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="592"/>
-					<param name="width" value="268"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>440</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9562"/>
-					<param name="label" value="$LOCALIZE[31333]"/>
-					<param name="hint" value="$LOCALIZE[31337]"/>
-				</include>
-				<control type="button" id="9562">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9561</onup>
-					<ondown>9563</ondown>
-					<onback>9554</onback>
-					<onclick condition="!Skin.HasSetting(HideMenu.Music)">Skin.SetBool(HideMenu.Music)</onclick>
-					<onright condition="!Skin.HasSetting(HideMenu.Music)">Skin.SetBool(HideMenu.Music)</onright>
-					<onleft condition="!Skin.HasSetting(HideMenu.Music)">SetFocus(9554)</onleft>
-					<onclick condition="Skin.HasSetting(HideMenu.Music)">Skin.Reset(HideMenu.Music)</onclick>
-					<onleft condition="Skin.HasSetting(HideMenu.Music)">Skin.Reset(HideMenu.Music)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="592"/>
-					<param name="width" value="124"/>
-					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(HideMenu.Music)"/>
-					<param name="row" value="9562"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="716"/>
-					<param name="width" value="144"/>
-					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(HideMenu.Music)"/>
-					<param name="row" value="9562"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="592"/>
-					<param name="width" value="268"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>556</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9563"/>
-					<param name="label" value="$LOCALIZE[31334]"/>
-					<param name="hint" value="$LOCALIZE[31337]"/>
-				</include>
-				<control type="button" id="9563">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9562</onup>
-					<ondown>9560</ondown>
-					<onback>9554</onback>
-					<onclick condition="!Skin.HasSetting(HideMenu.Search)">Skin.SetBool(HideMenu.Search)</onclick>
-					<onright condition="!Skin.HasSetting(HideMenu.Search)">Skin.SetBool(HideMenu.Search)</onright>
-					<onleft condition="!Skin.HasSetting(HideMenu.Search)">SetFocus(9554)</onleft>
-					<onclick condition="Skin.HasSetting(HideMenu.Search)">Skin.Reset(HideMenu.Search)</onclick>
-					<onleft condition="Skin.HasSetting(HideMenu.Search)">Skin.Reset(HideMenu.Search)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="592"/>
-					<param name="width" value="124"/>
-					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(HideMenu.Search)"/>
-					<param name="row" value="9563"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="716"/>
-					<param name="width" value="144"/>
-					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(HideMenu.Search)"/>
-					<param name="row" value="9563"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="592"/>
-					<param name="width" value="268"/>
-				</include>
+			<!-- 0.9.23: the nine main-menu items in their top-line order (Skin.String(daylight.nav.1-9)); OK = move up /
+			     move down / show or hide (scripts/daylight_slots.py) -->
+			<control type="list" id="9560">
+				<!-- 4 px wider / the items inset, so the focus outline is not clipped by the list -->
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9554)</onleft>
+				<onright>noop</onright>
+				<onback>9554</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[DL_NavName1]</label>
+						<label2>$VAR[DL_NavState1]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName2]</label>
+						<label2>$VAR[DL_NavState2]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName3]</label>
+						<label2>$VAR[DL_NavState3]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName4]</label>
+						<label2>$VAR[DL_NavState4]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:4)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName5]</label>
+						<label2>$VAR[DL_NavState5]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:5)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName6]</label>
+						<label2>$VAR[DL_NavState6]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:6)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName7]</label>
+						<label2>$VAR[DL_NavState7]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:7)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName8]</label>
+						<label2>$VAR[DL_NavState8]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:8)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_NavName9]</label>
+						<label2>$VAR[DL_NavState9]</label2>
+						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:9)</onclick>
+					</item>
+				</content>
 			</control>
 		</control>
 		<control type="group">
@@ -701,20 +647,20 @@
 			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),rows)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<top>208</top>
+				<top>196</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9570"/>
-					<param name="label" value="$LOCALIZE[31941]"/>
+					<param name="id" value="9580"/>
+					<param name="label" value="$LOCALIZE[31000] 1"/>
 					<param name="hint" value="$LOCALIZE[31955]"/>
 				</include>
-				<control type="button" id="9570">
+				<control type="button" id="9580">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9572</onup>
-					<ondown>9571</ondown>
+					<onup>9587</onup>
+					<ondown>9581</ondown>
 					<onback>9555</onback>
 					<include content="CustomRows_SettingsClick">
 						<param name="row" value="1"/>
-						<param name="heading" value="$LOCALIZE[31941]"/>
+						<param name="heading" value="$LOCALIZE[31000] 1"/>
 					</include>
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
@@ -742,20 +688,20 @@
 				</control>
 			</control>
 			<control type="group">
-				<top>324</top>
+				<top>296</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9571"/>
-					<param name="label" value="$LOCALIZE[31942]"/>
+					<param name="id" value="9581"/>
+					<param name="label" value="$LOCALIZE[31000] 2"/>
 					<param name="hint" value="$LOCALIZE[31955]"/>
 				</include>
-				<control type="button" id="9571">
+				<control type="button" id="9581">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9570</onup>
-					<ondown>9572</ondown>
+					<onup>9580</onup>
+					<ondown>9582</ondown>
 					<onback>9555</onback>
 					<include content="CustomRows_SettingsClick">
 						<param name="row" value="2"/>
-						<param name="heading" value="$LOCALIZE[31942]"/>
+						<param name="heading" value="$LOCALIZE[31000] 2"/>
 					</include>
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
@@ -783,20 +729,20 @@
 				</control>
 			</control>
 			<control type="group">
-				<top>440</top>
+				<top>396</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9572"/>
-					<param name="label" value="$LOCALIZE[31943]"/>
+					<param name="id" value="9582"/>
+					<param name="label" value="$LOCALIZE[31000] 3"/>
 					<param name="hint" value="$LOCALIZE[31955]"/>
 				</include>
-				<control type="button" id="9572">
+				<control type="button" id="9582">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9571</onup>
-					<ondown>9570</ondown>
+					<onup>9581</onup>
+					<ondown>9583</ondown>
 					<onback>9555</onback>
 					<include content="CustomRows_SettingsClick">
 						<param name="row" value="3"/>
-						<param name="heading" value="$LOCALIZE[31943]"/>
+						<param name="heading" value="$LOCALIZE[31000] 3"/>
 					</include>
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
@@ -823,26 +769,231 @@
 					<visible>String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
 				</control>
 			</control>
+			<control type="group">
+				<top>496</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9583"/>
+					<param name="label" value="$LOCALIZE[31000] 4"/>
+					<param name="hint" value="$LOCALIZE[31955]"/>
+				</include>
+				<control type="button" id="9583">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9582</onup>
+					<ondown>9584</ondown>
+					<onback>9555</onback>
+					<include content="CustomRows_SettingsClick">
+						<param name="row" value="4"/>
+						<param name="heading" value="$LOCALIZE[31000] 4"/>
+					</include>
+					<onleft>SetFocus(9555)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomRow_Value4]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>596</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9584"/>
+					<param name="label" value="$LOCALIZE[31000] 5"/>
+					<param name="hint" value="$LOCALIZE[31955]"/>
+				</include>
+				<control type="button" id="9584">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9583</onup>
+					<ondown>9585</ondown>
+					<onback>9555</onback>
+					<include content="CustomRows_SettingsClick">
+						<param name="row" value="5"/>
+						<param name="heading" value="$LOCALIZE[31000] 5"/>
+					</include>
+					<onleft>SetFocus(9555)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomRow_Value5]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>696</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9585"/>
+					<param name="label" value="$LOCALIZE[31000] 6"/>
+					<param name="hint" value="$LOCALIZE[31955]"/>
+				</include>
+				<control type="button" id="9585">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9584</onup>
+					<ondown>9586</ondown>
+					<onback>9555</onback>
+					<include content="CustomRows_SettingsClick">
+						<param name="row" value="6"/>
+						<param name="heading" value="$LOCALIZE[31000] 6"/>
+					</include>
+					<onleft>SetFocus(9555)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomRow_Value6]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>796</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9586"/>
+					<param name="label" value="$LOCALIZE[31000] 7"/>
+					<param name="hint" value="$LOCALIZE[31955]"/>
+				</include>
+				<control type="button" id="9586">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9585</onup>
+					<ondown>9587</ondown>
+					<onback>9555</onback>
+					<include content="CustomRows_SettingsClick">
+						<param name="row" value="7"/>
+						<param name="heading" value="$LOCALIZE[31000] 7"/>
+					</include>
+					<onleft>SetFocus(9555)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomRow_Value7]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomRow.7.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomRow.7.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>896</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9587"/>
+					<param name="label" value="$LOCALIZE[31000] 8"/>
+					<param name="hint" value="$LOCALIZE[31955]"/>
+				</include>
+				<control type="button" id="9587">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9586</onup>
+					<ondown>9580</ondown>
+					<onback>9555</onback>
+					<include content="CustomRows_SettingsClick">
+						<param name="row" value="8"/>
+						<param name="heading" value="$LOCALIZE[31000] 8"/>
+					</include>
+					<onleft>SetFocus(9555)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomRow_Value8]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomRow.8.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomRow.8.Path))</visible>
+				</control>
+			</control>
 		</control>
 		<control type="group">
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),menuitems)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<top>208</top>
+				<top>196</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9573"/>
-					<param name="label" value="$LOCALIZE[31981]"/>
+					<param name="id" value="9590"/>
+					<param name="label" value="$LOCALIZE[31987] 1"/>
 					<param name="hint" value="$LOCALIZE[31985]"/>
 				</include>
-				<control type="button" id="9573">
+				<control type="button" id="9590">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9575</onup>
-					<ondown>9574</ondown>
+					<onup>9597</onup>
+					<ondown>9591</ondown>
 					<onback>9556</onback>
 					<include content="CustomMenu_SettingsClick">
 						<param name="item" value="1"/>
-						<param name="heading" value="$LOCALIZE[31981]"/>
+						<param name="heading" value="$LOCALIZE[31987] 1"/>
 					</include>
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
@@ -870,20 +1021,20 @@
 				</control>
 			</control>
 			<control type="group">
-				<top>324</top>
+				<top>296</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9574"/>
-					<param name="label" value="$LOCALIZE[31982]"/>
+					<param name="id" value="9591"/>
+					<param name="label" value="$LOCALIZE[31987] 2"/>
 					<param name="hint" value="$LOCALIZE[31985]"/>
 				</include>
-				<control type="button" id="9574">
+				<control type="button" id="9591">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9573</onup>
-					<ondown>9575</ondown>
+					<onup>9590</onup>
+					<ondown>9592</ondown>
 					<onback>9556</onback>
 					<include content="CustomMenu_SettingsClick">
 						<param name="item" value="2"/>
-						<param name="heading" value="$LOCALIZE[31982]"/>
+						<param name="heading" value="$LOCALIZE[31987] 2"/>
 					</include>
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
@@ -911,20 +1062,20 @@
 				</control>
 			</control>
 			<control type="group">
-				<top>440</top>
+				<top>396</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9575"/>
-					<param name="label" value="$LOCALIZE[31983]"/>
+					<param name="id" value="9592"/>
+					<param name="label" value="$LOCALIZE[31987] 3"/>
 					<param name="hint" value="$LOCALIZE[31985]"/>
 				</include>
-				<control type="button" id="9575">
+				<control type="button" id="9592">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9574</onup>
-					<ondown>9573</ondown>
+					<onup>9591</onup>
+					<ondown>9593</ondown>
 					<onback>9556</onback>
 					<include content="CustomMenu_SettingsClick">
 						<param name="item" value="3"/>
-						<param name="heading" value="$LOCALIZE[31983]"/>
+						<param name="heading" value="$LOCALIZE[31987] 3"/>
 					</include>
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
@@ -949,6 +1100,211 @@
 					<textcolor>$VAR[DL_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>496</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9593"/>
+					<param name="label" value="$LOCALIZE[31987] 4"/>
+					<param name="hint" value="$LOCALIZE[31985]"/>
+				</include>
+				<control type="button" id="9593">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9592</onup>
+					<ondown>9594</ondown>
+					<onback>9556</onback>
+					<include content="CustomMenu_SettingsClick">
+						<param name="item" value="4"/>
+						<param name="heading" value="$LOCALIZE[31987] 4"/>
+					</include>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomMenu_Value4]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>596</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9594"/>
+					<param name="label" value="$LOCALIZE[31987] 5"/>
+					<param name="hint" value="$LOCALIZE[31985]"/>
+				</include>
+				<control type="button" id="9594">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9593</onup>
+					<ondown>9595</ondown>
+					<onback>9556</onback>
+					<include content="CustomMenu_SettingsClick">
+						<param name="item" value="5"/>
+						<param name="heading" value="$LOCALIZE[31987] 5"/>
+					</include>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomMenu_Value5]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>696</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9595"/>
+					<param name="label" value="$LOCALIZE[31987] 6"/>
+					<param name="hint" value="$LOCALIZE[31985]"/>
+				</include>
+				<control type="button" id="9595">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9594</onup>
+					<ondown>9596</ondown>
+					<onback>9556</onback>
+					<include content="CustomMenu_SettingsClick">
+						<param name="item" value="6"/>
+						<param name="heading" value="$LOCALIZE[31987] 6"/>
+					</include>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomMenu_Value6]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>796</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9596"/>
+					<param name="label" value="$LOCALIZE[31987] 7"/>
+					<param name="hint" value="$LOCALIZE[31985]"/>
+				</include>
+				<control type="button" id="9596">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9595</onup>
+					<ondown>9597</ondown>
+					<onback>9556</onback>
+					<include content="CustomMenu_SettingsClick">
+						<param name="item" value="7"/>
+						<param name="heading" value="$LOCALIZE[31987] 7"/>
+					</include>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomMenu_Value7]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
+				</control>
+			</control>
+			<control type="group">
+				<top>896</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9597"/>
+					<param name="label" value="$LOCALIZE[31987] 8"/>
+					<param name="hint" value="$LOCALIZE[31985]"/>
+				</include>
+				<control type="button" id="9597">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9596</onup>
+					<ondown>9590</ondown>
+					<onback>9556</onback>
+					<include content="CustomMenu_SettingsClick">
+						<param name="item" value="8"/>
+						<param name="heading" value="$LOCALIZE[31987] 8"/>
+					</include>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<label>$VAR[CustomMenu_Value8]</label>
+					<visible>!String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
+				</control>
+				<control type="label">
+					<left>400</left>
+					<top>0</top>
+					<width>460</width>
+					<height>100</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+					<visible>String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
 				</control>
 			</control>
 		</control>
