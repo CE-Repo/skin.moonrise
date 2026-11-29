@@ -41,12 +41,8 @@
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
 	<!-- 0.9.11: the hero and cards A / C are films, card B is TV (hidden with HideMenu.Movies / HideMenu.TVShows) -->
 	<expression name="Home_HeroOn">!Skin.HasSetting(HideMenu.Movies)</expression>
-	<!-- 0.9.23: spotlight auto-advance interval in seconds (empty = 10, 0 = off) -->
+	<!-- 0.9.23: spotlight auto-advance on (Skin.String(daylight.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(daylight.herorotate),0)</expression>
-	<variable name="Home_HeroRotateSecs">
-		<value condition="String.IsEmpty(Skin.String(daylight.herorotate))">10</value>
-		<value>$INFO[Skin.String(daylight.herorotate)]</value>
-	</variable>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
@@ -292,18 +288,6 @@
 	</include>
 	<!-- ============================================================ hero -->
 	<include name="Home_DataLists">
-		<!-- 0.9.23: spotlight auto-advance. The timer from Home.xml clicks this off-screen button; it moves to the next
-		     pick (wrapping) only while Home itself has focus (no dialog on top: Control.Move works on the focused
-		     window, and 9101 exists in other windows too) and the hero's buttons are not focused. -->
-		<control type="button" id="9119">
-			<left>-2000</left>
-			<top>-2000</top>
-			<width>1</width>
-			<height>1</height>
-			<texturefocus/>
-			<texturenofocus/>
-			<onclick condition="$EXP[Home_HasHero] + $EXP[Home_HeroMany] + Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Control.HasFocus(9110) + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101)">Control.Move(9101,1)</onclick>
-		</control>
 		<!-- hero source (draws its art invisibly so the item arrives with art: LESSONS 2) -->
 		<control type="list" id="9101">
 			<left>0</left>
