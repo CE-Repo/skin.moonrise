@@ -145,20 +145,21 @@
 		<value condition="!String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]</value>
 	</variable>
 	<!-- When to watch (movies, episodes) -->
+	<!-- 0.9.23: the big line is only the verdict (the "116 min · ..." line got cut off in the card); the minutes
+	     open the small line below -->
 	<variable name="VidView_WhenTitle">
-		<value condition="ListItem.IsResumable">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31698]</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31699]</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31700]</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31701]</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31702]</value>
-		<value>$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31524]</value>
+		<value condition="ListItem.IsResumable">$LOCALIZE[31074]</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">$LOCALIZE[31078]</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">$LOCALIZE[31079]</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">$LOCALIZE[31083]</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$LOCALIZE[31084]</value>
+		<value>$LOCALIZE[31088]</value>
 	</variable>
 	<variable name="VidView_WhenLine">
-		<value condition="ListItem.IsResumable + $EXP[DL_CountdownOn]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="ListItem.IsResumable">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="$EXP[DL_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[DL_BedWord].</value>
-		<value condition="$EXP[DL_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[DL_BedWord].</value>
-		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
+		<value condition="ListItem.IsResumable">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
+		<value condition="$EXP[DL_ItemFits]">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[DL_BedWord].</value>
+		<value condition="$EXP[DL_CountdownOn]">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[DL_BedWord].</value>
+		<value>$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
 	</variable>
 	<variable name="VidView_ProgressTitle">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
