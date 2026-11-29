@@ -268,9 +268,9 @@
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: [Options] · For now · Films · Shows · Music · [Live TV · Pictures · Favourites · Files]
 	     · Search · [custom items 1-3] · system menu (gear). 0.9.23: one horizontal grouplist with a fixed width
-	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear): every pill sizes itself to its label,
-	     hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and when the pills do not fit
-	     the row scrolls with the focus; small chevrons show that more pills wait left / right.
+	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
+	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
+	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
 	     params: gid (group id), p (id prefix: ids p1..p7, p21..p24), ondown, active1..active4 (unused, the page
 	     highlight comes from DL_NavBg* / DL_NavInk*), click1 (For now action), open, options, custom -->
 	<expression name="DL_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
@@ -490,7 +490,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- One nav pill inside the DL_NavPills grouplist: a button as wide as its label (+ 22 px each side).
+	<!-- One nav pill inside the DL_NavPills grouplist: all pills share one width (dl_nav_pill_w), so the row
+	     always shows exactly four whole pills and scrolls by whole pills.
 	     Left / Right come from the grouplist. params: id, label, onclick, ondown, shown, bg (page highlight
 	     colour, transparent when not this page), ink (text colour) -->
 	<include name="DL_NavPill">
@@ -499,7 +500,7 @@
 		<param name="ink">$VAR[DL_Ink2]</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<width min="52">auto</width>
+				<width>dl_nav_pill_w</width>
 				<height>52</height>
 				<label>$PARAM[label]</label>
 				<font>ui_22_semibold</font>
@@ -520,7 +521,7 @@
 	<include name="DL_CustomMenuPill">
 		<definition>
 			<control type="button" id="901$PARAM[item]">
-				<width min="52">auto</width>
+				<width>dl_nav_pill_w</width>
 				<height>52</height>
 				<label>$VAR[CustomMenu_Label$PARAM[item]]</label>
 				<font>ui_22_semibold</font>
