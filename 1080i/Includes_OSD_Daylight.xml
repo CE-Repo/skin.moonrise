@@ -635,7 +635,7 @@
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -1461,7 +1461,7 @@
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="$PARAM[onup_if]">$PARAM[onup]</onup>
 					<onup condition="$PARAM[onup2_if]">$PARAM[onup2]</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -1534,7 +1534,7 @@
 		<param name="onup">87</param>
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="ondown">7100</param>
-		<param name="ondown_if">Integer.IsGreater(Container(7100).NumItems,0)</param>
+		<param name="ondown_if">Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -1584,7 +1584,10 @@
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/directors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
 	</variable>
+	<!-- no cast for Live TV, radio or PVR recordings: an empty list hides the card and Down never reaches it -->
+	<expression name="DLOSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
 	<variable name="DLOSD_CastPath">
+		<value condition="$EXP[DLOSD_IsPVR]"></value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
@@ -1874,7 +1877,7 @@
 						<onleft>70051</onleft>
 						<onright>602</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
+						<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
 					</control>
 					<control type="image">
 						<left>22</left>
