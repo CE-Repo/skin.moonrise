@@ -267,7 +267,7 @@
 	</include>
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: [Options] · For now · Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites ·
-	     Files] · [custom items 1-3] · System (gear menu), all as icon + label. 0.9.23: one horizontal grouplist with a fixed width
+	     Files] · [custom items 1-3] · System (gear menu). 0.9.23: one horizontal grouplist with a fixed width
 	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
@@ -360,220 +360,83 @@
 					<onright>$PARAM[p]7</onright>
 					<ondown>$PARAM[ondown]</ondown>
 					<!-- 0.9.8: "Options" (the Library panel 1160) first in the library windows (param options) -->
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]7"/>
-						<param name="icon" value="daylight/icons/chapters.png"/>
 						<param name="label" value="$LOCALIZE[31272]"/>
 						<param name="onclick" value="ActivateWindow(1160)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$PARAM[options]"/>
-						<param name="iconx" value="19"/>
-						<param name="textx" value="19"/>
-					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]7"/>
-						<param name="icon" value="daylight/icons/chapters.png"/>
-						<param name="label" value="$LOCALIZE[31272]"/>
-						<param name="onclick" value="ActivateWindow(1160)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$PARAM[options]"/>
-						<param name="iconx" value="26"/>
-						<param name="textx" value="26"/>
 					</include>
 					<!-- order: For now, Films, Search, Shows, Live TV, Music, Pictures, Favourites, Files (optional ones off by default) -->
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]1"/>
-						<param name="icon" value="daylight/icons/home.png"/>
 						<param name="label" value="$LOCALIZE[31408]"/>
 						<param name="bg" value="$VAR[DL_NavBg1]"/>
 						<param name="ink" value="$VAR[DL_NavInk1]"/>
 						<param name="onclick" value="$PARAM[click1]"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="iconx" value="17"/>
-						<param name="textx" value="17"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]1"/>
-						<param name="icon" value="daylight/icons/home.png"/>
-						<param name="label" value="$LOCALIZE[31408]"/>
-						<param name="bg" value="$VAR[DL_NavBg1]"/>
-						<param name="ink" value="$VAR[DL_NavInk1]"/>
-						<param name="onclick" value="$PARAM[click1]"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="iconx" value="36"/>
-						<param name="textx" value="36"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]2"/>
-						<param name="icon" value="daylight/icons/film.png"/>
 						<param name="label" value="$LOCALIZE[31331]"/>
 						<param name="bg" value="$VAR[DL_NavBg2]"/>
 						<param name="ink" value="$VAR[DL_NavInk2]"/>
 						<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/>
-						<param name="iconx" value="39"/>
-						<param name="textx" value="39"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]2"/>
-						<param name="icon" value="daylight/icons/film.png"/>
-						<param name="label" value="$LOCALIZE[31331]"/>
-						<param name="bg" value="$VAR[DL_NavBg2]"/>
-						<param name="ink" value="$VAR[DL_NavInk2]"/>
-						<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/>
-						<param name="iconx" value="40"/>
-						<param name="textx" value="40"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]5"/>
-						<param name="icon" value="daylight/icons/search.png"/>
 						<param name="label" value="$LOCALIZE[31302]"/>
 						<param name="onclick" value="$PARAM[open](1150)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
-						<param name="iconx" value="35"/>
-						<param name="textx" value="35"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]5"/>
-						<param name="icon" value="daylight/icons/search.png"/>
-						<param name="label" value="$LOCALIZE[31302]"/>
-						<param name="onclick" value="$PARAM[open](1150)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
-						<param name="iconx" value="31"/>
-						<param name="textx" value="31"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]3"/>
-						<param name="icon" value="daylight/icons/tv.png"/>
 						<param name="label" value="$LOCALIZE[31332]"/>
 						<param name="bg" value="$VAR[DL_NavBg3]"/>
 						<param name="ink" value="$VAR[DL_NavInk3]"/>
 						<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/>
-						<param name="iconx" value="34"/>
-						<param name="textx" value="34"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]3"/>
-						<param name="icon" value="daylight/icons/tv.png"/>
-						<param name="label" value="$LOCALIZE[31332]"/>
-						<param name="bg" value="$VAR[DL_NavBg3]"/>
-						<param name="ink" value="$VAR[DL_NavInk3]"/>
-						<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/>
-						<param name="iconx" value="33"/>
-						<param name="textx" value="33"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]21"/>
-						<param name="icon" value="daylight/icons/live.png"/>
 						<param name="label" value="$LOCALIZE[31201]"/>
 						<param name="onclick" value="$PARAM[open](TVChannels)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
-						<param name="iconx" value="27"/>
-						<param name="textx" value="27"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]21"/>
-						<param name="icon" value="daylight/icons/live.png"/>
-						<param name="label" value="$LOCALIZE[31201]"/>
-						<param name="onclick" value="$PARAM[open](TVChannels)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
-						<param name="iconx" value="29"/>
-						<param name="textx" value="29"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]4"/>
-						<param name="icon" value="daylight/icons/music.png"/>
 						<param name="label" value="$LOCALIZE[31305]"/>
 						<param name="bg" value="$VAR[DL_NavBg4]"/>
 						<param name="ink" value="$VAR[DL_NavInk4]"/>
 						<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
-						<param name="iconx" value="37"/>
-						<param name="textx" value="37"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]4"/>
-						<param name="icon" value="daylight/icons/music.png"/>
-						<param name="label" value="$LOCALIZE[31305]"/>
-						<param name="bg" value="$VAR[DL_NavBg4]"/>
-						<param name="ink" value="$VAR[DL_NavInk4]"/>
-						<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
-						<param name="iconx" value="37"/>
-						<param name="textx" value="37"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]22"/>
-						<param name="icon" value="daylight/icons/picture.png"/>
 						<param name="label" value="$LOCALIZE[1]"/>
 						<param name="onclick" value="$PARAM[open](Pictures)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$EXP[DL_MenuPictures]"/>
-						<param name="iconx" value="37"/>
-						<param name="textx" value="37"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]22"/>
-						<param name="icon" value="daylight/icons/picture.png"/>
-						<param name="label" value="$LOCALIZE[1]"/>
-						<param name="onclick" value="$PARAM[open](Pictures)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuPictures]"/>
-						<param name="iconx" value="25"/>
-						<param name="textx" value="25"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]23"/>
-						<param name="icon" value="daylight/icons/star.png"/>
 						<param name="label" value="$LOCALIZE[10134]"/>
 						<param name="onclick" value="$PARAM[open](FavouritesBrowser)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$EXP[DL_MenuFavourites]"/>
-						<param name="iconx" value="19"/>
-						<param name="textx" value="19"/>
 					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]23"/>
-						<param name="icon" value="daylight/icons/star.png"/>
-						<param name="label" value="$LOCALIZE[10134]"/>
-						<param name="onclick" value="$PARAM[open](FavouritesBrowser)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuFavourites]"/>
-						<param name="iconx" value="14"/>
-						<param name="textx" value="14"/>
-					</include>
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]24"/>
-						<param name="icon" value="daylight/icons/folder.png"/>
 						<param name="label" value="$LOCALIZE[744]"/>
 						<param name="onclick" value="$PARAM[open](Videos,sources://video/,return)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$EXP[DL_MenuFiles]"/>
-						<param name="iconx" value="27"/>
-						<param name="textx" value="27"/>
-					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]24"/>
-						<param name="icon" value="daylight/icons/folder.png"/>
-						<param name="label" value="$LOCALIZE[744]"/>
-						<param name="onclick" value="$PARAM[open](Videos,sources://video/,return)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$EXP[DL_MenuFiles]"/>
-						<param name="iconx" value="43"/>
-						<param name="textx" value="43"/>
 					</include>
 					<!-- 0.9.17: custom main-menu items 9011-9013 (Home only, param custom) -->
 					<include content="DL_CustomMenuPill" condition="$PARAM[custom]">
@@ -589,63 +452,37 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
 					<!-- the system menu, last in the row (it scrolls in like the others) -->
-					<include content="DL_NavPill" condition="String.StartsWith(System.Language,German)">
+					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]6"/>
-						<param name="icon" value="daylight/icons/settings.png"/>
 						<param name="label" value="$LOCALIZE[31020]"/>
 						<param name="onclick" value="ActivateWindow(1151)"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="iconx" value="28"/>
-						<param name="textx" value="28"/>
-					</include>
-					<include content="DL_NavPill" condition="!String.StartsWith(System.Language,German)">
-						<param name="id" value="$PARAM[p]6"/>
-						<param name="icon" value="daylight/icons/settings.png"/>
-						<param name="label" value="$LOCALIZE[31020]"/>
-						<param name="onclick" value="ActivateWindow(1151)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="iconx" value="28"/>
-						<param name="textx" value="28"/>
 					</include>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<!-- One nav pill inside the DL_NavPills grouplist: icon + label, all pills share one width (dl_nav_pill_w), so
-	     the row always shows exactly four whole pills and scrolls by whole pills. A radiobutton only for its extra
-	     texture: the "radio" is the icon (same texture on and off; nothing is toggled). Left / Right come from the
-	     grouplist. params: id, icon, label, onclick, ondown, shown, bg (page highlight colour, transparent when not
-	     this page), ink (text + icon colour) -->
+	<!-- One nav pill inside the DL_NavPills grouplist: the label centred in a pill of one shared width
+	     (dl_nav_pill_w), so the row always shows exactly four whole pills and scrolls by whole pills. Left / Right
+	     come from the grouplist. params: id, label, onclick, ondown, shown, bg (page highlight colour, transparent
+	     when not this page), ink (text colour) -->
 	<include name="DL_NavPill">
-		<!-- icon + label centred as a pair: iconx = (pill - 20 icon - 8 gap - label width) / 2, measured per label
-		     (DL_NavPills passes German or English values, chosen when the window loads); the label is right-aligned
-		     with the same margin (textx = iconx), so it never gets truncated -->
-		<param name="iconx">dl_nav_icon_x</param>
-		<param name="textx">dl_nav_text_x</param>
 		<param name="shown">true</param>
 		<param name="bg">00ffffff</param>
 		<param name="ink">$VAR[DL_Ink2]</param>
 		<definition>
-			<control type="radiobutton" id="$PARAM[id]">
+			<control type="button" id="$PARAM[id]">
 				<width>dl_nav_pill_w</width>
 				<height>52</height>
 				<label>$PARAM[label]</label>
 				<font>ui_22_semibold</font>
-				<align>right</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<textoffsetx>$PARAM[textx]</textoffsetx>
+				<textoffsetx>dl_nav_pad</textoffsetx>
 				<textcolor>$PARAM[ink]</textcolor>
 				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 				<texturefocus border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texturefocus>
 				<texturenofocus border="26,0,26,0" colordiffuse="$PARAM[bg]">daylight/pill_52.png</texturenofocus>
-				<radioposx>$PARAM[iconx]</radioposx>
-				<radioposy>16</radioposy>
-				<radiowidth>20</radiowidth>
-				<radioheight>20</radioheight>
-				<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">$PARAM[icon]</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="$PARAM[ink]">$PARAM[icon]</textureradioonnofocus>
-				<textureradioofffocus colordiffuse="$VAR[DL_OnAccent]">$PARAM[icon]</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="$PARAM[ink]">$PARAM[icon]</textureradiooffnofocus>
 				<onclick>$PARAM[onclick]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$PARAM[shown]</visible>
@@ -655,26 +492,18 @@
 	<!-- Custom main-menu item n as a nav pill (ids 9011-9013; nothing shows until the slot is set). params: item, ondown -->
 	<include name="DL_CustomMenuPill">
 		<definition>
-			<control type="radiobutton" id="901$PARAM[item]">
+			<control type="button" id="901$PARAM[item]">
 				<width>dl_nav_pill_w</width>
 				<height>52</height>
 				<label>$VAR[CustomMenu_Label$PARAM[item]]</label>
 				<font>ui_22_semibold</font>
-				<align>left</align>
+				<align>center</align>
 				<aligny>center</aligny>
-				<textoffsetx>dl_nav_text_x</textoffsetx>
+				<textoffsetx>dl_nav_pad</textoffsetx>
 				<textcolor>$VAR[DL_Ink2]</textcolor>
 				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 				<texturefocus border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texturefocus>
 				<texturenofocus/>
-				<radioposx>dl_nav_icon_x</radioposx>
-				<radioposy>16</radioposy>
-				<radiowidth>20</radiowidth>
-				<radioheight>20</radioheight>
-				<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/sparkle.png</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/sparkle.png</textureradioonnofocus>
-				<textureradioofffocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/sparkle.png</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/sparkle.png</textureradiooffnofocus>
 				<onclick>SetProperty(daylight.custommenu,$PARAM[item],home)</onclick>
 				<include content="CustomMenu_OnClick">
 					<param name="item" value="$PARAM[item]"/>
