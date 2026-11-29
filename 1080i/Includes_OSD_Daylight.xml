@@ -682,12 +682,27 @@
 	</include>
 	<!-- ============================================================ cast row (Video OSD)
 	     Down from the controls row focuses list 7100; the OSD chrome slides up 420 px (VideoOSD.xml)
-	     and this card fades in where the panel was. Data: TMDb Helper's cast list (tmdb id when
-	     the library has one, else title + year / show title). Items reuse the info dialog's cast look. -->
+	     and this card fades in where the panel was. Items reuse the info dialog's cast look. -->
+	<!-- Two sources, directors first (two <content> tags = one list). With TMDb Helper: its crew
+	     (role = Director exactly) and cast lists by tmdb id, else title + year / show title. Without it:
+	     Kodi's library nodes filtered to the playing film / show (library items only, no roles,
+	     library order). -->
+	<variable name="DLOSD_DirectorsPath">
+		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/directors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
+	</variable>
 	<variable name="DLOSD_CastPath">
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
-		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
-		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
+		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
+		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
+		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
+		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/actors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
+		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">videodb://tvshows/actors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.TvShowTitle]"}]},"type":"tvshows"}</value>
+	</variable>
+	<!-- second line: "Director" for the directors (TMDb department / library directors node), else the role -->
+	<variable name="DLOSD_CastLine2">
+		<value condition="String.IsEqual(ListItem.Property(department),Directing) | String.Contains(ListItem.FolderPath,/directors/)">$LOCALIZE[31371]</value>
+		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<include name="DLOSD_CastRow">
 		<control type="group">
@@ -726,16 +741,18 @@
 				<itemlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="listid" value="7100"/>
+						<param name="line2" value="$VAR[DLOSD_CastLine2]"/>
 					</include>
 				</itemlayout>
 				<focusedlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="focused" value="true"/>
 						<param name="listid" value="7100"/>
+						<param name="line2" value="$VAR[DLOSD_CastLine2]"/>
 					</include>
 				</focusedlayout>
+				<content target="videos">$VAR[DLOSD_DirectorsPath]</content>
 				<content target="videos">$VAR[DLOSD_CastPath]</content>
-				<visible>$EXP[HasTMDbHelper]</visible>
 			</control>
 		</control>
 	</include>
