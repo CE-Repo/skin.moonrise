@@ -267,7 +267,7 @@
 	</include>
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: [Options] · the nine main items in the order of Skin settings > Main menu (default Home ·
-	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8] · System. 0.9.23: one horizontal grouplist with a fixed width
+	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8] · gear (system menu). 0.9.23: one horizontal grouplist with a fixed width
 	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
@@ -842,13 +842,25 @@
 						<param name="item" value="8"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
-					<!-- the system menu, last in the row (it scrolls in like the others) -->
-					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]6"/>
-						<param name="label" value="$LOCALIZE[31020]"/>
-						<param name="onclick" value="ActivateWindow(1151)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
+					<!-- the system menu, last in the row (it scrolls in like the others): the gear icon centred in a pill of
+					     the shared width (a radiobutton only for its extra texture, nothing is toggled) -->
+					<control type="radiobutton" id="$PARAM[p]6">
+						<width>dl_nav_pill_w</width>
+						<height>52</height>
+						<label/>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texturefocus>
+						<texturenofocus/>
+						<radioposx>dl_nav_gear_x</radioposx>
+						<radioposy>13</radioposy>
+						<radiowidth>26</radiowidth>
+						<radioheight>26</radioheight>
+						<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/settings.png</textureradioonfocus>
+						<textureradioonnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/settings.png</textureradioonnofocus>
+						<textureradioofffocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/settings.png</textureradioofffocus>
+						<textureradiooffnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/settings.png</textureradiooffnofocus>
+						<onclick>ActivateWindow(1151)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+					</control>
 				</control>
 			</control>
 		</definition>
