@@ -11,17 +11,17 @@
 -->
 <includes>
 	<variable name="MusicView_Title">
-		<value condition="ListItem.IsParentFolder">Back</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Album)">$INFO[ListItem.Album]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="MusicView_Kicker">
-		<value condition="ListItem.IsParentFolder">Up one level</value>
-		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">Album  ·  $INFO[ListItem.Property(Album_ReleaseType)]</value>
-		<value condition="String.IsEqual(ListItem.DBType,album)">Album</value>
-		<value condition="String.IsEqual(ListItem.DBType,artist)">Artist</value>
-		<value condition="String.IsEqual(ListItem.DBType,song)">Song$INFO[ListItem.TrackNumber,  ·  track ,]</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">$LOCALIZE[31381]  ·  $INFO[ListItem.Property(Album_ReleaseType)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$LOCALIZE[31381]</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$LOCALIZE[31377]</value>
+		<value condition="String.IsEqual(ListItem.DBType,song)">$LOCALIZE[31571]$INFO[ListItem.TrackNumber,  ·  $LOCALIZE[31678] ,]</value>
 		<value>$INFO[Container.FolderName]</value>
 	</variable>
 	<variable name="MusicView_Sub">
@@ -40,10 +40,9 @@
 		<value condition="!String.IsEmpty(ListItem.Art(album.thumb))">$INFO[ListItem.Art(album.thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-
 	<!-- tile captions: the songs node's Label is Kodi's "01. Artist - Title", so songs print the title -->
 	<variable name="MusicView_TileLabel">
-		<value condition="ListItem.IsParentFolder">Back</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
@@ -94,35 +93,36 @@
 			</control>
 		</definition>
 	</include>
-
 	<include name="Music_View_504">
 		<control type="group">
-		<visible>Control.IsVisible(504)</visible>
-		<include>Anim_FadeVisible</include>
-		<control type="panel" id="504">
-			<left>vv_grid_x</left>
-			<top>vv_grid_y</top>
-			<width>vv_grid_w</width>
-			<height>vv_grid_h</height>
-			<orientation>vertical</orientation>
-			<onup>9000</onup>
-			<ondown>noop</ondown>
-			<onleft>ActivateWindow(1160)</onleft>  <!-- 0.9.8: past the first / last column = Library panel -->
-			<onright>ActivateWindow(1160)</onright>
-			<preloaditems>2</preloaditems>
-			<scrolltime tween="cubic" easing="out">260</scrolltime>
-			<viewtype label="31312">icon</viewtype>
-			<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years) | Container.Content(songs)</visible>
-			<itemlayout width="214" height="282">
-				<include>MusicView_GridItem</include>
-			</itemlayout>
-			<focusedlayout width="214" height="282">
-				<include content="MusicView_GridItem"><param name="focused" value="true"/></include>
-			</focusedlayout>
-		</control>
+			<visible>Control.IsVisible(504)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="panel" id="504">
+				<left>vv_grid_x</left>
+				<top>vv_grid_y</top>
+				<width>vv_grid_w</width>
+				<height>vv_grid_h</height>
+				<orientation>vertical</orientation>
+				<onup>9000</onup>
+				<ondown>noop</ondown>
+				<onleft>ActivateWindow(1160)</onleft>
+				<!-- 0.9.8: past the first / last column = Library panel -->
+				<onright>ActivateWindow(1160)</onright>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<viewtype label="31312">icon</viewtype>
+				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years) | Container.Content(songs)</visible>
+				<itemlayout width="214" height="282">
+					<include>MusicView_GridItem</include>
+				</itemlayout>
+				<focusedlayout width="214" height="282">
+					<include content="MusicView_GridItem">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ list rows (songs and the rest) -->
 	<include name="MusicView_SongRow">
 		<param name="focused">false</param>
@@ -185,39 +185,44 @@
 		<value condition="Control.HasFocus(50)">$VAR[DL_OnAccent]</value>
 		<value>$VAR[DL_Ink2]</value>
 	</variable>
-
 	<include name="Music_View_50">
 		<control type="group">
-		<visible>Control.IsVisible(50)</visible>
-		<include>Anim_FadeVisible</include>
-		<control type="list" id="50">
-			<left>702</left>
-			<top>vv_grid_y</top>
-			<width>1076</width>
-			<height>vv_grid_h</height>
-			<orientation>vertical</orientation>
-			<onup>9000</onup>
-			<ondown>noop</ondown>
-			<onleft>ActivateWindow(1160)</onleft>  <!-- 0.9.8: past the first / last column = Library panel -->
-			<onright>ActivateWindow(1160)</onright>
-			<scrolltime tween="cubic" easing="out">200</scrolltime>
-			<viewtype label="535">list</viewtype>
-			<itemlayout width="1076" height="76" condition="Container.Content(songs)">
-				<include>MusicView_SongRow</include>
-			</itemlayout>
-			<focusedlayout width="1076" height="76" condition="Container.Content(songs)">
-				<include content="MusicView_SongRow"><param name="focused" value="true"/><param name="ink" value="$VAR[MusicView_FocusInk]"/><param name="ink2" value="$VAR[MusicView_FocusInk2]"/></include>
-			</focusedlayout>
-			<itemlayout width="1076" height="76" condition="!Container.Content(songs)">
-				<include>DL_LibListRow</include>
-			</itemlayout>
-			<focusedlayout width="1076" height="76" condition="!Container.Content(songs)">
-				<include content="DL_LibListRow"><param name="focused" value="true"/></include>
-			</focusedlayout>
-		</control>
+			<visible>Control.IsVisible(50)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="list" id="50">
+				<left>702</left>
+				<top>vv_grid_y</top>
+				<width>1076</width>
+				<height>vv_grid_h</height>
+				<orientation>vertical</orientation>
+				<onup>9000</onup>
+				<ondown>noop</ondown>
+				<onleft>ActivateWindow(1160)</onleft>
+				<!-- 0.9.8: past the first / last column = Library panel -->
+				<onright>ActivateWindow(1160)</onright>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<viewtype label="535">list</viewtype>
+				<itemlayout width="1076" height="76" condition="Container.Content(songs)">
+					<include>MusicView_SongRow</include>
+				</itemlayout>
+				<focusedlayout width="1076" height="76" condition="Container.Content(songs)">
+					<include content="MusicView_SongRow">
+						<param name="focused" value="true"/>
+						<param name="ink" value="$VAR[MusicView_FocusInk]"/>
+						<param name="ink2" value="$VAR[MusicView_FocusInk2]"/>
+					</include>
+				</focusedlayout>
+				<itemlayout width="1076" height="76" condition="!Container.Content(songs)">
+					<include>DL_LibListRow</include>
+				</itemlayout>
+				<focusedlayout width="1076" height="76" condition="!Container.Content(songs)">
+					<include content="DL_LibListRow">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ 0.9.15 views
 	     508 Wall       the whole page of covers, 8 across (artists as round portraits); no detail panel.
 	     507 Spotlight  the focused artist or album large (fanart melting into the card, or the portrait /
@@ -226,7 +231,6 @@
 	     Both span the page in the wide card (MusicView_Wide); tabs slide to the card's left edge. -->
 	<expression name="MusicView_Wide">Control.IsVisible(507) | Control.IsVisible(508)</expression>
 	<expression name="MusicView_IsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
-
 	<!-- one wall cover (508) -->
 	<include name="MusicView_WallItem">
 		<param name="focused">false</param>
@@ -290,7 +294,9 @@
 				</control>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(508) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="DL_FocusRing"><param name="r" value="14"/></include>
+					<include content="DL_FocusRing">
+						<param name="r" value="14"/>
+					</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(508) + $EXP[MusicView_IsArtist]</visible>
@@ -341,32 +347,34 @@
 	</include>
 	<include name="Music_View_508">
 		<control type="group">
-		<visible>Control.IsVisible(508)</visible>
-		<include>Anim_FadeVisible</include>
-		<control type="panel" id="508">
-			<left>142</left>
-			<top>vv_grid_y</top>
-			<width>1636</width>
-			<height>vv_grid_h</height>
-			<orientation>vertical</orientation>
-			<onup>9000</onup>
-			<ondown>noop</ondown>
-			<onleft>ActivateWindow(1160)</onleft>  <!-- past the first / last column = Library panel -->
-			<onright>ActivateWindow(1160)</onright>
-			<preloaditems>2</preloaditems>
-			<scrolltime tween="cubic" easing="out">260</scrolltime>
-			<viewtype label="31313">wrap</viewtype>
-			<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years)</visible>
-			<itemlayout width="204" height="262">
-				<include>MusicView_WallItem</include>
-			</itemlayout>
-			<focusedlayout width="204" height="262">
-				<include content="MusicView_WallItem"><param name="focused" value="true"/></include>
-			</focusedlayout>
-		</control>
+			<visible>Control.IsVisible(508)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="panel" id="508">
+				<left>142</left>
+				<top>vv_grid_y</top>
+				<width>1636</width>
+				<height>vv_grid_h</height>
+				<orientation>vertical</orientation>
+				<onup>9000</onup>
+				<ondown>noop</ondown>
+				<onleft>ActivateWindow(1160)</onleft>
+				<!-- past the first / last column = Library panel -->
+				<onright>ActivateWindow(1160)</onright>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<viewtype label="31313">wrap</viewtype>
+				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years)</visible>
+				<itemlayout width="204" height="262">
+					<include>MusicView_WallItem</include>
+				</itemlayout>
+				<focusedlayout width="204" height="262">
+					<include content="MusicView_WallItem">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ Spotlight (507) -->
 	<expression name="MusicView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart)) | !String.IsEmpty(ListItem.Art(albumartist.fanart))]</expression>
 	<variable name="MusicView_SpotFanart">
@@ -375,16 +383,16 @@
 		<value>$INFO[ListItem.Art(albumartist.fanart)]</value>
 	</variable>
 	<variable name="MusicView_SpotKicker">
-		<value condition="ListItem.IsParentFolder">Up one level</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Type))">$INFO[ListItem.Property(Artist_Type)]</value>
-		<value condition="$EXP[MusicView_IsArtist]">Artist</value>
+		<value condition="$EXP[MusicView_IsArtist]">$LOCALIZE[31377]</value>
 		<value>$VAR[MusicView_Kicker]</value>
 	</variable>
 	<variable name="MusicView_SpotSub">
-		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))">Formed $INFO[ListItem.Property(Artist_Formed)]$INFO[ListItem.Property(Artist_Disbanded),  ·  split ,]</value>
-		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))">Born $INFO[ListItem.Property(Artist_Born)]$INFO[ListItem.Property(Artist_Died),  ·  died ,]</value>
-		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))">Active $INFO[ListItem.Property(Artist_YearsActive)]</value>
-		<value condition="$EXP[MusicView_IsArtist]"></value>
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))">$LOCALIZE[31679] $INFO[ListItem.Property(Artist_Formed)]$INFO[ListItem.Property(Artist_Disbanded),  ·  $LOCALIZE[31680] ,]</value>
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))">$LOCALIZE[31681] $INFO[ListItem.Property(Artist_Born)]$INFO[ListItem.Property(Artist_Died),  ·  $LOCALIZE[31682] ,]</value>
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))">$LOCALIZE[31683] $INFO[ListItem.Property(Artist_YearsActive)]</value>
+		<value condition="$EXP[MusicView_IsArtist]"/>
 		<value>$VAR[MusicView_Sub]</value>
 	</variable>
 	<variable name="MusicView_SpotMeta">
@@ -509,7 +517,11 @@
 				<include content="T_Spot_Measure">
 					<param name="label" value="$VAR[MusicView_Title]"/>
 				</include>
-				<control type="image"><width>10</width><height>12</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>12</height>
+					<texture/>
+				</control>
 				<control type="label">
 					<width>760</width>
 					<height>34</height>
@@ -526,7 +538,11 @@
 					<label>$VAR[MusicView_SpotMeta]</label>
 					<visible>!ListItem.IsParentFolder</visible>
 				</control>
-				<control type="image"><width>10</width><height>14</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>14</height>
+					<texture/>
+				</control>
 				<control type="textbox">
 					<width>720</width>
 					<height>144</height>
@@ -610,7 +626,9 @@
 				</control>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(507) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="DL_FocusRing"><param name="r" value="14"/></include>
+					<include content="DL_FocusRing">
+						<param name="r" value="14"/>
+					</include>
 				</control>
 				<control type="image">
 					<left>-9</left>
@@ -661,32 +679,34 @@
 	<include name="Music_View_507">
 		<include>MusicView_SpotHero</include>
 		<control type="group">
-		<visible>Control.IsVisible(507)</visible>
-		<include>Anim_FadeVisible</include>
-		<control type="list" id="507">
-			<left>142</left>
-			<top>720</top>
-			<width>1620</width>
-			<height>270</height>
-			<orientation>horizontal</orientation>
-			<onup>9000</onup>
-			<ondown>noop</ondown>
-			<onleft>ActivateWindow(1160)</onleft>  <!-- past the first / last item = Library panel -->
-			<onright>ActivateWindow(1160)</onright>
-			<preloaditems>2</preloaditems>
-			<scrolltime tween="cubic" easing="out">260</scrolltime>
-			<viewtype label="31320">biginfo</viewtype>
-			<visible>Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</visible>
-			<itemlayout width="180" height="270">
-				<include>MusicView_StripItem</include>
-			</itemlayout>
-			<focusedlayout width="180" height="270">
-				<include content="MusicView_StripItem"><param name="focused" value="true"/></include>
-			</focusedlayout>
-		</control>
+			<visible>Control.IsVisible(507)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="list" id="507">
+				<left>142</left>
+				<top>720</top>
+				<width>1620</width>
+				<height>270</height>
+				<orientation>horizontal</orientation>
+				<onup>9000</onup>
+				<ondown>noop</ondown>
+				<onleft>ActivateWindow(1160)</onleft>
+				<!-- past the first / last item = Library panel -->
+				<onright>ActivateWindow(1160)</onright>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<viewtype label="31320">biginfo</viewtype>
+				<visible>Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</visible>
+				<itemlayout width="180" height="270">
+					<include>MusicView_StripItem</include>
+				</itemlayout>
+				<focusedlayout width="180" height="270">
+					<include content="MusicView_StripItem">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ detail panel -->
 	<include name="MusicView_Detail">
 		<control type="group">
@@ -745,7 +765,11 @@
 				<include content="T_MusicView_Measure">
 					<param name="label" value="$VAR[MusicView_Title]"/>
 				</include>
-				<control type="image"><width>10</width><height>12</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>12</height>
+					<texture/>
+				</control>
 				<control type="label">
 					<width>500</width>
 					<height>34</height>
@@ -760,7 +784,11 @@
 					<textcolor>$VAR[DL_Ink2]</textcolor>
 					<label>$VAR[MusicView_Meta]</label>
 				</control>
-				<control type="image"><width>10</width><height>16</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>16</height>
+					<texture/>
+				</control>
 				<control type="textbox">
 					<width>500</width>
 					<height>150</height>
@@ -823,7 +851,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ header (tabs + pills) -->
 	<include name="MusicView_Tab">
 		<param name="visible">true</param>
@@ -834,7 +861,7 @@
 				<altlabel>$PARAM[label]</altlabel>
 				<alttexturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</alttexturefocus>
 				<alttexturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_40.png</alttexturenofocus>
-				<texturenofocus />
+				<texturenofocus/>
 				<usealttexture>$PARAM[active]</usealttexture>
 				<onclick condition="!String.IsEqual(Container.FolderPath,$PARAM[path])">SetProperty(daylight.musictab,$PARAM[id],home)</onclick>
 				<onclick>ReplaceWindow(Music,$PARAM[path],return)</onclick>
@@ -856,25 +883,34 @@
 				<itemgap>8</itemgap>
 				<onup>9400</onup>
 				<ondown>50</ondown>
-				<onleft>ActivateWindow(1160)</onleft>  <!-- 0.9.8: Left past the first tab = Library panel -->
+				<onleft>ActivateWindow(1160)</onleft>
+				<!-- 0.9.8: Left past the first tab = Library panel -->
 				<animation effect="slide" start="0,0" end="-560,0" time="0" condition="$EXP[MusicView_Wide]">Conditional</animation>
 				<onright>9002</onright>
 				<onback>50</onback>
 				<include content="MusicView_Tab">
-					<param name="id" value="9320"/><param name="label" value="Albums"/>
-					<param name="path" value="musicdb://albums/"/><param name="active" value="$EXP[Music_TabAlbums]"/>
+					<param name="id" value="9320"/>
+					<param name="label" value="$LOCALIZE[31684]"/>
+					<param name="path" value="musicdb://albums/"/>
+					<param name="active" value="$EXP[Music_TabAlbums]"/>
 				</include>
 				<include content="MusicView_Tab">
-					<param name="id" value="9321"/><param name="label" value="Artists"/>
-					<param name="path" value="musicdb://artists/"/><param name="active" value="$EXP[Music_TabArtists]"/>
+					<param name="id" value="9321"/>
+					<param name="label" value="$LOCALIZE[31685]"/>
+					<param name="path" value="musicdb://artists/"/>
+					<param name="active" value="$EXP[Music_TabArtists]"/>
 				</include>
 				<include content="MusicView_Tab">
-					<param name="id" value="9322"/><param name="label" value="Songs"/>
-					<param name="path" value="musicdb://songs/"/><param name="active" value="$EXP[Music_TabSongs]"/>
+					<param name="id" value="9322"/>
+					<param name="label" value="$LOCALIZE[31686]"/>
+					<param name="path" value="musicdb://songs/"/>
+					<param name="active" value="$EXP[Music_TabSongs]"/>
 				</include>
 				<include content="MusicView_Tab">
-					<param name="id" value="9323"/><param name="label" value="Genres"/>
-					<param name="path" value="musicdb://genres/"/><param name="active" value="$EXP[Music_TabGenres]"/>
+					<param name="id" value="9323"/>
+					<param name="label" value="$LOCALIZE[31687]"/>
+					<param name="path" value="musicdb://genres/"/>
+					<param name="active" value="$EXP[Music_TabGenres]"/>
 				</include>
 			</control>
 			<control type="grouplist" id="9002">
@@ -888,23 +924,31 @@
 				<onup>9400</onup>
 				<ondown>50</ondown>
 				<onleft>9001</onleft>
-				<onright>ActivateWindow(1160)</onright>  <!-- 0.9.8: Right past the last pill = Library panel -->
+				<onright>ActivateWindow(1160)</onright>
+				<!-- 0.9.8: Right past the last pill = Library panel -->
 				<onback>50</onback>
 				<control type="button" id="9324">
-					<include content="VidView_PillFixed"><param name="w" value="208"/></include>
-					<label>Sort: $INFO[Container.SortMethod]</label>
+					<include content="VidView_PillFixed">
+						<param name="w" value="208"/>
+					</include>
+					<label>$LOCALIZE[31010]: $INFO[Container.SortMethod]</label>
 					<onclick>SendClick(3)</onclick>
 					<visible>Control.IsEnabled(3) + !String.IsEmpty(Container.SortMethod)</visible>
 				</control>
 				<control type="button" id="9325">
-					<include content="VidView_PillFixed"><param name="w" value="44"/></include>
+					<include content="VidView_PillFixed">
+						<param name="w" value="44"/>
+					</include>
 					<label>$VAR[Music_SortArrow]</label>
 					<onclick>Container.SetSortDirection</onclick>
 					<visible>Control.IsEnabled(3) + !String.IsEmpty(Container.SortMethod)</visible>
 				</control>
 				<control type="button" id="9326">
-					<include content="VidView_PillFixed"><param name="w" value="172"/></include>  <!-- 0.9.15: "View: Spotlight" -->
-					<label>View: $INFO[Container.Viewmode]</label>
+					<include content="VidView_PillFixed">
+						<param name="w" value="172"/>
+					</include>
+					<!-- 0.9.15: "View: Spotlight" -->
+					<label>$LOCALIZE[31011]: $INFO[Container.Viewmode]</label>
 					<onclick>ActivateWindow(1161)</onclick>
 					<visible>Integer.IsGreater(Container.ViewCount,1)</visible>
 				</control>

@@ -32,7 +32,6 @@
 				<texture colordiffuse="$VAR[DL_DimDialog]">common/white.png</texture>
 			</control>
 			<include>DL_Card</include>
-
 			<!-- cover: rounded, raised placeholder underneath -->
 			<control type="image">
 				<left>40</left>
@@ -50,7 +49,6 @@
 				<fadetime>120</fadetime>
 				<texture background="true" diffuse="daylight/mask_cover.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[OSD_PlayerArt]</texture>
 			</control>
-
 			<!-- kicker, title, meta -->
 			<control type="grouplist">
 				<left>272</left>
@@ -91,7 +89,6 @@
 				<textcolor>$VAR[DL_Ink2]</textcolor>
 				<label>$VAR[OSD_Meta]</label>
 			</control>
-
 			<!-- rounded track + times -->
 			<control type="image">
 				<left>262</left>
@@ -127,9 +124,8 @@
 				<align>right</align>
 				<font>num_20</font>
 				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$INFO[Player.TimeRemaining,−,]$INFO[Player.FinishTime,  ·  ends ,]</label>
+				<label>$INFO[Player.TimeRemaining,−,]$INFO[Player.FinishTime,  ·  $LOCALIZE[31540] ,]</label>
 			</control>
-
 			<control type="button" id="87">
 				<description>seek stepper</description>
 				<include>DL_Hidden</include>
@@ -139,10 +135,10 @@
 				<onright>StepForward</onright>
 				<visible>Player.SeekEnabled</visible>
 			</control>
-
 			<!-- transport -->
 			<control type="grouplist" id="201">
-				<left>264</left>  <!-- 272 - 8: DLOSD_Circle / DLOSD_Pill carry left/top 8 of zoom room -->
+				<left>264</left>
+				<!-- 272 - 8: DLOSD_Circle / DLOSD_Pill carry left/top 8 of zoom room -->
 				<top>268</top>
 				<width>760</width>
 				<height>80</height>
@@ -159,7 +155,10 @@
 					<param name="onleft2_if" value="!Player.HasAudio"/>
 					<param name="onright" value="603"/>
 				</include>
-				<control type="group"><width>8</width><height>10</height></control>
+				<control type="group">
+					<width>8</width>
+					<height>10</height>
+				</control>
 				<include content="DLOSD_Circle">
 					<param name="id" value="603"/>
 					<param name="icon" value="daylight/icons/stop.png"/>
@@ -168,7 +167,10 @@
 					<param name="onleft" value="602"/>
 					<param name="onright" value="600"/>
 				</include>
-				<control type="group"><width>8</width><height>10</height></control>
+				<control type="group">
+					<width>8</width>
+					<height>10</height>
+				</control>
 				<include content="DLOSD_Circle">
 					<param name="id" value="600"/>
 					<param name="icon" value="daylight/icons/prev.png"/>
@@ -176,7 +178,10 @@
 					<param name="onleft" value="603"/>
 					<param name="onright" value="605"/>
 				</include>
-				<control type="group"><width>8</width><height>10</height></control>
+				<control type="group">
+					<width>8</width>
+					<height>10</height>
+				</control>
 				<include content="DLOSD_Circle">
 					<param name="id" value="605"/>
 					<param name="icon" value="daylight/icons/next.png"/>
@@ -210,7 +215,11 @@
 					<param name="onleft" value="605"/>
 					<param name="onright" value="607"/>
 				</include>
-				<control type="group"><width>2</width><height>10</height><visible>Player.HasAudio</visible></control>
+				<control type="group">
+					<width>2</width>
+					<height>10</height>
+					<visible>Player.HasAudio</visible>
+				</control>
 				<include content="DLOSD_Pill">
 					<param name="id" value="607"/>
 					<param name="width" value="164"/>

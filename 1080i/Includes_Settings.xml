@@ -32,7 +32,6 @@
 			<include content="Dlg_Tex_RowRule"/>
 		</definition>
 	</include>
-
 	<!-- The full template set (ids 7 button, 8 radio, 9 spin, 11 separator, 12 edit, 13 slider,
 	     14 group heading, 15 colour). params: width, height, font -->
 	<include name="DL_SettingTemplates">
@@ -109,7 +108,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Category button template (id 10): Settings.dc.html categories - hairline on top, 28px label,
 	     tertiary at rest, primary + accent frame on focus. param: width -->
 	<include name="DL_SettingCategoryTemplate">
@@ -128,11 +126,12 @@
 				<aligny>center</aligny>
 				<pulseonselect>false</pulseonselect>
 				<include>Dlg_Tex_RowFocus</include>
-				<include content="Dlg_Tex_RowRule"><param name="flip" value="true"/></include>
+				<include content="Dlg_Tex_RowRule">
+					<param name="flip" value="true"/>
+				</include>
 			</control>
 		</definition>
 	</include>
-
 	<!-- Settings level toggle (id 20: Basic / Standard / Advanced / Expert, Kodi writes the label).
 	     params: width, onup, ondown, onleft, onright -->
 	<include name="DL_SettingLevelButton">
@@ -152,7 +151,9 @@
 				<aligny>center</aligny>
 				<pulseonselect>false</pulseonselect>
 				<include>Dlg_Tex_RowFocus</include>
-				<include content="Dlg_Tex_RowRule"><param name="flip" value="true"/></include>
+				<include content="Dlg_Tex_RowRule">
+					<param name="flip" value="true"/>
+				</include>
 				<onclick>SettingsLevelChange</onclick>
 				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
@@ -161,7 +162,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ============================================================ DialogSettings layouts -->
 	<!-- Centred dialog (lock settings, content settings, PVR timers, profiles, sources ...).
 	     Ids (Estuary Omega): heading 2, control area 5, templates 7-15, scrollbar 60,
@@ -214,13 +214,21 @@
 				<onright>5</onright>
 				<onup>9000</onup>
 				<ondown>9000</ondown>
-				<include content="DL_DialogButton"><param name="id" value="28"/><param name="width" value="280"/></include>
-				<include content="DL_DialogButton"><param name="id" value="29"/><param name="width" value="280"/></include>
-				<include content="DL_DialogButton"><param name="id" value="30"/><param name="width" value="280"/></include>
+				<include content="DL_DialogButton">
+					<param name="id" value="28"/>
+					<param name="width" value="280"/>
+				</include>
+				<include content="DL_DialogButton">
+					<param name="id" value="29"/>
+					<param name="width" value="280"/>
+				</include>
+				<include content="DL_DialogButton">
+					<param name="id" value="30"/>
+					<param name="width" value="280"/>
+				</include>
 			</control>
 		</control>
 	</include>
-
 	<!-- OSD playback settings (osdaudiosettings / osdsubtitlesettings / osdvideosettings / osdcmssettings),
 	     mockups/AVSettings: 720px right-hand panel, AUDIO / SUBTITLES / VIDEO tabs (9101-9103) that
 	     close this dialog and open the sibling. Hidden while the offset slider is up (Decision 10). -->
@@ -241,7 +249,9 @@
 			<control type="group">
 				<left>dlg_panel_x</left>
 				<!-- slide in on a fresh open, appear instantly when a tab swaps the dialog -->
-				<include content="Anim_SidePanel" condition="String.IsEmpty(Window(Home).Property(daylight.osdtab))"><param name="offset" value="80"/></include>
+				<include content="Anim_SidePanel" condition="String.IsEmpty(Window(Home).Property(daylight.osdtab))">
+					<param name="offset" value="80"/>
+				</include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -267,7 +277,7 @@
 						<param name="target" value="osdaudiosettings"/>
 						<param name="left" value="62"/>
 						<param name="width" value="75"/>
-						<param name="label" value="Audio"/>
+						<param name="label" value="$LOCALIZE[31128]"/>
 						<param name="current" value="Window.IsActive(osdaudiosettings)"/>
 					</include>
 					<include content="Dlg_OSDTab">
@@ -278,7 +288,7 @@
 						<param name="target" value="osdsubtitlesettings"/>
 						<param name="left" value="149"/>
 						<param name="width" value="119"/>
-						<param name="label" value="Subtitles"/>
+						<param name="label" value="$LOCALIZE[31127]"/>
 						<param name="current" value="Window.IsActive(osdsubtitlesettings)"/>
 					</include>
 					<include content="Dlg_OSDTab">
@@ -289,7 +299,7 @@
 						<param name="target" value="osdvideosettings"/>
 						<param name="left" value="280"/>
 						<param name="width" value="75"/>
-						<param name="label" value="Video"/>
+						<param name="label" value="$LOCALIZE[31398]"/>
 						<param name="current" value="Window.IsActive(osdvideosettings) | Window.IsActive(osdcmssettings)"/>
 					</include>
 				</control>
@@ -351,9 +361,21 @@
 					<onright>9000</onright>
 					<onup>5</onup>
 					<ondown>5</ondown>
-					<include content="DL_DialogButton"><param name="id" value="28"/><param name="width" value="181"/><param name="height" value="dlg_btn_h"/></include>
-					<include content="DL_DialogButton"><param name="id" value="29"/><param name="width" value="181"/><param name="height" value="dlg_btn_h"/></include>
-					<include content="DL_DialogButton"><param name="id" value="30"/><param name="width" value="181"/><param name="height" value="dlg_btn_h"/></include>
+					<include content="DL_DialogButton">
+						<param name="id" value="28"/>
+						<param name="width" value="181"/>
+						<param name="height" value="dlg_btn_h"/>
+					</include>
+					<include content="DL_DialogButton">
+						<param name="id" value="29"/>
+						<param name="width" value="181"/>
+						<param name="height" value="dlg_btn_h"/>
+					</include>
+					<include content="DL_DialogButton">
+						<param name="id" value="30"/>
+						<param name="width" value="181"/>
+						<param name="height" value="dlg_btn_h"/>
+					</include>
 				</control>
 				<control type="textbox">
 					<left>dlg_panel_pad</left>
@@ -368,7 +390,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- One OSD tab: mono label, 2px accent underline on the current tab, accent fill + ink on focus.
 	     Clicking a non-current tab closes whichever OSD settings dialog is open (only the current one
 	     is) and opens the target; daylight.osdtab suppresses the slide so the swap reads as a tab change.
@@ -394,7 +415,7 @@
 					<textoffsetx>0</textoffsetx>
 					<pulseonselect>false</pulseonselect>
 					<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
-					<texturenofocus />
+					<texturenofocus/>
 					<onleft>$PARAM[onleft]</onleft>
 					<onright>$PARAM[onright]</onright>
 					<onup>noop</onup>
@@ -464,9 +485,9 @@
 					<top>0</top>
 					<width>360</width>
 					<height>68</height>
-					<label></label>
-					<texturefocus />
-					<texturenofocus />
+					<label/>
+					<texturefocus/>
+					<texturenofocus/>
 					<onfocus>SetProperty(daylight.skincat,$PARAM[key],home)</onfocus>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
@@ -507,7 +528,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Row chrome (860 x 100): focused = raised rounded fill + accent ring, name + quiet hint.
 	     Place inside a group whose top is the row's y. params: id, label, hint, enable -->
 	<include name="Dlg_SkinRowChrome">
@@ -561,19 +581,17 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- The invisible focus target of a SkinSettings row (actions are written per row). -->
 	<include name="Dlg_SkinRowButton">
 		<left>-20</left>
 		<top>0</top>
 		<width>900</width>
 		<height>100</height>
-		<label></label>
-		<texturefocus />
-		<texturenofocus />
+		<label/>
+		<texturefocus/>
+		<texturenofocus/>
 		<pulseonselect>false</pulseonselect>
 	</include>
-
 	<!-- Segmented pills: the current option is filled (accent while the row has focus, soft line
 	     colour otherwise); the frame is a 2 px pill outline drawn after the options.
 	     Dlg_SegOption params: left, width, label, selected (condition), row (row button id) -->
@@ -703,25 +721,24 @@
 		<value>$VAR[DL_Ink]</value>
 	</variable>
 	<variable name="DL_BedtimeLabelLong">
-		<value condition="$EXP[DL_BedMidnight]">Midnight</value>
+		<value condition="$EXP[DL_BedMidnight]">$LOCALIZE[31634]</value>
 		<value>$VAR[DL_BedtimeLabel]</value>
 	</variable>
-
 	<variable name="Dlg_SkinHelp">
-		<value condition="Control.HasFocus(9550)">When Daylight changes its colours, what counts as bedtime, and whether the weather may pick a row.[CR][CR]Up / Down picks a group, Right enters it.</value>
-		<value condition="Control.HasFocus(9551)">How much of each film's own colour reaches the page, and the small markers on posters.</value>
-		<value condition="Control.HasFocus(9552)">How the playback controls behave.</value>
-		<value condition="Control.HasFocus(9553)">Motion, and a way back to the defaults.</value>
-		<value condition="Control.HasFocus(9510)">Auto follows the clock: pale morning (6-11), bright afternoon (11-17), amber evening (17-22) and a dim deep-blue night (22-6). Pick one to keep it all day.[CR][CR]Greetings and suggestions always follow the real time.[CR][CR]Daylight reads Kodi's own clock, the one at the top right. If that is wrong, set the time zone on your device, or in Kodi under Settings &gt; Interface &gt; Regional where it is offered.</value>
-		<value condition="Control.HasFocus(9511)">Home counts down to it, the first card shows films that end before it, and the playback controls tell you when a film runs past it. Midnight says "midnight".</value>
-		<value condition="Control.HasFocus(9512)">When it rains or snows, the third card on Home suggests something long and a few slow streaks drift over the page. Off keeps the weather in the top line only.[CR][CR]The weather comes from a weather add-on chosen in Kodi under Settings &gt; Services &gt; Weather. Without one, Daylight simply leaves the weather out.</value>
-		<value condition="Control.HasFocus(9520)">TMDb Helper reads the colour of the focused poster and Daylight lets it glow softly behind the page, gentler at night.[CR][CR]Needs TMDb Helper; Off uses nothing.</value>
-		<value condition="Control.HasFocus(9521)">Unwatched: a small dot. Watched: a check disc. Shows add the number of unwatched episodes.</value>
-		<value condition="Control.HasFocus(9522)">Shows a Trailer button next to Play when a film has a trailer link (played through the YouTube add-on).</value>
-		<value condition="Control.HasFocus(9530)">How long the playback controls stay up after your last button press. They stay while paused and while a menu is open.</value>
-		<value condition="Control.HasFocus(9531)">Where the subtitle and audio offset strip appears while you sync. Top keeps bottom subtitles in view.</value>
-		<value condition="Control.HasFocus(9540)">Replaces zooms, slides and the rain with short fades. Focus changes stay instant.</value>
-		<value condition="Control.HasFocus(9541)">Puts every Daylight setting back to its default and reloads the skin. Press OK twice to confirm.</value>
+		<value condition="Control.HasFocus(9550)">$LOCALIZE[31635].[CR][CR]$LOCALIZE[31636].</value>
+		<value condition="Control.HasFocus(9551)">$LOCALIZE[31637].</value>
+		<value condition="Control.HasFocus(9552)">$LOCALIZE[31638].</value>
+		<value condition="Control.HasFocus(9553)">$LOCALIZE[31639].</value>
+		<value condition="Control.HasFocus(9510)">$LOCALIZE[31640].[CR][CR]$LOCALIZE[31641].[CR][CR]$LOCALIZE[31642].</value>
+		<value condition="Control.HasFocus(9511)">$LOCALIZE[31643].</value>
+		<value condition="Control.HasFocus(9512)">$LOCALIZE[31644].[CR][CR]$LOCALIZE[31645].</value>
+		<value condition="Control.HasFocus(9520)">$LOCALIZE[31646].[CR][CR]$LOCALIZE[31647].</value>
+		<value condition="Control.HasFocus(9521)">$LOCALIZE[31648].</value>
+		<value condition="Control.HasFocus(9522)">$LOCALIZE[31649]).</value>
+		<value condition="Control.HasFocus(9530)">$LOCALIZE[31650].</value>
+		<value condition="Control.HasFocus(9531)">$LOCALIZE[31651].</value>
+		<value condition="Control.HasFocus(9540)">$LOCALIZE[31652].</value>
+		<value condition="Control.HasFocus(9541)">$LOCALIZE[31653].</value>
 		<value condition="Control.HasFocus(9554)">$LOCALIZE[31338]</value>
 		<value condition="Control.HasFocus(9560)">$LOCALIZE[31339]</value>
 		<value condition="Control.HasFocus(9561)">$LOCALIZE[31339]</value>
@@ -735,6 +752,6 @@
 		<value condition="Control.HasFocus(9573)">$LOCALIZE[31984]</value>
 		<value condition="Control.HasFocus(9574)">$LOCALIZE[31984]</value>
 		<value condition="Control.HasFocus(9575)">$LOCALIZE[31984]</value>
-		<value>Daylight's own options. Kodi's settings live under Settings; switch skins in Settings &gt; Interface &gt; Skin.</value>
+		<value>$LOCALIZE[31654].</value>
 	</variable>
 </includes>

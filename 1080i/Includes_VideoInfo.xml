@@ -16,9 +16,9 @@
 	<variable name="VidInfo_Kicker">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">TV show$INFO[ListItem.Studio,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,set)">Collection$VAR[PL_Total_Film]</value>
-		<value condition="!String.IsEmpty(ListItem.Set)">Film  ·  $INFO[ListItem.Set]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]$VAR[PL_Total_Film]</value>
+		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
 		<value>$VAR[VidView_Status]$INFO[ListItem.Studio,  ·  ,]</value>
 	</variable>
 	<variable name="VidInfo_Title">
@@ -39,25 +39,25 @@
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
 	<variable name="VidInfo_EndLine">
-		<value condition="ListItem.IsResumable">Resume now: done by $INFO[ListItem.EndTimeResume]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">Start now: ends $INFO[ListItem.EndTime]</value>
+		<value condition="ListItem.IsResumable">$LOCALIZE[31658] $INFO[ListItem.EndTimeResume]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="VidInfo_CastHeader">
-		<value condition="String.IsEqual(ListItem.DBType,set)">Films in this collection</value>
-		<value>Cast</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
+		<value>$LOCALIZE[31372]</value>
 	</variable>
 	<variable name="VidInfo_CastCount">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Container_50_NumItems_Film]</value>
 		<value>$VAR[PL_Container_50_NumItems_Person]</value>
 	</variable>
 	<variable name="VidInfo_Hint">
-		<value condition="Control.HasFocus(9001)">OK reads the whole story</value>
-		<value condition="ControlGroup(9100).HasFocus()">Up or Back returns to the buttons</value>
-		<value condition="Integer.IsGreater(Container(50).NumItems,0)">Down for $VAR[VidInfo_CastHeaderLower]</value>
+		<value condition="Control.HasFocus(9001)">$LOCALIZE[31661]</value>
+		<value condition="ControlGroup(9100).HasFocus()">$LOCALIZE[31662]</value>
+		<value condition="Integer.IsGreater(Container(50).NumItems,0)">$LOCALIZE[31663] $VAR[VidInfo_CastHeaderLower]</value>
 	</variable>
 	<variable name="VidInfo_CastHeaderLower">
-		<value condition="String.IsEqual(ListItem.DBType,set)">the films</value>
-		<value>the cast</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31664]</value>
+		<value>$LOCALIZE[31665]</value>
 	</variable>
 	<variable name="VidInfo_CastArt">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Art(poster)]</value>
@@ -113,7 +113,6 @@
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
 		<value condition="Integer.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
 	</variable>
-
 	<!-- ==================================================================== buttons -->
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType]</expression>
 	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType]</expression>
@@ -149,7 +148,7 @@
 	<!-- Pill button in the row (group padded 24 px for the halo). params: id, width, label, icon
 	     (empty = centred text), onclick, visible + nav -->
 	<include name="VidInfo_Button">
-		<param name="icon"></param>
+		<param name="icon"/>
 		<param name="text_x">56</param>
 		<param name="align">left</param>
 		<param name="onclick">noop</param>
@@ -188,7 +187,7 @@
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>button_h</height>
-					<label></label>
+					<label/>
 					<textcolor>00ffffff</textcolor>
 					<focusedcolor>00ffffff</focusedcolor>
 					<disabledcolor>00ffffff</disabledcolor>
@@ -294,7 +293,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ================================================================ page sections -->
 	<!-- Hero card: art, poster, kicker, title, meta, buttons -->
 	<include name="VidInfo_Hero">
@@ -378,7 +376,11 @@
 					<include content="T_VidInfo_Measure">
 						<param name="label" value="$VAR[VidInfo_Title]"/>
 					</include>
-					<control type="image"><width>10</width><height>16</height><texture></texture></control>
+					<control type="image">
+						<width>10</width>
+						<height>16</height>
+						<texture/>
+					</control>
 					<control type="grouplist">
 						<width>700</width>
 						<height>34</height>
@@ -423,7 +425,11 @@
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>$INFO[ListItem.Genre]</label>
 					</control>
-					<control type="image"><width>10</width><height>10</height><texture></texture></control>
+					<control type="image">
+						<width>10</width>
+						<height>10</height>
+						<texture/>
+					</control>
 					<control type="grouplist">
 						<width>700</width>
 						<height>32</height>
@@ -450,7 +456,7 @@
 							<height>32</height>
 							<font>ui_22_semibold</font>
 							<textcolor>$VAR[DL_AccentText]</textcolor>
-							<label>fits before $VAR[DL_BedWord]</label>
+							<label>$LOCALIZE[31521] $VAR[DL_BedWord]</label>
 							<visible>$EXP[DL_ItemFits]</visible>
 						</control>
 					</control>
@@ -469,7 +475,6 @@
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
-
 	<!-- Buttons (inside the hero card, y 420 card-local). Kodi ids: 8 play (from the beginning when 9
 	     exists), 9 resume, 11 trailer. Browse (tvshow/season/set) and From start re-send 8. -->
 	<include name="VidInfo_Buttons">
@@ -489,7 +494,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9"/>
 				<param name="width" value="160"/>
-				<param name="label" value="Resume"/>
+				<param name="label" value="$LOCALIZE[31668]"/>
 				<param name="icon" value="daylight/icons/play.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right1" value="9013"/>
@@ -498,7 +503,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="8"/>
 				<param name="width" value="140"/>
-				<param name="label" value="Play"/>
+				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="daylight/icons/play.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right1" value="11"/>
@@ -509,7 +514,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9013"/>
 				<param name="width" value="160"/>
-				<param name="label" value="From start"/>
+				<param name="label" value="$LOCALIZE[31669]"/>
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="onclick" value="SendClick(8)"/>
@@ -524,7 +529,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9012"/>
 				<param name="width" value="160"/>
-				<param name="label" value="Browse"/>
+				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="icon" value="daylight/icons/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidView_IsFolderType]"/>
@@ -536,7 +541,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="11"/>
 				<param name="width" value="123"/>
-				<param name="label" value="Trailer"/>
+				<param name="label" value="$LOCALIZE[31671]"/>
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
@@ -552,7 +557,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9010"/>
 				<param name="width" value="111"/>
-				<param name="label" value="More"/>
+				<param name="label" value="$LOCALIZE[31206]"/>
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="onclick" value="SetFocus(9100)"/>
@@ -567,7 +572,6 @@
 			</include>
 		</control>
 	</include>
-
 	<!-- Story card (OK = full plot) + When-to-watch / progress card -->
 	<include name="VidInfo_LowerCards">
 		<control type="group">
@@ -620,9 +624,9 @@
 					<top>0</top>
 					<width>1040</width>
 					<height>292</height>
-					<label></label>
-					<texturefocus />
-					<texturenofocus />
+					<label/>
+					<texturefocus/>
+					<texturenofocus/>
 					<onup>9000</onup>
 					<ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
 					<onleft>noop</onleft>
@@ -711,13 +715,12 @@
 	</include>
 	<variable name="VidInfo_StoryTitle">
 		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
-		<value>Story</value>
+		<value>$LOCALIZE[31666]</value>
 	</variable>
 	<variable name="VidInfo_Story">
 		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
-		<value>No story written for this one yet.</value>
+		<value>$LOCALIZE[31667].</value>
 	</variable>
-
 	<!-- More row: Kodi's own info-dialog buttons (ids per Estuary Omega / CGUIDialogVideoInfo) -->
 	<include name="VidInfo_MoreRow">
 		<control type="group">
@@ -753,49 +756,48 @@
 			<visible allowhiddenfocus="true">ControlGroup(9100).HasFocus()</visible>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="443"/>
-				<param name="label" value="Collection"/>
+				<param name="label" value="$LOCALIZE[31656]"/>
 				<param name="onclick" value="Dialog.Close(all,true)"/>
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="13"/>
-				<param name="label" value="More by the director"/>
+				<param name="label" value="$LOCALIZE[31672]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="7"/>
-				<param name="label" value="My rating$INFO[ListItem.UserRating,: ,]"/>
+				<param name="label" value="$LOCALIZE[31673]$INFO[ListItem.UserRating,: ,]"/>
 				<param name="visible" value="Control.IsEnabled(7)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="14"/>
-				<param name="label" value="Versions"/>
+				<param name="label" value="$LOCALIZE[31674]"/>
 				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="15"/>
-				<param name="label" value="Extras"/>
+				<param name="label" value="$LOCALIZE[31675]"/>
 				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="10"/>
-				<param name="label" value="Choose art"/>
+				<param name="label" value="$LOCALIZE[31676]"/>
 				<param name="visible" value="Control.IsEnabled(10)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="12"/>
-				<param name="label" value="Choose fanart"/>
+				<param name="label" value="$LOCALIZE[31677]"/>
 				<param name="visible" value="Control.IsEnabled(12)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="6"/>
-				<param name="label" value="Refresh"/>
+				<param name="label" value="$LOCALIZE[31593]"/>
 				<param name="visible" value="Control.IsEnabled(6)"/>
 			</include>
 		</control>
 	</include>
-
 	<!-- Cast (or the films of a collection): Kodi fills container 50. The page slides up 440 px
 	     while it has focus. -->
 	<include name="VidInfo_CastRow">
@@ -892,7 +894,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Full story overlay: shown while scrollbar 61 (inside group 9200) has focus. -->
 	<include name="VidInfo_FullPlot">
 		<control type="group" id="9200">

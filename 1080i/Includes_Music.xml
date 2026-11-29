@@ -22,18 +22,25 @@
 	     The panel is padded 14 px on every side of each cell so the focus frame (+7) and the
 	     5 % zoom (+6) are not clipped by the container. -->
 	<constant name="music_tile">219</constant>
-	<constant name="music_cell_w">251</constant>          <!-- 219 + 32 -->
-	<constant name="music_cell_h">310</constant>          <!-- 219 + 12 + 25 + 3 + 21 + 30 -->
+	<constant name="music_cell_w">251</constant>
+	<!-- 219 + 32 -->
+	<constant name="music_cell_h">310</constant>
+	<!-- 219 + 12 + 25 + 3 + 21 + 30 -->
 	<constant name="music_pad">14</constant>
-	<constant name="music_grid_left">82</constant>        <!-- 96 - 14 -->
-	<constant name="music_grid_top">146</constant>        <!-- 160 - 14 -->
-	<constant name="music_grid_w">1757</constant>         <!-- 7 x 251 -->
-	<constant name="music_grid_h">838</constant>          <!-- clip at y 984 (top of the now-playing bar) -->
+	<constant name="music_grid_left">82</constant>
+	<!-- 96 - 14 -->
+	<constant name="music_grid_top">146</constant>
+	<!-- 160 - 14 -->
+	<constant name="music_grid_w">1757</constant>
+	<!-- 7 x 251 -->
+	<constant name="music_grid_h">838</constant>
+	<!-- clip at y 984 (top of the now-playing bar) -->
 	<!-- Big Album (view 505): 380 squares, gap 28, focus slot 2 at x 504, top 230 (MusicStage.dc.html).
 	     Item content is offset (20, 130) inside the container so the focused item's soft shadow,
 	     zoom and frame fit; the container's left edge (76) hides the item before slot 1. -->
 	<constant name="music_big">380</constant>
-	<constant name="music_big_pitch">408</constant>       <!-- 380 + 28 -->
+	<constant name="music_big_pitch">408</constant>
+	<!-- 380 + 28 -->
 	<constant name="music_big_left">76</constant>
 	<constant name="music_big_top">100</constant>
 	<constant name="music_big_w">1844</constant>
@@ -44,11 +51,13 @@
 	<constant name="music_details_y">662</constant>
 	<!-- Lists / panels -->
 	<constant name="music_list_top">160</constant>
-	<constant name="music_list_h">792</constant>          <!-- 12 rows of 66, ends at 952 -->
+	<constant name="music_list_h">792</constant>
+	<!-- 12 rows of 66, ends at 952 -->
 	<constant name="music_panel_x">1264</constant>
 	<constant name="music_panel_art">560</constant>
 	<!-- Header tabs (inside the 120 px top bar, Music.dc.html) -->
-	<constant name="music_tab_top">47</constant>  <!-- centre 65 = the header date's centre (DL_Clock) -->
+	<constant name="music_tab_top">47</constant>
+	<!-- centre 65 = the header date's centre (DL_Clock) -->
 	<constant name="music_tab_h">36</constant>
 	<!-- Now-playing bar (DESIGN 7.9) -->
 	<constant name="music_np_top">984</constant>
@@ -62,7 +71,6 @@
 	<constant name="music_osd_btn">72</constant>
 	<constant name="music_osd_btn_f">88</constant>
 	<constant name="music_osd_y_f">892</constant>
-
 	<!-- ========================================================== expressions -->
 	<expression name="Music_IsPlaying">Player.HasAudio</expression>
 	<!-- Header tab that matches the current library node (path based, so drilling into an artist keeps ARTISTS lit) -->
@@ -79,41 +87,35 @@
 	<expression name="Music_InfoIsSong">String.IsEqual(ListItem.DBType,song)</expression>
 	<!-- Now playing: the cover blur exists and belongs to the track that is playing now -->
 	<expression name="Music_PlayerBlurReady">!String.IsEmpty(Window(Home).Property(TMDbHelper.DaylightPlayer.BlurImage)) + String.IsEqual(Window(Home).Property(daylight.np.blursrc),Player.Art(thumb))</expression>
-
 	<!-- ============================================================ variables -->
-
-
-
-
 	<!-- Title for any item; the ".." parent item (filelists.showparentdiritems = on) reads "Back" -->
 	<variable name="Music_ItemLabel">
-		<value condition="ListItem.IsParentFolder">Back</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-
 	<variable name="Music_SortArrow">
 		<value condition="Container.SortDirection(descending)">↓</value>
 		<value>↑</value>
 	</variable>
 	<!-- Now playing kicker -->
 	<variable name="Music_NPKicker">
-		<value condition="Player.Paused">Paused$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
-		<value>Now playing$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
+		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
+		<value>$LOCALIZE[31017]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
 	</variable>
 	<!-- Shuffle / repeat state caption (Now playing) -->
 	<variable name="Music_PlayModes">
-		<value condition="Playlist.IsRandom + Playlist.IsRepeatOne">Shuffle  ·  Repeat one</value>
-		<value condition="Playlist.IsRandom + Playlist.IsRepeat">Shuffle  ·  Repeat all</value>
-		<value condition="Playlist.IsRandom">Shuffle</value>
-		<value condition="Playlist.IsRepeatOne">Repeat one</value>
-		<value condition="Playlist.IsRepeat">Repeat all</value>
+		<value condition="Playlist.IsRandom + Playlist.IsRepeatOne">$LOCALIZE[31566]</value>
+		<value condition="Playlist.IsRandom + Playlist.IsRepeat">$LOCALIZE[31567]</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31568]</value>
+		<value condition="Playlist.IsRepeatOne">$LOCALIZE[31569]</value>
+		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 	</variable>
 	<!-- Info dialog -->
 	<variable name="Music_InfoKicker">
-		<value condition="$EXP[Music_InfoIsArtist]">Artist</value>
-		<value condition="$EXP[Music_InfoIsSong]">Song$INFO[ListItem.TrackNumber,  ·  Track ,]</value>
-		<value condition="!String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">Album$INFO[ListItem.Property(Album_ReleaseType),  ·  ,]</value>
-		<value>Album</value>
+		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31377]</value>
+		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31571]$INFO[ListItem.TrackNumber,  ·  $LOCALIZE[31572] ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">$LOCALIZE[31381]$INFO[ListItem.Property(Album_ReleaseType),  ·  ,]</value>
+		<value>$LOCALIZE[31381]</value>
 	</variable>
 	<variable name="Music_InfoTitle">
 		<value condition="$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
@@ -132,8 +134,8 @@
 		<value>$INFO[ListItem.Property(Album_Description)]</value>
 	</variable>
 	<variable name="Music_InfoListCaption">
-		<value condition="$EXP[Music_InfoIsArtist]">Discography$INFO[Container(50).NumItems,  ·  ,]</value>
-		<value>Tracklist$INFO[Container(50).NumItems,  ·  ,]</value>
+		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31573]$INFO[Container(50).NumItems,  ·  ,]</value>
+		<value>$LOCALIZE[31574]$INFO[Container(50).NumItems,  ·  ,]</value>
 	</variable>
 	<!-- Shuffle (skin action; Kodi has no shuffle button in this dialog). PlayMedia clears the music
 	     playlist (which resets shuffle), then the button's second action turns RandomOn. -->
@@ -143,18 +145,17 @@
 	</variable>
 	<!-- Queue window (MyPlaylist) -->
 	<variable name="Music_QueueTitle">
-		<value condition="Window.IsActive(videoplaylist)">Video queue</value>
-		<value>Queue</value>
+		<value condition="Window.IsActive(videoplaylist)">$LOCALIZE[31575]</value>
+		<value>$LOCALIZE[31576]</value>
 	</variable>
 	<variable name="Music_QueueIndex">
 		<value condition="Window.IsActive(videoplaylist)">02</value>
 		<value>04</value>
 	</variable>
 	<variable name="Music_QueueShuffleLabel">
-		<value condition="Playlist.IsRandom">Shuffle: on</value>
-		<value>Shuffle: off</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31577]</value>
+		<value>$LOCALIZE[31578]</value>
 	</variable>
-
 	<!-- ================================================================ cover -->
 	<!-- Square cover with corner mask (picked at window load, DESIGN 7.1) and an optional opaque
 	     dim (colordiffuse). Fallback = raised tile with the name, covered by the art when it loads.
@@ -175,51 +176,50 @@
 				<param name="caption_visible" value="$PARAM[parent_caption]"/>
 			</include>
 			<control type="group">
-			<left>0</left>
-			<top>0</top>
-			<right>0</right>
-			<bottom>0</bottom>
-			<visible>!ListItem.IsParentFolder</visible>
-			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<right>0</right>
 				<bottom>0</bottom>
-				<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
-			</control>
-			<control type="textbox">
-				<left>16</left>
-				<top>14</top>
-				<right>16</right>
-				<height>52</height>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
-				<label>$PARAM[title]</label>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>$PARAM[fadetime]</fadetime>
-				<texture background="true" diffuse="$PARAM[mask_round]" colordiffuse="$PARAM[diffuse]">$PARAM[art]</texture>
-				<visible>true</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<aspectratio>scale</aspectratio>
-				<fadetime>$PARAM[fadetime]</fadetime>
-				<texture background="true" colordiffuse="$PARAM[diffuse]">$PARAM[art]</texture>
-				<visible>false</visible>
-			</control>
+				<visible>!ListItem.IsParentFolder</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+				</control>
+				<control type="textbox">
+					<left>16</left>
+					<top>14</top>
+					<right>16</right>
+					<height>52</height>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>$PARAM[fadetime]</fadetime>
+					<texture background="true" diffuse="$PARAM[mask_round]" colordiffuse="$PARAM[diffuse]">$PARAM[art]</texture>
+					<visible>true</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio>scale</aspectratio>
+					<fadetime>$PARAM[fadetime]</fadetime>
+					<texture background="true" colordiffuse="$PARAM[diffuse]">$PARAM[art]</texture>
+					<visible>false</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
-
 	<!-- ".." parent item tile (same look as Builder B's VidView_ParentTile): hairline box + back
 	     chevron + optional "UP ONE LEVEL" caption. Inside the cover group. params: icon, caption_visible -->
 	<include name="Music_ParentTile">
@@ -260,9 +260,6 @@
 			</control>
 		</definition>
 	</include>
-
-
-
 	<!-- ===================================================== now-playing bar -->
 	<!-- Bottom bar when audio plays (Music.dc.html / DESIGN 7.9). Not focusable.
 	     params: visible (default: audio is playing) -->
@@ -355,18 +352,10 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ========================================================= header tabs -->
-
-
 	<!-- ================================================== stage background -->
-
 	<!-- ========================================================== music OSD -->
-
-
-
 	<!-- ===================================================== Now playing blur -->
-
 	<!-- Library / info: blur source for the TMDb Helper image monitor. Saves the previous value
 	     (Home or video windows may use another source) and puts it back on unload.
 	     param slot: Home property that holds the saved value; must differ per window because the
@@ -380,12 +369,8 @@
 			<onunload>SetProperty(TMDbHelper.Blur.SourceImage,$ESCINFO[Window(Home).Property($PARAM[slot])],Home)</onunload>
 		</definition>
 	</include>
-
 	<!-- Info dialog: a description exists for this item type -->
 	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
-
-
-
 	<!-- ============================================== text rows (lists 50/100) -->
 	<!-- Generic text row (genres, years, roots, files, playlist editor): label left, label2 right.
 	     params: width, list_id, condition (layout selection) -->
@@ -485,7 +470,6 @@
 			</focusedlayout>
 		</definition>
 	</include>
-
 	<!-- Song row: track no (or ▶ when playing) · title · artist · duration.
 	     params: width (1080), list_id, number (infolabel for the left column), condition -->
 	<include name="Music_SongLayout">
@@ -599,7 +583,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Focused-item panel to the right of a 1080 px list: 560 cover + title + meta (fixed heights) -->
 	<include name="Music_ListPanel">
 		<param name="top">music_list_top</param>

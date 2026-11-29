@@ -6,7 +6,6 @@
 -->
 <includes>
 	<!-- ============================================================ page -->
-
 	<!-- Mood ground + ambient light (two pre-rendered dithered glows tinted per mood), the focused
 	     item's borrowed colour (TMDb Helper Colors.Main, normalised per mood) and the rain overlay.
 	     First control of every full-screen window. -->
@@ -67,7 +66,6 @@
 			<include>DL_RainOverlay</include>
 		</control>
 	</include>
-
 	<!-- Slow rain streaks at ~7 % while it rains (weather setting on, reduce motion off). -->
 	<include name="DL_RainOverlay">
 		<control type="group">
@@ -92,7 +90,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- Rules are not part of the Daylight language: kept as thin token lines for the engine's few
 	     list dividers. params: top, left, width, color -->
 	<include name="DL_Rule">
@@ -110,12 +107,10 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- No header rule in Daylight (the top line floats on the ground). -->
 	<include name="DL_TopRule">
 		<description>no rule</description>
 	</include>
-
 	<!-- Right end of the top line: weather + clock (mockup: clock 30px semibold, tabular). -->
 	<include name="DL_Clock">
 		<control type="grouplist">
@@ -145,7 +140,7 @@
 			<control type="image">
 				<width>14</width>
 				<height>topbar_item_h</height>
-				<texture></texture>
+				<texture/>
 				<visible>$EXP[DL_HasWeather]</visible>
 			</control>
 			<control type="label">
@@ -157,13 +152,13 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- Left end of the top line on Home and libraries: mood icon + "Sunday evening" -->
 	<include name="DL_MoodLine">
 		<control type="grouplist">
 			<left>page_margin</left>
 			<top>topbar_item_top</top>
-			<width>660</width>  <!-- 0.9.8: ends before the library Options pill (x 840) -->
+			<width>660</width>
+			<!-- 0.9.8: ends before the library Options pill (x 840) -->
 			<height>topbar_item_h</height>
 			<orientation>horizontal</orientation>
 			<itemgap>14</itemgap>
@@ -219,13 +214,12 @@
 			<label>$VAR[ClockLabel]</label>
 		</control>
 	</include>
-
 	<!-- Page header for library / settings windows: serif page name + optional quiet caption.
 	     params: index (ignored, kept for engine callers), title, sub -->
 	<include name="DL_PageHeader">
-		<param name="index"></param>
-		<param name="title"></param>
-		<param name="sub"></param>
+		<param name="index"/>
+		<param name="title"/>
+		<param name="sub"/>
 		<definition>
 			<control type="grouplist">
 				<left>page_margin</left>
@@ -258,12 +252,11 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Full top line for non-Home windows: header + weather/clock -->
 	<include name="DL_TopBar">
-		<param name="index"></param>
-		<param name="title"></param>
-		<param name="sub"></param>
+		<param name="index"/>
+		<param name="title"/>
+		<param name="sub"/>
 		<definition>
 			<include content="DL_PageHeader">
 				<param name="title" value="$PARAM[title]"/>
@@ -272,7 +265,6 @@
 			<include>DL_Clock</include>
 		</definition>
 	</include>
-
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: For now · Films · Shows · Music · Search · system menu (Home + libraries).
 	     0.9.11: Films / Shows / Music / Search can be hidden (HideMenu.*); the rest slide right to the gear,
@@ -291,7 +283,7 @@
 		<param name="open">ActivateWindow</param>
 		<param name="options">false</param>
 		<!-- 0.9.17: custom = true on Home: the custom main-menu pills 9011-9013 between Search and the gear
-		     (Includes_CustomMenuPills.xml, _src/make_custom_pills.py); the pills to their left slide left -->
+		     (Includes_CustomMenuPills.xml); the pills to their left slide left -->
 		<param name="custom">false</param>
 		<definition>
 			<control type="group" id="$PARAM[gid]">
@@ -306,10 +298,14 @@
 					<animation effect="slide" start="0,0" end="109,0" time="0" condition="Skin.HasSetting(HideMenu.Music)">Conditional</animation>
 					<animation effect="slide" start="0,0" end="120,0" time="0" condition="Skin.HasSetting(HideMenu.Search)">Conditional</animation>
 					<include content="DL_NavPill">
-						<param name="id" value="$PARAM[p]7"/><param name="x" value="840"/><param name="w" value="132"/>
-						<param name="label" value="Options"/>
-						<param name="onclick" value="ActivateWindow(1160)"/><param name="ondown" value="$PARAM[ondown]"/>
-						<param name="onleft" value="$PARAM[p]6"/><param name="onright" value="$PARAM[p]1"/>
+						<param name="id" value="$PARAM[p]7"/>
+						<param name="x" value="840"/>
+						<param name="w" value="132"/>
+						<param name="label" value="$LOCALIZE[31272]"/>
+						<param name="onclick" value="ActivateWindow(1160)"/>
+						<param name="ondown" value="$PARAM[ondown]"/>
+						<param name="onleft" value="$PARAM[p]6"/>
+						<param name="onright" value="$PARAM[p]1"/>
 					</include>
 					<control type="image">
 						<left>983</left>
@@ -320,44 +316,102 @@
 					</control>
 				</control>
 				<include content="DL_NavPill">
-					<param name="id" value="$PARAM[p]1"/><param name="custom" value="$PARAM[custom]"/><param name="x" value="996"/><param name="w" value="133"/>
-					<param name="label" value="For now"/><param name="active" value="$PARAM[active1]"/>
-					<param name="s1" value="Skin.HasSetting(HideMenu.Movies)"/><param name="d1" value="102"/><param name="s2" value="Skin.HasSetting(HideMenu.TVShows)"/><param name="d2" value="116"/><param name="s3" value="Skin.HasSetting(HideMenu.Music)"/><param name="d3" value="109"/><param name="s4" value="Skin.HasSetting(HideMenu.Search)"/><param name="d4" value="120"/>
-					<param name="onclick" value="$PARAM[click1]"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]7"/><param name="onright" value="$PARAM[p]2"/>
+					<param name="id" value="$PARAM[p]1"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="996"/>
+					<param name="w" value="133"/>
+					<param name="label" value="$LOCALIZE[31408]"/>
+					<param name="active" value="$PARAM[active1]"/>
+					<param name="s1" value="Skin.HasSetting(HideMenu.Movies)"/>
+					<param name="d1" value="102"/>
+					<param name="s2" value="Skin.HasSetting(HideMenu.TVShows)"/>
+					<param name="d2" value="116"/>
+					<param name="s3" value="Skin.HasSetting(HideMenu.Music)"/>
+					<param name="d3" value="109"/>
+					<param name="s4" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d4" value="120"/>
+					<param name="onclick" value="$PARAM[click1]"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]7"/>
+					<param name="onright" value="$PARAM[p]2"/>
 				</include>
 				<include content="DL_NavPill">
-					<param name="id" value="$PARAM[p]2"/><param name="custom" value="$PARAM[custom]"/><param name="x" value="1135"/><param name="w" value="96"/>
-					<param name="label" value="Films"/><param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/><param name="s1" value="Skin.HasSetting(HideMenu.TVShows)"/><param name="d1" value="116"/><param name="s2" value="Skin.HasSetting(HideMenu.Music)"/><param name="d2" value="109"/><param name="s3" value="Skin.HasSetting(HideMenu.Search)"/><param name="d3" value="120"/><param name="active" value="$PARAM[active2]"/>
-					<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]1"/><param name="onright" value="$PARAM[p]3"/>
+					<param name="id" value="$PARAM[p]2"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1135"/>
+					<param name="w" value="96"/>
+					<param name="label" value="$LOCALIZE[31331]"/>
+					<param name="shown" value="!Skin.HasSetting(HideMenu.Movies)"/>
+					<param name="s1" value="Skin.HasSetting(HideMenu.TVShows)"/>
+					<param name="d1" value="116"/>
+					<param name="s2" value="Skin.HasSetting(HideMenu.Music)"/>
+					<param name="d2" value="109"/>
+					<param name="s3" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d3" value="120"/>
+					<param name="active" value="$PARAM[active2]"/>
+					<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]1"/>
+					<param name="onright" value="$PARAM[p]3"/>
 				</include>
 				<include content="DL_NavPill">
-					<param name="id" value="$PARAM[p]3"/><param name="custom" value="$PARAM[custom]"/><param name="x" value="1237"/><param name="w" value="110"/>
-					<param name="label" value="Shows"/><param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/><param name="s1" value="Skin.HasSetting(HideMenu.Music)"/><param name="d1" value="109"/><param name="s2" value="Skin.HasSetting(HideMenu.Search)"/><param name="d2" value="120"/><param name="active" value="$PARAM[active3]"/>
-					<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]2"/><param name="onright" value="$PARAM[p]4"/>
+					<param name="id" value="$PARAM[p]3"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1237"/>
+					<param name="w" value="110"/>
+					<param name="label" value="$LOCALIZE[31332]"/>
+					<param name="shown" value="!Skin.HasSetting(HideMenu.TVShows)"/>
+					<param name="s1" value="Skin.HasSetting(HideMenu.Music)"/>
+					<param name="d1" value="109"/>
+					<param name="s2" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d2" value="120"/>
+					<param name="active" value="$PARAM[active3]"/>
+					<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]2"/>
+					<param name="onright" value="$PARAM[p]4"/>
 				</include>
 				<include content="DL_NavPill">
-					<param name="id" value="$PARAM[p]4"/><param name="custom" value="$PARAM[custom]"/><param name="x" value="1353"/><param name="w" value="103"/>
-					<param name="label" value="Music"/><param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/><param name="s1" value="Skin.HasSetting(HideMenu.Search)"/><param name="d1" value="120"/><param name="active" value="$PARAM[active4]"/>
-					<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]3"/><param name="onright" value="$PARAM[p]5"/>
+					<param name="id" value="$PARAM[p]4"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1353"/>
+					<param name="w" value="103"/>
+					<param name="label" value="$LOCALIZE[31305]"/>
+					<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
+					<param name="s1" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d1" value="120"/>
+					<param name="active" value="$PARAM[active4]"/>
+					<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]3"/>
+					<param name="onright" value="$PARAM[p]5"/>
 				</include>
 				<include content="DL_NavPill" condition="!$PARAM[custom]">
-					<param name="id" value="$PARAM[p]5"/><param name="x" value="1462"/><param name="w" value="114"/>
-					<param name="label" value="Search"/><param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
-					<param name="onclick" value="$PARAM[open](1150)"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]4"/><param name="onright" value="$PARAM[p]6"/>
+					<param name="id" value="$PARAM[p]5"/>
+					<param name="x" value="1462"/>
+					<param name="w" value="114"/>
+					<param name="label" value="$LOCALIZE[31302]"/>
+					<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
+					<param name="onclick" value="$PARAM[open](1150)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]4"/>
+					<param name="onright" value="$PARAM[p]6"/>
 				</include>
 				<include content="DL_NavPill" condition="$PARAM[custom]">
-					<param name="id" value="$PARAM[p]5"/><param name="x" value="1462"/><param name="w" value="114"/><param name="custom" value="true"/>
-					<param name="label" value="Search"/><param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
-					<param name="onclick" value="$PARAM[open](1150)"/><param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]4"/><param name="onright" value="9011"/>
+					<param name="id" value="$PARAM[p]5"/>
+					<param name="x" value="1462"/>
+					<param name="w" value="114"/>
+					<param name="custom" value="true"/>
+					<param name="label" value="$LOCALIZE[31302]"/>
+					<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
+					<param name="onclick" value="$PARAM[open](1150)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]4"/>
+					<param name="onright" value="9011"/>
 				</include>
 				<include content="DL_CustomMenuPills" condition="$PARAM[custom]">
-					<param name="p" value="$PARAM[p]"/><param name="ondown" value="$PARAM[ondown]"/>
+					<param name="p" value="$PARAM[p]"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
 				</include>
 				<control type="group">
 					<left>1582</left>
@@ -367,9 +421,9 @@
 					<control type="button" id="$PARAM[p]6">
 						<width>52</width>
 						<height>52</height>
-						<label></label>
+						<label/>
 						<texturefocus colordiffuse="$VAR[DL_Accent]">daylight/circle_64.png</texturefocus>
-						<texturenofocus />
+						<texturenofocus/>
 						<onclick>ActivateWindow(1151)</onclick>
 						<onleft condition="$PARAM[custom]">9013</onleft>
 						<onleft condition="!$PARAM[custom]">$PARAM[p]5</onleft>
@@ -443,7 +497,7 @@
 					<textcolor>$VAR[DL_Ink2]</textcolor>
 					<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 					<texturefocus border="26,0,26,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_52.png</texturefocus>
-					<texturenofocus />
+					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft>$PARAM[onleft]</onleft>
 					<onright>$PARAM[onright]</onright>
@@ -494,7 +548,6 @@
 			</include>
 		</definition>
 	</include>
-
 	<!-- ===================================================== cards -->
 	<!-- Soft card: pre-rendered shadow + 28 px radius surface. Inside a group sized to the card.
 	     params: color (surface token), shadow (true/false) -->
@@ -519,7 +572,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ===================================================== focus frames -->
 	<!-- Daylight focus around rounded art: 5 px surface gap + 4 px accent ring (+ soft accent glow).
 	     Put inside a group sized to the item. params: visible, r (14/16/20/28), gap (surface token) -->
@@ -567,7 +619,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ========================================================== posters -->
 	<!-- Poster/cover with rounded mask and a soft placeholder. Sits inside a group of the poster size.
 	     params: art, mask_round, mask_square (unused, engine compat), title -->
@@ -604,7 +655,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Watched markers on a poster: unwatched = small accent dot, watched = white check disc,
 	     in progress = rounded accent bar inside the bottom edge. Inside the poster group. -->
 	<include name="DL_WatchedMarkers">
@@ -635,14 +685,12 @@
 			<visible>$EXP[ShowUnwatchedMarkers] + ListItem.IsResumable</visible>
 		</control>
 	</include>
-
 	<!-- ========================================================== buttons -->
 	<!-- Pill textures (56 px). Focused = accent fill; unfocused = 2 px line pill. -->
 	<include name="DL_Tex_ButtonPrimary">
 		<texturefocus border="28,0,28,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_56.png</texturefocus>
 		<texturenofocus border="28,0,28,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_56_line.png</texturenofocus>
 	</include>
-
 	<!-- Focus halo behind a focused 56 px pill (ring 5 px at 22 % + soft glow). params: id -->
 	<include name="DL_PillHalo">
 		<param name="h">56</param>
@@ -663,7 +711,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Pill button with an optional leading icon. One look for primary and secondary: the focused
 	     button is the accent pill (scaled 1.05 with a halo), the rest are quiet line pills.
 	     params: id, left, top, width, label, onclick, visible, onleft, onright, onup, ondown, icon;
@@ -699,7 +746,7 @@
 					<include>DL_PillHalo</include>
 				</control>
 				<control type="button" id="$PARAM[id]">
-					<label></label>
+					<label/>
 					<include>DL_Tex_ButtonPrimary</include>
 					<onclick>$PARAM[onclick]</onclick>
 					<onup>$PARAM[onup]</onup>
@@ -805,7 +852,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Small pill (library header bar, OSD text buttons): accent pill + on-accent text on focus.
 	     params: id, label, onclick, visible; w + align (0.9.3: fixed width for labels that toggle) -->
 	<include name="DL_SubNavButton">
@@ -823,21 +869,20 @@
 				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 				<textoffsetx>20</textoffsetx>
 				<texturefocus border="22,0,22,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_44.png</texturefocus>
-				<texturenofocus />
+				<texturenofocus/>
 				<label>$PARAM[label]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
-
 	<!-- Off-screen object (template/hidden controls Kodi needs but the user never sees) -->
 	<include name="DL_Hidden">
 		<left>offscreen</left>
 		<top>offscreen</top>
 		<width>1</width>
 		<height>1</height>
-		<texturefocus />
-		<texturenofocus />
+		<texturefocus/>
+		<texturenofocus/>
 	</include>
 </includes>

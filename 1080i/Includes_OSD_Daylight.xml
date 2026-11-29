@@ -11,7 +11,6 @@
 <includes>
 	<constant name="dlosd_track_x">292</constant>
 	<constant name="dlosd_track_w">1330</constant>
-
 	<variable name="DLOSD_Sub">
 		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[DL_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
@@ -26,19 +25,19 @@
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<variable name="DLOSD_EndLine">
-		<value condition="!String.IsEmpty(Player.FinishTime)">ends $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
+		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31540] $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
 	</variable>
 	<variable name="DLOSD_SleepLabel">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">Sleeping after this</value>
-		<value>Sleep after this</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$LOCALIZE[31608]</value>
+		<value>$LOCALIZE[31609]</value>
 	</variable>
 	<variable name="DLOSD_State">
-		<value condition="Player.Caching">Buffering$INFO[Player.CacheLevel, ,%]</value>
-		<value condition="!String.IsEmpty(Player.SeekNumeric)">Go to $INFO[Player.SeekNumeric]</value>
-		<value condition="!String.IsEmpty(Player.SeekStepSize)">Skip $VAR[OSD_SkipValue]</value>
-		<value condition="Player.Forwarding">Forward $VAR[OSD_Speed]</value>
-		<value condition="Player.Rewinding">Rewind $VAR[OSD_Speed]</value>
-		<value condition="Player.Paused">Paused</value>
+		<value condition="Player.Caching">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
+		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
+		<value condition="!String.IsEmpty(Player.SeekStepSize)">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
+		<value condition="Player.Forwarding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
+		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
+		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
 	<variable name="DLOSD_PlayIcon">
 		<value condition="Player.Paused | Player.Forwarding | Player.Rewinding">daylight/icons/play.png</value>
@@ -46,13 +45,12 @@
 	</variable>
 	<!-- PlayerControls kicker (0.9.4): state, then what's playing -->
 	<variable name="PC_Kicker">
-		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | !String.IsEmpty(Player.SeekStepSize)] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DLOSD_State]  ·  $INFO[Playlist.Position(music)] of $INFO[Playlist.Length(music)]</value>
+		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | !String.IsEmpty(Player.SeekStepSize)] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DLOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | !String.IsEmpty(Player.SeekStepSize)">$VAR[DLOSD_State]</value>
-		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">Now playing  ·  $INFO[Playlist.Position(music)] of $INFO[Playlist.Length(music)]</value>
-		<value>Now playing  ·  $VAR[OSD_Type]</value>
+		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
+		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
 	<expression name="DLOSD_ShowBedtime">System.Time(17:00,05:00) + Player.HasVideo</expression>
-
 	<!-- ============================================================ pieces -->
 	<!-- night-style scrims (pre-rendered, dithered), each with its own fades -->
 	<include name="DLOSD_Scrims">
@@ -75,7 +73,6 @@
 			<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_bottom.png</texture>
 		</control>
 	</include>
-
 	<!-- the rounded panel (shadow + 94 % surface) -->
 	<include name="DLOSD_Panel">
 		<param name="top">686</param>
@@ -94,7 +91,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- title row: poster, title, sub line; bedtime block on the right -->
 	<include name="DLOSD_TitleRow">
 		<param name="top">722</param>
@@ -179,11 +175,10 @@
 		</definition>
 	</include>
 	<variable name="DLOSD_BedtimeNote">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">Sleeps when this ends  ·  bedtime $VAR[DL_BedtimeLabelLong]</value>
-		<value condition="$EXP[DLOSD_ShowBedtime]">Bedtime $VAR[DL_BedtimeLabelLong]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$LOCALIZE[31612] $VAR[DL_BedtimeLabelLong]</value>
+		<value condition="$EXP[DLOSD_ShowBedtime]">$LOCALIZE[31613] $VAR[DL_BedtimeLabelLong]</value>
 		<value>$INFO[System.Time]</value>
 	</variable>
-
 	<!-- progress row: elapsed, rounded track with playhead, remaining. param top -->
 	<include name="DLOSD_ProgressRow">
 		<param name="top">860</param>
@@ -279,8 +274,8 @@
 				<width>dlosd_track_w</width>
 				<height>24</height>
 				<texturebg>osd/slider_bg.png</texturebg>
-				<lefttexture />
-				<midtexture />
+				<lefttexture/>
+				<midtexture/>
 				<righttexture colordiffuse="$VAR[DL_Ink2]">osd/tick.png</righttexture>
 				<info>Player.Chapters</info>
 				<visible>$EXP[OSD_HasChapters]</visible>
@@ -298,7 +293,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- time bubble above the playhead while seeking (100 cumulative 1 % slides of 13.3 px) -->
 	<include name="DLOSD_Bubble">
 		<param name="top">0</param>
@@ -439,7 +433,6 @@
 		<animation effect="slide" end="13.3,0" time="0" condition="Integer.IsGreater(Player.SeekBar,98)">Conditional</animation>
 		<animation effect="slide" end="13.3,0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
 	</include>
-
 	<!-- media flag pill (display only). params: label, visible -->
 	<include name="DLOSD_Flag">
 		<param name="visible">true</param>
@@ -488,7 +481,7 @@
 					<top>0</top>
 					<width>64</width>
 					<height>64</height>
-					<label></label>
+					<label/>
 					<texturefocus colordiffuse="$VAR[DL_Accent]">daylight/circle_64.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[DL_Raised]">daylight/circle_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
@@ -571,7 +564,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- controls row (group 200). param top -->
 	<include name="DLOSD_Controls">
 		<param name="top">920</param>
@@ -599,7 +591,10 @@
 						<param name="onleft" value="70060"/>
 						<param name="onright" value="603"/>
 					</include>
-					<control type="group"><width>8</width><height>10</height></control>
+					<control type="group">
+						<width>8</width>
+						<height>10</height>
+					</control>
 					<include content="DLOSD_Circle">
 						<param name="id" value="603"/>
 						<param name="icon" value="daylight/icons/stop.png"/>
@@ -611,7 +606,11 @@
 						<param name="onright2" value="70046"/>
 						<param name="onright2_if" value="!$EXP[OSD_HasPrevNext]"/>
 					</include>
-					<control type="group"><width>8</width><height>10</height><visible>$EXP[OSD_HasPrevNext]</visible></control>
+					<control type="group">
+						<width>8</width>
+						<height>10</height>
+						<visible>$EXP[OSD_HasPrevNext]</visible>
+					</control>
 					<include content="DLOSD_Circle">
 						<param name="id" value="600"/>
 						<param name="icon" value="daylight/icons/prev.png"/>
@@ -620,7 +619,11 @@
 						<param name="onleft" value="603"/>
 						<param name="onright" value="607"/>
 					</include>
-					<control type="group"><width>8</width><height>10</height><visible>$EXP[OSD_HasPrevNext]</visible></control>
+					<control type="group">
+						<width>8</width>
+						<height>10</height>
+						<visible>$EXP[OSD_HasPrevNext]</visible>
+					</control>
 					<include content="DLOSD_Circle">
 						<param name="id" value="607"/>
 						<param name="icon" value="daylight/icons/next.png"/>
@@ -645,7 +648,7 @@
 					<include content="DLOSD_Pill">
 						<param name="id" value="70046"/>
 						<param name="width" value="134"/>
-						<param name="label" value="Subtitles"/>
+						<param name="label" value="$LOCALIZE[31127]"/>
 						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
 						<param name="onleft" value="607"/>
 						<param name="onleft_if" value="$EXP[OSD_HasPrevNext]"/>
@@ -653,20 +656,26 @@
 						<param name="onleft2_if" value="!$EXP[OSD_HasPrevNext]"/>
 						<param name="onright" value="70049"/>
 					</include>
-					<control type="group"><width>2</width><height>10</height></control>
+					<control type="group">
+						<width>2</width>
+						<height>10</height>
+					</control>
 					<include content="DLOSD_Pill">
 						<param name="id" value="70049"/>
 						<param name="width" value="103"/>
-						<param name="label" value="Audio"/>
+						<param name="label" value="$LOCALIZE[31128]"/>
 						<param name="onclick" value="ActivateWindow(osdaudiosettings)"/>
 						<param name="onleft" value="70046"/>
 						<param name="onright" value="70048"/>
 					</include>
-					<control type="group"><width>2</width><height>10</height></control>
+					<control type="group">
+						<width>2</width>
+						<height>10</height>
+					</control>
 					<include content="DLOSD_Pill">
 						<param name="id" value="70048"/>
 						<param name="width" value="105"/>
-						<param name="label" value="Video"/>
+						<param name="label" value="$LOCALIZE[31398]"/>
 						<param name="onclick" value="ActivateWindow(osdvideosettings)"/>
 						<param name="onleft" value="70049"/>
 						<param name="onright" value="70044"/>
@@ -674,21 +683,28 @@
 						<param name="onright2" value="70043"/>
 						<param name="onright2_if" value="!$EXP[OSD_HasChapters]"/>
 					</include>
-					<control type="group"><width>2</width><height>10</height><visible>$EXP[OSD_HasChapters]</visible></control>
+					<control type="group">
+						<width>2</width>
+						<height>10</height>
+						<visible>$EXP[OSD_HasChapters]</visible>
+					</control>
 					<include content="DLOSD_Pill">
 						<param name="id" value="70044"/>
 						<param name="width" value="137"/>
-						<param name="label" value="Chapters"/>
+						<param name="label" value="$LOCALIZE[31614]"/>
 						<param name="onclick" value="ActivateWindow(videobookmarks)"/>
 						<param name="visible" value="$EXP[OSD_HasChapters]"/>
 						<param name="onleft" value="70048"/>
 						<param name="onright" value="70043"/>
 					</include>
-					<control type="group"><width>2</width><height>10</height></control>
+					<control type="group">
+						<width>2</width>
+						<height>10</height>
+					</control>
 					<include content="DLOSD_Pill">
 						<param name="id" value="70043"/>
 						<param name="width" value="84"/>
-						<param name="label" value="Info"/>
+						<param name="label" value="$LOCALIZE[31615]"/>
 						<param name="onclick" value="Action(Info,fullscreenvideo)"/>
 						<param name="onleft" value="70044"/>
 						<param name="onleft_if" value="$EXP[OSD_HasChapters]"/>
@@ -696,11 +712,14 @@
 						<param name="onleft2_if" value="!$EXP[OSD_HasChapters]"/>
 						<param name="onright" value="70051"/>
 					</include>
-					<control type="group"><width>2</width><height>10</height></control>
+					<control type="group">
+						<width>2</width>
+						<height>10</height>
+					</control>
 					<include content="DLOSD_Pill">
 						<param name="id" value="70051"/>
 						<param name="width" value="97"/>
-						<param name="label" value="Stats"/>
+						<param name="label" value="$LOCALIZE[31616]"/>
 						<param name="onclick" value="Action(PlayerProcessInfo)"/>
 						<param name="onleft" value="70043"/>
 						<param name="onright" value="70060"/>
@@ -737,7 +756,7 @@
 						<top>0</top>
 						<width>280</width>
 						<height>64</height>
-						<label></label>
+						<label/>
 						<texturefocus border="32,0,32,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_64.png</texturefocus>
 						<texturenofocus border="32,0,32,0" colordiffuse="$VAR[DLOSD_SleepRest]">daylight/pill_64.png</texturenofocus>
 						<onclick condition="String.IsEmpty(Window(Home).Property(daylight.sleepafter))">SetProperty(daylight.sleepafter,1,home)</onclick>

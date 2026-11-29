@@ -12,18 +12,23 @@
 -->
 <includes>
 	<!-- ============================================================ constants -->
-	<constant name="dlg_panel_x">1200</constant>          <!-- right-hand playback panel (mockups/Tracks, AVSettings) -->
+	<constant name="dlg_panel_x">1200</constant>
+	<!-- right-hand playback panel (mockups/Tracks, AVSettings) -->
 	<constant name="dlg_panel_w">720</constant>
-	<constant name="dlg_panel_pad">72</constant>          <!-- inner left/right padding -->
-	<constant name="dlg_panel_in_w">576</constant>        <!-- 720 - 2 x 72 -->
+	<constant name="dlg_panel_pad">72</constant>
+	<!-- inner left/right padding -->
+	<constant name="dlg_panel_in_w">576</constant>
+	<!-- 720 - 2 x 72 -->
 	<constant name="dlg_panel_top">64</constant>
 	<constant name="dlg_track_row_h">58</constant>
 	<constant name="dlg_osd_row_h">76</constant>
-	<constant name="dlg_row_pad">16</constant>            <!-- text inset inside a list row -->
-	<constant name="dlg_check">22</constant>              <!-- current-item check -->
-	<constant name="dlg_check_gutter">56</constant>       <!-- label x when a check column precedes it -->
+	<constant name="dlg_row_pad">16</constant>
+	<!-- text inset inside a list row -->
+	<constant name="dlg_check">22</constant>
+	<!-- current-item check -->
+	<constant name="dlg_check_gutter">56</constant>
+	<!-- label x when a check column precedes it -->
 	<constant name="dlg_btn_h">60</constant>
-
 	<!-- ============================================================ expressions -->
 	<!-- DialogSelect shows the right-hand track panel only over fullscreen video -->
 	<expression name="Dlg_IsTrackPanel">Player.HasVideo + Window.IsActive(fullscreenvideo)</expression>
@@ -31,15 +36,14 @@
 	<expression name="Dlg_FromSubtitleSettings">Window.IsVisible(osdsubtitlesettings)</expression>
 	<!-- DialogSettings is one of the OSD playback settings dialogs -->
 	<expression name="Dlg_IsOSDSettings">Window.IsActive(osdaudiosettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdvideosettings) | Window.IsActive(osdcmssettings)</expression>
-
 	<!-- ============================================================ variables -->
 	<!-- Track panel kicker: "SUBTITLES · 16 TRACKS" -->
 	<variable name="Dlg_SelectKicker">
-		<value condition="Window.IsVisible(osdsubtitlesettings)">Subtitles$VAR[PL_Container_3_NumItems_Track]</value>
-		<value condition="Window.IsVisible(osdaudiosettings)">Audio$VAR[PL_Container_3_NumItems_Track]</value>
-		<value condition="Window.IsVisible(osdvideosettings)">Video$VAR[PL_Container_3_NumItems_Option]</value>
-		<value condition="Control.IsVisible(6)">Select$VAR[PL_Container_6_NumItems_Item]</value>
-		<value>Select$VAR[PL_Container_3_NumItems_Item]</value>
+		<value condition="Window.IsVisible(osdsubtitlesettings)">$LOCALIZE[31127]$VAR[PL_Container_3_NumItems_Track]</value>
+		<value condition="Window.IsVisible(osdaudiosettings)">$LOCALIZE[31128]$VAR[PL_Container_3_NumItems_Track]</value>
+		<value condition="Window.IsVisible(osdvideosettings)">$LOCALIZE[31398]$VAR[PL_Container_3_NumItems_Option]</value>
+		<value condition="Control.IsVisible(6)">$LOCALIZE[31535]$VAR[PL_Container_6_NumItems_Item]</value>
+		<value>$LOCALIZE[31535]$VAR[PL_Container_3_NumItems_Item]</value>
 	</variable>
 	<!-- Centred select: "03 / 16" in the header -->
 	<variable name="Dlg_SelectPosition">
@@ -48,19 +52,17 @@
 	</variable>
 	<!-- What is playing, under the track panel: "PAUSED · 1:02:31 / 2:14:00" -->
 	<variable name="Dlg_PlayState">
-		<value condition="Player.Paused">Paused  ·  $INFO[Player.Time]$INFO[Player.Duration, / ,]</value>
+		<value condition="Player.Paused">$LOCALIZE[31536]  ·  $INFO[Player.Time]$INFO[Player.Duration, / ,]</value>
 		<value>$INFO[Player.Time]$INFO[Player.Duration, / ,]</value>
 	</variable>
 	<variable name="Dlg_PlayTitle">
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
-
 	<variable name="Dlg_AddonNewsLabel">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">Description</value>
-		<value>What's new</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">$LOCALIZE[31537]</value>
+		<value>$LOCALIZE[31538]</value>
 	</variable>
-
 	<!-- ============================================================ texture switches -->
 	<!-- (button textures can't take $VAR, so corners / outline weight are picked at window load) -->
 	<include name="Dlg_Tex_DialogButton">
@@ -75,7 +77,6 @@
 		<texturefocus border="24" colordiffuse="$VAR[DL_Accent]">daylight/card20.png</texturefocus>
 		<texturenofocus border="24" colordiffuse="$VAR[DL_Raised]">daylight/card20.png</texturenofocus>
 	</include>
-
 	<!-- Accent frame drawn AT the control rect (stroke sits 1-3px inside), for Kodi-cloned rows -->
 	<include name="Dlg_Tex_RowFocus">
 		<include condition="false + !String.IsEqual(Skin.String(daylight.focusoutline),medium)">Dlg_Tex_RowFocus_S2</include>
@@ -83,11 +84,18 @@
 		<include condition="true + !String.IsEqual(Skin.String(daylight.focusoutline),medium)">Dlg_Tex_RowFocus_R2</include>
 		<include condition="true + String.IsEqual(Skin.String(daylight.focusoutline),medium)">Dlg_Tex_RowFocus_R3</include>
 	</include>
-	<include name="Dlg_Tex_RowFocus_S2"><texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus></include>
-	<include name="Dlg_Tex_RowFocus_S3"><texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus></include>
-	<include name="Dlg_Tex_RowFocus_R2"><texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus></include>
-	<include name="Dlg_Tex_RowFocus_R3"><texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus></include>
-
+	<include name="Dlg_Tex_RowFocus_S2">
+		<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+	</include>
+	<include name="Dlg_Tex_RowFocus_S3">
+		<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+	</include>
+	<include name="Dlg_Tex_RowFocus_R2">
+		<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+	</include>
+	<include name="Dlg_Tex_RowFocus_R3">
+		<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+	</include>
 	<!-- Hairline under a row (texturenofocus of Kodi-cloned rows). flip = true gives a top rule. -->
 	<include name="Dlg_Tex_RowRule">
 		<param name="color">$VAR[DL_Line]</param>
@@ -96,15 +104,14 @@
 			<texturenofocus border="0,0,0,2" flipy="$PARAM[flip]" colordiffuse="00ffffff">dialogs/row_rule.png</texturenofocus>
 		</definition>
 	</include>
-
 	<!-- ============================================================ generic dialog -->
 	<!-- Centred modal frame. Put inside a group positioned/sized like the dialog.
 	     params: width, height, header_id (Kodi heading id, "" if none), header_label,
 	             kicker (optional mono caption, right side of the header, accent) -->
 	<include name="DL_GenericDialog">
-		<param name="header_id"></param>
-		<param name="header_label"></param>
-		<param name="kicker"></param>
+		<param name="header_id"/>
+		<param name="header_label"/>
+		<param name="kicker"/>
 		<definition>
 			<control type="image">
 				<description>backdrop dim</description>
@@ -156,14 +163,13 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Dialog button: 1px outline at rest, accent fill + ink text on focus (always visible focus).
 	     params: id, label, width, height, onclick, onclick2 (second action), visible -->
 	<!-- No <enable>: Kodi enables/disables its own dialog buttons (5/7/8, 28-30); a skin <enable> would override it. -->
 	<include name="DL_DialogButton">
 		<param name="width">300</param>
 		<param name="height">dialog_row_h</param>
-		<param name="label"></param>
+		<param name="label"/>
 		<param name="onclick">noop</param>
 		<param name="onclick2">noop</param>
 		<param name="visible">true</param>
@@ -185,7 +191,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Definition-list fact (mono field label + value), 40px pitch. params: top, label, value, valuew -->
 	<include name="Dlg_FactRow">
 		<param name="valuew">620</param>
@@ -210,7 +215,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ============================================================ list rows -->
 	<!-- Focused-row treatment inside a <focusedlayout>: raised fill + 2px accent frame (inset).
 	     Shown only while the list has focus, so an unfocused list never looks "selected".
@@ -235,7 +239,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Text list: check column (current / selected item), label, mono label2 on the right,
 	     hairline under each row. params: width, height, label, label2, list_id -->
 	<include name="DL_ListLayout">
@@ -357,7 +360,6 @@
 			</focusedlayout>
 		</definition>
 	</include>
-
 	<include name="Dlg_IndexListLayout">
 		<param name="width">860</param>
 		<param name="height">72</param>
@@ -449,7 +451,6 @@
 			</focusedlayout>
 		</definition>
 	</include>
-
 	<!-- Track rows (mockups/Tracks): 58px, check for the current track, name (bold when current),
 	     mono meta (label2) on the right, #1c1c1c-ish divider (bg_ghost). params: list_id -->
 	<include name="Dlg_TrackListLayout">
@@ -569,7 +570,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Thin scroll-position line paired with a list (2px; thumb brightens to accent when focused).
 	     params: id, left, top, height, onleft, onright -->
 	<!-- Caption / value row for detail lists (picture EXIF, system info...): caption left in Ink2,
@@ -657,7 +657,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ============================================================ right-hand playback panel -->
 	<!-- Full-screen dim over the paused frame + the 720px panel with its left hairline.
 	     Place at window level (absolute coords). -->
@@ -674,7 +673,9 @@
 		</control>
 		<control type="group">
 			<left>dlg_panel_x</left>
-			<include content="Anim_SidePanel"><param name="offset" value="80"/></include>
+			<include content="Anim_SidePanel">
+				<param name="offset" value="80"/>
+			</include>
 			<control type="group">
 				<left>-24</left>
 				<top>24</top>
@@ -686,7 +687,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ DialogSelect -->
 	<!-- Centred select (id contract from Estuary Omega Includes_DialogSelect.xml: heading 1,
 	     list 3 simple / 6 detailed, scrollbar 61, buttons 5 / 8 / 7 (cancel) in grouplist 9001). -->
@@ -706,7 +706,8 @@
 				<left>dialog_inset</left>
 				<top>dialog_content_top</top>
 				<width>768</width>
-				<height>612</height>  <!-- 9 rows of 68 (audit 2026-10-30): at 640 a tenth row showed cut in half at the bottom -->
+				<height>612</height>
+				<!-- 9 rows of 68 (audit 2026-10-30): at 640 a tenth row showed cut in half at the bottom -->
 				<onup>3</onup>
 				<ondown>3</ondown>
 				<onleft>9001</onleft>
@@ -875,7 +876,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Right-hand track picker (mockups/Tracks) for selects over fullscreen video.
 	     Same id contract; adds Daylight buttons 9101 (download subtitles) / 9102 (subtitle settings)
 	     in grouplist 9100 when the list came from the OSD subtitle settings. -->
@@ -908,7 +908,9 @@
 		</control>
 		<control type="group">
 			<left>dlg_panel_x</left>
-			<include content="Anim_SidePanel"><param name="offset" value="80"/></include>
+			<include content="Anim_SidePanel">
+				<param name="offset" value="80"/>
+			</include>
 			<control type="label">
 				<description>kicker</description>
 				<left>dlg_panel_pad</left>
@@ -946,7 +948,9 @@
 				<onright>noop</onright>
 				<pagecontrol>61</pagecontrol>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<include content="Dlg_TrackListLayout"><param name="list_id" value="3"/></include>
+				<include content="Dlg_TrackListLayout">
+					<param name="list_id" value="3"/>
+				</include>
 			</control>
 			<control type="list" id="6">
 				<left>dlg_panel_pad</left>
@@ -959,7 +963,9 @@
 				<onright>noop</onright>
 				<pagecontrol>61</pagecontrol>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<include content="Dlg_TrackListLayout"><param name="list_id" value="6"/></include>
+				<include content="Dlg_TrackListLayout">
+					<param name="list_id" value="6"/>
+				</include>
 			</control>
 			<control type="label">
 				<left>dlg_panel_pad</left>
@@ -997,7 +1003,7 @@
 				<ondown condition="Control.IsVisible(6)">6</ondown>
 				<include content="DL_DialogButton">
 					<param name="id" value="9101"/>
-					<param name="label" value="Download subtitles"/>
+					<param name="label" value="$LOCALIZE[31406]"/>
 					<param name="width" value="281"/>
 					<param name="height" value="dlg_btn_h"/>
 					<param name="onclick" value="Dialog.Close(selectdialog)"/>
@@ -1006,7 +1012,7 @@
 				</include>
 				<include content="DL_DialogButton">
 					<param name="id" value="9102"/>
-					<param name="label" value="Subtitle settings"/>
+					<param name="label" value="$LOCALIZE[31539]"/>
 					<param name="width" value="281"/>
 					<param name="height" value="dlg_btn_h"/>
 					<param name="onclick" value="Dialog.Close(selectdialog)"/>
@@ -1032,7 +1038,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- Mono sub-nav radio (add-on browser filters): same look as DL_SubNavButton - accent fill +
 	     ink on focus - with a small check / box on the right. -->
 	<include name="Dlg_SubNavRadio">
@@ -1046,7 +1051,7 @@
 		<aligny>center</aligny>
 		<pulseonselect>false</pulseonselect>
 		<texturefocus border="22,0,22,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_44.png</texturefocus>
-		<texturenofocus />
+		<texturenofocus/>
 		<radiowidth>18</radiowidth>
 		<radioheight>18</radioheight>
 		<radioposx>350</radioposx>
@@ -1055,7 +1060,6 @@
 		<textureradioofffocus border="10" colordiffuse="$VAR[DL_OnAccent]">common/rect_outline_1.png</textureradioofffocus>
 		<textureradiooffnofocus border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</textureradiooffnofocus>
 	</include>
-
 	<!-- ============================================================ toasts -->
 	<!-- Toast panel (notification / background progress): bg + hairline frame, no accent bar.
 	     params: height -->
@@ -1071,7 +1075,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ============================================================ keyboard keys -->
 	<!-- On-screen keyboard / numeric keys. Kodi writes the key labels. 1px outline at rest,
 	     accent fill + ink on focus; corners follow the setting (picked at window load). -->

@@ -20,34 +20,33 @@
 		<value>daylight/mask_cover.png</value>
 	</variable>
 	<variable name="MusInfo_Meta">
-		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Genre]$INFO[ListItem.Property(Artist_Born),  ·  born ,]$INFO[ListItem.Property(Artist_Formed),  ·  formed ,]</value>
+		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Genre]$INFO[ListItem.Property(Artist_Born),  ·  $LOCALIZE[31579] ,]$INFO[ListItem.Property(Artist_Formed),  ·  $LOCALIZE[31580] ,]</value>
 		<value condition="$EXP[Music_InfoIsSong]">$INFO[ListItem.Year,,  ·  ]$INFO[ListItem.Duration]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value>$INFO[ListItem.Year,,  ·  ]$VAR[PL_Container_50_NumItems_Track]$INFO[ListItem.Genre,  ·  ,]</value>
 	</variable>
 	<variable name="MusInfo_EndLine">
 		<value condition="$EXP[Music_InfoIsArtist]">$VAR[PL_Container_50_NumItems_Album]</value>
-		<value condition="$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, minutes of music]</value>
-		<value condition="!String.IsEmpty(ListItem.EndTime)">Start now, done by $INFO[ListItem.EndTime]</value>
+		<value condition="$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31581]]</value>
+		<value condition="!String.IsEmpty(ListItem.EndTime)">$LOCALIZE[31582] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="MusInfo_InfoLabel">
-		<value condition="$EXP[Music_InfoIsSong]">Album info</value>
-		<value>Artist info</value>
+		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31583]</value>
+		<value>$LOCALIZE[31584]</value>
 	</variable>
 	<variable name="MusInfo_AboutTitle">
-		<value condition="$EXP[Music_InfoIsArtist]">About the artist</value>
-		<value condition="$EXP[Music_InfoIsSong]">About the song</value>
-		<value>About the album</value>
+		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31585]</value>
+		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31586]</value>
+		<value>$LOCALIZE[31587]</value>
 	</variable>
 	<variable name="MusInfo_Hint">
-		<value condition="Control.HasFocus(9001)">OK reads all of it</value>
-		<value condition="Control.HasFocus(50)">Up returns to the buttons</value>
-		<value condition="Control.IsVisible(9001)">Right for the full story</value>
+		<value condition="Control.HasFocus(9001)">$LOCALIZE[31588]</value>
+		<value condition="Control.HasFocus(50)">$LOCALIZE[31589]</value>
+		<value condition="Control.IsVisible(9001)">$LOCALIZE[31590]</value>
 	</variable>
 	<variable name="MusInfo_RowArt">
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-
 	<!-- ============================================================ hero card -->
 	<include name="MusInfo_Hero">
 		<control type="group">
@@ -146,7 +145,11 @@
 					<include content="T_MusInfo_Measure">
 						<param name="label" value="$VAR[Music_InfoTitle]"/>
 					</include>
-					<control type="image"><width>10</width><height>14</height><texture></texture></control>
+					<control type="image">
+						<width>10</width>
+						<height>14</height>
+						<texture/>
+					</control>
 					<control type="label">
 						<width>660</width>
 						<height>36</height>
@@ -161,7 +164,11 @@
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>$VAR[MusInfo_Meta]</label>
 					</control>
-					<control type="image"><width>10</width><height>8</height><texture></texture></control>
+					<control type="image">
+						<width>10</width>
+						<height>8</height>
+						<texture/>
+					</control>
 					<control type="label">
 						<width>660</width>
 						<height>32</height>
@@ -183,7 +190,6 @@
 			<include>MusInfo_Buttons</include>
 		</control>
 	</include>
-
 	<!-- Buttons. Kodi ids: 8 play (hidden for artists), 12 artist / album info (hidden for artists),
 	     6 refresh (hidden for songs). Daylight: 9012 play all (artist), 9011 shuffle. The wrapper
 	     groups mirror Kodi's hide rules so no label floats without its button. Down: the list first. -->
@@ -204,7 +210,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="8"/>
 				<param name="width" value="140"/>
-				<param name="label" value="Play"/>
+				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="daylight/icons/play.png"/>
 				<param name="visible" value="!$EXP[Music_InfoIsArtist]"/>
 				<param name="down1" value="50"/>
@@ -217,7 +223,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9012"/>
 				<param name="width" value="166"/>
-				<param name="label" value="Play all"/>
+				<param name="label" value="$LOCALIZE[31592]"/>
 				<param name="icon" value="daylight/icons/play.png"/>
 				<param name="onclick" value="PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)"/>
 				<param name="visible" value="$EXP[Music_InfoIsArtist] + Integer.IsGreater(ListItem.DBID,0)"/>
@@ -229,7 +235,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="9011"/>
 				<param name="width" value="166"/>
-				<param name="label" value="Shuffle"/>
+				<param name="label" value="$LOCALIZE[31568]"/>
 				<param name="icon" value="daylight/icons/shuffle.png"/>
 				<param name="onclick" value="$VAR[Music_InfoShuffleAction]"/>
 				<param name="onclick2" value="PlayerControl(RandomOn)"/>
@@ -264,7 +270,7 @@
 			<include content="VidInfo_Button">
 				<param name="id" value="6"/>
 				<param name="width" value="140"/>
-				<param name="label" value="Refresh"/>
+				<param name="label" value="$LOCALIZE[31593]"/>
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="visible" value="!$EXP[Music_InfoIsSong]"/>
@@ -453,7 +459,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,song)">$INFO[ListItem.Duration]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-
 	<!-- About card (description, OK = full text) or, without one, a Details card -->
 	<include name="MusInfo_AboutCard">
 		<control type="group">
@@ -508,23 +513,23 @@
 					<orientation>vertical</orientation>
 					<itemgap>6</itemgap>
 					<include content="MusInfo_Fact">
-						<param name="label" value="Added"/>
+						<param name="label" value="$LOCALIZE[31594]"/>
 						<param name="info" value="ListItem.DateAdded"/>
 					</include>
 					<include content="MusInfo_Fact">
-						<param name="label" value="Last played"/>
+						<param name="label" value="$LOCALIZE[31595]"/>
 						<param name="info" value="ListItem.LastPlayed"/>
 					</include>
 					<include content="MusInfo_Fact">
-						<param name="label" value="Plays"/>
+						<param name="label" value="$LOCALIZE[31596]"/>
 						<param name="info" value="ListItem.PlayCount"/>
 					</include>
 					<include content="MusInfo_Fact">
-						<param name="label" value="Label"/>
+						<param name="label" value="$LOCALIZE[31597]"/>
 						<param name="info" value="ListItem.Property(Album_Label)"/>
 					</include>
 					<include content="MusInfo_Fact">
-						<param name="label" value="Mood"/>
+						<param name="label" value="$LOCALIZE[31598]"/>
 						<param name="info" value="ListItem.Property(Album_Mood)"/>
 					</include>
 					<control type="label">
@@ -543,9 +548,9 @@
 				<top>0</top>
 				<width>604</width>
 				<height>292</height>
-				<label></label>
-				<texturefocus />
-				<texturenofocus />
+				<label/>
+				<texturefocus/>
+				<texturenofocus/>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft condition="Control.IsVisible(50)">50</onleft>
@@ -581,7 +586,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- Full text overlay: shown while scrollbar 61 (group 9200) has focus -->
 	<include name="MusInfo_FullText">
 		<control type="group" id="9200">

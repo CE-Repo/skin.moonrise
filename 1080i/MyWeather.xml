@@ -21,7 +21,6 @@
 			<param name="title" value="$LOCALIZE[8]"/>
 			<param name="sub" value="$INFO[Window(Weather).Property(WeatherProvider)]"/>
 		</include>
-
 		<!-- ====== now card -->
 		<control type="group">
 			<left>page_margin</left>
@@ -46,7 +45,7 @@
 					<height>28</height>
 					<font>ui_22_semibold</font>
 					<textcolor>$VAR[DL_AccentText]</textcolor>
-					<label>$INFO[Weather.Location]$INFO[Window(Weather).Property(Updated),  ·  updated ,]</label>
+					<label>$INFO[Weather.Location]$INFO[Window(Weather).Property(Updated),  ·  $LOCALIZE[31726] ,]</label>
 				</control>
 				<control type="image">
 					<left>40</left>
@@ -77,13 +76,42 @@
 					<width>680</width>
 					<height>310</height>
 					<orientation>vertical</orientation>
-					<include content="Misc_InfoLine"><param name="label" value="Feels like"/><param name="value" value="Window(Weather).Property(Current.FeelsLike)"/><param name="suffix" value="$INFO[System.TemperatureUnits]"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="Humidity"/><param name="value" value="Window(Weather).Property(Current.Humidity)"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="Wind"/><param name="value" value="Window(Weather).Property(Current.Wind)"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="Precipitation"/><param name="value" value="Window(Weather).Property(Current.Precipitation)"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="UV index"/><param name="value" value="Window(Weather).Property(Current.UVIndex)"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="Sunrise"/><param name="value" value="Window(Weather).Property(Today.Sunrise)"/><param name="width" value="680"/></include>
-					<include content="Misc_InfoLine"><param name="label" value="Sunset"/><param name="value" value="Window(Weather).Property(Today.Sunset)"/><param name="width" value="680"/></include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31727]"/>
+						<param name="value" value="Window(Weather).Property(Current.FeelsLike)"/>
+						<param name="suffix" value="$INFO[System.TemperatureUnits]"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31728]"/>
+						<param name="value" value="Window(Weather).Property(Current.Humidity)"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31729]"/>
+						<param name="value" value="Window(Weather).Property(Current.Wind)"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31730]"/>
+						<param name="value" value="Window(Weather).Property(Current.Precipitation)"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31731]"/>
+						<param name="value" value="Window(Weather).Property(Current.UVIndex)"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31732]"/>
+						<param name="value" value="Window(Weather).Property(Today.Sunrise)"/>
+						<param name="width" value="680"/>
+					</include>
+					<include content="Misc_InfoLine">
+						<param name="label" value="$LOCALIZE[31733]"/>
+						<param name="value" value="Window(Weather).Property(Today.Sunset)"/>
+						<param name="width" value="680"/>
+					</include>
 				</control>
 			</control>
 			<!-- no data / busy -->
@@ -118,7 +146,6 @@
 				</control>
 			</control>
 		</control>
-
 		<!-- ====== buttons -->
 		<control type="grouplist" id="9000">
 			<left>page_margin</left>
@@ -135,7 +162,7 @@
 			<include content="DL_DialogButton">
 				<param name="id" value="9011"/>
 				<param name="width" value="240"/>
-				<param name="label" value="Next location"/>
+				<param name="label" value="$LOCALIZE[31734]"/>
 				<param name="onclick" value="Weather.LocationNext"/>
 				<param name="visible" value="Weather.IsFetched"/>
 			</include>
@@ -153,7 +180,6 @@
 				<param name="onclick" value="ActivateWindow(servicesettings)"/>
 			</include>
 		</control>
-
 		<!-- ====== forecast card -->
 		<control type="group">
 			<left>920</left>
@@ -189,23 +215,57 @@
 					</include>
 				</focusedlayout>
 				<content>
-					<include content="Misc_WeatherDay"><param name="i" value="0"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="1"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="2"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="3"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="4"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="5"/></include>
-					<include content="Misc_WeatherDay"><param name="i" value="6"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="1"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="2"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="3"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="4"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="5"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="6"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="7"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="8"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="9"/></include>
-					<include content="Misc_WeatherDaily"><param name="i" value="10"/></include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="0"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="1"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="2"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="3"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="4"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="5"/>
+					</include>
+					<include content="Misc_WeatherDay">
+						<param name="i" value="6"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="1"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="2"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="3"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="4"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="5"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="6"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="7"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="8"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="9"/>
+					</include>
+					<include content="Misc_WeatherDaily">
+						<param name="i" value="10"/>
+					</include>
 				</content>
 			</control>
 		</control>

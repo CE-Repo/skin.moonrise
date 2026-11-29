@@ -16,15 +16,17 @@
 	<constant name="search_edit_h">80</constant>
 	<constant name="search_poster_w">100</constant>
 	<constant name="search_poster_h">150</constant>
-	<constant name="search_poster_pitch">120</constant>  <!-- gap 20 -->
+	<constant name="search_poster_pitch">120</constant>
+	<!-- gap 20 -->
 	<constant name="search_cover_w">120</constant>
 	<constant name="search_cover_pitch">140</constant>
 	<constant name="search_artist_w">240</constant>
 	<constant name="search_artist_h">56</constant>
 	<constant name="search_artist_pitch">256</constant>
-	<constant name="search_pad">22</constant>             <!-- zoom/lift/frame room inside the list clip rect -->
-	<constant name="search_list_x">108</constant>          <!-- items start at 96 -->
-
+	<constant name="search_pad">22</constant>
+	<!-- zoom/lift/frame room inside the list clip rect -->
+	<constant name="search_list_x">108</constant>
+	<!-- items start at 96 -->
 	<!-- ================================================================ expressions -->
 	<expression name="Search_HasQuery">!String.IsEmpty(Control.GetLabel(9001).index(1))</expression>
 	<!-- The typed query reaches the xsp paths URL-encoded: the 1 px list 9710 (Custom_1150) runs script.skinvariables'
@@ -39,14 +41,25 @@
 	<!-- Result counts. A list capped at limit="30" ends with Kodi's own "More..." item (CDirectoryProvider, browse=auto),
 	     which opens every match in the library window, so NumItems reads one more than the shown matches:
 	     past the cap the count says "30+" (Greptile, repo-skins #505). -->
-	<variable name="Search_N9101"><value condition="Integer.IsGreater(Container(9101).NumItems,30)">30+</value><value>$INFO[Container(9101).NumItems]</value></variable>
-	<variable name="Search_N9102"><value condition="Integer.IsGreater(Container(9102).NumItems,30)">30+</value><value>$INFO[Container(9102).NumItems]</value></variable>
-	<variable name="Search_N9103"><value condition="Integer.IsGreater(Container(9103).NumItems,30)">30+</value><value>$INFO[Container(9103).NumItems]</value></variable>
-	<variable name="Search_N9104"><value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value><value>$INFO[Container(9104).NumItems]</value></variable>
+	<variable name="Search_N9101">
+		<value condition="Integer.IsGreater(Container(9101).NumItems,30)">30+</value>
+		<value>$INFO[Container(9101).NumItems]</value>
+	</variable>
+	<variable name="Search_N9102">
+		<value condition="Integer.IsGreater(Container(9102).NumItems,30)">30+</value>
+		<value>$INFO[Container(9102).NumItems]</value>
+	</variable>
+	<variable name="Search_N9103">
+		<value condition="Integer.IsGreater(Container(9103).NumItems,30)">30+</value>
+		<value>$INFO[Container(9103).NumItems]</value>
+	</variable>
+	<variable name="Search_N9104">
+		<value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value>
+		<value>$INFO[Container(9104).NumItems]</value>
+	</variable>
 	<variable name="Search_EncoderPath">
 		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Daylight.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
 	</variable>
-
 	<!-- ================================================================ paths -->
 	<!-- xsp JSON, URL-encoded except the query itself. $ESCINFO quotes the query and escapes " and \ as JSON
 	     expects (QA 2026-10-18). Kodi has no URL-encode infolabel, so & % + in a query still break the path. -->
@@ -62,7 +75,6 @@
 	<variable name="Search_PathArtists">
 		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Daylight.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
 	</variable>
-
 	<!-- ================================================================ pieces -->
 	<!-- Row header: rule, title 24/700, mono count + focused item on the right.
 	     params: id, top, title, detail (focused item line) -->
@@ -128,7 +140,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- One results row. params: id, top (list top = header top + 40 - pad), w, h, pitch, path, target,
 	     art, mask_round, mask_square, onup, ondown -->
 	<include name="Search_Row">
@@ -188,12 +199,12 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Artists row: name tiles (0 of 155 artists have a thumb today, DATA 4.9), thumb when present -->
 	<include name="Search_ArtistRow">
 		<definition>
 			<control type="list" id="$PARAM[id]">
-				<left>104</left>  <!-- 0.9.3: tiles at 120 like the poster rows (was 96); zoom 6 + frame 7 needs 13px+ of clip room (items at 16) -->
+				<left>104</left>
+				<!-- 0.9.3: tiles at 120 like the poster rows (was 96); zoom 6 + frame 7 needs 13px+ of clip room (items at 16) -->
 				<top>$PARAM[top]</top>
 				<width>1816</width>
 				<height>100</height>
@@ -265,7 +276,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- ================================================================ layout -->
 	<!-- Query block: mono kicker, big edit field (opens DialogKeyboard on OK), hairline (accent when focused) -->
 	<include name="Search_Query">
@@ -299,10 +309,10 @@
 			<disabledcolor>$VAR[DL_Ink3]</disabledcolor>
 			<textoffsetx>0</textoffsetx>
 			<aligny>center</aligny>
-			<label></label>
+			<label/>
 			<hinttext>$LOCALIZE[31240]</hinttext>
-			<texturefocus />
-			<texturenofocus />
+			<texturefocus/>
+			<texturenofocus/>
 			<onup>9400</onup>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
@@ -319,7 +329,6 @@
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
 	</include>
-
 	<!-- Results: Movies 100x150 · TV shows 100x150 · Albums 120x120 · Artists name tiles.
 	     Fixed slots from y 316; items start 48 px under each header rule (fits 1080 without scrolling) -->
 	<include name="Search_Results">

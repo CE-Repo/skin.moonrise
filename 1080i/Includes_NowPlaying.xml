@@ -7,35 +7,33 @@
 <includes>
 	<constant name="np_col_x">784</constant>
 	<constant name="np_col_w">1016</constant>
-
 	<variable name="NP_Kicker">
-		<value condition="Player.Paused">Paused$INFO[MusicPlayer.PlaylistPosition,  ·  ,]$INFO[MusicPlayer.PlaylistLength, of ,]</value>
-		<value condition="Integer.IsGreater(MusicPlayer.PlaylistLength,1)">Now playing  ·  $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, of ,]</value>
-		<value>Now playing</value>
+		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[MusicPlayer.PlaylistPosition,  ·  ,]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
+		<value condition="Integer.IsGreater(MusicPlayer.PlaylistLength,1)">$LOCALIZE[31017]  ·  $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
+		<value>$LOCALIZE[31017]</value>
 	</variable>
 	<variable name="NP_AlbumLine">
 		<value>$INFO[MusicPlayer.Album]$INFO[MusicPlayer.Year,  ·  ,]</value>
 	</variable>
 	<variable name="NP_EndLine">
-		<value condition="!String.IsEmpty(Player.FinishTime)">−$INFO[Player.TimeRemaining]  ·  ends $INFO[Player.FinishTime]</value>
+		<value condition="!String.IsEmpty(Player.FinishTime)">−$INFO[Player.TimeRemaining]  ·  $LOCALIZE[31540] $INFO[Player.FinishTime]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
 	<variable name="NP_Codec">
 		<value condition="!String.IsEmpty(MusicPlayer.Codec)">[UPPERCASE]$INFO[MusicPlayer.Codec][/UPPERCASE]$INFO[MusicPlayer.BitRate,  ·  , kbps]</value>
 	</variable>
 	<variable name="NP_ShuffleLabel">
-		<value condition="Playlist.IsRandom">Shuffle on</value>
-		<value>Shuffle</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31599]</value>
+		<value>$LOCALIZE[31568]</value>
 	</variable>
 	<variable name="NP_RepeatLabel">
-		<value condition="Playlist.IsRepeatOne">Repeat one</value>
-		<value condition="Playlist.IsRepeat">Repeat all</value>
-		<value>Repeat</value>
+		<value condition="Playlist.IsRepeatOne">$LOCALIZE[31569]</value>
+		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
+		<value>$LOCALIZE[31600]</value>
 	</variable>
 	<variable name="NP_QueueRight">
 		<value condition="MusicPlayer.HasNext">$INFO[MusicPlayer.offset(1).Duration]</value>
 	</variable>
-
 	<!-- ============================================================ cover -->
 	<include name="NP_Cover">
 		<control type="group">
@@ -76,7 +74,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ text column -->
 	<include name="NP_TextColumn">
 		<control type="group">
@@ -112,7 +109,11 @@
 				<include content="T_NowPlaying_Measure">
 					<param name="label" value="$INFO[MusicPlayer.Title]"/>
 				</include>
-				<control type="image"><width>10</width><height>18</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>18</height>
+					<texture/>
+				</control>
 				<control type="label">
 					<width>np_col_w</width>
 					<height>42</height>
@@ -127,7 +128,11 @@
 					<textcolor>$VAR[DL_Ink2]</textcolor>
 					<label>$VAR[NP_AlbumLine]</label>
 				</control>
-				<control type="image"><width>10</width><height>22</height><texture></texture></control>
+				<control type="image">
+					<width>10</width>
+					<height>22</height>
+					<texture/>
+				</control>
 				<control type="grouplist">
 					<width>np_col_w</width>
 					<height>40</height>
@@ -162,7 +167,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================ track -->
 	<include name="NP_Progress">
 		<control type="group">
@@ -218,7 +222,6 @@
 			<label>$VAR[NP_EndLine]</label>
 		</control>
 	</include>
-
 	<!-- ============================================================ up next card -->
 	<include name="NP_UpNext">
 		<control type="group">
@@ -312,12 +315,11 @@
 					<height>34</height>
 					<font>ui_22</font>
 					<textcolor>$VAR[DL_Ink2]</textcolor>
-					<label>$INFO[Player.FinishTime,The music stops at ,.]  OK for the controls.</label>
+					<label>$INFO[Player.FinishTime,$LOCALIZE[31601] ,.]  $LOCALIZE[31602].</label>
 				</control>
 			</control>
 		</control>
 	</include>
-
 	<!-- small card over a running visualisation (hidden on Info / OSD, where the page comes back) -->
 	<include name="NP_VisCard">
 		<control type="group">

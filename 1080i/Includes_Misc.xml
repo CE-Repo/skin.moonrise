@@ -17,13 +17,18 @@
 -->
 <includes>
 	<!-- ============================================================== constants -->
-	<constant name="misc_nav2_top">186</constant>          <!-- second sub-nav row (PVR options) -->
-	<constant name="misc_pvr_top">250</constant>           <!-- PVR content below two nav rows -->
-	<constant name="misc_pvr_list_h">792</constant>        <!-- 12 rows x 66 -->
-	<constant name="misc_col_x">560</constant>             <!-- content column next to a 380px left menu -->
-	<constant name="misc_col_w">1264</constant>            <!-- 1824 - 560 -->
-	<constant name="misc_menu_w">400</constant>            <!-- left option menu width -->
-
+	<constant name="misc_nav2_top">186</constant>
+	<!-- second sub-nav row (PVR options) -->
+	<constant name="misc_pvr_top">250</constant>
+	<!-- PVR content below two nav rows -->
+	<constant name="misc_pvr_list_h">792</constant>
+	<!-- 12 rows x 66 -->
+	<constant name="misc_col_x">560</constant>
+	<!-- content column next to a 380px left menu -->
+	<constant name="misc_col_w">1264</constant>
+	<!-- 1824 - 560 -->
+	<constant name="misc_menu_w">400</constant>
+	<!-- left option menu width -->
 	<!-- ============================================================== variables -->
 	<!-- PVR: TV or Radio (Kodi sets Window.Property(IsRadio) on the Radio* windows) -->
 	<variable name="Misc_PVRMedium">
@@ -32,10 +37,10 @@
 	</variable>
 	<!-- PVR status tag, typographic (no icon set): recording / timer / reminder / archive -->
 	<variable name="Misc_PVRStatus">
-		<value condition="ListItem.IsRecording">Rec</value>
-		<value condition="ListItem.HasTimer | ListItem.HasTimerSchedule">Timer</value>
-		<value condition="ListItem.HasReminder">Remind</value>
-		<value condition="ListItem.HasArchive">Archive</value>
+		<value condition="ListItem.IsRecording">$LOCALIZE[31554]</value>
+		<value condition="ListItem.HasTimer | ListItem.HasTimerSchedule">$LOCALIZE[31209]</value>
+		<value condition="ListItem.HasReminder">$LOCALIZE[31555]</value>
+		<value condition="ListItem.HasArchive">$LOCALIZE[31556]</value>
 	</variable>
 	<variable name="Misc_PVRTitle">
 		<value condition="!String.IsEmpty(ListItem.EpgEventTitle)">$INFO[ListItem.EpgEventTitle]</value>
@@ -52,24 +57,22 @@
 	</variable>
 	<!-- Channel manager row flags -->
 	<variable name="Misc_ChannelMgrFlags">
-		<value condition="ListItem.Property(Changed) + ListItem.Property(ParentalLocked)">Edited  locked</value>
-		<value condition="ListItem.Property(Changed)">Edited</value>
-		<value condition="ListItem.Property(ParentalLocked)">Locked</value>
+		<value condition="ListItem.Property(Changed) + ListItem.Property(ParentalLocked)">$LOCALIZE[31557]</value>
+		<value condition="ListItem.Property(Changed)">$LOCALIZE[31558]</value>
+		<value condition="ListItem.Property(ParentalLocked)">$LOCALIZE[31559]</value>
 	</variable>
 	<variable name="Misc_PVRMeta">
 		<value condition="!String.IsEmpty(ListItem.StartTime)">$INFO[ListItem.StartDate,,  ·  ]$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value>$INFO[ListItem.Date]$INFO[ListItem.Duration,  ·  ,]$INFO[ListItem.Genre,  ·  ,]</value>
 	</variable>
-
 	<!-- ============================================================== small pieces -->
 	<!-- Nothing (default for optional include params) -->
 	<include name="Misc_None">
 		<description>empty</description>
 	</include>
-
 	<!-- Off-screen label Kodi writes into (PVR header labels 29 / 30, group manager 20) -->
 	<include name="Misc_HiddenLabel">
-		<param name="id"></param>
+		<param name="id"/>
 		<definition>
 			<control type="label" id="$PARAM[id]">
 				<left>offscreen</left>
@@ -80,7 +83,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Mono caption (section heading inside dialogs / panels). params: left, top, width, label -->
 	<!-- File manager side: card, path (Kodi fills label $PARAM[path]), count, list, scrollbar.
 	     The path turns accent on the side that has focus. params: x, list, path, scroll, onleft, onright -->
@@ -127,7 +129,7 @@
 					<align>right</align>
 					<font>num_20</font>
 					<textcolor>$VAR[DL_Ink2]</textcolor>
-					<label>$INFO[Container($PARAM[list]).CurrentItem]$INFO[Container($PARAM[list]).NumItems, of ,]</label>
+					<label>$INFO[Container($PARAM[list]).CurrentItem]$INFO[Container($PARAM[list]).NumItems, $LOCALIZE[31542] ,]</label>
 				</control>
 			</control>
 			<control type="group">
@@ -163,7 +165,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Add-on info: one screenshot in the hero card (rounded, focus ring when the panel has focus) -->
 	<include name="AddonInfo_Shot">
 		<param name="focused">false</param>
@@ -196,14 +197,13 @@
 		</definition>
 	</include>
 	<variable name="AddonInfo_TextTitle">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">What's new</value>
-		<value>About</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">$LOCALIZE[31538]</value>
+		<value>$LOCALIZE[31560]</value>
 	</variable>
 	<variable name="AddonInfo_Text">
 		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">$INFO[ListItem.AddonNews]</value>
 		<value>$INFO[ListItem.AddonDescription]</value>
 	</variable>
-
 	<!-- Weather forecast row: icon, day, condition word (from the code), low / high. param focused -->
 	<include name="Wx_DayRow">
 		<param name="focused">false</param>
@@ -304,7 +304,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<variable name="PicInfo_Name">
 		<value condition="!String.IsEmpty(Slideshow.Filename)">$INFO[Slideshow.Filename]</value>
 		<value>$INFO[Container.ListItem.Label]</value>
@@ -313,7 +312,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="width">600</param>
-		<param name="label"></param>
+		<param name="label"/>
 		<param name="color">$VAR[DL_Accent]</param>
 		<definition>
 			<control type="label">
@@ -327,12 +326,11 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- One "LABEL   value" line, hidden when the value is empty (RDS, weather facts).
 	     params: label (mono caption), value (infolabel name, without $INFO), width, suffix -->
 	<include name="Misc_InfoLine">
 		<param name="width">600</param>
-		<param name="suffix"></param>
+		<param name="suffix"/>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -359,7 +357,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Row look for option controls in dialogs (button / radiobutton / edit / spincontrolex):
 	     secondary text, accent frame + primary text on focus, label2 (value) on the right.
 	     Radio / spin textures come from Defaults.xml. param width -->
@@ -377,14 +374,13 @@
 			<textoffsetx>24</textoffsetx>
 			<aligny>center</aligny>
 			<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
-			<texturenofocus />
+			<texturenofocus/>
 		</definition>
 	</include>
-
 	<!-- Mono sub-nav radiobutton (window toggles Kodi drives: hidden channels, show deleted, ...).
 	     Same focus as DL_SubNavButton (accent fill + ink). params: id, label, width, visible -->
 	<include name="Misc_SubNavRadio">
-		<param name="label"></param>
+		<param name="label"/>
 		<param name="width">340</param>
 		<param name="visible">true</param>
 		<definition>
@@ -396,7 +392,7 @@
 				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 				<textoffsetx>12</textoffsetx>
 				<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
-				<texturenofocus />
+				<texturenofocus/>
 				<radiowidth>18</radiowidth>
 				<radioheight>18</radioheight>
 				<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">markers/check.png</textureradioonfocus>
@@ -408,12 +404,11 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Sort / order / view sub-nav buttons (Kodi media-window ids 3 / 4 clicked through) -->
 	<include name="Misc_SortButtons">
 		<include content="DL_SubNavButton">
 			<param name="id" value="6053"/>
-			<param name="label" value="Sort: $INFO[Container.SortMethod]"/>
+			<param name="label" value="$LOCALIZE[31010]: $INFO[Container.SortMethod]"/>
 			<param name="onclick" value="SendClick(3)"/>
 			<param name="visible" value="Control.IsEnabled(3)"/>
 		</include>
@@ -424,7 +419,6 @@
 			<param name="visible" value="Control.IsEnabled(4)"/>
 		</include>
 	</include>
-
 	<!-- Hidden Kodi media-window buttons the sub-nav clicks into -->
 	<include name="Misc_HiddenSortControls">
 		<control type="button" id="3">
@@ -436,7 +430,6 @@
 			<include>DL_Hidden</include>
 		</control>
 	</include>
-
 	<!-- Label-only list layouts for narrow dialog lists (DL_ListLayout keeps 220px for label2).
 	     Focus: raised row + accent bar; ListItem.IsSelected shows the accent check.
 	     params: list_id, width, label -->
@@ -527,15 +520,14 @@
 			</focusedlayout>
 		</definition>
 	</include>
-
 	<!-- ============================================================== media list window -->
 	<!-- MyPrograms / MyPics / MyGames / MyFavourites: page header, mono sub-nav (sort + per-window
 	     extras passed as an include name), view 50 with art panel, empty state.
 	     params: index, title, sub, extra (include name of extra sub-nav buttons) -->
 	<include name="Misc_MediaWindow">
-		<param name="index"></param>
+		<param name="index"/>
 		<param name="title">$VAR[LibraryTitle]</param>
-		<param name="sub"></param>
+		<param name="sub"/>
 		<param name="extra">Misc_None</param>
 		<definition>
 			<include>DL_Background</include>
@@ -582,7 +574,7 @@
 				<align>right</align>
 				<font>small_20_semibold</font>
 				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$INFO[Container.CurrentItem,, of ]$INFO[Container.NumItems]</label>
+				<label>$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</label>
 			</control>
 			<control type="group">
 				<left>720</left>
@@ -603,7 +595,6 @@
 			<include>Misc_HiddenSortControls</include>
 		</definition>
 	</include>
-
 	<!-- Extra sub-nav buttons: add-on settings + get more (programs / games / pictures).
 	     param kind: Kodi add-on type for the "get more" browser (executable / game / image) -->
 	<include name="Misc_AddonButtons">
@@ -611,42 +602,47 @@
 		<definition>
 			<include content="DL_SubNavButton">
 				<param name="id" value="624"/>
-				<param name="label" value="Add-on settings"/>
+				<param name="label" value="$LOCALIZE[31561]"/>
 				<param name="onclick" value="Addon.OpenSettings($INFO[Container.PluginName])"/>
 				<param name="visible" value="!String.IsEmpty(Container.PluginName)"/>
 			</include>
 			<include content="DL_SubNavButton">
 				<param name="id" value="621"/>
-				<param name="label" value="Get more"/>
+				<param name="label" value="$LOCALIZE[31562]"/>
 				<param name="onclick" value="ActivateWindow(addonbrowser,addons://more/$PARAM[kind]/,return)"/>
 				<param name="visible" value="Container.Content(addons)"/>
 			</include>
 		</definition>
 	</include>
 	<include name="Misc_Extra_Programs">
-		<include content="Misc_AddonButtons"><param name="kind" value="executable"/></include>
+		<include content="Misc_AddonButtons">
+			<param name="kind" value="executable"/>
+		</include>
 	</include>
 	<include name="Misc_Extra_Games">
-		<include content="Misc_AddonButtons"><param name="kind" value="game"/></include>
+		<include content="Misc_AddonButtons">
+			<param name="kind" value="game"/>
+		</include>
 	</include>
 	<!-- MyPics: Kodi ids 6 slideshow, 7 recursive slideshow, 9 randomise (radio) -->
 	<include name="Misc_Extra_Pictures">
 		<include content="DL_SubNavButton">
 			<param name="id" value="6"/>
-			<param name="label" value="Slideshow"/>
+			<param name="label" value="$LOCALIZE[31563]"/>
 		</include>
 		<include content="DL_SubNavButton">
 			<param name="id" value="7"/>
-			<param name="label" value="Recursive slideshow"/>
+			<param name="label" value="$LOCALIZE[31564]"/>
 		</include>
 		<include content="Misc_SubNavRadio">
 			<param name="id" value="9"/>
-			<param name="label" value="Randomise"/>
+			<param name="label" value="$LOCALIZE[31565]"/>
 			<param name="width" value="190"/>
 		</include>
-		<include content="Misc_AddonButtons"><param name="kind" value="image"/></include>
+		<include content="Misc_AddonButtons">
+			<param name="kind" value="image"/>
+		</include>
 	</include>
-
 	<!-- ============================================================== PVR -->
 	<!-- PVR area link: active area is disabled and drawn in the accent ("you are here"); the
 	     grouplist skips it. params: id, area (Channels / Guide / Recordings / Timers / TimerRules /
@@ -662,7 +658,7 @@
 				<disabledcolor>$VAR[DL_Accent]</disabledcolor>
 				<textoffsetx>18</textoffsetx>
 				<texturefocus border="22,0,22,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_44.png</texturefocus>
-				<texturenofocus />
+				<texturenofocus/>
 				<label>$PARAM[label]</label>
 				<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TV$PARAM[area])</onclick>
 				<onclick condition="!String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(Radio$PARAM[area])</onclick>
@@ -670,7 +666,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- PVR window furniture (replaces Estuary's PVRSideBar). Kodi ids (GUIWindowPVRBase.h):
 	     3 sort by, 4 sort order, 28 channel-group button, 29 / 30 header labels, 5 / 6 / 7 / 8 / 10 / 31
 	     window toggles (passed per window in `options`). Row 1 (9000) = PVR areas, row 2 (9001) =
@@ -678,7 +673,7 @@
 	     params: title (area name), group_label (Control.GetLabel(29) or (30)), show_group, options,
 	     content_id (control Down from the options row lands on) -->
 	<include name="Misc_PVRFrame">
-		<param name="title"></param>
+		<param name="title"/>
 		<param name="group_label">$INFO[Control.GetLabel(29)]</param>
 		<param name="show_group">false</param>
 		<param name="options">Misc_None</param>
@@ -747,13 +742,13 @@
 				<onback>$PARAM[content_id]</onback>
 				<include content="DL_SubNavButton">
 					<param name="id" value="6054"/>
-					<param name="label" value="Group: $PARAM[group_label]"/>
+					<param name="label" value="$LOCALIZE[31368]: $PARAM[group_label]"/>
 					<param name="onclick" value="SendClick(28)"/>
 					<param name="visible" value="$PARAM[show_group]"/>
 				</include>
 				<include content="DL_SubNavButton">
 					<param name="id" value="6053"/>
-					<param name="label" value="Sort: $INFO[Container.SortMethod]"/>
+					<param name="label" value="$LOCALIZE[31010]: $INFO[Container.SortMethod]"/>
 					<param name="onclick" value="SendClick(3)"/>
 				</include>
 				<include content="DL_SubNavButton">
@@ -767,12 +762,15 @@
 				<description>Channel group selector (Kodi), clicked by 6054</description>
 				<include>DL_Hidden</include>
 			</control>
-			<include content="Misc_HiddenLabel"><param name="id" value="29"/></include>
-			<include content="Misc_HiddenLabel"><param name="id" value="30"/></include>
+			<include content="Misc_HiddenLabel">
+				<param name="id" value="29"/>
+			</include>
+			<include content="Misc_HiddenLabel">
+				<param name="id" value="30"/>
+			</include>
 			<include>Misc_HiddenSortControls</include>
 		</definition>
 	</include>
-
 	<!-- Per-window PVR option toggles (Kodi ids, GUIWindowPVRBase.h) -->
 	<include name="Misc_PVROptions_Channels">
 		<include content="Misc_SubNavRadio">
@@ -796,7 +794,7 @@
 			<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
 			<textoffsetx>12</textoffsetx>
 			<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
-			<texturenofocus />
+			<texturenofocus/>
 		</control>
 		<include content="Misc_SubNavRadio">
 			<param name="id" value="5"/>
@@ -816,13 +814,12 @@
 			<param name="width" value="340"/>
 		</include>
 	</include>
-
 	<!-- PVR row layouts (list 50 in windows, list 11 in the PVR OSD dialogs).
 	     params: list_id, width, number (left column, e.g. channel number / start time; "" = none),
 	     text_x (label x: 28 without number, 120 with), label, label2, progress (visible condition) -->
 	<include name="Misc_PVRRowLayouts">
 		<param name="width">1080</param>
-		<param name="number"></param>
+		<param name="number"/>
 		<param name="text_x">28</param>
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>
@@ -996,16 +993,15 @@
 			</focusedlayout>
 		</definition>
 	</include>
-
 	<!-- PVR window content: list 50 (inside focus group 9100 with an empty-state fallback button),
 	     scrollbar 60, focused-item panel. params as Misc_PVRRowLayouts + empty_label -->
 	<include name="Misc_PVRList">
-		<param name="number"></param>
+		<param name="number"/>
 		<param name="text_x">28</param>
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="progress">false</param>
-		<param name="empty_label">Nothing here yet</param>
+		<param name="empty_label">$LOCALIZE[31546]</param>
 		<definition>
 			<!-- Daylight card behind the PVR list -->
 			<control type="group">
@@ -1055,12 +1051,11 @@
 			<include>Misc_PVRInfoPanel</include>
 		</definition>
 	</include>
-
 	<!-- Empty-state button for PVR windows: tells the user why the screen is empty and offers
 	     the PVR settings (focus lands here only when the container has no items). params: top, label -->
 	<include name="Misc_EmptyStateButton">
 		<param name="top">misc_pvr_top</param>
-		<param name="label">Nothing here yet</param>
+		<param name="label">$LOCALIZE[31546]</param>
 		<definition>
 			<control type="label">
 				<left>page_margin</left>
@@ -1098,7 +1093,6 @@
 			</control>
 		</definition>
 	</include>
-
 	<!-- Focused PVR item panel (right of the list): logo/thumb, channel, title, times, progress, plot -->
 	<include name="Misc_PVRInfoPanel">
 		<control type="group">
@@ -1158,7 +1152,8 @@
 				<font>body_24</font>
 				<textcolor>$VAR[DL_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>  <!-- standard Kodi plot scroll: wait 6s, roll, pause 10s, repeat -->
+				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+				<!-- standard Kodi plot scroll: wait 6s, roll, pause 10s, repeat -->
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -1167,12 +1162,11 @@
 				<height>28</height>
 				<font>cap_20</font>
 				<textcolor>$VAR[DL_Ink3]</textcolor>
-				<label>$INFO[ListItem.NextStartTime,Next  ,  ·  ]$INFO[ListItem.NextTitle]</label>
+				<label>$INFO[ListItem.NextStartTime,$LOCALIZE[31126]  ,  ·  ]$INFO[ListItem.NextTitle]</label>
 				<visible>!String.IsEmpty(ListItem.NextTitle)</visible>
 			</control>
 		</control>
 	</include>
-
 	<!-- ============================================================== weather -->
 	<!-- Forecast items for MyWeather list 15100 (static content). Standard DayN.* properties are
 	     shown unless the provider fills the richer Daily.N.* set (then those replace them), as in
@@ -1201,7 +1195,6 @@
 			</item>
 		</definition>
 	</include>
-
 	<!-- ============================================================== games -->
 	<!-- DialogGameControllers.xml, controller-profile variant. Id contract (Estuary Omega
 	     Includes_Games.xml): grouplist 3 + template button 10 (profiles), gamecontroller 31,
@@ -1247,7 +1240,9 @@
 				<description>Default controller button (template)</description>
 				<left>dialog_pad</left>
 				<top>148</top>
-				<include content="Misc_RowLook"><param name="width" value="400"/></include>
+				<include content="Misc_RowLook">
+					<param name="width" value="400"/>
+				</include>
 			</control>
 			<!-- controller picture -->
 			<control type="gamecontroller" id="31">
@@ -1284,7 +1279,9 @@
 				<description>Default feature button (template)</description>
 				<left>1050</left>
 				<top>148</top>
-				<include content="Misc_RowLook"><param name="width" value="400"/></include>
+				<include content="Misc_RowLook">
+					<param name="width" value="400"/>
+				</include>
 			</control>
 			<control type="label" id="8">
 				<description>Feature group title (template)</description>
@@ -1356,13 +1353,13 @@
 				<left>dialog_pad</left>
 				<top>776</top>
 				<width>1680</width>
-				<height>89</height>  <!-- 3 lines exactly: no half-clipped line at the bottom -->
+				<height>89</height>
+				<!-- 3 lines exactly: no half-clipped line at the bottom -->
 				<font>small_20</font>
 				<textcolor>$VAR[DL_Ink2]</textcolor>
 			</control>
 		</control>
 	</include>
-
 	<!-- DialogGameControllers.xml, ports variant (gameports): list 3, scrollbar 62, buttons 18 / 19 in
 	     9001, heading 2 (Estuary Omega GameDialogPorts) -->
 	<include name="Misc_GamePorts">
@@ -1516,7 +1513,6 @@
 			</control>
 		</control>
 	</include>
-
 	<!-- DialogGameControllers.xml, agents variant (gameagents): ports button 3, active-port
 	     gamecontrollerlist 4, player list 7, scrollbar 61, button 18 in grouplist 10, heading 2 -->
 	<include name="Misc_GameAgentRow">
@@ -1651,7 +1647,9 @@
 						<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
 						<visible>Control.HasFocus(7)</visible>
 					</control>
-					<include content="Misc_GameAgentRow"><param name="text" value="$VAR[DL_Ink]"/></include>
+					<include content="Misc_GameAgentRow">
+						<param name="text" value="$VAR[DL_Ink]"/>
+					</include>
 				</focusedlayout>
 			</control>
 			<include content="DL_Scrollbar">

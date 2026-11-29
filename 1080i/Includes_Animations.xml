@@ -14,11 +14,9 @@
 	Reduced:             fade in 80 | fade out 60 | focus 0 (no animation)
 -->
 <includes>
-
 	<!-- ===================================================================================== -->
 	<!-- WINDOWS                                                                               -->
 	<!-- ===================================================================================== -->
-
 	<!-- Full-screen windows (Home, library, settings). Place as a direct child of <window>. -->
 	<include name="Anim_WindowOpenClose">
 		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
@@ -35,8 +33,6 @@
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
-
-
 	<!-- Centred modal dialogs: fade + 2% zoom in, fade out. Direct child of <window>. -->
 	<include name="Anim_DialogOpenClose">
 		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
@@ -53,7 +49,6 @@
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
-
 	<!-- Right-hand panels as a WINDOW (context/side menus, info side sheets).
 	     Direct child of <window> or on the panel group. Param offset = px travelled (default 80). -->
 	<include name="Anim_SidePanel">
@@ -75,8 +70,6 @@
 			</animation>
 		</definition>
 	</include>
-
-
 	<!-- Toasts (notification, busy, progress, volume, seek bar): fade only - shown over playback. -->
 	<include name="Anim_Toast">
 		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
@@ -92,11 +85,9 @@
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
-
 	<!-- ===================================================================================== -->
 	<!-- OSD / STRIPS                                                                          -->
 	<!-- ===================================================================================== -->
-
 	<!-- Video/music OSD as a WINDOW: fade + 40 px rise from the bottom. Direct child of <window>
 	     or on the bottom OSD group. -->
 	<include name="Anim_OSDSlideUp">
@@ -115,9 +106,6 @@
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
-
-
-
 	<!-- Top strip (offset/info strip, OSD top bar): drops 24 px from the top + fade.
 	     Put on the strip GROUP (not window level). Fires on window open AND when its <visible> flips. -->
 	<include name="Anim_TopStrip">
@@ -146,11 +134,9 @@
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
-
 	<!-- ===================================================================================== -->
 	<!-- CONTENT REGIONS                                                                       -->
 	<!-- ===================================================================================== -->
-
 	<!-- Generic Visible/Hidden fade for any group (hubs, spotlight, info panels, labels). -->
 	<include name="Anim_FadeVisible">
 		<animation type="Visible" condition="!Skin.HasSetting(daylight.reducemotion)">
@@ -163,12 +149,10 @@
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
 	</include>
-
 	<!-- Legacy alias (M1 Home spotlight / views). -->
 	<include name="Anim_VisibleFade">
 		<include>Anim_FadeVisible</include>
 	</include>
-
 	<!-- Home rows: fade + 12 px rise, staggered. Put on each ROW GROUP (not inside item layouts).
 	     Fires on window open and when the row's <visible> turns true (section switch).
 	     Use delay 0 / 50 / 100 / 150 for rows 1-4; never more than 4 steps (cap 150). -->
@@ -194,12 +178,9 @@
 			</animation>
 		</definition>
 	</include>
-
-
 	<!-- ===================================================================================== -->
 	<!-- FOCUS                                                                                 -->
 	<!-- ===================================================================================== -->
-
 	<!-- Focused item zoom 100 -> 105 around its own centre, 150 ms cubic out.
 	     Use on the art GROUP inside a list <focusedlayout>, or directly on a button/control.
 	     Focus-only + reversible: losing focus reverses from the current value, so fast d-pad
@@ -209,13 +190,9 @@
 			<effect type="zoom" start="100" end="105" center="auto" time="150" tween="cubic" easing="out"/>
 		</animation>
 	</include>
-
-
-
 	<!-- ===================================================================================== -->
 	<!-- BACKGROUND                                                                            -->
 	<!-- ===================================================================================== -->
-
 	<!-- Background / fanart crossfade. Put INSIDE an <control type="image"> (adds <fadetime>):
 	     art swaps crossfade in 350 ms (120 ms with Reduce motion), never a hard cut. Also fades the
 	     image when its <visible> flips. Pair with background="true" on large art.
@@ -239,5 +216,4 @@
 	<include name="Anim_BackgroundCrossfade_Reduced">
 		<fadetime>120</fadetime>
 	</include>
-
 </includes>

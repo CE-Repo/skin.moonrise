@@ -81,7 +81,7 @@
 		</definition>
 	</include>
 	<variable name="DL_RowLabel">
-		<value condition="ListItem.IsParentFolder">Back</value>
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="DL_RowIcon">
@@ -90,7 +90,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-
 	<!-- ============================================================ View 50 (generic) -->
 	<include name="View_50_List">
 		<control type="group">
@@ -111,12 +110,13 @@
 					<include>DL_LibListRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76">
-					<include content="DL_LibListRow"><param name="focused" value="true"/></include>
+					<include content="DL_LibListRow">
+						<param name="focused" value="true"/>
+					</include>
 				</focusedlayout>
 			</control>
 		</control>
 	</include>
-
 	<!-- Detail panel for generic windows: rounded art, title, label2, plot -->
 	<include name="DL_GenericDetail">
 		<control type="group">
@@ -166,14 +166,12 @@
 		</control>
 	</include>
 	<variable name="DL_RowIconLarge">
-		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="ListItem.IsParentFolder"/>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-
 	<!-- ===================================================== header pills (generic) -->
-
 	<!-- ========================================== generic list window -->
 </includes>
