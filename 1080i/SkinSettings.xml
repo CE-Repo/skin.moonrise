@@ -2,7 +2,7 @@
 <!--
 	Daylight skin settings. Seven groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9556, rows 9510-9541, 9560-9563 (main menu),
+	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9556, rows 9510-9541, 9560-9567 (main menu),
 	9570-9572 (custom rows), 9573-9575 (custom menu items), favourites data list 9889.
 -->
 <window>
@@ -572,7 +572,7 @@
 			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),menu)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<top>208</top>
+				<top>196</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9560"/>
 					<param name="label" value="$LOCALIZE[31331]"/>
@@ -580,7 +580,7 @@
 				</include>
 				<control type="button" id="9560">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9563</onup>
+					<onup>9567</onup>
 					<ondown>9561</ondown>
 					<onback>9554</onback>
 					<onclick condition="!Skin.HasSetting(HideMenu.Movies)">Skin.SetBool(HideMenu.Movies)</onclick>
@@ -609,7 +609,7 @@
 				</include>
 			</control>
 			<control type="group">
-				<top>324</top>
+				<top>296</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9561"/>
 					<param name="label" value="$LOCALIZE[31332]"/>
@@ -646,7 +646,7 @@
 				</include>
 			</control>
 			<control type="group">
-				<top>440</top>
+				<top>396</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9562"/>
 					<param name="label" value="$LOCALIZE[31333]"/>
@@ -683,7 +683,7 @@
 				</include>
 			</control>
 			<control type="group">
-				<top>556</top>
+				<top>496</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9563"/>
 					<param name="label" value="$LOCALIZE[31334]"/>
@@ -692,7 +692,7 @@
 				<control type="button" id="9563">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9562</onup>
-					<ondown>9560</ondown>
+					<ondown>9564</ondown>
 					<onback>9554</onback>
 					<onclick condition="!Skin.HasSetting(HideMenu.Search)">Skin.SetBool(HideMenu.Search)</onclick>
 					<onright condition="!Skin.HasSetting(HideMenu.Search)">Skin.SetBool(HideMenu.Search)</onright>
@@ -713,6 +713,155 @@
 					<param name="label" value="$LOCALIZE[31341]"/>
 					<param name="selected" value="Skin.HasSetting(HideMenu.Search)"/>
 					<param name="row" value="9563"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="592"/>
+					<param name="width" value="268"/>
+				</include>
+			</control>
+			<!-- optional pills, off by default (Skin.HasSetting(ShowMenu.*) = shown) -->
+			<control type="group">
+				<top>596</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9564"/>
+					<param name="label" value="$LOCALIZE[31201]"/>
+					<param name="hint" value="$LOCALIZE[31069]"/>
+				</include>
+				<control type="button" id="9564">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9563</onup>
+					<ondown>9565</ondown>
+					<onback>9554</onback>
+					<onclick condition="!Skin.HasSetting(ShowMenu.LiveTV)">Skin.SetBool(ShowMenu.LiveTV)</onclick>
+					<onleft condition="!Skin.HasSetting(ShowMenu.LiveTV)">Skin.SetBool(ShowMenu.LiveTV)</onleft>
+					<onclick condition="Skin.HasSetting(ShowMenu.LiveTV)">Skin.Reset(ShowMenu.LiveTV)</onclick>
+					<onright condition="Skin.HasSetting(ShowMenu.LiveTV)">Skin.Reset(ShowMenu.LiveTV)</onright>
+					<onleft condition="Skin.HasSetting(ShowMenu.LiveTV)">SetFocus(9554)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="592"/>
+					<param name="width" value="124"/>
+					<param name="label" value="$LOCALIZE[31340]"/>
+					<param name="selected" value="Skin.HasSetting(ShowMenu.LiveTV)"/>
+					<param name="row" value="9564"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="716"/>
+					<param name="width" value="144"/>
+					<param name="label" value="$LOCALIZE[31341]"/>
+					<param name="selected" value="!Skin.HasSetting(ShowMenu.LiveTV)"/>
+					<param name="row" value="9564"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="592"/>
+					<param name="width" value="268"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>696</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9565"/>
+					<param name="label" value="$LOCALIZE[1]"/>
+					<param name="hint" value="$LOCALIZE[31337]"/>
+				</include>
+				<control type="button" id="9565">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9564</onup>
+					<ondown>9566</ondown>
+					<onback>9554</onback>
+					<onclick condition="!Skin.HasSetting(ShowMenu.Pictures)">Skin.SetBool(ShowMenu.Pictures)</onclick>
+					<onleft condition="!Skin.HasSetting(ShowMenu.Pictures)">Skin.SetBool(ShowMenu.Pictures)</onleft>
+					<onclick condition="Skin.HasSetting(ShowMenu.Pictures)">Skin.Reset(ShowMenu.Pictures)</onclick>
+					<onright condition="Skin.HasSetting(ShowMenu.Pictures)">Skin.Reset(ShowMenu.Pictures)</onright>
+					<onleft condition="Skin.HasSetting(ShowMenu.Pictures)">SetFocus(9554)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="592"/>
+					<param name="width" value="124"/>
+					<param name="label" value="$LOCALIZE[31340]"/>
+					<param name="selected" value="Skin.HasSetting(ShowMenu.Pictures)"/>
+					<param name="row" value="9565"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="716"/>
+					<param name="width" value="144"/>
+					<param name="label" value="$LOCALIZE[31341]"/>
+					<param name="selected" value="!Skin.HasSetting(ShowMenu.Pictures)"/>
+					<param name="row" value="9565"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="592"/>
+					<param name="width" value="268"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>796</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9566"/>
+					<param name="label" value="$LOCALIZE[10134]"/>
+					<param name="hint" value="$LOCALIZE[31337]"/>
+				</include>
+				<control type="button" id="9566">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9565</onup>
+					<ondown>9567</ondown>
+					<onback>9554</onback>
+					<onclick condition="!Skin.HasSetting(ShowMenu.Favourites)">Skin.SetBool(ShowMenu.Favourites)</onclick>
+					<onleft condition="!Skin.HasSetting(ShowMenu.Favourites)">Skin.SetBool(ShowMenu.Favourites)</onleft>
+					<onclick condition="Skin.HasSetting(ShowMenu.Favourites)">Skin.Reset(ShowMenu.Favourites)</onclick>
+					<onright condition="Skin.HasSetting(ShowMenu.Favourites)">Skin.Reset(ShowMenu.Favourites)</onright>
+					<onleft condition="Skin.HasSetting(ShowMenu.Favourites)">SetFocus(9554)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="592"/>
+					<param name="width" value="124"/>
+					<param name="label" value="$LOCALIZE[31340]"/>
+					<param name="selected" value="Skin.HasSetting(ShowMenu.Favourites)"/>
+					<param name="row" value="9566"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="716"/>
+					<param name="width" value="144"/>
+					<param name="label" value="$LOCALIZE[31341]"/>
+					<param name="selected" value="!Skin.HasSetting(ShowMenu.Favourites)"/>
+					<param name="row" value="9566"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="592"/>
+					<param name="width" value="268"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>896</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9567"/>
+					<param name="label" value="$LOCALIZE[744]"/>
+					<param name="hint" value="$LOCALIZE[31337]"/>
+				</include>
+				<control type="button" id="9567">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9566</onup>
+					<ondown>9560</ondown>
+					<onback>9554</onback>
+					<onclick condition="!Skin.HasSetting(ShowMenu.Files)">Skin.SetBool(ShowMenu.Files)</onclick>
+					<onleft condition="!Skin.HasSetting(ShowMenu.Files)">Skin.SetBool(ShowMenu.Files)</onleft>
+					<onclick condition="Skin.HasSetting(ShowMenu.Files)">Skin.Reset(ShowMenu.Files)</onclick>
+					<onright condition="Skin.HasSetting(ShowMenu.Files)">Skin.Reset(ShowMenu.Files)</onright>
+					<onleft condition="Skin.HasSetting(ShowMenu.Files)">SetFocus(9554)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="592"/>
+					<param name="width" value="124"/>
+					<param name="label" value="$LOCALIZE[31340]"/>
+					<param name="selected" value="Skin.HasSetting(ShowMenu.Files)"/>
+					<param name="row" value="9567"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="716"/>
+					<param name="width" value="144"/>
+					<param name="label" value="$LOCALIZE[31341]"/>
+					<param name="selected" value="!Skin.HasSetting(ShowMenu.Files)"/>
+					<param name="row" value="9567"/>
 				</include>
 				<include content="Dlg_SegFrame">
 					<param name="left" value="592"/>

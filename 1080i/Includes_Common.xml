@@ -266,8 +266,14 @@
 		</definition>
 	</include>
 	<!-- ===================================================== nav pills -->
+	<!-- optional main-menu pills (Skin settings > Main menu; Skin.HasSetting(ShowMenu.*), off by default) -->
+	<expression name="DL_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
+	<expression name="DL_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
+	<expression name="DL_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
+	<expression name="DL_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
 	<!-- Top-line navigation: For now · Films · Shows · Music · Search · system menu (Home + libraries).
 	     0.9.11: Films / Shows / Music / Search can be hidden (HideMenu.*); the rest slide right to the gear,
+	     0.9.23: Live TV / Pictures / Favourites / Files can be added (ShowMenu.*, ids p21-p24, between Music and Search),
 	     Left / Right fall through hidden ids. For now and the gear never hide.
 	     Pill positions measured from Figtree SemiBold 22 (+22 px padding, 26 for "For now"), 6 px gaps,
 	     ending 36 px before a 130 px clock box at the right margin.
@@ -297,6 +303,10 @@
 					<animation effect="slide" start="0,0" end="116,0" time="0" condition="Skin.HasSetting(HideMenu.TVShows)">Conditional</animation>
 					<animation effect="slide" start="0,0" end="109,0" time="0" condition="Skin.HasSetting(HideMenu.Music)">Conditional</animation>
 					<animation effect="slide" start="0,0" end="120,0" time="0" condition="Skin.HasSetting(HideMenu.Search)">Conditional</animation>
+					<animation effect="slide" start="0,0" end="-128,0" time="0" condition="$EXP[DL_MenuLiveTV]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="-132,0" time="0" condition="$EXP[DL_MenuPictures]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="-154,0" time="0" condition="$EXP[DL_MenuFavourites]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="-128,0" time="0" condition="$EXP[DL_MenuFiles]">Conditional</animation>
 					<include content="DL_NavPill">
 						<param name="id" value="$PARAM[p]7"/>
 						<param name="x" value="840"/>
@@ -330,6 +340,14 @@
 					<param name="d3" value="109"/>
 					<param name="s4" value="Skin.HasSetting(HideMenu.Search)"/>
 					<param name="d4" value="120"/>
+					<param name="s5" value="$EXP[DL_MenuLiveTV]"/>
+					<param name="d5" value="-128"/>
+					<param name="s6" value="$EXP[DL_MenuPictures]"/>
+					<param name="d6" value="-132"/>
+					<param name="s7" value="$EXP[DL_MenuFavourites]"/>
+					<param name="d7" value="-154"/>
+					<param name="s8" value="$EXP[DL_MenuFiles]"/>
+					<param name="d8" value="-128"/>
 					<param name="onclick" value="$PARAM[click1]"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
 					<param name="onleft" value="$PARAM[p]7"/>
@@ -348,6 +366,14 @@
 					<param name="d2" value="109"/>
 					<param name="s3" value="Skin.HasSetting(HideMenu.Search)"/>
 					<param name="d3" value="120"/>
+					<param name="s4" value="$EXP[DL_MenuLiveTV]"/>
+					<param name="d4" value="-128"/>
+					<param name="s5" value="$EXP[DL_MenuPictures]"/>
+					<param name="d5" value="-132"/>
+					<param name="s6" value="$EXP[DL_MenuFavourites]"/>
+					<param name="d6" value="-154"/>
+					<param name="s7" value="$EXP[DL_MenuFiles]"/>
+					<param name="d7" value="-128"/>
 					<param name="active" value="$PARAM[active2]"/>
 					<param name="onclick" value="$PARAM[open](Videos,videodb://movies/titles/,return)"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
@@ -365,6 +391,14 @@
 					<param name="d1" value="109"/>
 					<param name="s2" value="Skin.HasSetting(HideMenu.Search)"/>
 					<param name="d2" value="120"/>
+					<param name="s3" value="$EXP[DL_MenuLiveTV]"/>
+					<param name="d3" value="-128"/>
+					<param name="s4" value="$EXP[DL_MenuPictures]"/>
+					<param name="d4" value="-132"/>
+					<param name="s5" value="$EXP[DL_MenuFavourites]"/>
+					<param name="d5" value="-154"/>
+					<param name="s6" value="$EXP[DL_MenuFiles]"/>
+					<param name="d6" value="-128"/>
 					<param name="active" value="$PARAM[active3]"/>
 					<param name="onclick" value="$PARAM[open](Videos,videodb://tvshows/titles/,return)"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
@@ -380,10 +414,89 @@
 					<param name="shown" value="!Skin.HasSetting(HideMenu.Music)"/>
 					<param name="s1" value="Skin.HasSetting(HideMenu.Search)"/>
 					<param name="d1" value="120"/>
+					<param name="s2" value="$EXP[DL_MenuLiveTV]"/>
+					<param name="d2" value="-128"/>
+					<param name="s3" value="$EXP[DL_MenuPictures]"/>
+					<param name="d3" value="-132"/>
+					<param name="s4" value="$EXP[DL_MenuFavourites]"/>
+					<param name="d4" value="-154"/>
+					<param name="s5" value="$EXP[DL_MenuFiles]"/>
+					<param name="d5" value="-128"/>
 					<param name="active" value="$PARAM[active4]"/>
 					<param name="onclick" value="$PARAM[open](Music,musicdb://albums/,return)"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
 					<param name="onleft" value="$PARAM[p]3"/>
+					<param name="onright" value="$PARAM[p]21"/>
+				</include>
+				<!-- optional pills (Skin settings > Main menu, off by default): Live TV, Pictures, Favourites, Files
+				     between Music and Search. x = all four shown; each slides right by the hidden ones to its right
+				     (and a hidden Search); the pills to their left slide left by the shown ones (s5..s8 above). -->
+				<include content="DL_NavPill">
+					<param name="id" value="$PARAM[p]21"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="920"/>
+					<param name="w" value="122"/>
+					<param name="label" value="$LOCALIZE[31201]"/>
+					<param name="shown" value="$EXP[DL_MenuLiveTV]"/>
+					<param name="s1" value="!$EXP[DL_MenuPictures]"/>
+					<param name="d1" value="132"/>
+					<param name="s2" value="!$EXP[DL_MenuFavourites]"/>
+					<param name="d2" value="154"/>
+					<param name="s3" value="!$EXP[DL_MenuFiles]"/>
+					<param name="d3" value="128"/>
+					<param name="s4" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d4" value="120"/>
+					<param name="onclick" value="$PARAM[open](TVChannels)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]4"/>
+					<param name="onright" value="$PARAM[p]22"/>
+				</include>
+				<include content="DL_NavPill">
+					<param name="id" value="$PARAM[p]22"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1048"/>
+					<param name="w" value="126"/>
+					<param name="label" value="$LOCALIZE[1]"/>
+					<param name="shown" value="$EXP[DL_MenuPictures]"/>
+					<param name="s1" value="!$EXP[DL_MenuFavourites]"/>
+					<param name="d1" value="154"/>
+					<param name="s2" value="!$EXP[DL_MenuFiles]"/>
+					<param name="d2" value="128"/>
+					<param name="s3" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d3" value="120"/>
+					<param name="onclick" value="$PARAM[open](Pictures)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]21"/>
+					<param name="onright" value="$PARAM[p]23"/>
+				</include>
+				<include content="DL_NavPill">
+					<param name="id" value="$PARAM[p]23"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1180"/>
+					<param name="w" value="148"/>
+					<param name="label" value="$LOCALIZE[10134]"/>
+					<param name="shown" value="$EXP[DL_MenuFavourites]"/>
+					<param name="s1" value="!$EXP[DL_MenuFiles]"/>
+					<param name="d1" value="128"/>
+					<param name="s2" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d2" value="120"/>
+					<param name="onclick" value="$PARAM[open](FavouritesBrowser)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]22"/>
+					<param name="onright" value="$PARAM[p]24"/>
+				</include>
+				<include content="DL_NavPill">
+					<param name="id" value="$PARAM[p]24"/>
+					<param name="custom" value="$PARAM[custom]"/>
+					<param name="x" value="1334"/>
+					<param name="w" value="122"/>
+					<param name="label" value="$LOCALIZE[744]"/>
+					<param name="shown" value="$EXP[DL_MenuFiles]"/>
+					<param name="s1" value="Skin.HasSetting(HideMenu.Search)"/>
+					<param name="d1" value="120"/>
+					<param name="onclick" value="$PARAM[open](Videos,sources://video/,return)"/>
+					<param name="ondown" value="$PARAM[ondown]"/>
+					<param name="onleft" value="$PARAM[p]23"/>
 					<param name="onright" value="$PARAM[p]5"/>
 				</include>
 				<include content="DL_NavPill" condition="!$PARAM[custom]">
@@ -394,7 +507,7 @@
 					<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
 					<param name="onclick" value="$PARAM[open](1150)"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]4"/>
+					<param name="onleft" value="$PARAM[p]24"/>
 					<param name="onright" value="$PARAM[p]6"/>
 				</include>
 				<include content="DL_NavPill" condition="$PARAM[custom]">
@@ -406,7 +519,7 @@
 					<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
 					<param name="onclick" value="$PARAM[open](1150)"/>
 					<param name="ondown" value="$PARAM[ondown]"/>
-					<param name="onleft" value="$PARAM[p]4"/>
+					<param name="onleft" value="$PARAM[p]24"/>
 					<param name="onright" value="9011"/>
 				</include>
 				<include content="DL_CustomMenuPills" condition="$PARAM[custom]">
@@ -464,6 +577,14 @@
 		<param name="d3">0</param>
 		<param name="s4">false</param>
 		<param name="d4">0</param>
+		<param name="s5">false</param>
+		<param name="d5">0</param>
+		<param name="s6">false</param>
+		<param name="d6">0</param>
+		<param name="s7">false</param>
+		<param name="d7">0</param>
+		<param name="s8">false</param>
+		<param name="d8">0</param>
 		<param name="custom">false</param>
 		<definition>
 			<control type="group">
@@ -476,6 +597,10 @@
 				<animation effect="slide" start="0,0" end="$PARAM[d2],0" time="0" condition="$PARAM[s2]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="$PARAM[d3],0" time="0" condition="$PARAM[s3]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="$PARAM[d4],0" time="0" condition="$PARAM[s4]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="$PARAM[d5],0" time="0" condition="$PARAM[s5]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="$PARAM[d6],0" time="0" condition="$PARAM[s6]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="$PARAM[d7],0" time="0" condition="$PARAM[s7]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="$PARAM[d8],0" time="0" condition="$PARAM[s8]">Conditional</animation>
 				<include condition="$PARAM[custom]">DL_CMShift1</include>
 				<control type="image">
 					<left>0</left>
