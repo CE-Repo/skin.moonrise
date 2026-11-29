@@ -267,7 +267,7 @@
 	</include>
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: [Options] · the nine main items in the order of Skin settings > Main menu (default Home ·
-	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8] · gear (system menu). 0.9.23: one horizontal grouplist with a fixed width
+	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8], then the fixed gear (system menu) right of the row. 0.9.23: one horizontal grouplist with a fixed width
 	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
@@ -644,8 +644,9 @@
 					<itemgap>dl_nav_gap</itemgap>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<usecontrolcoords>false</usecontrolcoords>
+					<!-- past either end of the row: the gear (which wraps on to the first pill) -->
 					<onleft>$PARAM[p]6</onleft>
-					<onright>$PARAM[p]7</onright>
+					<onright>$PARAM[p]6</onright>
 					<ondown>$PARAM[ondown]</ondown>
 					<!-- 0.9.8: "Options" (the Library panel 1160) first in the library windows (param options) -->
 					<include content="DL_NavPill">
@@ -842,25 +843,41 @@
 						<param name="item" value="8"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
-					<!-- the system menu, last in the row (it scrolls in like the others): a round 52 px focus circle with the
-					     gear at the left of a slot of the shared pill width (nav_gear_focus.png is that width with the circle
-					     at its left edge), so it follows the last pill at the normal gap and the row keeps scrolling by whole pills; a radiobutton only for its extra texture -->
-					<control type="radiobutton" id="$PARAM[p]6">
-						<width>dl_nav_pill_w</width>
+				</control>
+				<!-- the system menu: a round gear right of the row, always there -->
+				<control type="group">
+					<left>dl_nav_gear_left</left>
+					<top>topbar_item_top</top>
+					<width>52</width>
+					<height>52</height>
+					<control type="button" id="$PARAM[p]6">
+						<width>52</width>
 						<height>52</height>
 						<label/>
-						<texturefocus colordiffuse="$VAR[DL_Accent]">daylight/nav_gear_focus.png</texturefocus>
+						<texturefocus colordiffuse="$VAR[DL_Accent]">daylight/circle_64.png</texturefocus>
 						<texturenofocus/>
-						<radioposx>dl_nav_gear_x</radioposx>
-						<radioposy>13</radioposy>
-						<radiowidth>26</radiowidth>
-						<radioheight>26</radioheight>
-						<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/settings.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/settings.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="$VAR[DL_OnAccent]">daylight/icons/settings.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="$VAR[DL_Ink2]">daylight/icons/settings.png</textureradiooffnofocus>
 						<onclick>ActivateWindow(1151)</onclick>
+						<!-- into the row from the right: its last pill (hidden ones fall through to the left) -->
+						<onleft condition="$PARAM[custom]">9018</onleft>
+						<onleft condition="!$PARAM[custom]">$PARAM[p]39</onleft>
+						<onright>$PARAM[p]7</onright>
 						<ondown>$PARAM[ondown]</ondown>
+					</control>
+					<control type="image">
+						<left>13</left>
+						<top>13</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="$VAR[DL_OnAccent]">daylight/icons/settings.png</texture>
+						<visible>Control.HasFocus($PARAM[p]6)</visible>
+					</control>
+					<control type="image">
+						<left>13</left>
+						<top>13</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="$VAR[DL_Ink2]">daylight/icons/settings.png</texture>
+						<visible>!Control.HasFocus($PARAM[p]6)</visible>
 					</control>
 				</control>
 			</control>
