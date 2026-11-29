@@ -76,42 +76,97 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,576) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,480)">SD</value>
 		<value>$INFO[ListItem.VideoResolution]</value>
 	</variable>
+	<!-- Atmos goes after the channels: "Dolby TrueHD 7.1 (Atmos)" -->
+	<variable name="VidInfo_AudioAtmos">
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)"> (Atmos)</value>
+	</variable>
+	<!-- short "DV" here so the info card's flags fit one row -->
 	<variable name="VidInfo_FlagHDR">
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
 		<value>$INFO[ListItem.HdrType]</value>
 	</variable>
+	<!-- video codec names after script.tinyppi VIDEO_CODEC_MAP -->
 	<variable name="VidInfo_FlagVideo">
-		<value condition="String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,h265) | String.IsEqual(ListItem.VideoCodec,hev1) | String.IsEqual(ListItem.VideoCodec,hvc1)">HEVC</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,avc)">H.264</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
 		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2video) | String.IsEqual(ListItem.VideoCodec,mpeg2)">MPEG-2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1) | String.IsEqual(ListItem.VideoCodec,vc-1)">VC-1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc)">H.264</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,div2) | String.IsEqual(ListItem.VideoCodec,div3) | String.IsEqual(ListItem.VideoCodec,divx) | String.IsEqual(ListItem.VideoCodec,divx 4) | String.IsEqual(ListItem.VideoCodec,dx50)">DivX</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,flv)">FLV</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,hev1) | String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,hvc1) | String.IsEqual(ListItem.VideoCodec,h265)">H.265</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,microsoft)">Microsoft Video</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mp42)">MS MPEG-4 v2</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mp43)">MS MPEG-4 v3</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mp4v) | String.IsEqual(ListItem.VideoCodec,mpeg4) | String.IsEqual(ListItem.VideoCodec,mpg4)">MPEG-4</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg1) | String.IsEqual(ListItem.VideoCodec,mpeg1video)">MPEG-1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2) | String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,rv40)">RealVideo 9/10</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,svq1)">Sorenson Video 1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,svq3)">Sorenson Video 3</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,theora)">Theora</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vc-1) | String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vp6f)">On2 VP6</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vp8)">VP8</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,wmv)">WMV</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,wmv2)">WMV 8</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,wmv3)">WMV 9</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
 		<value>$INFO[ListItem.VideoCodec]</value>
 	</variable>
+	<!-- audio codec names after script.tinyppi AUDIO_CODEC_MAP (Atmos in brackets), as in the stream pop-ups -->
 	<variable name="VidInfo_AudioCodec">
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos)">TrueHD Atmos</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">TrueHD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">DD+ Atmos</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">DD+</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac) | String.IsEqual(ListItem.AudioCodec,aac_latm)">AAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_lc)">AAC-LC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac)">HE-AAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac_v2)">HE-AAC v2</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ssr)">AAC-SSR</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ltp)">AAC-LTP</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,ac3) | String.IsEqual(ListItem.AudioCodec,dolbydigital)">Dolby Digital</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x) | String.IsEqual(ListItem.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma) | String.IsEqual(ListItem.AudioCodec,dtsma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dca) | String.IsEqual(ListItem.AudioCodec,dts)">DTS</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_96_24)">DTS 96/24</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_es)">DTS-ES</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_express)">DTS Express</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd)">DTS-HD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
-		<value condition="String.StartsWith(ListItem.AudioCodec,dts) | String.IsEqual(ListItem.AudioCodec,dca)">DTS</value>
-		<value condition="String.StartsWith(ListItem.AudioCodec,aac) | String.StartsWith(ListItem.AudioCodec,he_aac)">AAC</value>
-		<value condition="String.StartsWith(ListItem.AudioCodec,pcm)">PCM</value>
-		<value condition="String.StartsWith(ListItem.AudioCodec,mp3)">MP3</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x) | String.IsEqual(ListItem.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,alac)">ALAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,pcm) | String.IsEqual(ListItem.AudioCodec,pcm_s16le) | String.IsEqual(ListItem.AudioCodec,pcm_s24le)">PCM</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,pcm_bluray)">LPCM</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wav)">WAV</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wavpack)">WavPack</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ape)">Monkey's Audio (APE)</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp1)">MP1</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ogg)">Ogg Vorbis</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wmapro)">WMA Pro</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wmav2)">WMA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aif) | String.IsEqual(ListItem.AudioCodec,aiff)">AIFF</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aifc)">AIFF-C</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,avc)">AVC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,cdda)">CD Audio</value>
 		<value>$INFO[ListItem.AudioCodec]</value>
 	</variable>
 	<variable name="VidInfo_AudioChannels">
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,8)"> 7.1</value>
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,7)"> 6.1</value>
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,3)"> 2.1</value>
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
-		<value condition="Integer.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,4)"> 4.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,5)"> 5.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,7)"> 6.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,8)"> 7.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,10)"> 9.1</value>
+		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels, , ch]</value>
 	</variable>
 	<!-- ==================================================================== buttons -->
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType]</expression>
@@ -686,6 +741,7 @@
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
 				</control>
+				<!-- flags: one row (HDR as "DV" keeps it inside 540 px) -->
 				<control type="grouplist">
 					<left>36</left>
 					<top>220</top>
@@ -706,7 +762,7 @@
 						<param name="visible" value="!String.IsEmpty(ListItem.VideoCodec)"/>
 					</include>
 					<include content="VidInfo_Flag">
-						<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+						<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
 						<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)"/>
 					</include>
 				</control>

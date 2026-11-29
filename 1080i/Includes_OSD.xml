@@ -127,12 +127,32 @@
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,SD)">$INFO[VideoPlayer.VideoResolution]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$INFO[VideoPlayer.VideoResolution]P</value>
 	</variable>
+	<!-- video codec names after script.tinyppi VIDEO_CODEC_MAP -->
 	<variable name="OSD_FlagVideoCodec">
-		<value condition="String.IsEqual(VideoPlayer.VideoCodec,h264) | String.IsEqual(VideoPlayer.VideoCodec,avc1)">H.264</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoCodec,hevc) | String.IsEqual(VideoPlayer.VideoCodec,h265) | String.IsEqual(VideoPlayer.VideoCodec,hvc1)">HEVC</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mpeg2video)">MPEG-2</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoCodec,vc1) | String.IsEqual(VideoPlayer.VideoCodec,wvc1)">VC-1</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mpeg4) | String.IsEqual(VideoPlayer.VideoCodec,xvid) | String.IsEqual(VideoPlayer.VideoCodec,divx)">MPEG-4</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,3iv2)">3ivx</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,av1)">AV1</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,avc1) | String.IsEqual(VideoPlayer.VideoCodec,h264) | String.IsEqual(VideoPlayer.VideoCodec,avc)">H.264</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,div2) | String.IsEqual(VideoPlayer.VideoCodec,div3) | String.IsEqual(VideoPlayer.VideoCodec,divx) | String.IsEqual(VideoPlayer.VideoCodec,divx 4) | String.IsEqual(VideoPlayer.VideoCodec,dx50)">DivX</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,flv)">FLV</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,hev1) | String.IsEqual(VideoPlayer.VideoCodec,hevc) | String.IsEqual(VideoPlayer.VideoCodec,hvc1) | String.IsEqual(VideoPlayer.VideoCodec,h265)">H.265</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,microsoft)">Microsoft Video</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mp42)">MS MPEG-4 v2</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mp43)">MS MPEG-4 v3</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mp4v) | String.IsEqual(VideoPlayer.VideoCodec,mpeg4) | String.IsEqual(VideoPlayer.VideoCodec,mpg4)">MPEG-4</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mpeg1) | String.IsEqual(VideoPlayer.VideoCodec,mpeg1video)">MPEG-1</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,mpeg2) | String.IsEqual(VideoPlayer.VideoCodec,mpeg2video)">MPEG-2</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,rv40)">RealVideo 9/10</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,svq1)">Sorenson Video 1</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,svq3)">Sorenson Video 3</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,theora)">Theora</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,vc-1) | String.IsEqual(VideoPlayer.VideoCodec,vc1) | String.IsEqual(VideoPlayer.VideoCodec,wvc1)">VC-1</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,vp6f)">On2 VP6</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,vp8)">VP8</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,vp9)">VP9</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,wmv)">WMV</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,wmv2)">WMV 8</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,wmv3)">WMV 9</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoCodec,xvid)">XviD</value>
 		<value>$INFO[VideoPlayer.VideoCodec]</value>
 	</variable>
 	<variable name="OSD_FlagHDR">
@@ -142,31 +162,65 @@
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hlg)">HLG</value>
 		<value>$INFO[VideoPlayer.HdrType]</value>
 	</variable>
+	<!-- audio codec names after script.tinyppi AUDIO_CODEC_MAP (Atmos in brackets), as in the stream pop-ups -->
 	<variable name="OSD_AudioCodec">
-		<value condition="String.Contains(VideoPlayer.AudioCodec,truehd) + String.Contains(VideoPlayer.AudioCodec,atmos)">TrueHD Atmos</value>
-		<value condition="String.Contains(VideoPlayer.AudioCodec,eac3) + String.Contains(VideoPlayer.AudioCodec,atmos)">DD+ Atmos</value>
-		<value condition="String.StartsWith(VideoPlayer.AudioCodec,dtshd_ma_x)">DTS:X</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd)">TrueHD</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3)">DD+</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ac3)">DD</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac) | String.IsEqual(VideoPlayer.AudioCodec,aac_latm)">AAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac_lc)">AAC-LC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,he_aac)">HE-AAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,he_aac_v2)">HE-AAC v2</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac_ssr)">AAC-SSR</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac_ltp)">AAC-LTP</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ac3) | String.IsEqual(VideoPlayer.AudioCodec,dolbydigital)">Dolby Digital</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dca) | String.IsEqual(VideoPlayer.AudioCodec,dts)">DTS</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts_96_24)">DTS 96/24</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts_es)">DTS-ES</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts_express)">DTS Express</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd)">DTS-HD</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_ma)">DTS-HD MA</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dca) | String.IsEqual(VideoPlayer.AudioCodec,dts)">DTS</value>
-		<value condition="String.StartsWith(VideoPlayer.AudioCodec,pcm) | String.IsEqual(VideoPlayer.AudioCodec,lpcm)">PCM</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_ma_x) | String.IsEqual(VideoPlayer.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,alac)">ALAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,pcm) | String.IsEqual(VideoPlayer.AudioCodec,pcm_s16le) | String.IsEqual(VideoPlayer.AudioCodec,pcm_s24le)">PCM</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,pcm_bluray)">LPCM</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,wav)">WAV</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,wavpack)">WavPack</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ape)">Monkey's Audio (APE)</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,mp1)">MP1</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,mp2)">MP2</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,mp3) | String.IsEqual(VideoPlayer.AudioCodec,mp3float)">MP3</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ogg)">Ogg Vorbis</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,wmapro)">WMA Pro</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,wmav2)">WMA</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aif) | String.IsEqual(VideoPlayer.AudioCodec,aiff)">AIFF</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aifc)">AIFF-C</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,avc)">AVC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,cdda)">CD Audio</value>
 		<value>$INFO[VideoPlayer.AudioCodec]</value>
 	</variable>
 	<variable name="OSD_AudioChannels">
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,8)">7.1</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,7)">6.1</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,6)">5.1</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,5)">4.1</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,4)">4.0</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,3)">2.1</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioChannels,2)">2.0</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioChannels,1)">1.0</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,2)">2.0</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,4)">4.0</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,5)">5.0</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,6)">5.1</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,7)">6.1</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,8)">7.1</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioChannels,10)">9.1</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">$INFO[VideoPlayer.AudioChannels,, ch]</value>
+	</variable>
+	<!-- Atmos goes after the channels: "Dolby TrueHD 7.1 (Atmos)" -->
+	<variable name="OSD_AudioAtmos">
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)"> (Atmos)</value>
 	</variable>
 	<variable name="OSD_FlagAudio">
-		<value>$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]</value>
+		<value>$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]$VAR[OSD_AudioAtmos]</value>
 	</variable>
 	<!-- OSD right-hand button values -->
 	<variable name="OSD_SubtitleValue">
