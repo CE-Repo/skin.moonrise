@@ -38,6 +38,8 @@
 		<param name="width">1264</param>
 		<param name="height">settings_row_h</param>
 		<param name="font">ui_25_semibold</param>
+		<param name="sliderwidth">220</param>
+		<param name="slidertextwidth">440</param>
 		<definition>
 			<control type="button" id="7">
 				<description>Default Button</description>
@@ -86,8 +88,11 @@
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
 				</include>
-				<sliderwidth>220</sliderwidth>
-				<sliderheight>12</sliderheight>
+				<!-- textwidth: Kodi draws the label unclipped under the value + bar; cap it so long
+				     labels truncate (and scroll on focus) instead of overlapping. -->
+				<textwidth>$PARAM[slidertextwidth]</textwidth>
+				<sliderwidth>$PARAM[sliderwidth]</sliderwidth>
+				<sliderheight>24</sliderheight>
 			</control>
 			<control type="label" id="14">
 				<description>Default Label (group heading)</description>
@@ -339,6 +344,8 @@
 					<param name="width" value="dlg_panel_in_w"/>
 					<param name="height" value="dlg_osd_row_h"/>
 					<param name="font" value="button_22_semibold"/>
+					<param name="sliderwidth" value="150"/>
+					<param name="slidertextwidth" value="240"/>
 				</include>
 				<control type="scrollbar" id="60">
 					<left>646</left>
