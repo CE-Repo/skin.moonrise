@@ -155,11 +155,17 @@
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$LOCALIZE[31084]</value>
 		<value>$LOCALIZE[31088]</value>
 	</variable>
+	<!-- duration in hours + minutes for the small line: "1 Std. 56 Min." / "45 Min." (English "1 h 56 min") -->
+	<variable name="VidView_WhenDuration">
+		<value condition="Integer.IsGreater(ListItem.Duration(h),0) + Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]  ·  </value>
+		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]  ·  </value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]  ·  </value>
+	</variable>
 	<variable name="VidView_WhenLine">
-		<value condition="ListItem.IsResumable">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="$EXP[DL_ItemFits]">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[DL_BedWord].</value>
-		<value condition="$EXP[DL_CountdownOn]">$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[DL_BedWord].</value>
-		<value>$INFO[ListItem.Duration(mins),, min  ·  ]$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
+		<value condition="ListItem.IsResumable">$VAR[VidView_WhenDuration]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
+		<value condition="$EXP[DL_ItemFits]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[DL_BedWord].</value>
+		<value condition="$EXP[DL_CountdownOn]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[DL_BedWord].</value>
+		<value>$VAR[VidView_WhenDuration]$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
 	</variable>
 	<variable name="VidView_ProgressTitle">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
