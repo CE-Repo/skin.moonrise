@@ -174,7 +174,22 @@
 				<visible>Control.HasFocus(87)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
+			<!-- Subtitles / Audio (pill or its stream pop-up) focused: dim only the panel (same rounded card
+			     shape and box as DLOSD_Panel above); the buttons and the pop-up card are drawn on top -->
+			<control type="image">
+				<left>dlosd_panel_x</left>
+				<top>490</top>
+				<width>dlosd_panel_w</width>
+				<height>526</height>
+				<texture border="40" colordiffuse="$VAR[DL_DimDialog]">daylight/card.png</texture>
+				<visible>Control.HasFocus(70046) | Control.HasFocus(70049) | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)</visible>
+				<include>Anim_FadeVisible</include>
+				<!-- at 85 % of the dialog dim: a clear step back, not a blackout -->
+				<animation effect="fade" start="85" end="85" time="0" condition="true">Conditional</animation>
+			</control>
 			<include>DLOSD_Controls</include>
+			<!-- stream pop-ups above Subtitles / Audio (drawn over the panel) -->
+			<include>DLOSD_StreamPopups</include>
 		</control>
 		<include>DLOSD_CastRow</include>
 	</controls>
