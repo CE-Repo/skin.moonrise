@@ -18,14 +18,25 @@
 	<defaultcontrol always="true">602</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
+		<!-- scrim stays put (outside the sliding group); no top line: clock + weather sit in the panel's title row -->
 		<control type="group">
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- no top line: clock + weather sit in the panel's title row -->
 			<include content="DLOSD_Scrims">
 				<param name="top" value="false"/>
 				<param name="bottomalpha" value="50"/>
 			</include>
+		</control>
+		<control type="group">
+			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<include>Anim_FadeVisible</include>
+			<!-- Down from the controls row: chrome slides up, the cast card (DLOSD_CastRow) shows below -->
+			<animation type="Conditional" condition="Control.HasFocus(7100) + !$EXP[ReduceMotion]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-420" time="220" tween="cubic" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="Control.HasFocus(7100) + $EXP[ReduceMotion]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-420" time="0"/>
+			</animation>
 			<include>DLOSD_Panel</include>
 			<include content="DLOSD_TitleRow">
 				<param name="weather" value="true"/>
@@ -77,5 +88,6 @@
 			</control>
 			<include>DLOSD_Controls</include>
 		</control>
+		<include>DLOSD_CastRow</include>
 	</controls>
 </window>

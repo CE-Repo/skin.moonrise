@@ -608,7 +608,7 @@
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown>noop</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -675,10 +675,69 @@
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown>noop</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
 				</control>
 			</control>
 		</definition>
+	</include>
+	<!-- ============================================================ cast row (Video OSD)
+	     Down from the controls row focuses list 7100; the OSD chrome slides up 420 px (VideoOSD.xml)
+	     and this card fades in where the panel was. Data: TMDb Helper's cast list (tmdb id when
+	     the library has one, else title + year / show title). Items reuse the info dialog's cast look. -->
+	<variable name="DLOSD_CastPath">
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
+		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
+		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
+	</variable>
+	<include name="DLOSD_CastRow">
+		<control type="group">
+			<left>page_margin</left>
+			<top>620</top>
+			<width>page_width</width>
+			<height>396</height>
+			<!-- kept "visible" (so the plugin list loads and can take focus), faded out until focused -->
+			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<animation type="Conditional" condition="!Control.HasFocus(7100)" reversible="true">
+				<effect type="fade" start="100" end="0" time="180"/>
+			</animation>
+			<include>DL_Card</include>
+			<control type="label">
+				<left>40</left>
+				<top>26</top>
+				<width>900</width>
+				<height>36</height>
+				<font>serif_28</font>
+				<textcolor>$VAR[DL_Ink]</textcolor>
+				<label>$LOCALIZE[31372]</label>
+			</control>
+			<control type="list" id="7100">
+				<left>22</left>
+				<top>66</top>
+				<width>1636</width>
+				<height>320</height>
+				<orientation>horizontal</orientation>
+				<preloaditems>1</preloaditems>
+				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<onup>200</onup>
+				<onback>200</onback>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<itemlayout width="182" height="320">
+					<include content="VidInfo_CastItem">
+						<param name="listid" value="7100"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="182" height="320">
+					<include content="VidInfo_CastItem">
+						<param name="focused" value="true"/>
+						<param name="listid" value="7100"/>
+					</include>
+				</focusedlayout>
+				<content target="videos">$VAR[DLOSD_CastPath]</content>
+				<visible>$EXP[HasTMDbHelper]</visible>
+			</control>
+		</control>
 	</include>
 	<!-- controls row (group 200). param top -->
 	<include name="DLOSD_Controls">
@@ -881,7 +940,7 @@
 						<onleft>70051</onleft>
 						<onright>602</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
 					</control>
 					<control type="image">
 						<left>26</left>
