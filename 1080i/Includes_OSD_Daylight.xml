@@ -1530,6 +1530,11 @@
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
 		<param name="onclick2">noop</param>
+		<!-- Up / Down targets (defaults: seek stepper / Video OSD cast row) -->
+		<param name="onup">87</param>
+		<param name="onup_if">Player.SeekEnabled</param>
+		<param name="ondown">7100</param>
+		<param name="ondown_if">Integer.IsGreater(Container(7100).NumItems,0)</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -1561,8 +1566,8 @@
 					<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
-					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</ondown>
+					<onup condition="$PARAM[onup_if]">$PARAM[onup]</onup>
+					<ondown condition="$PARAM[ondown_if]">$PARAM[ondown]</ondown>
 				</control>
 			</control>
 		</definition>

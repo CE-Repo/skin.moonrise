@@ -13,72 +13,103 @@
 	<defaultcontrol always="true">2</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<include>DLOSD_Scrims</include>
+		<!-- same frame as the Video OSD: bottom scrim at 50 %, no top scrim, panel x 80 / 1760 wide
+		     (490..1016, content 128..1792), 64 px pill buttons -->
+		<include content="DLOSD_Scrims">
+			<param name="top" value="false"/>
+			<param name="bottomalpha" value="50"/>
+		</include>
 		<include content="DLOSD_Panel">
-			<param name="top" value="508"/>
-			<param name="height" value="508"/>
+			<param name="left" value="dlosd_panel_x"/>
+			<param name="width" value="dlosd_panel_w"/>
+			<param name="top" value="490"/>
+			<param name="height" value="526"/>
 		</include>
 		<control type="label">
-			<left>168</left>
-			<top>540</top>
+			<left>128</left>
+			<top>526</top>
 			<width>1100</width>
-			<height>34</height>
+			<height>40</height>
 			<font>serif_30</font>
 			<label>$LOCALIZE[31774]$INFO[Container(11).NumItems,  ·  ,]</label>
 		</control>
 		<control type="label">
-			<left>1200</left>
-			<top>540</top>
+			<left>1240</left>
+			<top>526</top>
 			<width>552</width>
-			<height>34</height>
+			<height>40</height>
 			<align>right</align>
-			<font>num_22</font>
+			<font>ui_24</font>
 			<textcolor>$VAR[DL_Ink2]</textcolor>
 			<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
 		</control>
-		<!-- ====== buttons -->
-		<control type="group" id="9001">
-			<left>0</left>
-			<top>586</top>
-			<width>screen_w</width>
-			<height>button_h</height>
-			<include content="DL_ButtonSecondary">
+		<!-- ====== buttons: OSD text pills (8 px margin each + 8 px spacers = 16 px gaps) -->
+		<control type="grouplist" id="9001">
+			<left>120</left>
+			<top>576</top>
+			<width>1680</width>
+			<height>80</height>
+			<orientation>horizontal</orientation>
+			<usecontrolcoords>true</usecontrolcoords>
+			<itemgap>0</itemgap>
+			<include content="DLOSD_Pill">
 				<param name="id" value="2"/>
-				<param name="left" value="168"/>
-				<param name="width" value="300"/>
+				<param name="width" value="260"/>
 				<param name="label" value="$LOCALIZE[294]"/>
 				<param name="onclick" value="noop"/>
 				<param name="onleft" value="4"/>
+				<param name="onleft_if" value="Control.IsEnabled(4)"/>
+				<param name="onleft2" value="3"/>
+				<param name="onleft2_if" value="!Control.IsEnabled(4)"/>
 				<param name="onright" value="3"/>
+				<param name="onup" value="noop"/>
+				<param name="onup_if" value="true"/>
 				<param name="ondown" value="11"/>
+				<param name="ondown_if" value="true"/>
 			</include>
-			<include content="DL_ButtonSecondary">
+			<control type="group">
+				<width>8</width>
+				<height>10</height>
+			</control>
+			<include content="DLOSD_Pill">
 				<param name="id" value="3"/>
-				<param name="left" value="484"/>
-				<param name="width" value="300"/>
+				<param name="width" value="260"/>
 				<param name="label" value="$LOCALIZE[296]"/>
 				<param name="onclick" value="noop"/>
 				<param name="onleft" value="2"/>
 				<param name="onright" value="4"/>
+				<param name="onright_if" value="Control.IsEnabled(4)"/>
+				<param name="onright2" value="2"/>
+				<param name="onright2_if" value="!Control.IsEnabled(4)"/>
+				<param name="onup" value="noop"/>
+				<param name="onup_if" value="true"/>
 				<param name="ondown" value="11"/>
+				<param name="ondown_if" value="true"/>
 			</include>
-			<include content="DL_ButtonSecondary">
+			<control type="group">
+				<width>8</width>
+				<height>10</height>
+				<visible>Control.IsEnabled(4)</visible>
+			</control>
+			<include content="DLOSD_Pill">
 				<param name="id" value="4"/>
-				<param name="left" value="800"/>
-				<param name="width" value="380"/>
+				<param name="width" value="356"/>
 				<param name="label" value="$LOCALIZE[20406]"/>
 				<param name="onclick" value="noop"/>
 				<param name="onleft" value="3"/>
 				<param name="onright" value="2"/>
+				<param name="onup" value="noop"/>
+				<param name="onup_if" value="true"/>
 				<param name="ondown" value="11"/>
+				<param name="ondown_if" value="true"/>
 				<param name="visible" value="Control.IsEnabled(4)"/>
 			</include>
 		</control>
 		<!-- ====== thumbs -->
 		<control type="label">
-			<left>168</left>
+			<left>128</left>
 			<top>700</top>
-			<width>1584</width>
+			<width>1664</width>
 			<height>40</height>
 			<font>ui_24</font>
 			<textcolor>$VAR[DL_Ink2]</textcolor>
@@ -86,9 +117,9 @@
 			<visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
 		</control>
 		<control type="panel" id="11">
-			<left>136</left>
+			<left>96</left>
 			<top>672</top>
-			<width>1648</width>
+			<width>1728</width>
 			<height>290</height>
 			<onup>9001</onup>
 			<ondown>noop</ondown>
@@ -117,9 +148,9 @@
 			</focusedlayout>
 		</control>
 		<control type="label">
-			<left>168</left>
+			<left>128</left>
 			<top>966</top>
-			<width>1584</width>
+			<width>1664</width>
 			<height>30</height>
 			<font>small_20</font>
 			<textcolor>$VAR[DL_Ink2]</textcolor>
