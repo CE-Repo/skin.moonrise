@@ -88,6 +88,7 @@
 		<value>f2a65a</value>
 	</variable>
 	<variable name="DL_EveAccentColour">
+		<value condition="$EXP[DL_EveAccentCustom]">$INFO[Skin.String(daylight.eve.accent)]</value>
 		<value>e_accent</value>
 	</variable>
 	<!-- ============================================================ colour tokens -->
@@ -233,7 +234,9 @@
 		<value>0.52</value>
 	</variable>
 	<expression name="DL_ArtColourOn">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(daylight.noartcolour)</expression>
-	<expression name="DL_HasArtColour">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(daylight.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main))</expression>
+	<!-- settings windows focus no film: the last film's colour would linger there, so the mood glows show instead -->
+	<expression name="DL_InSettings">Window.IsActive(skinsettings) | Window.IsActive(settings) | Window.IsActive(systemsettings) | Window.IsActive(interfacesettings) | Window.IsActive(playersettings) | Window.IsActive(mediasettings) | Window.IsActive(servicesettings) | Window.IsActive(pvrsettings) | Window.IsActive(gamesettings) | Window.IsActive(profiles) | Window.IsActive(systeminfo) | Window.IsActive(screencalibration)</expression>
+	<expression name="DL_HasArtColour">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(daylight.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !$EXP[DL_InSettings]</expression>
 	<!-- ============================================================ real clock (words, rows) -->
 	<expression name="DL_TimeMorning">System.Time(05:00,12:00)</expression>
 	<expression name="DL_TimeAfternoon">System.Time(12:00,17:00)</expression>
