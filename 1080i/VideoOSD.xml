@@ -5,7 +5,7 @@
 	Id contract (Estuary Omega VideoOSD.xml): 602 play/pause (default), 603 stop (focus when pause is
 	not possible), 600 previous / 607 next (chapter or playlist item; 0.9.3 order Play/Pause, Stop,
 	Previous, Next, no 601 / 606 seek buttons), 87 hidden seek stepper (Left/Right = StepBack/StepForward, frame advance
-	when paused), 200 = controls group, 70043 info, 70044 chapters, 70046 subtitles, 70048 video
+	when paused), 200 = controls group, 70044 chapters, 70046 subtitles, 70048 video
 	settings, 70049 audio, 70051 player stats. Daylight: 70060 Sleep after this.
 
 	Focus map: open -> 602. Left/Right walk the row (wraps). Up from any button -> 87 (the track
@@ -37,22 +37,85 @@
 			<animation type="Conditional" condition="Control.HasFocus(7100) + $EXP[ReduceMotion]" reversible="true">
 				<effect type="slide" start="0,0" end="0,-420" time="0"/>
 			</animation>
+			<!-- panel 490..1016: title row 526, plot 656 (3 lines), flags + next up 780, track 860, controls 920.
+			     Plot / flags / next up are the fullscreen info's (DialogFullScreenInfo.xml), always shown here. -->
 			<include content="DLOSD_Panel">
 				<param name="left" value="dlosd_panel_x"/>
 				<param name="width" value="dlosd_panel_w"/>
+				<param name="top" value="490"/>
+				<param name="height" value="526"/>
 			</include>
 			<include content="DLOSD_TitleRow">
+				<param name="top" value="526"/>
 				<param name="weather" value="true"/>
 			</include>
+			<!-- plot, 3 lines exactly -->
+			<control type="textbox">
+				<left>228</left>
+				<top>656</top>
+				<width>1564</width>
+				<height>108</height>
+				<font>body_24</font>
+				<label>$INFO[VideoPlayer.Plot]</label>
+				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+			</control>
+			<!-- flags (left) + next item (right) -->
+			<control type="grouplist">
+				<left>228</left>
+				<top>780</top>
+				<width>900</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<itemgap>8</itemgap>
+				<include content="DLOSD_Flag">
+					<param name="label" value="$VAR[OSD_FlagResolution]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
+				</include>
+				<include content="DLOSD_Flag">
+					<param name="label" value="$VAR[OSD_FlagHDR]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
+				</include>
+				<include content="DLOSD_Flag">
+					<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+				</include>
+				<include content="DLOSD_Flag">
+					<param name="label" value="$VAR[OSD_FlagAudio]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+				</include>
+			</control>
+			<control type="grouplist">
+				<left>1040</left>
+				<top>780</top>
+				<width>752</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$EXP[OSD_HasNext]</visible>
+				<control type="image">
+					<top>8</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/nextup.png</texture>
+				</control>
+				<control type="label">
+					<width max="700">auto</width>
+					<height>40</height>
+					<font>ui_22_semibold</font>
+					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
+				</control>
+			</control>
 			<include>DLOSD_ProgressRow</include>
 			<include content="DLOSD_Bubble">
 				<param name="top" value="824"/>
 				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
 			</include>
-			<!-- state chip (paused, skipping, buffering) at the track's left end -->
+			<!-- state chip (paused, skipping, buffering) above the panel's left end -->
 			<control type="grouplist">
 				<left>128</left>
-				<top>632</top>
+				<top>436</top>
 				<width>800</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>

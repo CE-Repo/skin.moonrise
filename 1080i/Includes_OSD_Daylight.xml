@@ -650,7 +650,7 @@
 		<param name="onright3_if">false</param>
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
-		<param name="width">160</param>
+		<param name="width">180</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -703,7 +703,7 @@
 						<visible>!Control.HasFocus($PARAM[id])</visible>
 					</control>
 					<control type="label">
-						<width max="110">auto</width>
+						<width max="130">auto</width>
 						<height>64</height>
 						<font>ui_22_semibold</font>
 						<aligny>center</aligny>
@@ -712,7 +712,7 @@
 						<visible>Control.HasFocus($PARAM[id])</visible>
 					</control>
 					<control type="label">
-						<width max="110">auto</width>
+						<width max="130">auto</width>
 						<height>64</height>
 						<font>ui_22_semibold</font>
 						<aligny>center</aligny>
@@ -933,14 +933,14 @@
 						</control>
 					</control>
 				</control>
-				<!-- six equal pills (icon + label, DLOSD_IconPill, 160 px + 8 px margin each): subtitles, audio,
-				     video, chapters, info, stats, centred between the two divider lines. Box 484..1492 is
-				     exactly 6 x 168 (visual centre 992 = between lines 456 and 1526); without Previous / Next
+				<!-- five equal pills (icon + label, DLOSD_IconPill, 180 px + 8 px margin each): subtitles, audio,
+				     video, chapters, stats (info lives in the panel now), centred between the two divider lines.
+				     Box 518..1458 is exactly 5 x 188 (visual centre 992 = between lines 456 and 1526); without Previous / Next
 				     the left line sits at 296, so the box slides 80 px left (centre 912). -->
 				<control type="grouplist">
-					<left>484</left>
+					<left>518</left>
 					<top>-8</top>
-					<width>1008</width>
+					<width>940</width>
 					<height>80</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>
@@ -982,7 +982,7 @@
 						<param name="onleft" value="70049"/>
 						<param name="onright" value="70044"/>
 						<param name="onright_if" value="$EXP[OSD_HasChapters]"/>
-						<param name="onright2" value="70043"/>
+						<param name="onright2" value="70051"/>
 						<param name="onright2_if" value="!$EXP[OSD_HasChapters]"/>
 					</include>
 					<control type="group">
@@ -997,21 +997,6 @@
 						<param name="onclick" value="ActivateWindow(videobookmarks)"/>
 						<param name="visible" value="$EXP[OSD_HasChapters]"/>
 						<param name="onleft" value="70048"/>
-						<param name="onright" value="70043"/>
-					</include>
-					<control type="group">
-						<width>0</width>
-						<height>10</height>
-					</control>
-					<include content="DLOSD_IconPill">
-						<param name="id" value="70043"/>
-						<param name="icon" value="daylight/icons/info.png"/>
-						<param name="label" value="$LOCALIZE[31615]"/>
-						<param name="onclick" value="Action(Info,fullscreenvideo)"/>
-						<param name="onleft" value="70044"/>
-						<param name="onleft_if" value="$EXP[OSD_HasChapters]"/>
-						<param name="onleft2" value="70048"/>
-						<param name="onleft2_if" value="!$EXP[OSD_HasChapters]"/>
 						<param name="onright" value="70051"/>
 					</include>
 					<control type="group">
@@ -1023,7 +1008,10 @@
 						<param name="icon" value="daylight/icons/stats.png"/>
 						<param name="label" value="$LOCALIZE[31616]"/>
 						<param name="onclick" value="Action(PlayerProcessInfo)"/>
-						<param name="onleft" value="70043"/>
+						<param name="onleft" value="70044"/>
+						<param name="onleft_if" value="$EXP[OSD_HasChapters]"/>
+						<param name="onleft2" value="70048"/>
+						<param name="onleft2_if" value="!$EXP[OSD_HasChapters]"/>
 						<param name="onright" value="70060"/>
 					</include>
 				</control>
