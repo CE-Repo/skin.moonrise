@@ -587,6 +587,20 @@
 			</control>
 		</definition>
 	</include>
+	<!-- 0.9.18: the top edge of an empty card peeks in at the bottom of the first page (like the cast card on
+	     the info page) as a hint that rows follow below. Only while a second-page row has items and the first
+	     page shows; the real rows slide in on Down. -->
+	<include name="Home_NextPeek">
+		<control type="group">
+			<left>page_margin</left>
+			<top>1060</top>
+			<width>page_width</width>
+			<height>home_card_h</height>
+			<visible>[$EXP[Home_HasA] | $EXP[Home_HasB] | $EXP[Home_HasC] | $EXP[CustomRowsAnyOn]] + !$EXP[Home_RowsFocus]</visible>
+			<include>Anim_FadeVisible</include>
+			<include>DL_Card</include>
+		</control>
+	</include>
 	<!-- 0.9.11: Films hidden = no hero: the nav goes straight to the first card that is shown -->
 	<variable name="Home_DownFromNav">
 		<value condition="$EXP[Home_HeroOn]">SetFocus(9110)</value>
