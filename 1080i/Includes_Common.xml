@@ -573,7 +573,7 @@
 		</definition>
 	</include>
 	<!-- ===================================================== focus frames -->
-	<!-- Daylight focus around rounded art: 5 px surface gap + 4 px accent ring (+ soft accent glow).
+	<!-- Daylight focus around rounded art: 5 px surface gap + 3 px accent ring (+ soft accent glow at 40 %).
 	     Put inside a group sized to the item. params: visible, r (14/16/20/28), gap (surface token) -->
 	<include name="DL_FocusRing">
 		<param name="visible">true</param>
@@ -587,6 +587,8 @@
 					<top>-44</top>
 					<right>-44</right>
 					<bottom>-44</bottom>
+					<!-- glow at 40 %: a quieter halo around focused art -->
+					<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
 					<texture border="60" colordiffuse="$VAR[DL_Halo]">daylight/ring_glow_$PARAM[r].png</texture>
 				</control>
 				<control type="image">
