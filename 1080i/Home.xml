@@ -19,6 +19,10 @@
 	<onload condition="$EXP[DL_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
+	<!-- 0.9.23: spotlight auto-advance: a looping timer clicks the hidden button 9119 (Home_DataLists) while Home is open -->
+	<onload>CancelAlarm(dl_herorotate,true)</onload>
+	<onload condition="$EXP[Home_HeroRotateOn]">AlarmClock(dl_herorotate,SendClick(10000,9119),00:$VAR[Home_HeroRotateSecs],silent,loop)</onload>
+	<onunload>CancelAlarm(dl_herorotate,true)</onunload>
 	<!-- 0.9.17: Back from a custom main-menu item comes home on its pill (it set daylight.custommenu on OK);
 	     Home otherwise opens on For now (defaultcontrol). Never focus a pill that no longer shows. -->
 	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
