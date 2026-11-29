@@ -54,24 +54,31 @@
 	<!-- ============================================================ pieces -->
 	<!-- night-style scrims (pre-rendered, dithered), each with its own fades -->
 	<include name="DLOSD_Scrims">
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>240</height>
-			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
-			<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_top.png</texture>
-		</control>
-		<control type="image">
-			<left>0</left>
-			<top>520</top>
-			<width>screen_w</width>
-			<height>560</height>
-			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
-			<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_bottom.png</texture>
-		</control>
+		<param name="top">true</param>
+		<param name="bottomalpha">100</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>240</height>
+				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
+				<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_top.png</texture>
+				<visible>$PARAM[top]</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>520</top>
+				<width>screen_w</width>
+				<height>560</height>
+				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
+				<!-- bottomalpha: 100 = full scrim; lower values soften it (alpha multiplies with the fades) -->
+				<animation effect="fade" start="$PARAM[bottomalpha]" end="$PARAM[bottomalpha]" time="0" condition="true">Conditional</animation>
+				<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_bottom.png</texture>
+			</control>
+		</definition>
 	</include>
 	<!-- the rounded panel (shadow + 94 % surface) -->
 	<include name="DLOSD_Panel">
@@ -94,6 +101,7 @@
 	<!-- title row: poster, title, sub line; bedtime block on the right -->
 	<include name="DLOSD_TitleRow">
 		<param name="top">722</param>
+		<param name="weather">false</param>
 		<definition>
 			<control type="group">
 				<left>168</left>
@@ -161,15 +169,38 @@
 						<label>$VAR[DLOSD_EndLine]</label>
 					</control>
 				</control>
-				<control type="label">
+				<!-- note line: clock (or bedtime note), then weather icon + temperature when weather=true -->
+				<control type="grouplist">
 					<left>900</left>
 					<top>62</top>
 					<width>684</width>
 					<height>30</height>
+					<orientation>horizontal</orientation>
 					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
-					<label>$VAR[DLOSD_BedtimeNote]</label>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width max="560">auto</width>
+						<height>30</height>
+						<font>small_20</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>$VAR[DLOSD_BedtimeNote]</label>
+					</control>
+					<control type="image">
+						<top>5</top>
+						<width>20</width>
+						<height>20</height>
+						<texture colordiffuse="$VAR[DL_Ink2]">$VAR[DL_WeatherIcon]</texture>
+						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<font>small_20</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>$VAR[DL_WeatherShort]</label>
+						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+					</control>
 				</control>
 			</control>
 		</definition>
@@ -231,7 +262,7 @@
 				<width>dlosd_track_w</width>
 				<height>12</height>
 				<info>Player.ProgressCache</info>
-				<texturebg colordiffuse="clear">common/white.png</texturebg>
+				<texturebg border="6,0,6,0" colordiffuse="clear">daylight/track_12.png</texturebg>
 				<midtexture border="6,0,6,0" colordiffuse="$VAR[DL_Line2]">daylight/track_12.png</midtexture>
 				<visible>Player.SeekEnabled</visible>
 			</control>
@@ -241,7 +272,7 @@
 				<width>dlosd_track_w</width>
 				<height>12</height>
 				<info>Player.SeekBar</info>
-				<texturebg colordiffuse="clear">common/white.png</texturebg>
+				<texturebg border="6,0,6,0" colordiffuse="clear">daylight/track_12.png</texturebg>
 				<midtexture border="6,0,6,0" colordiffuse="$VAR[DL_Accent]">daylight/track_12.png</midtexture>
 			</control>
 			<!-- bedtime tick: where your bedtime falls in the film (daylight.bedpct, set when the OSD /
@@ -280,15 +311,34 @@
 				<info>Player.Chapters</info>
 				<visible>$EXP[OSD_HasChapters]</visible>
 			</control>
+			<!-- nib mask: same slider geometry, an opaque surface-coloured disc under the nib so the fill /
+			     track / ticks don't show through the nib's 22 % halo ring -->
 			<control type="slider">
-				<left>-20</left>
+				<left>-12</left>
 				<top>-14</top>
-				<width>1370</width>
+				<width>1354</width>
 				<height>40</height>
 				<info>Player.SeekBar</info>
-				<texturesliderbar>osd/slider_bg.png</texturesliderbar>
-				<textureslidernib colordiffuse="$VAR[DL_Ink]">daylight/nib.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[DL_Ink]">daylight/nib.png</textureslidernibfocus>
+				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
+				<textureslidernib colordiffuse="$VAR[DL_Surface]">daylight/nib_36_mask.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[DL_Surface]">daylight/nib_36_mask.png</textureslidernibfocus>
+				<visible>Player.SeekEnabled</visible>
+			</control>
+			<control type="slider">
+				<!-- Kodi: nib centre = left + clamp(percent x width, 18, width - 18) (18 = half the 36 px nib).
+				     left -12 / width track + 24 (1354) puts the nib centre on the track's rounded end caps
+				     (x 6 at 0 %, x 1324 at 100 %); the accent fill end stays within 12 px of the nib centre,
+				     i.e. under its solid core. Keep the mask slider above identical. -->
+				<left>-12</left>
+				<top>-14</top>
+				<width>1354</width>
+				<height>40</height>
+				<info>Player.SeekBar</info>
+				<!-- bar texture must be as tall as the control (40) and the nib (40): Kodi scales the nib by
+				     height / bar texture height and top-aligns it, so a 32px bar pushed it 5px low -->
+				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
+				<textureslidernib colordiffuse="$VAR[DL_Ink]">daylight/nib_36.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[DL_Ink]">daylight/nib_36.png</textureslidernibfocus>
 				<visible>Player.SeekEnabled</visible>
 			</control>
 		</control>
