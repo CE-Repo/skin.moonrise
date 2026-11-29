@@ -615,7 +615,7 @@
 		<definition>
 			<control type="group" id="$PARAM[gid]">
 				<defaultcontrol always="true">$PARAM[p]31</defaultcontrol>
-				<!-- more pills to the left / right -->
+				<!-- more pills to the left / right: only while the top line has focus; the right one sits past the gear -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
 					<top>topbar_item_top</top>
@@ -623,7 +623,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/back.png</texture>
-					<visible>Container($PARAM[gid]0).HasPrevious</visible>
+					<visible>Container($PARAM[gid]0).HasPrevious + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="image">
 					<left>dl_nav_more_r</left>
@@ -632,7 +632,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/chevron_right.png</texture>
-					<visible>Container($PARAM[gid]0).HasNext</visible>
+					<visible>Container($PARAM[gid]0).HasNext + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
@@ -843,6 +843,14 @@
 						<param name="item" value="8"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
+				</control>
+				<!-- a quiet divider between the pill row and the gear -->
+				<control type="image">
+					<left>dl_nav_divider_x</left>
+					<top>78</top>
+					<width>2</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[DL_Line2]">common/white.png</texture>
 				</control>
 				<!-- the system menu: a round gear right of the row, always there -->
 				<control type="group">
