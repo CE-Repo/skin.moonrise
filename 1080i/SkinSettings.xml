@@ -201,7 +201,7 @@
 					<param name="width" value="130"/>
 				</include>
 			</control>
-			<!-- Evening accent: presets (stepper) + own hex colour; Skin.String(daylight.eveningaccent) = RRGGBB -->
+			<!-- Evening accent: presets (stepper) + own hex colour; scripts/daylight_accent.py derives the Evening palette -->
 			<control type="group">
 				<top>556</top>
 				<include content="Dlg_SkinRowChrome">
@@ -214,9 +214,9 @@
 					<onup>9512</onup>
 					<ondown>9514</ondown>
 					<onback>9550</onback>
-					<onclick>Skin.SetString(daylight.eveningaccent,$VAR[DL_NextEveAccent])</onclick>
-					<onright>Skin.SetString(daylight.eveningaccent,$VAR[DL_NextEveAccent])</onright>
-					<onleft>Skin.SetString(daylight.eveningaccent,$VAR[DL_PrevEveAccent])</onleft>
+					<onclick>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onclick>
+					<onright>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onright>
+					<onleft>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_PrevEveAccent])</onleft>
 				</control>
 				<include>Dlg_EveAccentSwatch</include>
 				<include content="Dlg_StepValue">
@@ -228,8 +228,8 @@
 				<top>672</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9514"/>
-					<param name="label" value="$LOCALIZE[32007]"/>
-					<param name="hint" value="$LOCALIZE[32008]"/>
+					<param name="label" value="$LOCALIZE[31033]"/>
+					<param name="hint" value="$LOCALIZE[31034]"/>
 				</include>
 				<control type="button" id="9514">
 					<include>Dlg_SkinRowButton</include>
@@ -237,7 +237,7 @@
 					<ondown>9510</ondown>
 					<onback>9550</onback>
 					<onleft>SetFocus(9550)</onleft>
-					<onclick>Skin.SetString(daylight.eveningaccent)</onclick>
+					<onclick>RunScript(special://skin/scripts/daylight_accent.py,input)</onclick>
 				</control>
 				<include content="Dlg_TextValue">
 					<param name="row" value="9514"/>
