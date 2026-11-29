@@ -16,6 +16,7 @@
 	<include>DLOSD_BedTickOnload</include>
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
+	<onunload>ClearProperty(daylight.osdhold,home)</onunload>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
 		<!-- scrim stays put (outside the sliding group); no top line: clock + weather sit in the panel's title row -->
@@ -40,26 +41,65 @@
 			<!-- panel 490..1016: title row 526, plot 656 (3 lines), flags + next up 780, track 860, controls 920.
 			     Poster 196 x 294 at x 128 from the title row down to the flags; text starts at x 352.
 			     Plot / flags / next up are the fullscreen info's (DialogFullScreenInfo.xml), always shown here. -->
-			<include content="DLOSD_Panel">
-				<param name="left" value="dlosd_panel_x"/>
-				<param name="width" value="dlosd_panel_w"/>
-				<param name="top" value="490"/>
-				<param name="height" value="526"/>
-			</include>
-			<include content="DLOSD_TitleRow">
-				<param name="top" value="526"/>
-				<param name="weather" value="true"/>
-				<!-- big poster: 526..820 (title row top to the flags' bottom), 2:3 -->
-				<param name="poster_w" value="196"/>
-				<param name="poster_h" value="294"/>
-				<param name="poster_mask" value="daylight/mask_poster_s.png"/>
-				<param name="ph_x" value="62"/>
-				<param name="ph_y" value="111"/>
-				<param name="ph_size" value="72"/>
-				<param name="text_x" value="224"/>
-				<param name="text_w" value="736"/>
-				<param name="sub_w" value="1000"/>
-			</include>
+			<!-- Up from the seek bar (88 focused): the panel grows 180 px upward, the title row moves with it
+			     and the plot opens to 288 px (8 lines); Down / Back folds it again -->
+			<control type="group">
+				<visible>!Control.HasFocus(88)</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="DLOSD_Panel">
+					<param name="left" value="dlosd_panel_x"/>
+					<param name="width" value="dlosd_panel_w"/>
+					<param name="top" value="490"/>
+					<param name="height" value="526"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus(88)</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="DLOSD_Panel">
+					<param name="left" value="dlosd_panel_x"/>
+					<param name="width" value="dlosd_panel_w"/>
+					<param name="top" value="310"/>
+					<param name="height" value="706"/>
+				</include>
+			</control>
+			<!-- title row: normal (poster 196 x 294, 526..820) / plot open (title row 180 px higher and a
+			     bigger poster 316 x 474 down to the same bottom edge, 346..820; text moves 120 px right) -->
+			<control type="group">
+				<visible>!Control.HasFocus(88)</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="DLOSD_TitleRow">
+					<param name="top" value="526"/>
+					<param name="weather" value="true"/>
+					<param name="poster_w" value="196"/>
+					<param name="poster_h" value="294"/>
+					<param name="poster_mask" value="daylight/mask_poster_s.png"/>
+					<param name="ph_x" value="62"/>
+					<param name="ph_y" value="111"/>
+					<param name="ph_size" value="72"/>
+					<param name="text_x" value="224"/>
+					<param name="text_w" value="736"/>
+					<param name="sub_w" value="1000"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus(88)</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="DLOSD_TitleRow">
+					<param name="top" value="346"/>
+					<param name="weather" value="true"/>
+					<param name="poster_w" value="316"/>
+					<param name="poster_h" value="474"/>
+					<!-- the info page's poster mask: flatter corners at this size than the scaled-up small mask -->
+					<param name="poster_mask" value="daylight/mask_poster_info.png"/>
+					<param name="ph_x" value="122"/>
+					<param name="ph_y" value="201"/>
+					<param name="ph_size" value="96"/>
+					<param name="text_x" value="344"/>
+					<param name="text_w" value="616"/>
+					<param name="sub_w" value="1060"/>
+				</include>
+			</control>
 			<!-- plot, 3 lines exactly -->
 			<control type="textbox">
 				<left>352</left>
@@ -69,6 +109,19 @@
 				<font>body_24</font>
 				<label>$INFO[VideoPlayer.Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+				<visible>!Control.HasFocus(88)</visible>
+			</control>
+			<!-- plot, expanded (8 lines; scrolls on its own if longer) -->
+			<control type="textbox">
+				<left>472</left>
+				<top>476</top>
+				<width>1320</width>
+				<height>288</height>
+				<font>body_24</font>
+				<label>$INFO[VideoPlayer.Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
+				<visible>Control.HasFocus(88)</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- nothing scraped: say so instead of leaving the plot area blank -->
 			<control type="label">
@@ -81,7 +134,7 @@
 				<label>$LOCALIZE[31776]</label>
 				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
 			</control>
-			<!-- flags (left) + next item (right) -->
+			<!-- flags (left) + next item (right); flags step 120 px right beside the bigger poster when the plot is open -->
 			<control type="grouplist">
 				<left>352</left>
 				<top>780</top>
@@ -89,6 +142,12 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
+				<animation type="Conditional" condition="Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="120,0" time="200" tween="cubic" easing="out"/>
+				</animation>
+				<animation type="Conditional" condition="Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="120,0" time="0"/>
+				</animation>
 				<include content="DLOSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagResolution]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
@@ -141,6 +200,12 @@
 				<width>800</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>
+				<animation type="Conditional" condition="Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="0,-180" time="200" tween="cubic" easing="out"/>
+				</animation>
+				<animation type="Conditional" condition="Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="0,-180" time="0"/>
+				</animation>
 				<visible>!String.IsEmpty(Player.SeekStepSize) | Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding</visible>
 				<control type="button">
 					<width>auto</width>
@@ -158,12 +223,26 @@
 			<control type="button" id="87">
 				<description>seek stepper</description>
 				<include>DL_Hidden</include>
-				<onup>noop</onup>
+				<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
 				<ondown>200</ondown>
 				<onleft>StepBack</onleft>
 				<onright condition="!Player.Paused">StepForward</onright>
 				<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
 				<visible>Player.SeekEnabled</visible>
+			</control>
+			<!-- plot expander (invisible): holds focus while the plot is open -->
+			<control type="button" id="88">
+				<description>plot expander</description>
+				<include>DL_Hidden</include>
+				<!-- tells the auto-hide helper (Custom_1152) to keep the OSD up while the plot is open -->
+				<onfocus>SetProperty(daylight.osdhold,1,home)</onfocus>
+				<onunfocus>ClearProperty(daylight.osdhold,home)</onunfocus>
+				<onup>noop</onup>
+				<ondown>87</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onclick>SetFocus(87)</onclick>
+				<onback>87</onback>
 			</control>
 			<control type="image">
 				<left>242</left>
