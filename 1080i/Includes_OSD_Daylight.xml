@@ -14,8 +14,16 @@
 	<variable name="DLOSD_Sub">
 		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[DL_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
-		<value>$INFO[VideoPlayer.Year]$VAR[DLOSD_MPAAMeta]$INFO[VideoPlayer.Director,  ·  ,]$INFO[VideoPlayer.Genre,  ·  ,]</value>
+		<value>$INFO[VideoPlayer.Year]$VAR[DLOSD_MPAAMeta]</value>
 	</variable>
+	<!-- films: rest of the sub line after the rating (director · genre); starts with its own dot -->
+	<variable name="DLOSD_SubTail">
+		<value condition="VideoPlayer.Content(episodes) | VideoPlayer.Content(musicvideos)"></value>
+		<value condition="!String.IsEmpty(VideoPlayer.Director)">·  $INFO[VideoPlayer.Director]$INFO[VideoPlayer.Genre,  ·  ,]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
+	</variable>
+	<!-- film rating shown as star + number after the age rating -->
+	<expression name="DLOSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
 	<variable name="DLOSD_MPAAMeta">
 		<value condition="!String.IsEmpty(VideoPlayer.mpaa)">  ·  $VAR[OSD_MPAA]</value>
 	</variable>
@@ -136,14 +144,53 @@
 						<param name="color" value="$VAR[DL_Ink]"/>
 					</include>
 				</control>
-				<control type="label">
+				<!-- sub line: year · age rating [· star rating] · director · genre (ui_24, 10 px gaps ~ "  ·  ") -->
+				<control type="grouplist">
 					<left>100</left>
 					<top>68</top>
 					<width>900</width>
 					<height>32</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
-					<label>$VAR[DLOSD_Sub]</label>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width max="900">auto</width>
+						<height>32</height>
+						<font>ui_24</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>$VAR[DLOSD_Sub]</label>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>32</height>
+						<font>ui_24</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>·</label>
+						<visible>$EXP[DLOSD_HasRating]</visible>
+					</control>
+					<control type="image">
+						<top>5</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[DL_Accent]">daylight/icons/star.png</texture>
+						<visible>$EXP[DLOSD_HasRating]</visible>
+					</control>
+					<control type="label">
+						<left>-4</left>
+						<width>auto</width>
+						<height>32</height>
+						<font>ui_24</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>$INFO[VideoPlayer.Rating]</label>
+						<visible>$EXP[DLOSD_HasRating]</visible>
+					</control>
+					<control type="label">
+						<width max="700">auto</width>
+						<height>32</height>
+						<font>ui_24</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>$VAR[DLOSD_SubTail]</label>
+					</control>
 				</control>
 				<!-- bedtime block -->
 				<control type="grouplist">
@@ -169,7 +216,8 @@
 						<label>$VAR[DLOSD_EndLine]</label>
 					</control>
 				</control>
-				<!-- note line: clock (or bedtime note), then weather icon + temperature when weather=true -->
+				<!-- note line: [clock icon] clock (or bedtime note) · weather icon + temperature; icons/dot only when weather=true.
+				     3 px icon-to-text, +5 px (usecontrolcoords left) either side of the dot -->
 				<control type="grouplist">
 					<left>900</left>
 					<top>62</top>
@@ -177,8 +225,16 @@
 					<height>30</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
-					<itemgap>8</itemgap>
+					<itemgap>3</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
+					<!-- clock icon, only while the line shows the plain time (not the bedtime note) -->
+					<control type="image">
+						<top>5</top>
+						<width>20</width>
+						<height>20</height>
+						<texture colordiffuse="$VAR[DL_Ink2]">daylight/icons/clock.png</texture>
+						<visible>$PARAM[weather] + String.IsEmpty(Window(Home).Property(daylight.sleepafter)) + !$EXP[DLOSD_ShowBedtime]</visible>
+					</control>
 					<control type="label">
 						<width max="560">auto</width>
 						<height>30</height>
@@ -186,7 +242,17 @@
 						<textcolor>$VAR[DL_Ink2]</textcolor>
 						<label>$VAR[DLOSD_BedtimeNote]</label>
 					</control>
+					<control type="label">
+						<left>5</left>
+						<width>auto</width>
+						<height>30</height>
+						<font>small_20</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>·</label>
+						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+					</control>
 					<control type="image">
+						<left>5</left>
 						<top>5</top>
 						<width>20</width>
 						<height>20</height>
