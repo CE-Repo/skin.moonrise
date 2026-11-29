@@ -116,6 +116,8 @@
 	</variable>
 	<!-- "+30s" skip feedback (step size while stepping, offset after the seek). Under a minute the
 	     (mm) part is +00/-00, so (ss) is the whole value. -->
+	<!-- a real step: Kodi briefly reports a zero step (+00) while seeking; that is not worth a chip -->
+	<expression name="OSD_HasSkipStep">!String.IsEmpty(Player.SeekStepSize) + ![Integer.IsEqual(Player.SeekStepSize(hh),0) + Integer.IsEqual(Player.SeekStepSize(mm),0) + Integer.IsEqual(Player.SeekStepSize(ss),0)]</expression>
 	<variable name="OSD_SkipValue">
 		<value condition="!String.IsEmpty(Player.SeekStepSize) + Integer.IsEqual(Player.SeekStepSize(mm),0)">$INFO[Player.SeekStepSize(ss)]s</value>
 		<value condition="!String.IsEmpty(Player.SeekStepSize)">$INFO[Player.SeekStepSize]</value>

@@ -46,7 +46,7 @@
 	<variable name="DLOSD_State">
 		<value condition="Player.Caching">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
-		<value condition="!String.IsEmpty(Player.SeekStepSize)">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
+		<value condition="$EXP[OSD_HasSkipStep]">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
 		<value condition="Player.Forwarding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
@@ -57,8 +57,8 @@
 	</variable>
 	<!-- PlayerControls kicker (0.9.4): state, then what's playing -->
 	<variable name="PC_Kicker">
-		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | !String.IsEmpty(Player.SeekStepSize)] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DLOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
-		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | !String.IsEmpty(Player.SeekStepSize)">$VAR[DLOSD_State]</value>
+		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DLOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
+		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]">$VAR[DLOSD_State]</value>
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
