@@ -38,6 +38,7 @@
 				<effect type="slide" start="0,0" end="0,-420" time="0"/>
 			</animation>
 			<!-- panel 490..1016: title row 526, plot 656 (3 lines), flags + next up 780, track 860, controls 920.
+			     Poster 196 x 294 at x 128 from the title row down to the flags; text starts at x 352.
 			     Plot / flags / next up are the fullscreen info's (DialogFullScreenInfo.xml), always shown here. -->
 			<include content="DLOSD_Panel">
 				<param name="left" value="dlosd_panel_x"/>
@@ -48,20 +49,41 @@
 			<include content="DLOSD_TitleRow">
 				<param name="top" value="526"/>
 				<param name="weather" value="true"/>
+				<!-- big poster: 526..820 (title row top to the flags' bottom), 2:3 -->
+				<param name="poster_w" value="196"/>
+				<param name="poster_h" value="294"/>
+				<param name="poster_mask" value="daylight/mask_poster_s.png"/>
+				<param name="ph_x" value="62"/>
+				<param name="ph_y" value="111"/>
+				<param name="ph_size" value="72"/>
+				<param name="text_x" value="224"/>
+				<param name="text_w" value="736"/>
+				<param name="sub_w" value="1000"/>
 			</include>
 			<!-- plot, 3 lines exactly -->
 			<control type="textbox">
-				<left>228</left>
+				<left>352</left>
 				<top>656</top>
-				<width>1564</width>
+				<width>1440</width>
 				<height>108</height>
 				<font>body_24</font>
 				<label>$INFO[VideoPlayer.Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 			</control>
+			<!-- nothing scraped: say so instead of leaving the plot area blank -->
+			<control type="label">
+				<left>352</left>
+				<top>656</top>
+				<width>1440</width>
+				<height>36</height>
+				<font>body_24</font>
+				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<label>$LOCALIZE[31776]</label>
+				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
+			</control>
 			<!-- flags (left) + next item (right) -->
 			<control type="grouplist">
-				<left>228</left>
+				<left>352</left>
 				<top>780</top>
 				<width>900</width>
 				<height>40</height>

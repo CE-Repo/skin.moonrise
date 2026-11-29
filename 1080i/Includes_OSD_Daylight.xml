@@ -35,6 +35,7 @@
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
+	<expression name="DLOSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
 	<variable name="DLOSD_EndLine">
 		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31775] $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
 	</variable>
@@ -115,6 +116,18 @@
 	<include name="DLOSD_TitleRow">
 		<param name="top">722</param>
 		<param name="weather">false</param>
+		<!-- poster size / mask and where the title + sub line start (x inside the row) -->
+		<param name="poster_w">72</param>
+		<param name="poster_h">108</param>
+		<param name="poster_mask">daylight/mask_poster_xs.png</param>
+		<!-- placeholder icon (centred in the poster) when the player has no poster / thumb -->
+		<param name="ph_x">20</param>
+		<param name="ph_y">38</param>
+		<param name="ph_size">32</param>
+		<param name="text_x">100</param>
+		<param name="text_w">900</param>
+		<!-- sub line width (can run further right than the title: only the short clock line sits there) -->
+		<param name="sub_w">900</param>
 		<definition>
 			<control type="group">
 				<left>128</left>
@@ -122,28 +135,36 @@
 				<width>1664</width>
 				<height>108</height>
 				<control type="group">
-					<width>72</width>
-					<height>108</height>
+					<width>$PARAM[poster_w]</width>
+					<height>$PARAM[poster_h]</height>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
-						<width>72</width>
-						<height>108</height>
-						<texture diffuse="daylight/mask_poster_xs.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+						<width>$PARAM[poster_w]</width>
+						<height>$PARAM[poster_h]</height>
+						<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
 					</control>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
-						<width>72</width>
-						<height>108</height>
+						<width>$PARAM[poster_w]</width>
+						<height>$PARAM[poster_h]</height>
 						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture background="true" diffuse="daylight/mask_poster_xs.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[DLOSD_Poster]</texture>
+						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DL_ArtDim]">$VAR[DLOSD_Poster]</texture>
+					</control>
+					<control type="image">
+						<left>$PARAM[ph_x]</left>
+						<top>$PARAM[ph_y]</top>
+						<width>$PARAM[ph_size]</width>
+						<height>$PARAM[ph_size]</height>
+						<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/film.png</texture>
+						<visible>$EXP[DLOSD_NoPoster]</visible>
 					</control>
 				</control>
 				<control type="group">
-					<left>100</left>
+					<left>$PARAM[text_x]</left>
 					<top>4</top>
-					<width>900</width>
+					<width>$PARAM[text_w]</width>
 					<include content="T_OSD_Title">
 						<param name="label" value="$VAR[OSD_Title]"/>
 						<param name="color" value="$VAR[DL_Ink]"/>
@@ -151,15 +172,15 @@
 				</control>
 				<!-- sub line: year · age rating [· star rating] · director · genre (ui_24, 10 px gaps ~ "  ·  ") -->
 				<control type="grouplist">
-					<left>100</left>
+					<left>$PARAM[text_x]</left>
 					<top>68</top>
-					<width>900</width>
+					<width>$PARAM[sub_w]</width>
 					<height>32</height>
 					<orientation>horizontal</orientation>
 					<itemgap>10</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="label">
-						<width max="900">auto</width>
+						<width max="$PARAM[sub_w]">auto</width>
 						<height>32</height>
 						<font>ui_24</font>
 						<textcolor>$VAR[DL_Ink2]</textcolor>
@@ -190,7 +211,7 @@
 						<visible>$EXP[DLOSD_HasRating]</visible>
 					</control>
 					<control type="label">
-						<width max="700">auto</width>
+						<width max="$PARAM[sub_w]">auto</width>
 						<height>32</height>
 						<font>ui_24</font>
 						<textcolor>$VAR[DL_Ink2]</textcolor>

@@ -870,6 +870,15 @@
 					<param name="art" value="$VAR[VidInfo_CastArt]"/>
 					<param name="mask" value="daylight/mask_poster_s.png"/>
 				</include>
+				<!-- placeholder for people without a photo: quiet person icon on the raised tile -->
+				<control type="image">
+					<left>37</left>
+					<top>74</top>
+					<width>72</width>
+					<height>72</height>
+					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/person.png</texture>
+					<visible>!String.IsEqual(ListItem.DBType,movie) + String.IsEmpty(ListItem.Art(thumb))</visible>
+				</control>
 				<include>DL_WatchedMarkers</include>
 				<include content="DL_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
