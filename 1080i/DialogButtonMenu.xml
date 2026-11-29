@@ -143,10 +143,21 @@
 						<onclick>Reset()</onclick>
 						<visible>System.CanReboot</visible>
 					</item>
+					<!-- CoreELEC on a box with Android on the internal storage: rebootfromnand sets the boot flag
+					     (and reboots); Reset() follows in case the script only set the flag -->
+					<item>
+						<label>$LOCALIZE[31067]</label>
+						<label2/>
+						<property name="index">[UPPERCASE]06[/UPPERCASE]</property>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>System.ExecWait(/usr/sbin/rebootfromnand)</onclick>
+						<onclick>Reset()</onclick>
+						<visible>System.HasAddon(service.coreelec.settings) + System.Platform.Linux</visible>
+					</item>
 					<item>
 						<label>$LOCALIZE[20150]</label>
 						<label2>$LOCALIZE[31209]</label2>
-						<property name="index">[UPPERCASE]06[/UPPERCASE]</property>
+						<property name="index">[UPPERCASE]07[/UPPERCASE]</property>
 						<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
 						<visible>!System.HasAlarm(shutdowntimer)</visible>
 						<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
@@ -154,14 +165,14 @@
 					<item>
 						<label>$LOCALIZE[20151]</label>
 						<label2>$INFO[System.AlarmPos]</label2>
-						<property name="index">[UPPERCASE]07[/UPPERCASE]</property>
+						<property name="index">[UPPERCASE]08[/UPPERCASE]</property>
 						<onclick>CancelAlarm(shutdowntimer)</onclick>
 						<visible>System.HasAlarm(shutdowntimer)</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[20126]</label>
 						<label2>$INFO[System.ProfileName]</label2>
-						<property name="index">[UPPERCASE]08[/UPPERCASE]</property>
+						<property name="index">[UPPERCASE]09[/UPPERCASE]</property>
 						<onclick>Dialog.Close(all,true)</onclick>
 						<onclick>System.LogOff</onclick>
 						<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
