@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Expressions: every boolean used in more than one place. Use as $EXP[Name].
-	Skin setting names are documented in docs/skin.daylight/SETTINGS.md.
+	Skin setting names are documented in docs/skin.moonrise/SETTINGS.md.
 	Rule (SPEC section 7): an empty string / unset bool always means the default.
 -->
 <includes>
@@ -15,18 +15,18 @@
 	<!-- Setting 4: artwork background (empty = faint). Forced off without TMDb Helper. Wired in M2 (T15). -->
 	<expression name="ArtBackgroundOn">false</expression>
 	<!-- Setting 5: trailer button -->
-	<expression name="ShowTrailerButton">!Skin.HasSetting(daylight.hidetrailer)</expression>
+	<expression name="ShowTrailerButton">!Skin.HasSetting(moonrise.hidetrailer)</expression>
 	<!-- Setting 6: watched indicators (empty or both = both) -->
-	<expression name="ShowUnwatchedMarkers">String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both) | String.IsEqual(Skin.String(daylight.watchedmarkers),unwatched)</expression>
-	<expression name="ShowWatchedMarkers">String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both) | String.IsEqual(Skin.String(daylight.watchedmarkers),watched)</expression>
+	<expression name="ShowUnwatchedMarkers">String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both) | String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)</expression>
+	<expression name="ShowWatchedMarkers">String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both) | String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)</expression>
 	<!-- Setting 7: spotlight rotation (empty = 15 s). Wired in M2 (T12). -->
-	<expression name="SpotlightRotateOff">String.IsEqual(Skin.String(daylight.spotlightrotate),off)</expression>
+	<expression name="SpotlightRotateOff">String.IsEqual(Skin.String(moonrise.spotlightrotate),off)</expression>
 	<!-- Setting 8: reduce motion -->
-	<expression name="ReduceMotion">Skin.HasSetting(daylight.reducemotion)</expression>
+	<expression name="ReduceMotion">Skin.HasSetting(moonrise.reducemotion)</expression>
 	<!-- Setting 9 (2026-10-18): Home newest row. empty or added = date added, release, both -->
-	<expression name="HomeNewestDateAdded">!String.IsEqual(Skin.String(daylight.home.newest),release)</expression>
-	<expression name="HomeNewestRelease">String.IsEqual(Skin.String(daylight.home.newest),release) | String.IsEqual(Skin.String(daylight.home.newest),both)</expression>
-	<expression name="HomeNewestBoth">String.IsEqual(Skin.String(daylight.home.newest),both)</expression>
+	<expression name="HomeNewestDateAdded">!String.IsEqual(Skin.String(moonrise.home.newest),release)</expression>
+	<expression name="HomeNewestRelease">String.IsEqual(Skin.String(moonrise.home.newest),release) | String.IsEqual(Skin.String(moonrise.home.newest),both)</expression>
+	<expression name="HomeNewestBoth">String.IsEqual(Skin.String(moonrise.home.newest),both)</expression>
 	<!-- Items -->
 	<expression name="ListItemIsVideoFile">!ListItem.IsFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</expression>
 	<expression name="ListItemUnwatched">Integer.IsEqual(ListItem.PlayCount,0) + !ListItem.IsResumable</expression>

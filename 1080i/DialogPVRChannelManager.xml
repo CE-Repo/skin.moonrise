@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	PVR channel manager (SPEC 5: Minimal, DL_GenericDialog). Builder F, M4.
+	PVR channel manager (SPEC 5: Minimal, MR_GenericDialog). Builder F, M4.
 	Kodi id contract (Estuary Omega DialogPVRChannelManager.xml): heading 2, channel list 20 +
 	scrollbar 60; channel options in grouplist 9002: 7 active (radio), 8 name (edit), 9 logo,
 	12 EPG active (radio), 13 EPG source (spin), 14 parental lock (radio); misc in grouplist 9003:
@@ -17,7 +17,7 @@
 			<centertop>50%</centertop>
 			<width>1760</width>
 			<height>960</height>
-			<include content="DL_GenericDialog">
+			<include content="MR_GenericDialog">
 				<param name="width" value="1760"/>
 				<param name="height" value="960"/>
 				<param name="header_id" value="2"/>
@@ -42,7 +42,7 @@
 						<width>480</width>
 						<height>dialog_row_h</height>
 						<font>ui_25_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[ListItem.Property(Number),,  ]$INFO[ListItem.Property(Name)]</label>
 						<visible>ListItem.Property(ActiveChannel)</visible>
 					</control>
@@ -52,7 +52,7 @@
 						<width>480</width>
 						<height>dialog_row_h</height>
 						<font>ui_25_semibold</font>
-						<textcolor>$VAR[DL_Disabled]</textcolor>
+						<textcolor>$VAR[MR_Disabled]</textcolor>
 						<label>$INFO[ListItem.Property(Number),,  ]$INFO[ListItem.Property(Name)]</label>
 						<visible>!ListItem.Property(ActiveChannel)</visible>
 					</control>
@@ -63,7 +63,7 @@
 						<height>dialog_row_h</height>
 						<align>right</align>
 						<font>cap_20</font>
-						<textcolor>$VAR[DL_Accent]</textcolor>
+						<textcolor>$VAR[MR_Accent]</textcolor>
 						<label>$VAR[Misc_ChannelMgrFlags]</label>
 					</control>
 					<control type="image">
@@ -71,7 +71,7 @@
 						<bottom>0</bottom>
 						<width>640</width>
 						<height>rule_h</height>
-						<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+						<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 					</control>
 				</itemlayout>
 				<focusedlayout width="640" height="dialog_row_h">
@@ -80,7 +80,7 @@
 						<top>0</top>
 						<width>640</width>
 						<height>dialog_row_h</height>
-						<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+						<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 						<visible>Control.HasFocus(20)</visible>
 					</control>
 					<control type="label">
@@ -99,7 +99,7 @@
 						<width>480</width>
 						<height>dialog_row_h</height>
 						<font>ui_25_bold</font>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<scroll>true</scroll>
 						<label>$INFO[ListItem.Property(Number),,  ]$INFO[ListItem.Property(Name)]</label>
 						<visible>Control.HasFocus(20)</visible>
@@ -111,7 +111,7 @@
 						<height>dialog_row_h</height>
 						<align>right</align>
 						<font>cap_20</font>
-						<textcolor>$VAR[DL_Accent]</textcolor>
+						<textcolor>$VAR[MR_Accent]</textcolor>
 						<label>$VAR[Misc_ChannelMgrFlags]</label>
 						<visible>!Control.HasFocus(20)</visible>
 					</control>
@@ -122,7 +122,7 @@
 						<height>dialog_row_h</height>
 						<align>right</align>
 						<font>cap_20</font>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<label>$VAR[Misc_ChannelMgrFlags]</label>
 						<visible>Control.HasFocus(20)</visible>
 					</control>
@@ -131,11 +131,11 @@
 						<bottom>0</bottom>
 						<width>640</width>
 						<height>rule_h</height>
-						<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+						<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 					</control>
 				</focusedlayout>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="60"/>
 				<param name="left" value="676"/>
 				<param name="top" value="dialog_content_top"/>
@@ -149,7 +149,7 @@
 				<width>640</width>
 				<height>40</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[Container(20).ListItem.Property(ClientName),$LOCALIZE[19210]  ,]</label>
 			</control>
 			<!-- ====== channel options -->
@@ -281,17 +281,17 @@
 				<onleft condition="Integer.IsGreater(Container(20).NumItems,0)">9002</onleft>
 				<onleft condition="Integer.IsEqual(Container(20).NumItems,0)">9003</onleft>
 				<onright>20</onright>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="4"/>
 					<param name="width" value="320"/>
 					<param name="label" value="$LOCALIZE[186]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="5"/>
 					<param name="width" value="320"/>
 					<param name="label" value="$LOCALIZE[14070]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="6"/>
 					<param name="width" value="320"/>
 					<param name="label" value="$LOCALIZE[222]"/>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Seek bar (Daylight): a compact rounded panel at the bottom while seeking / paused without the OSD:
+	Seek bar (Moonrise): a compact rounded panel at the bottom while seeking / paused without the OSD:
 	title + "ends 11:41 PM · 11 min past your bedtime", rounded track with playhead, times, a state chip.
 
 	Id contract (Estuary Omega DialogSeekBar.xml / GUIDialogSeekBar.cpp): 401 = progress slider Kodi
@@ -9,7 +9,7 @@
 	(they draw their own progress): OSD_SeekBarHidden.
 -->
 <window>
-	<include>DLOSD_BedTickOnload</include>
+	<include>MROSD_BedTickOnload</include>
 	<visible>Window.IsActive(fullscreenvideo)</visible>
 	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo)]</visible>
 	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric)</visible>
@@ -29,9 +29,9 @@
 				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
 				<!-- 50 %, same as the Video OSD's bottom scrim (bottomalpha) -->
 				<animation effect="fade" start="50" end="50" time="0" condition="true">Conditional</animation>
-				<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_bottom.png</texture>
+				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
-			<include content="DLOSD_Panel">
+			<include content="MROSD_Panel">
 				<param name="left" value="dlosd_panel_x"/>
 				<param name="width" value="dlosd_panel_w"/>
 				<param name="top" value="862"/>
@@ -59,17 +59,17 @@
 					<top>8</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">$VAR[DL_MoodIcon]</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_MoodIcon]</texture>
 				</control>
 				<control type="label">
 					<width max="800">auto</width>
 					<height>40</height>
 					<font>ui_24_semibold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
-					<label>$VAR[DLOSD_EndLine]</label>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[MROSD_EndLine]</label>
 				</control>
 			</control>
-			<include content="DLOSD_ProgressRow">
+			<include content="MROSD_ProgressRow">
 				<param name="top" value="954"/>
 			</include>
 			<!-- Kodi selects 401 to the seek target; drawn invisible (the track shows the same value) -->
@@ -82,7 +82,7 @@
 				<textureslidernib colordiffuse="clear">osd/slider_nib.png</textureslidernib>
 				<textureslidernibfocus colordiffuse="clear">osd/slider_nib.png</textureslidernibfocus>
 			</control>
-			<include content="DLOSD_Bubble">
+			<include content="MROSD_Bubble">
 				<param name="top" value="814"/>
 				<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
 			</include>
@@ -97,12 +97,12 @@
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
-					<label>$VAR[DLOSD_State]</label>
+					<label>$VAR[MROSD_State]</label>
 					<font>small_20_bold</font>
 					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[DL_OnAccent]</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturefocus>
+					<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
 					<enable>false</enable>
 				</control>
 			</control>

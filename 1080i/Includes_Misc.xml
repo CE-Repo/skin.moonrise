@@ -5,9 +5,9 @@
 	games, weather, file manager, profiles/login, system info, calibration, event log, favourites,
 	media source, smart playlist editor/rule, colour picker. Prefix: Misc_ (includes, variables,
 	constants misc_).
-	Builds only on the foundation layouts: DL_Background / DL_TopBar / DL_SubNavButton /
-	DL_FocusFrameAlways (Includes_Common), DL_GenericDialog / DL_DialogButton /
-	DL_ListLayout / DL_Scrollbar (Includes_Dialogs), View_50_List (Includes_Views).
+	Builds only on the foundation layouts: MR_Background / MR_TopBar / MR_SubNavButton /
+	MR_FocusFrameAlways (Includes_Common), MR_GenericDialog / MR_DialogButton /
+	MR_ListLayout / MR_Scrollbar (Includes_Dialogs), View_50_List (Includes_Views).
 	Focus is always visible: lists = raised row + accent bar, buttons = accent fill, rows = accent frame.
 
 	Empty-container rule: a Kodi container with no items cannot take focus. Windows whose list can be
@@ -93,7 +93,7 @@
 				<top>content_top</top>
 				<width>820</width>
 				<height>848</height>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>$PARAM[x]</left>
@@ -108,7 +108,7 @@
 					<height>34</height>
 					<haspath>true</haspath>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<visible>!Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="label">
@@ -117,7 +117,7 @@
 					<width>580</width>
 					<height>34</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$INFO[Control.GetLabel($PARAM[path])]</label>
 					<visible>Control.HasFocus($PARAM[list])</visible>
 				</control>
@@ -128,7 +128,7 @@
 					<height>34</height>
 					<align>right</align>
 					<font>num_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[Container($PARAM[list]).CurrentItem]$INFO[Container($PARAM[list]).NumItems, $LOCALIZE[31542] ,]</label>
 				</control>
 			</control>
@@ -148,13 +148,13 @@
 					<onright>$PARAM[onright]</onright>
 					<pagecontrol>$PARAM[scroll]</pagecontrol>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
-					<include content="DL_ListLayout">
+					<include content="MR_ListLayout">
 						<param name="width" value="776"/>
 						<param name="height" value="list_row_h"/>
 						<param name="list_id" value="$PARAM[list]"/>
 					</include>
 				</control>
-				<include content="DL_Scrollbar">
+				<include content="MR_Scrollbar">
 					<param name="id" value="$PARAM[scroll]"/>
 					<param name="left" value="802"/>
 					<param name="top" value="0"/>
@@ -179,7 +179,7 @@
 					<top>0</top>
 					<width>576</width>
 					<height>300</height>
-					<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -187,9 +187,9 @@
 					<width>576</width>
 					<height>300</height>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="daylight/mask_thumb.png">$INFO[ListItem.Icon]</texture>
+					<texture background="true" diffuse="moonrise/mask_thumb.png">$INFO[ListItem.Icon]</texture>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(50)"/>
 				</include>
@@ -197,11 +197,11 @@
 		</definition>
 	</include>
 	<variable name="AddonInfo_TextTitle">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">$LOCALIZE[31538]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.addonnews))">$LOCALIZE[31538]</value>
 		<value>$LOCALIZE[31560]</value>
 	</variable>
 	<variable name="AddonInfo_Text">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.addonnews))">$INFO[ListItem.AddonNews]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.addonnews))">$INFO[ListItem.AddonNews]</value>
 		<value>$INFO[ListItem.AddonDescription]</value>
 	</variable>
 	<!-- Weather forecast row: icon, day, condition word (from the code), low / high. param focused -->
@@ -213,7 +213,7 @@
 				<top>4</top>
 				<width>840</width>
 				<height>84</height>
-				<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(15100)</visible>
 			</control>
 			<control type="image">
@@ -221,7 +221,7 @@
 				<top>26</top>
 				<width>40</width>
 				<height>40</height>
-				<texture colordiffuse="$VAR[DL_AccentText]">$VAR[DL_WeatherIconItem]</texture>
+				<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_WeatherIconItem]</texture>
 				<visible>[!$PARAM[focused] | !Control.HasFocus(15100)]</visible>
 			</control>
 			<control type="image">
@@ -229,7 +229,7 @@
 				<top>26</top>
 				<width>40</width>
 				<height>40</height>
-				<texture colordiffuse="$VAR[DL_OnAccent]">$VAR[DL_WeatherIconItem]</texture>
+				<texture colordiffuse="$VAR[MR_OnAccent]">$VAR[MR_WeatherIconItem]</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(15100)</visible>
 			</control>
 			<control type="label">
@@ -239,7 +239,7 @@
 				<height>40</height>
 				<font>ui_25_semibold</font>
 				<label>$INFO[ListItem.Label]</label>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<visible>[!$PARAM[focused] | !Control.HasFocus(15100)]</visible>
 			</control>
 			<control type="label">
@@ -249,7 +249,7 @@
 				<height>40</height>
 				<font>ui_25_semibold</font>
 				<label>$INFO[ListItem.Label]</label>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<visible>$PARAM[focused] + Control.HasFocus(15100)</visible>
 			</control>
 			<control type="label">
@@ -258,8 +258,8 @@
 				<width>480</width>
 				<height>32</height>
 				<font>small_20</font>
-				<label>$VAR[DL_WeatherWordItem]</label>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<label>$VAR[MR_WeatherWordItem]</label>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<visible>[!$PARAM[focused] | !Control.HasFocus(15100)]</visible>
 			</control>
 			<control type="label">
@@ -268,8 +268,8 @@
 				<width>480</width>
 				<height>32</height>
 				<font>small_20</font>
-				<label>$VAR[DL_WeatherWordItem]</label>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<label>$VAR[MR_WeatherWordItem]</label>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<visible>$PARAM[focused] + Control.HasFocus(15100)</visible>
 			</control>
 			<control type="label">
@@ -280,7 +280,7 @@
 				<align>right</align>
 				<font>num_22</font>
 				<label>$INFO[ListItem.Label2]</label>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<visible>[!$PARAM[focused] | !Control.HasFocus(15100)]</visible>
 			</control>
 			<control type="label">
@@ -291,7 +291,7 @@
 				<align>right</align>
 				<font>num_22</font>
 				<label>$INFO[ListItem.Label2]</label>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<visible>$PARAM[focused] + Control.HasFocus(15100)</visible>
 			</control>
 			<control type="image">
@@ -299,7 +299,7 @@
 				<top>91</top>
 				<width>792</width>
 				<height>1</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 				<visible>[!$PARAM[focused] | !Control.HasFocus(15100)]</visible>
 			</control>
 		</definition>
@@ -313,7 +313,7 @@
 		<param name="top">0</param>
 		<param name="width">600</param>
 		<param name="label"/>
-		<param name="color">$VAR[DL_Accent]</param>
+		<param name="color">$VAR[MR_Accent]</param>
 		<definition>
 			<control type="label">
 				<left>$PARAM[left]</left>
@@ -342,7 +342,7 @@
 					<width>200</width>
 					<height>44</height>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="label">
@@ -351,7 +351,7 @@
 					<right>0</right>
 					<height>44</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$INFO[$PARAM[value]]$PARAM[suffix]</label>
 				</control>
 			</control>
@@ -366,19 +366,19 @@
 			<width>$PARAM[width]</width>
 			<height>dialog_row_h</height>
 			<font>ui_25_semibold</font>
-			<textcolor>$VAR[DL_Ink2]</textcolor>
-			<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
-			<disabledcolor>$VAR[DL_Disabled]</disabledcolor>
-			<invalidcolor>$VAR[DL_AccentText]</invalidcolor>
-			<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
+			<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+			<disabledcolor>$VAR[MR_Disabled]</disabledcolor>
+			<invalidcolor>$VAR[MR_AccentText]</invalidcolor>
+			<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 			<textoffsetx>24</textoffsetx>
 			<aligny>center</aligny>
-			<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+			<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 			<texturenofocus/>
 		</definition>
 	</include>
 	<!-- Mono sub-nav radiobutton (window toggles Kodi drives: hidden channels, show deleted, ...).
-	     Same focus as DL_SubNavButton (accent fill + ink). params: id, label, width, visible -->
+	     Same focus as MR_SubNavButton (accent fill + ink). params: id, label, width, visible -->
 	<include name="Misc_SubNavRadio">
 		<param name="label"/>
 		<param name="width">340</param>
@@ -388,17 +388,17 @@
 				<width>$PARAM[width]</width>
 				<height>subnav_h</height>
 				<font>cap_21</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 				<textoffsetx>12</textoffsetx>
-				<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+				<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 				<texturenofocus/>
 				<radiowidth>18</radiowidth>
 				<radioheight>18</radioheight>
-				<textureradioonfocus colordiffuse="$VAR[DL_OnAccent]">markers/check.png</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="$VAR[DL_Accent]">markers/check.png</textureradioonnofocus>
-				<textureradioofffocus border="10" colordiffuse="$VAR[DL_OnAccent]">common/rect_outline_1.png</textureradioofffocus>
-				<textureradiooffnofocus border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</textureradiooffnofocus>
+				<textureradioonfocus colordiffuse="$VAR[MR_OnAccent]">markers/check.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$VAR[MR_Accent]">markers/check.png</textureradioonnofocus>
+				<textureradioofffocus border="10" colordiffuse="$VAR[MR_OnAccent]">common/rect_outline_1.png</textureradioofffocus>
+				<textureradiooffnofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</textureradiooffnofocus>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -406,13 +406,13 @@
 	</include>
 	<!-- Sort / order / view sub-nav buttons (Kodi media-window ids 3 / 4 clicked through) -->
 	<include name="Misc_SortButtons">
-		<include content="DL_SubNavButton">
+		<include content="MR_SubNavButton">
 			<param name="id" value="6053"/>
 			<param name="label" value="$LOCALIZE[31010]: $INFO[Container.SortMethod]"/>
 			<param name="onclick" value="SendClick(3)"/>
 			<param name="visible" value="Control.IsEnabled(3)"/>
 		</include>
-		<include content="DL_SubNavButton">
+		<include content="MR_SubNavButton">
 			<param name="id" value="6052"/>
 			<param name="label" value="$INFO[Container.SortOrder]"/>
 			<param name="onclick" value="SendClick(4)"/>
@@ -423,14 +423,14 @@
 	<include name="Misc_HiddenSortControls">
 		<control type="button" id="3">
 			<description>Sort by (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 		<control type="button" id="4">
 			<description>Sort order (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 	</include>
-	<!-- Label-only list layouts for narrow dialog lists (DL_ListLayout keeps 220px for label2).
+	<!-- Label-only list layouts for narrow dialog lists (MR_ListLayout keeps 220px for label2).
 	     Focus: raised row + accent bar; ListItem.IsSelected shows the accent check.
 	     params: list_id, width, label -->
 	<include name="Misc_SimpleListLayouts">
@@ -444,7 +444,7 @@
 					<right>56</right>
 					<height>dialog_row_h</height>
 					<font>ui_25_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="image">
@@ -452,7 +452,7 @@
 					<top>21</top>
 					<width>22</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[DL_Accent]">markers/check.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">markers/check.png</texture>
 					<visible>ListItem.IsSelected</visible>
 				</control>
 				<control type="image">
@@ -460,7 +460,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</itemlayout>
 			<focusedlayout width="$PARAM[width]" height="dialog_row_h">
@@ -469,7 +469,7 @@
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>dialog_row_h</height>
-					<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="label">
@@ -478,7 +478,7 @@
 					<right>56</right>
 					<height>dialog_row_h</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<scroll>true</scroll>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
@@ -489,7 +489,7 @@
 					<right>56</right>
 					<height>dialog_row_h</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<scroll>true</scroll>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
@@ -499,7 +499,7 @@
 					<top>21</top>
 					<width>22</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[DL_Accent]">markers/check.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">markers/check.png</texture>
 					<visible>[ListItem.IsSelected] + !Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="image">
@@ -507,7 +507,7 @@
 					<top>21</top>
 					<width>22</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[DL_OnAccent]">markers/check.png</texture>
+					<texture colordiffuse="$VAR[MR_OnAccent]">markers/check.png</texture>
 					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="image">
@@ -515,7 +515,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</focusedlayout>
 		</definition>
@@ -530,8 +530,8 @@
 		<param name="sub"/>
 		<param name="extra">Misc_None</param>
 		<definition>
-			<include>DL_Background</include>
-			<include content="DL_TopBar">
+			<include>MR_Background</include>
+			<include content="MR_TopBar">
 				<param name="title" value="$PARAM[title]"/>
 				<param name="sub" value="$PARAM[sub]"/>
 			</include>
@@ -540,16 +540,16 @@
 				<top>168</top>
 				<width>1120</width>
 				<height>848</height>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
-			<include>DL_GenericDetail</include>
+			<include>MR_GenericDetail</include>
 			<include>View_50_List</include>
 			<control type="image">
 				<left>680</left>
 				<top>866</top>
 				<width>1120</width>
 				<height>150</height>
-				<texture diffuse="daylight/mask_fade_card.png" colordiffuse="$VAR[DL_Surface]">daylight/fade_bottom_150.png</texture>
+				<texture diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
 			</control>
 			<control type="grouplist" id="9000">
 				<left>720</left>
@@ -573,7 +573,7 @@
 				<height>subnav_h</height>
 				<align>right</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</label>
 			</control>
 			<control type="group">
@@ -588,7 +588,7 @@
 					<width>1040</width>
 					<height>48</height>
 					<font>serif_34</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31230]</label>
 				</control>
 			</control>
@@ -600,13 +600,13 @@
 	<include name="Misc_AddonButtons">
 		<param name="kind">executable</param>
 		<definition>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="624"/>
 				<param name="label" value="$LOCALIZE[31561]"/>
 				<param name="onclick" value="Addon.OpenSettings($INFO[Container.PluginName])"/>
 				<param name="visible" value="!String.IsEmpty(Container.PluginName)"/>
 			</include>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="621"/>
 				<param name="label" value="$LOCALIZE[31562]"/>
 				<param name="onclick" value="ActivateWindow(addonbrowser,addons://more/$PARAM[kind]/,return)"/>
@@ -626,11 +626,11 @@
 	</include>
 	<!-- MyPics: Kodi ids 6 slideshow, 7 recursive slideshow, 9 randomise (radio) -->
 	<include name="Misc_Extra_Pictures">
-		<include content="DL_SubNavButton">
+		<include content="MR_SubNavButton">
 			<param name="id" value="6"/>
 			<param name="label" value="$LOCALIZE[31563]"/>
 		</include>
-		<include content="DL_SubNavButton">
+		<include content="MR_SubNavButton">
 			<param name="id" value="7"/>
 			<param name="label" value="$LOCALIZE[31564]"/>
 		</include>
@@ -653,11 +653,11 @@
 				<width>auto</width>
 				<height>subnav_h</height>
 				<font>cap_21</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
-				<disabledcolor>$VAR[DL_Accent]</disabledcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+				<disabledcolor>$VAR[MR_Accent]</disabledcolor>
 				<textoffsetx>18</textoffsetx>
-				<texturefocus border="22,0,22,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_44.png</texturefocus>
+				<texturefocus border="22,0,22,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_44.png</texturefocus>
 				<texturenofocus/>
 				<label>$PARAM[label]</label>
 				<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TV$PARAM[area])</onclick>
@@ -679,8 +679,8 @@
 		<param name="options">Misc_None</param>
 		<param name="content_id">9100</param>
 		<definition>
-			<include>DL_Background</include>
-			<include content="DL_TopBar">
+			<include>MR_Background</include>
+			<include content="MR_TopBar">
 				<param name="index" value="10"/>
 				<param name="title" value="$VAR[Misc_PVRMedium]  ·  $PARAM[title]"/>
 				<param name="sub" value="$PARAM[group_label]"/>
@@ -740,18 +740,18 @@
 				<onup>9000</onup>
 				<ondown>$PARAM[content_id]</ondown>
 				<onback>$PARAM[content_id]</onback>
-				<include content="DL_SubNavButton">
+				<include content="MR_SubNavButton">
 					<param name="id" value="6054"/>
 					<param name="label" value="$LOCALIZE[31368]: $PARAM[group_label]"/>
 					<param name="onclick" value="SendClick(28)"/>
 					<param name="visible" value="$PARAM[show_group]"/>
 				</include>
-				<include content="DL_SubNavButton">
+				<include content="MR_SubNavButton">
 					<param name="id" value="6053"/>
 					<param name="label" value="$LOCALIZE[31010]: $INFO[Container.SortMethod]"/>
 					<param name="onclick" value="SendClick(3)"/>
 				</include>
-				<include content="DL_SubNavButton">
+				<include content="MR_SubNavButton">
 					<param name="id" value="6055"/>
 					<param name="label" value="$INFO[Container.SortOrder]"/>
 					<param name="onclick" value="Container.SetSortDirection"/>
@@ -760,7 +760,7 @@
 			</control>
 			<control type="button" id="28">
 				<description>Channel group selector (Kodi), clicked by 6054</description>
-				<include>DL_Hidden</include>
+				<include>MR_Hidden</include>
 			</control>
 			<include content="Misc_HiddenLabel">
 				<param name="id" value="29"/>
@@ -790,10 +790,10 @@
 			<width>auto</width>
 			<height>subnav_h</height>
 			<font>cap_21</font>
-			<textcolor>$VAR[DL_Ink2]</textcolor>
-			<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
+			<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 			<textoffsetx>12</textoffsetx>
-			<texturefocus border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texturefocus>
+			<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 			<texturenofocus/>
 		</control>
 		<include content="Misc_SubNavRadio">
@@ -832,7 +832,7 @@
 					<width>84</width>
 					<height>list_row_h</height>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
 				</control>
 				<control type="label">
@@ -841,7 +841,7 @@
 					<right>440</right>
 					<height>list_row_h</height>
 					<font>ui_25_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="label">
@@ -851,7 +851,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$PARAM[label2]</label>
 				</control>
 				<control type="label">
@@ -861,7 +861,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Accent]</textcolor>
+					<textcolor>$VAR[MR_Accent]</textcolor>
 					<label>$VAR[Misc_PVRStatus]</label>
 				</control>
 				<control type="progress">
@@ -877,7 +877,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</itemlayout>
 			<focusedlayout width="$PARAM[width]" height="list_row_h">
@@ -886,7 +886,7 @@
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>list_row_h</height>
-					<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="label">
@@ -895,7 +895,7 @@
 					<width>84</width>
 					<height>list_row_h</height>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -905,7 +905,7 @@
 					<width>84</width>
 					<height>list_row_h</height>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -915,7 +915,7 @@
 					<right>440</right>
 					<height>list_row_h</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<scroll>true</scroll>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
@@ -926,7 +926,7 @@
 					<right>440</right>
 					<height>list_row_h</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<scroll>true</scroll>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
@@ -938,7 +938,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label2]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -949,7 +949,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label2]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -960,7 +960,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Accent]</textcolor>
+					<textcolor>$VAR[MR_Accent]</textcolor>
 					<label>$VAR[Misc_PVRStatus]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -971,7 +971,7 @@
 					<height>list_row_h</height>
 					<align>right</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$VAR[Misc_PVRStatus]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -988,7 +988,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</focusedlayout>
 		</definition>
@@ -1003,13 +1003,13 @@
 		<param name="progress">false</param>
 		<param name="empty_label">$LOCALIZE[31546]</param>
 		<definition>
-			<!-- Daylight card behind the PVR list -->
+			<!-- Moonrise card behind the PVR list -->
 			<control type="group">
 				<left>100</left>
 				<top>230</top>
 				<width>1124</width>
 				<height>830</height>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group" id="9100">
 				<defaultcontrol always="true">50</defaultcontrol>
@@ -1040,7 +1040,7 @@
 					<param name="label" value="$PARAM[empty_label]"/>
 				</include>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="60"/>
 				<param name="left" value="1196"/>
 				<param name="top" value="misc_pvr_top"/>
@@ -1063,7 +1063,7 @@
 				<width>list_w</width>
 				<height>list_row_h</height>
 				<font>cap_21</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
 			</control>
@@ -1078,12 +1078,12 @@
 					<height>dialog_row_h</height>
 					<label>$LOCALIZE[31231]</label>
 					<font>button_22_semibold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
-					<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 					<align>center</align>
 					<textoffsetx>16</textoffsetx>
-					<texturefocus border="10" colordiffuse="$VAR[DL_Accent]">common/rect_square.png</texturefocus>
-					<texturenofocus border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texturenofocus>
+					<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
+					<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
 					<onclick>ActivateWindow(pvrsettings)</onclick>
 					<onup>9001</onup>
 					<ondown>noop</ondown>
@@ -1115,7 +1115,7 @@
 				<width>list_panel_w</width>
 				<height>28</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Accent]</textcolor>
+				<textcolor>$VAR[MR_Accent]</textcolor>
 				<label>$INFO[ListItem.ChannelNumberLabel,,  ·  ]$INFO[ListItem.ChannelName]</label>
 			</control>
 			<control type="label">
@@ -1124,7 +1124,7 @@
 				<width>list_panel_w</width>
 				<height>40</height>
 				<font>ui_22_bold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[Misc_PVRTitle]$INFO[ListItem.EpisodeName,  ·  ,]</label>
 			</control>
 			<control type="label">
@@ -1133,7 +1133,7 @@
 				<width>list_panel_w</width>
 				<height>28</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$VAR[Misc_PVRMeta]</label>
 			</control>
 			<control type="progress">
@@ -1150,7 +1150,7 @@
 				<width>list_panel_w</width>
 				<height>230</height>
 				<font>body_24</font>
-				<textcolor>$VAR[DL_Body]</textcolor>
+				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 				<!-- standard Kodi plot scroll: wait 6s, roll, pause 10s, repeat -->
@@ -1161,7 +1161,7 @@
 				<width>list_panel_w</width>
 				<height>28</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.NextStartTime,$LOCALIZE[31126]  ,  ·  ]$INFO[ListItem.NextTitle]</label>
 				<visible>!String.IsEmpty(ListItem.NextTitle)</visible>
 			</control>
@@ -1206,7 +1206,7 @@
 			<centertop>50%</centertop>
 			<width>1760</width>
 			<height>900</height>
-			<include content="DL_GenericDialog">
+			<include content="MR_GenericDialog">
 				<param name="width" value="1760"/>
 				<param name="height" value="900"/>
 				<param name="header_id" value="2"/>
@@ -1230,7 +1230,7 @@
 				<ondown>3</ondown>
 				<pagecontrol>62</pagecontrol>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="62"/>
 				<param name="left" value="448"/>
 				<param name="top" value="148"/>
@@ -1269,7 +1269,7 @@
 				<ondown>5</ondown>
 				<pagecontrol>61</pagecontrol>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="61"/>
 				<param name="left" value="1458"/>
 				<param name="top" value="148"/>
@@ -1290,7 +1290,7 @@
 				<width>400</width>
 				<height>44</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 			</control>
 			<control type="image" id="9">
 				<description>Feature separator (template)</description>
@@ -1298,7 +1298,7 @@
 				<top>148</top>
 				<width>400</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line2]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line2]">common/hairline.png</texture>
 			</control>
 			<!-- buttons -->
 			<control type="grouplist" id="9001">
@@ -1309,32 +1309,32 @@
 				<itemgap>12</itemgap>
 				<onleft>5</onleft>
 				<onright>3</onright>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="18"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[186]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="19"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[13007]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="20"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[21452]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="22"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[35021]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="17"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[10043]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="21"/>
 					<param name="width" value="240"/>
 					<param name="label" value="$LOCALIZE[35019]"/>
@@ -1346,7 +1346,7 @@
 				<top>760</top>
 				<width>1760</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line2]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line2]">common/hairline.png</texture>
 			</control>
 			<control type="textbox" id="32">
 				<description>Controller description</description>
@@ -1356,7 +1356,7 @@
 				<height>89</height>
 				<!-- 3 lines exactly: no half-clipped line at the bottom -->
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 			</control>
 		</control>
 	</include>
@@ -1368,7 +1368,7 @@
 			<centertop>50%</centertop>
 			<width>1760</width>
 			<height>860</height>
-			<include content="DL_GenericDialog">
+			<include content="MR_GenericDialog">
 				<param name="width" value="1760"/>
 				<param name="height" value="860"/>
 				<param name="header_id" value="2"/>
@@ -1394,7 +1394,7 @@
 						<width>700</width>
 						<height>96</height>
 						<font>ui_25_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[ListItem.Label]</label>
 					</control>
 					<control type="label">
@@ -1404,7 +1404,7 @@
 						<height>96</height>
 						<align>right</align>
 						<font>num_21</font>
-						<textcolor>$VAR[DL_Ink3]</textcolor>
+						<textcolor>$VAR[MR_Ink3]</textcolor>
 						<label>$INFO[ListItem.Label2]</label>
 					</control>
 					<control type="gamecontroller">
@@ -1414,14 +1414,14 @@
 						<height>88</height>
 						<texture>$INFO[ListItem.Icon]</texture>
 						<portaddress>$INFO[ListItem.FilenameAndPath]</portaddress>
-						<controllerdiffuse>$VAR[DL_Ink2]</controllerdiffuse>
+						<controllerdiffuse>$VAR[MR_Ink2]</controllerdiffuse>
 					</control>
 					<control type="image">
 						<left>0</left>
 						<bottom>0</bottom>
 						<width>1380</width>
 						<height>rule_h</height>
-						<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+						<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 					</control>
 				</itemlayout>
 				<focusedlayout width="1380" height="96">
@@ -1430,7 +1430,7 @@
 						<top>0</top>
 						<width>1380</width>
 						<height>96</height>
-						<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+						<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 						<visible>Control.HasFocus(3)</visible>
 					</control>
 					<control type="label">
@@ -1439,7 +1439,7 @@
 						<width>700</width>
 						<height>96</height>
 						<font>ui_25_bold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$INFO[ListItem.Label]</label>
 						<visible>!Control.HasFocus(3)</visible>
 					</control>
@@ -1449,7 +1449,7 @@
 						<width>700</width>
 						<height>96</height>
 						<font>ui_25_bold</font>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<label>$INFO[ListItem.Label]</label>
 						<visible>Control.HasFocus(3)</visible>
 					</control>
@@ -1460,7 +1460,7 @@
 						<height>96</height>
 						<align>right</align>
 						<font>num_21</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[ListItem.Label2]</label>
 						<visible>!Control.HasFocus(3)</visible>
 					</control>
@@ -1471,7 +1471,7 @@
 						<height>96</height>
 						<align>right</align>
 						<font>num_21</font>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<label>$INFO[ListItem.Label2]</label>
 						<visible>Control.HasFocus(3)</visible>
 					</control>
@@ -1482,11 +1482,11 @@
 						<height>88</height>
 						<texture>$INFO[ListItem.Icon]</texture>
 						<portaddress>$INFO[ListItem.FilenameAndPath]</portaddress>
-						<controllerdiffuse>$VAR[DL_Ink]</controllerdiffuse>
+						<controllerdiffuse>$VAR[MR_Ink]</controllerdiffuse>
 					</control>
 				</focusedlayout>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="62"/>
 				<param name="left" value="1414"/>
 				<param name="top" value="dialog_content_top"/>
@@ -1500,12 +1500,12 @@
 				<itemgap>12</itemgap>
 				<onleft>3</onleft>
 				<onright>3</onright>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="18"/>
 					<param name="width" value="280"/>
 					<param name="label" value="$LOCALIZE[186]"/>
 				</include>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="19"/>
 					<param name="width" value="280"/>
 					<param name="label" value="$LOCALIZE[13007]"/>
@@ -1516,7 +1516,7 @@
 	<!-- DialogGameControllers.xml, agents variant (gameagents): ports button 3, active-port
 	     gamecontrollerlist 4, player list 7, scrollbar 61, button 18 in grouplist 10, heading 2 -->
 	<include name="Misc_GameAgentRow">
-		<param name="text">$VAR[DL_Ink2]</param>
+		<param name="text">$VAR[MR_Ink2]</param>
 		<definition>
 			<control type="label">
 				<left>list_text_x</left>
@@ -1539,7 +1539,7 @@
 						<texture>$INFO[ListItem.Icon]</texture>
 						<controllerid>$INFO[ListItem.Property(game.controllerid)]</controllerid>
 						<peripherallocation>$INFO[ListItem.FilenameAndPath]</peripherallocation>
-						<controllerdiffuse>$VAR[DL_Ink2]</controllerdiffuse>
+						<controllerdiffuse>$VAR[MR_Ink2]</controllerdiffuse>
 					</control>
 				</itemlayout>
 				<focusedlayout width="96" height="96">
@@ -1547,7 +1547,7 @@
 						<texture>$INFO[ListItem.Icon]</texture>
 						<controllerid>$INFO[ListItem.Property(game.controllerid)]</controllerid>
 						<peripherallocation>$INFO[ListItem.FilenameAndPath]</peripherallocation>
-						<controllerdiffuse>$VAR[DL_Ink2]</controllerdiffuse>
+						<controllerdiffuse>$VAR[MR_Ink2]</controllerdiffuse>
 					</control>
 				</focusedlayout>
 			</control>
@@ -1559,7 +1559,7 @@
 			<centertop>50%</centertop>
 			<width>1800</width>
 			<height>960</height>
-			<include content="DL_GenericDialog">
+			<include content="MR_GenericDialog">
 				<param name="width" value="1800"/>
 				<param name="height" value="960"/>
 				<param name="header_id" value="2"/>
@@ -1578,11 +1578,11 @@
 					<height>96</height>
 					<label>$LOCALIZE[35110]</label>
 					<font>button_22_semibold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
-					<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 					<align>center</align>
-					<texturefocus border="10" colordiffuse="$VAR[DL_Accent]">common/rect_square.png</texturefocus>
-					<texturenofocus border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texturenofocus>
+					<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
+					<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
 					<onup>noop</onup>
 					<ondown>7</ondown>
 					<onleft>noop</onleft>
@@ -1602,7 +1602,7 @@
 							<texture>$INFO[ListItem.Icon]</texture>
 							<controllerid>$INFO[ListItem.Property(game.controllerid)]</controllerid>
 							<controlleraddress>$INFO[ListItem.FilenameAndPath]</controlleraddress>
-							<controllerdiffuse>$VAR[DL_Ink2]</controllerdiffuse>
+							<controllerdiffuse>$VAR[MR_Ink2]</controllerdiffuse>
 						</control>
 					</itemlayout>
 					<focusedlayout width="96" height="96">
@@ -1610,7 +1610,7 @@
 							<texture>$INFO[ListItem.Icon]</texture>
 							<controllerid>$INFO[ListItem.Property(game.controllerid)]</controllerid>
 							<controlleraddress>$INFO[ListItem.FilenameAndPath]</controlleraddress>
-							<controllerdiffuse>$VAR[DL_Ink2]</controllerdiffuse>
+							<controllerdiffuse>$VAR[MR_Ink2]</controllerdiffuse>
 						</control>
 					</focusedlayout>
 				</control>
@@ -1635,7 +1635,7 @@
 						<bottom>0</bottom>
 						<width>1700</width>
 						<height>rule_h</height>
-						<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+						<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 					</control>
 				</itemlayout>
 				<focusedlayout width="1700" height="96">
@@ -1644,15 +1644,15 @@
 						<top>0</top>
 						<width>1700</width>
 						<height>96</height>
-						<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+						<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 						<visible>Control.HasFocus(7)</visible>
 					</control>
 					<include content="Misc_GameAgentRow">
-						<param name="text" value="$VAR[DL_Ink]"/>
+						<param name="text" value="$VAR[MR_Ink]"/>
 					</include>
 				</focusedlayout>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="61"/>
 				<param name="left" value="1748"/>
 				<param name="top" value="236"/>
@@ -1667,7 +1667,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>16</itemgap>
 				<onup>7</onup>
-				<include content="DL_DialogButton">
+				<include content="MR_DialogButton">
 					<param name="id" value="18"/>
 					<param name="width" value="300"/>
 					<param name="label" value="$LOCALIZE[186]"/>
@@ -1685,7 +1685,7 @@
 				<top>0</top>
 				<width>1</width>
 				<height>45</height>
-				<texture colordiffuse="$VAR[DL_Line2]">common/hairline_v.png</texture>
+				<texture colordiffuse="$VAR[MR_Line2]">common/hairline_v.png</texture>
 			</control>
 			<control type="label">
 				<left>10</left>
@@ -1693,7 +1693,7 @@
 				<width>220</width>
 				<height>45</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 		</rulerlayout>
@@ -1704,7 +1704,7 @@
 				<width>60</width>
 				<height>66</height>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.ChannelNumberLabel]</label>
 			</control>
 			<control type="label" id="1">
@@ -1713,7 +1713,7 @@
 				<width>212</width>
 				<height>66</height>
 				<font>ui_22</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[ListItem.ChannelName]</label>
 			</control>
 			<control type="image">
@@ -1721,7 +1721,7 @@
 				<bottom>0</bottom>
 				<width>300</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 			</control>
 		</channellayout>
 		<focusedchannellayout height="66" width="300">
@@ -1730,7 +1730,7 @@
 				<top>0</top>
 				<width>list_bar_w</width>
 				<height>66</height>
-				<texture colordiffuse="$VAR[DL_Accent]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">common/white.png</texture>
 				<visible>Control.HasFocus(50)</visible>
 			</control>
 			<control type="label">
@@ -1739,7 +1739,7 @@
 				<width>60</width>
 				<height>66</height>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[ListItem.ChannelNumberLabel]</label>
 			</control>
 			<control type="label" id="1">
@@ -1755,7 +1755,7 @@
 				<bottom>0</bottom>
 				<width>300</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 			</control>
 		</focusedchannellayout>
 		<itemlayout height="66" width="40">
@@ -1764,7 +1764,7 @@
 				<top>0</top>
 				<width>40</width>
 				<height>66</height>
-				<texture border="10" colordiffuse="$VAR[DL_Line]">common/rect_outline_1.png</texture>
+				<texture border="10" colordiffuse="$VAR[MR_Line]">common/rect_outline_1.png</texture>
 			</control>
 			<control type="label" id="1">
 				<left>12</left>
@@ -1772,7 +1772,7 @@
 				<width>20</width>
 				<height>66</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 		</itemlayout>
@@ -1782,7 +1782,7 @@
 				<top>0</top>
 				<width>40</width>
 				<height>66</height>
-				<texture border="10" colordiffuse="$VAR[DL_Accent]">common/rect_square.png</texture>
+				<texture border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texture>
 				<visible>Control.HasFocus(50)</visible>
 			</control>
 			<control type="image" id="3">
@@ -1790,7 +1790,7 @@
 				<top>0</top>
 				<width>40</width>
 				<height>66</height>
-				<texture border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texture>
+				<texture border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texture>
 				<visible>!Control.HasFocus(50)</visible>
 			</control>
 			<control type="label" id="1">
@@ -1799,7 +1799,7 @@
 				<width>20</width>
 				<height>66</height>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 				<visible>Control.HasFocus(50)</visible>
 			</control>

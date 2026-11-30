@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Video library (mockup DaylightFilms): detail panel on the left, a soft card on the right with the
+	Video library (mockup MoonriseFilms): detail panel on the left, a soft card on the right with the
 	grid / list. Used by MyVideoNav.xml; shared label variables are also used by DialogVideoInfo.
 
 	View ids (each gates itself with Container.Content so VIEW only cycles valid views):
@@ -14,7 +14,7 @@
 
 	Kodi id contract (Estuary Omega MyVideoNav.xml + CGUIWindowVideoNav): views listed in <views>;
 	3 sort-by / 4 sort-order (hidden, clicked by the header pills); 14 watched toggle (SendClick).
-	Daylight ids: 9400 nav pills group (9401 For now ... 9406 system menu, 9407 Options = Library panel 1160),
+	Moonrise ids: 9400 nav pills group (9401 For now ... 9406 system menu, 9407 Options = Library panel 1160),
 	9000 card header pills
 	(menucontrol): 9322 Unwatched toggle, 9323 In progress (TV root), 9324 Sort, 9325 order, 9326 View (9327 in episodes, wider).
 
@@ -141,7 +141,7 @@
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $INFO[ListItem.Duration(m),,m]</value>
 	</variable>
 	<variable name="VidView_Credits">
-		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[DL_Ink]]$INFO[ListItem.Director][/COLOR]</value>
+		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
 		<value condition="!String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]</value>
 	</variable>
 	<!-- When to watch (movies, episodes) -->
@@ -163,8 +163,8 @@
 	</variable>
 	<variable name="VidView_WhenLine">
 		<value condition="ListItem.IsResumable">$VAR[VidView_WhenDuration]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="$EXP[DL_ItemFits]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[DL_BedWord].</value>
-		<value condition="$EXP[DL_CountdownOn]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[DL_BedWord].</value>
+		<value condition="$EXP[MR_ItemFits]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
+		<value condition="$EXP[MR_CountdownOn]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
 		<value>$VAR[VidView_WhenDuration]$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
 	</variable>
 	<variable name="VidView_ProgressTitle">
@@ -221,14 +221,14 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture border="24" colordiffuse="$VAR[DL_Raised]">daylight/card20.png</texture>
+					<texture border="24" colordiffuse="$VAR[MR_Raised]">moonrise/card20.png</texture>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>46%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[DL_Ink2]">daylight/icons/back.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/back.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -237,7 +237,7 @@
 					<height>26</height>
 					<align>center</align>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31245]</label>
 					<visible>$PARAM[caption_visible]</visible>
 				</control>
@@ -267,7 +267,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="$PARAM[mask]" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="$PARAM[mask]" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 				</control>
 				<control type="textbox">
 					<left>16</left>
@@ -275,7 +275,7 @@
 					<top>14</top>
 					<height>78</height>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>$PARAM[label_visible]</visible>
 				</control>
@@ -286,7 +286,7 @@
 	<include name="VidView_ArtImage">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask">masks/poster_round8.png</param>
-		<param name="color">$VAR[DL_ArtDim]</param>
+		<param name="color">$VAR[MR_ArtDim]</param>
 		<param name="visible">true</param>
 		<param name="aspect">scale</param>
 		<param name="fade">0</param>
@@ -318,7 +318,7 @@
 				<top>0</top>
 				<width>40</width>
 				<height>40</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_38.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_38.png</texture>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -327,7 +327,7 @@
 				<height>40</height>
 				<align>center</align>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
 			</control>
 		</control>
@@ -342,7 +342,7 @@
 				<top>0</top>
 				<width>60</width>
 				<height>40</height>
-				<texture border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texture>
+				<texture border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texture>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -351,7 +351,7 @@
 				<height>40</height>
 				<align>center</align>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
 			</control>
 		</control>
@@ -388,7 +388,7 @@
 					<bottom>20</bottom>
 					<font>ui_22_semibold</font>
 					<!-- 152 px on the Wall's 168 card: "Documentary" is 137 (+1 a glyph); 26 broke it mid-word -->
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
@@ -399,10 +399,10 @@
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="20"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
@@ -418,7 +418,7 @@
 			<width>vv_card_w</width>
 			<height>vv_card_h</height>
 			<visible>!$EXP[VidView_Wide]</visible>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 		</control>
 		<control type="group">
 			<left>page_margin</left>
@@ -426,7 +426,7 @@
 			<width>page_width</width>
 			<height>vv_card_h</height>
 			<visible>$EXP[VidView_Wide]</visible>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 		</control>
 	</include>
 	<!-- fade at the card bottom so the third row reads as "more below" -->
@@ -436,7 +436,7 @@
 			<top>866</top>
 			<width>vv_card_w</width>
 			<height>150</height>
-			<texture border="0,0,0,0" diffuse="daylight/mask_fade_card.png" colordiffuse="$VAR[DL_Surface]">daylight/fade_bottom_150.png</texture>
+			<texture border="0,0,0,0" diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
 			<visible>!$EXP[VidView_Wide]</visible>
 		</control>
 		<control type="image">
@@ -444,7 +444,7 @@
 			<top>866</top>
 			<width>page_width</width>
 			<height>150</height>
-			<texture diffuse="daylight/mask_fade_wide.png" colordiffuse="$VAR[DL_Surface]">daylight/fade_bottom_150.png</texture>
+			<texture diffuse="moonrise/mask_fade_wide.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
 			<visible>$EXP[VidView_WideFade]</visible>
 		</control>
 	</include>
@@ -469,7 +469,7 @@
 					<width max="300">auto</width>
 					<height>48</height>
 					<font>serif_32</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 				</control>
 				<control type="label">
@@ -478,7 +478,7 @@
 					<top>6</top>
 					<height>42</height>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
 				</control>
 			</control>
@@ -498,7 +498,7 @@
 				<width max="500">auto</width>
 				<height>48</height>
 				<font>serif_32</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[VidView_Title]</label>
 			</control>
 			<control type="label">
@@ -507,7 +507,7 @@
 				<top>6</top>
 				<height>42</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
 			</control>
 		</control>
@@ -581,11 +581,11 @@
 		<!-- Kodi media-window buttons the pills click into -->
 		<control type="button" id="3">
 			<description>Sort by (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 		<control type="button" id="4">
 			<description>Sort order (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 	</include>
 	<!-- full-width header caption: the Wall names the focused film (no detail panel, no labels under its
@@ -607,12 +607,12 @@
 			<width>$PARAM[w]</width>
 			<height>40</height>
 			<font>small_20_semibold</font>
-			<textcolor>$VAR[DL_Ink]</textcolor>
-			<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+			<textcolor>$VAR[MR_Ink]</textcolor>
+			<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 			<align>center</align>
 			<textoffsetx>12</textoffsetx>
-			<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturefocus>
-			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Ground]">daylight/pill_40.png</texturenofocus>
+			<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
+			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
 		</definition>
 	</include>
 	<!-- small header pill: ground-tinted rest state (as on the mockup card), accent on focus -->
@@ -620,11 +620,11 @@
 		<width>auto</width>
 		<height>40</height>
 		<font>small_20_semibold</font>
-		<textcolor>$VAR[DL_Ink]</textcolor>
-		<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
+		<textcolor>$VAR[MR_Ink]</textcolor>
+		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 		<textoffsetx>18</textoffsetx>
-		<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturefocus>
-		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Ground]">daylight/pill_40.png</texturenofocus>
+		<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
+		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
 	</include>
 	<!-- Detail panel (left, 500 wide): kicker, title, meta, genres, plot, credits, when-to-watch card -->
 	<include name="VidView_Detail">
@@ -641,7 +641,7 @@
 				<top>9</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 			</control>
 			<control type="label">
 				<left>20</left>
@@ -649,7 +649,7 @@
 				<width>480</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_Kicker]</label>
 			</control>
 			<!-- title + everything under it flows: a transparent measuring copy of the title sits in the
@@ -682,14 +682,14 @@
 						<width max="400">auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidView_MetaLeft]</label>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
@@ -697,14 +697,14 @@
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Accent]">daylight/icons/star.png</texture>
+						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$INFO[ListItem.Rating]</label>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
@@ -718,7 +718,7 @@
 					<width>vv_panel_w</width>
 					<height>30</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Genre]</label>
 					<visible>!String.IsEmpty(ListItem.Genre)</visible>
 				</control>
@@ -731,7 +731,7 @@
 					<width>vv_panel_w</width>
 					<height>180</height>
 					<font>body_24</font>
-					<textcolor>$VAR[DL_Body]</textcolor>
+					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -745,7 +745,7 @@
 					<width>vv_panel_w</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
 					<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)</visible>
 				</control>
@@ -753,7 +753,7 @@
 					<width>vv_panel_w</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</label>
 					<visible>!String.IsEmpty(ListItem.Cast)</visible>
 				</control>
@@ -765,7 +765,7 @@
 				<width>vv_panel_w</width>
 				<include content="T_VidView_Title">
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-					<param name="color" value="$VAR[DL_Ink]"/>
+					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
 			<!-- the "when to watch" card -->
@@ -775,13 +775,13 @@
 				<width>vv_panel_w</width>
 				<height>194</height>
 				<visible>[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 				<control type="image">
 					<left>30</left>
 					<top>28</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">$VAR[VidView_WhenIcon]</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[VidView_WhenIcon]</texture>
 				</control>
 				<control type="label">
 					<left>64</left>
@@ -789,7 +789,7 @@
 					<width>400</width>
 					<height>32</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[VidView_WhenHeading]</label>
 				</control>
 				<control type="label">
@@ -798,7 +798,7 @@
 					<width>440</width>
 					<height>42</height>
 					<font>serif_30</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenBig]</label>
 				</control>
 				<control type="textbox">
@@ -807,7 +807,7 @@
 					<width>440</width>
 					<height>60</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_WhenSmall]</label>
 				</control>
 				<control type="progress">
@@ -815,8 +815,8 @@
 					<top>156</top>
 					<width>440</width>
 					<height>8</height>
-					<texturebg border="4,0,4,0" colordiffuse="$VAR[DL_Line]">daylight/track_8.png</texturebg>
-					<midtexture border="4,0,4,0" colordiffuse="$VAR[DL_Accent]">daylight/track_8.png</midtexture>
+					<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8.png</texturebg>
+					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
 				</control>
@@ -824,9 +824,9 @@
 		</control>
 	</include>
 	<variable name="VidView_WhenIcon">
-		<value condition="$EXP[VidView_IsPlayable] + [$EXP[DL_IsNight] | $EXP[DL_IsEvening]]">daylight/icons/moon.png</value>
-		<value condition="$EXP[VidView_IsPlayable]">daylight/icons/sun.png</value>
-		<value>daylight/icons/nextup.png</value>
+		<value condition="$EXP[VidView_IsPlayable] + [$EXP[MR_IsNight] | $EXP[MR_IsEvening]]">moonrise/icons/moon.png</value>
+		<value condition="$EXP[VidView_IsPlayable]">moonrise/icons/sun.png</value>
+		<value>moonrise/icons/nextup.png</value>
 	</variable>
 	<variable name="VidView_WhenHeading">
 		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31715]</value>
@@ -861,7 +861,7 @@
 				<width>1040</width>
 				<height>48</height>
 				<font>serif_34</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$LOCALIZE[31230]</label>
 			</control>
 			<control type="label">
@@ -870,7 +870,7 @@
 				<width>1040</width>
 				<height>34</height>
 				<font>ui_24</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31246]</label>
 				<visible>System.Setting(hidewatched)</visible>
 			</control>
@@ -970,7 +970,7 @@
 				<top>4</top>
 				<width>1068</width>
 				<height>160</height>
-				<texture border="24" colordiffuse="$VAR[DL_Raised]">daylight/card20.png</texture>
+				<texture border="24" colordiffuse="$VAR[MR_Raised]">moonrise/card20.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<control type="group">
@@ -979,22 +979,22 @@
 				<width>224</width>
 				<height>126</height>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage" condition="!$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_ThumbArt]"/>
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideArt]"/>
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="visible" value="$EXP[VidView_WideHasArt]"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideIcon]"/>
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="aspect" value="keep"/>
 					<param name="visible" value="!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]"/>
 				</include>
@@ -1003,12 +1003,12 @@
 					<centertop>50%</centertop>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">$VAR[VidView_WideGlyph]</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph]</texture>
 					<visible>$PARAM[wide] + !ListItem.IsParentFolder + !$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 				</control>
 			</control>
 			<control type="label">
@@ -1017,7 +1017,7 @@
 				<width>780</width>
 				<height>26</height>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_EpKicker]</label>
 			</control>
 			<control type="label">
@@ -1026,7 +1026,7 @@
 				<width>780</width>
 				<height>36</height>
 				<font>ui_26_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
@@ -1035,7 +1035,7 @@
 				<width>780</width>
 				<height>28</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[VidView_EpLine]</label>
 			</control>
 			<control type="textbox">
@@ -1044,7 +1044,7 @@
 				<width>780</width>
 				<height>30</height>
 				<font>ui_22_reg</font>
-				<textcolor>$VAR[DL_Body]</textcolor>
+				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
 			</control>
 		</definition>
@@ -1136,10 +1136,10 @@
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="76">
-					<include>DL_LibListRow</include>
+					<include>MR_LibListRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76">
-					<include content="DL_LibListRow">
+					<include content="MR_LibListRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="50"/>
 					</include>
@@ -1162,7 +1162,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- caption under each strip poster: when it ends (Daylight's question), else progress / count / year -->
+	<!-- caption under each strip poster: when it ends (Moonrise's question), else progress / count / year -->
 	<variable name="VidView_StripCaption">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="ListItem.IsResumable + !String.IsEmpty(ListItem.EndTimeResume)">$LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
@@ -1192,7 +1192,7 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>240</fadetime>
-				<texture background="true" diffuse="daylight/mask_spot.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[VidView_SpotFanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 			</control>
 			<!-- no fanart: the poster stands on the card instead (as on the info page) -->
@@ -1207,11 +1207,11 @@
 					<top>-90</top>
 					<right>-120</right>
 					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[DL_Shadow]">daylight/card_shadow.png</texture>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="daylight/mask_poster_info.png"/>
+					<param name="mask" value="moonrise/mask_poster_info.png"/>
 					<param name="fade" value="200"/>
 				</include>
 			</control>
@@ -1221,7 +1221,7 @@
 				<top>113</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 			</control>
 			<control type="label">
 				<left>60</left>
@@ -1229,7 +1229,7 @@
 				<width>740</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_Kicker]</label>
 			</control>
 			<!-- title (fitted) + meta + genres + plot flow under it -->
@@ -1260,14 +1260,14 @@
 						<width max="600">auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidView_MetaLeft]</label>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
@@ -1275,14 +1275,14 @@
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Accent]">daylight/icons/star.png</texture>
+						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24_semibold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$INFO[ListItem.Rating]</label>
 						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
@@ -1296,7 +1296,7 @@
 					<width>760</width>
 					<height>30</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Genre]</label>
 					<visible>!String.IsEmpty(ListItem.Genre)</visible>
 				</control>
@@ -1309,7 +1309,7 @@
 					<width>720</width>
 					<height>108</height>
 					<font>body_24</font>
-					<textcolor>$VAR[DL_Body]</textcolor>
+					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1321,7 +1321,7 @@
 				<width>760</width>
 				<include content="T_Spot_Title">
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-					<param name="color" value="$VAR[DL_Ink]"/>
+					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
 			<!-- when to watch (films, episodes) or progress (shows, seasons, sets) -->
@@ -1336,7 +1336,7 @@
 					<top>4</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">$VAR[VidView_WhenIcon]</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[VidView_WhenIcon]</texture>
 				</control>
 				<control type="label">
 					<left>36</left>
@@ -1344,7 +1344,7 @@
 					<width>764</width>
 					<height>32</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[VidView_SpotWhen]</label>
 				</control>
 			</control>
@@ -1363,21 +1363,21 @@
 					<effect type="zoom" start="100" end="106" center="auto" time="160" tween="cubic" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="daylight/mask_poster_s.png"/>
+					<param name="mask" value="moonrise/mask_poster_s.png"/>
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
 					<param name="parent_icon" value="36"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="daylight/mask_poster_s.png"/>
+					<param name="mask" value="moonrise/mask_poster_s.png"/>
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(502)"/>
 				</include>
@@ -1389,8 +1389,8 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$VAR[VidView_StripCaption]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(502)</visible>
 			</control>
@@ -1401,8 +1401,8 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
-				<selectedcolor>$VAR[DL_AccentText]</selectedcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
+				<selectedcolor>$VAR[MR_AccentText]</selectedcolor>
 				<label>$VAR[VidView_StripCaption]</label>
 				<visible>$PARAM[focused] + Control.HasFocus(502)</visible>
 			</control>
@@ -1458,12 +1458,12 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(icon)]</value>
 	</variable>
-	<!-- no art at all: a Daylight glyph for the kind of thing, on the raised card -->
+	<!-- no art at all: a Moonrise glyph for the kind of thing, on the raised card -->
 	<variable name="VidView_WideGlyph">
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">daylight/icons/film.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">daylight/icons/tv.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">daylight/icons/music.png</value>
-		<value>daylight/icons/sparkle.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
+		<value>moonrise/icons/sparkle.png</value>
 	</variable>
 	<variable name="VidView_WideSub">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
@@ -1496,7 +1496,7 @@
 					<centertop>50%</centertop>
 					<width>48</width>
 					<height>48</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">$VAR[VidView_WideGlyph]</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon] + !ListItem.IsParentFolder</visible>
 				</control>
 				<include content="VidView_ArtImage">
@@ -1510,15 +1510,15 @@
 					<right>20</right>
 					<bottom>14</bottom>
 					<aspectratio>keep</aspectratio>
-					<texture background="true" colordiffuse="$VAR[DL_ArtDim]">$VAR[VidView_WideIcon]</texture>
+					<texture background="true" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_WideIcon]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(505)"/>
 				</include>
@@ -1529,8 +1529,8 @@
 				<width>373</width>
 				<height>30</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
@@ -1539,8 +1539,8 @@
 				<width>373</width>
 				<height>26</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$VAR[VidView_WideSub]</label>
 			</control>
 		</definition>
@@ -1576,10 +1576,10 @@
 	</include>
 	<!-- ============================================================ Time (506) -->
 	<!-- Axis: x 760 = now, 4 px a minute, 1720 = four hours from now. Bars: one texture per 5-minute bucket
-	     chosen by VidView_TimeBar. Bedtime: daylight.leftmins (minutes left,
+	     chosen by VidView_TimeBar. Bedtime: moonrise.leftmins (minutes left,
 	     15-minute steps, set by the window's onload) moves the line and the shade with time-0 slides. -->
 	<expression name="VidView_TimeHasRun">!ListItem.IsParentFolder + Integer.IsGreater(ListItem.Duration(mins),0)</expression>
-	<expression name="VidView_TimeBedOn">$EXP[DL_CountdownOn] + Integer.IsLessOrEqual(Window(Home).Property(daylight.leftmins),240)</expression>
+	<expression name="VidView_TimeBedOn">$EXP[MR_CountdownOn] + Integer.IsLessOrEqual(Window(Home).Property(moonrise.leftmins),240)</expression>
 	<variable name="VidView_TimeEnd">
 		<value condition="ListItem.IsResumable + !String.IsEmpty(ListItem.EndTimeResume)">$LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
@@ -1593,55 +1593,55 @@
 	</variable>
 	<!-- Time view bar per 5-minute bucket -->
 	<variable name="VidView_TimeBar">
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),5)">daylight/timebar/bar_005.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),10)">daylight/timebar/bar_010.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),15)">daylight/timebar/bar_015.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),20)">daylight/timebar/bar_020.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),25)">daylight/timebar/bar_025.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">daylight/timebar/bar_030.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),35)">daylight/timebar/bar_035.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),40)">daylight/timebar/bar_040.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),45)">daylight/timebar/bar_045.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),50)">daylight/timebar/bar_050.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),55)">daylight/timebar/bar_055.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),60)">daylight/timebar/bar_060.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),65)">daylight/timebar/bar_065.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),70)">daylight/timebar/bar_070.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),75)">daylight/timebar/bar_075.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),80)">daylight/timebar/bar_080.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),85)">daylight/timebar/bar_085.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),90)">daylight/timebar/bar_090.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">daylight/timebar/bar_095.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),100)">daylight/timebar/bar_100.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),105)">daylight/timebar/bar_105.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),110)">daylight/timebar/bar_110.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),115)">daylight/timebar/bar_115.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),120)">daylight/timebar/bar_120.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">daylight/timebar/bar_125.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),130)">daylight/timebar/bar_130.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),135)">daylight/timebar/bar_135.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),140)">daylight/timebar/bar_140.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),145)">daylight/timebar/bar_145.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">daylight/timebar/bar_150.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),155)">daylight/timebar/bar_155.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),160)">daylight/timebar/bar_160.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),165)">daylight/timebar/bar_165.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),170)">daylight/timebar/bar_170.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),175)">daylight/timebar/bar_175.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),180)">daylight/timebar/bar_180.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),185)">daylight/timebar/bar_185.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),190)">daylight/timebar/bar_190.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),195)">daylight/timebar/bar_195.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),200)">daylight/timebar/bar_200.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),205)">daylight/timebar/bar_205.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),210)">daylight/timebar/bar_210.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),215)">daylight/timebar/bar_215.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),220)">daylight/timebar/bar_220.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),225)">daylight/timebar/bar_225.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),230)">daylight/timebar/bar_230.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),235)">daylight/timebar/bar_235.png</value>
-		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),240)">daylight/timebar/bar_240.png</value>
-		<value>daylight/timebar/bar_max.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),5)">moonrise/timebar/bar_005.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),10)">moonrise/timebar/bar_010.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),15)">moonrise/timebar/bar_015.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),20)">moonrise/timebar/bar_020.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),25)">moonrise/timebar/bar_025.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">moonrise/timebar/bar_030.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),35)">moonrise/timebar/bar_035.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),40)">moonrise/timebar/bar_040.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),45)">moonrise/timebar/bar_045.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),50)">moonrise/timebar/bar_050.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),55)">moonrise/timebar/bar_055.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),60)">moonrise/timebar/bar_060.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),65)">moonrise/timebar/bar_065.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),70)">moonrise/timebar/bar_070.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),75)">moonrise/timebar/bar_075.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),80)">moonrise/timebar/bar_080.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),85)">moonrise/timebar/bar_085.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),90)">moonrise/timebar/bar_090.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">moonrise/timebar/bar_095.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),100)">moonrise/timebar/bar_100.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),105)">moonrise/timebar/bar_105.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),110)">moonrise/timebar/bar_110.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),115)">moonrise/timebar/bar_115.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),120)">moonrise/timebar/bar_120.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">moonrise/timebar/bar_125.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),130)">moonrise/timebar/bar_130.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),135)">moonrise/timebar/bar_135.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),140)">moonrise/timebar/bar_140.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),145)">moonrise/timebar/bar_145.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">moonrise/timebar/bar_150.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),155)">moonrise/timebar/bar_155.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),160)">moonrise/timebar/bar_160.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),165)">moonrise/timebar/bar_165.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),170)">moonrise/timebar/bar_170.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),175)">moonrise/timebar/bar_175.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),180)">moonrise/timebar/bar_180.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),185)">moonrise/timebar/bar_185.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),190)">moonrise/timebar/bar_190.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),195)">moonrise/timebar/bar_195.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),200)">moonrise/timebar/bar_200.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),205)">moonrise/timebar/bar_205.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),210)">moonrise/timebar/bar_210.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),215)">moonrise/timebar/bar_215.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),220)">moonrise/timebar/bar_220.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),225)">moonrise/timebar/bar_225.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),230)">moonrise/timebar/bar_230.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),235)">moonrise/timebar/bar_235.png</value>
+		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),240)">moonrise/timebar/bar_240.png</value>
+		<value>moonrise/timebar/bar_max.png</value>
 	</variable>
 	<include name="VidView_TimeRow">
 		<param name="focused">false</param>
@@ -1651,7 +1651,7 @@
 				<top>4</top>
 				<width>1628</width>
 				<height>88</height>
-				<texture border="24" colordiffuse="$VAR[DL_Raised]">daylight/card20.png</texture>
+				<texture border="24" colordiffuse="$VAR[MR_Raised]">moonrise/card20.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(506)</visible>
 			</control>
 			<!-- art: an episode still, otherwise a poster -->
@@ -1662,14 +1662,14 @@
 				<height>72</height>
 				<visible>String.IsEqual(ListItem.DBType,episode) | ListItem.IsParentFolder</visible>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="parent_icon" value="28"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_ThumbArt]"/>
-					<param name="mask" value="daylight/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb.png"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1683,11 +1683,11 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="daylight/mask_poster_xs.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_poster_xs.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="daylight/mask_poster_xs.png"/>
+					<param name="mask" value="moonrise/mask_poster_xs.png"/>
 				</include>
 			</control>
 			<control type="label">
@@ -1696,8 +1696,8 @@
 				<width>420</width>
 				<height>34</height>
 				<font>ui_24_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
@@ -1706,8 +1706,8 @@
 				<width>420</width>
 				<height>28</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$VAR[VidView_TimeSub]</label>
 			</control>
 			<!-- the bar: now -> end, accent; "ends ..." inside when it fits, after it when the bar is short -->
@@ -1716,7 +1716,7 @@
 				<top>34</top>
 				<width>960</width>
 				<height>28</height>
-				<texture colordiffuse="$VAR[DL_Accent]">$VAR[VidView_TimeBar]</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">$VAR[VidView_TimeBar]</texture>
 				<visible>$EXP[VidView_TimeHasRun]</visible>
 			</control>
 			<control type="label">
@@ -1725,8 +1725,8 @@
 				<width>300</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
-				<selectedcolor>$VAR[DL_OnAccent]</selectedcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
+				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 				<label>$VAR[VidView_TimeEnd]</label>
 				<visible>$EXP[VidView_TimeHasRun] + Integer.IsGreater(ListItem.Duration(mins),44)</visible>
 			</control>
@@ -1736,8 +1736,8 @@
 				<width>300</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$VAR[VidView_TimeEnd]</label>
 				<visible>$EXP[VidView_TimeHasRun] + !Integer.IsGreater(ListItem.Duration(mins),44)</visible>
 			</control>
@@ -1747,8 +1747,8 @@
 				<width>400</width>
 				<height>28</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
-				<selectedcolor>$VAR[DL_Ink3]</selectedcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<selectedcolor>$VAR[MR_Ink3]</selectedcolor>
 				<label>$LOCALIZE[31323]</label>
 				<visible>!ListItem.IsParentFolder + !$EXP[VidView_TimeHasRun]</visible>
 			</control>
@@ -1766,35 +1766,35 @@
 				<top>300</top>
 				<width>2</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Line2]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 			</control>
 			<control type="image">
 				<left>999</left>
 				<top>300</top>
 				<width>2</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 			</control>
 			<control type="image">
 				<left>1239</left>
 				<top>300</top>
 				<width>2</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 			</control>
 			<control type="image">
 				<left>1479</left>
 				<top>300</top>
 				<width>2</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 			</control>
 			<control type="image">
 				<left>1719</left>
 				<top>300</top>
 				<width>2</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 			</control>
 			<!-- labels -->
 			<control type="label">
@@ -1803,7 +1803,7 @@
 				<width>230</width>
 				<height>28</height>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$LOCALIZE[31324]  ·  $INFO[System.Time]</label>
 			</control>
 			<control type="label">
@@ -1813,7 +1813,7 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31325]</label>
 			</control>
 			<control type="label">
@@ -1823,7 +1823,7 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31326]</label>
 			</control>
 			<control type="label">
@@ -1833,7 +1833,7 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31327]</label>
 			</control>
 			<control type="label">
@@ -1843,7 +1843,7 @@
 				<height>28</height>
 				<align>right</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31328]</label>
 			</control>
 		</control>
@@ -1860,183 +1860,183 @@
 				<top>300</top>
 				<width>1020</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),0) + Integer.IsLess(Window(Home).Property(daylight.leftmins),15)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),0) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),15)</visible>
 			</control>
 			<control type="image">
 				<left>820</left>
 				<top>300</top>
 				<width>960</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),15) + Integer.IsLess(Window(Home).Property(daylight.leftmins),30)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),15) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),30)</visible>
 			</control>
 			<control type="image">
 				<left>880</left>
 				<top>300</top>
 				<width>900</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),30) + Integer.IsLess(Window(Home).Property(daylight.leftmins),45)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),30) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),45)</visible>
 			</control>
 			<control type="image">
 				<left>940</left>
 				<top>300</top>
 				<width>840</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),45) + Integer.IsLess(Window(Home).Property(daylight.leftmins),60)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),45) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),60)</visible>
 			</control>
 			<control type="image">
 				<left>1000</left>
 				<top>300</top>
 				<width>780</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),60) + Integer.IsLess(Window(Home).Property(daylight.leftmins),75)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),60) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),75)</visible>
 			</control>
 			<control type="image">
 				<left>1060</left>
 				<top>300</top>
 				<width>720</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),75) + Integer.IsLess(Window(Home).Property(daylight.leftmins),90)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),75) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),90)</visible>
 			</control>
 			<control type="image">
 				<left>1120</left>
 				<top>300</top>
 				<width>660</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),90) + Integer.IsLess(Window(Home).Property(daylight.leftmins),105)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),90) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),105)</visible>
 			</control>
 			<control type="image">
 				<left>1180</left>
 				<top>300</top>
 				<width>600</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),105) + Integer.IsLess(Window(Home).Property(daylight.leftmins),120)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),105) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),120)</visible>
 			</control>
 			<control type="image">
 				<left>1240</left>
 				<top>300</top>
 				<width>540</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),120) + Integer.IsLess(Window(Home).Property(daylight.leftmins),135)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),120) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),135)</visible>
 			</control>
 			<control type="image">
 				<left>1300</left>
 				<top>300</top>
 				<width>480</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),135) + Integer.IsLess(Window(Home).Property(daylight.leftmins),150)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),135) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),150)</visible>
 			</control>
 			<control type="image">
 				<left>1360</left>
 				<top>300</top>
 				<width>420</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),150) + Integer.IsLess(Window(Home).Property(daylight.leftmins),165)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),150) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),165)</visible>
 			</control>
 			<control type="image">
 				<left>1420</left>
 				<top>300</top>
 				<width>360</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),165) + Integer.IsLess(Window(Home).Property(daylight.leftmins),180)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),165) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),180)</visible>
 			</control>
 			<control type="image">
 				<left>1480</left>
 				<top>300</top>
 				<width>300</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),180) + Integer.IsLess(Window(Home).Property(daylight.leftmins),195)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),180) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),195)</visible>
 			</control>
 			<control type="image">
 				<left>1540</left>
 				<top>300</top>
 				<width>240</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),195) + Integer.IsLess(Window(Home).Property(daylight.leftmins),210)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),195) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),210)</visible>
 			</control>
 			<control type="image">
 				<left>1600</left>
 				<top>300</top>
 				<width>180</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),210) + Integer.IsLess(Window(Home).Property(daylight.leftmins),240)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),210) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),240)</visible>
 			</control>
 			<control type="image">
 				<left>1660</left>
 				<top>300</top>
 				<width>120</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),225) + Integer.IsLess(Window(Home).Property(daylight.leftmins),240)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),225) + Integer.IsLess(Window(Home).Property(moonrise.leftmins),240)</visible>
 			</control>
 			<control type="image">
 				<left>1720</left>
 				<top>300</top>
 				<width>60</width>
 				<height>716</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/shade55.png</texture>
-				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),240)</visible>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/shade55.png</texture>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),240)</visible>
 			</control>
 			<control type="group">
 				<left>760</left>
 				<top>0</top>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),15)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),30)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),45)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),60)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),75)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),90)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),105)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),120)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),135)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),150)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),165)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),180)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),195)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),210)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),225)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(daylight.leftmins),240)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),15)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),30)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),45)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),60)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),75)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),90)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),105)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),120)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),135)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),150)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),165)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),180)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),195)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),210)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),225)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="60,0" time="0" condition="Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.leftmins),240)">Conditional</animation>
 				<control type="image">
 					<left>-1</left>
 					<top>300</top>
 					<width>2</width>
 					<height>716</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">common/white.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">common/white.png</texture>
 				</control>
 				<control type="image">
 					<left>-84</left>
 					<top>260</top>
 					<width>168</width>
 					<height>36</height>
-					<texture border="18,0,18,0" colordiffuse="$VAR[DL_Surface]">daylight/pill_40.png</texture>
+					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_40.png</texture>
 				</control>
 				<control type="image">
 					<left>-84</left>
 					<top>260</top>
 					<width>168</width>
 					<height>36</height>
-					<texture border="18,0,18,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_40_line.png</texture>
+					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texture>
 				</control>
 				<control type="image">
 					<left>-68</left>
 					<top>268</top>
 					<width>20</width>
 					<height>20</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/moon.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/moon.png</texture>
 				</control>
 				<control type="label">
 					<left>-44</left>
@@ -2044,8 +2044,8 @@
 					<width>120</width>
 					<height>36</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
-					<label>$VAR[DL_BedtimeLabel]</label>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[MR_BedtimeLabel]</label>
 				</control>
 			</control>
 		</control>
@@ -2084,7 +2084,7 @@
 	</include>
 	<!-- ============================================================ window composition -->
 	<include name="VidView_Window">
-		<include>DL_Background</include>
+		<include>MR_Background</include>
 		<include>VidView_Card</include>
 		<include>VidView_Detail</include>
 		<include>VidView_500_Grid</include>
@@ -2098,7 +2098,7 @@
 		<include>VidView_CardFade</include>
 		<include>VidView_Empty</include>
 		<include>VidView_CardHeader</include>
-		<include content="DL_LibraryTopLine">
+		<include content="MR_LibraryTopLine">
 			<param name="gid" value="9400"/>
 			<param name="p" value="940"/>
 			<param name="ondown" value="9000"/>

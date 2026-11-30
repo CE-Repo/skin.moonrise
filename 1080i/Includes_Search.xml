@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight Search (Custom_1150_Search.xml, SPEC 5 / T16). Owner: Builder A.
+	Moonrise Search (Custom_1150_Search.xml, SPEC 5 / T16). Owner: Builder A.
 	Library-only: four result rows fed by library paths filtered with ?xsp= JSON (title / album / artist
 	"contains" the query). No online search, no helper add-on.
 	The query is the text of edit control 9001: $INFO[Control.GetLabel(9001).index(1)]. Paths are empty
@@ -30,10 +30,10 @@
 	<!-- ================================================================ expressions -->
 	<expression name="Search_HasQuery">!String.IsEmpty(Control.GetLabel(9001).index(1))</expression>
 	<!-- The typed query reaches the xsp paths URL-encoded: the 1 px list 9710 (Custom_1150) runs script.skinvariables'
-	     get_encoded_string whenever the text changes, which writes Window(Home).Property(Daylight.Search.Encoded)
+	     get_encoded_string whenever the text changes, which writes Window(Home).Property(Moonrise.Search.Encoded)
 	     (quote_plus; Kodi decodes + back to a space), so & | + % search fine.
 	     Custom_1150 clears the property on unload. (Groove pattern, 2026-10-21) -->
-	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(Daylight.Search.Encoded))</expression>
+	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(Moonrise.Search.Encoded))</expression>
 	<!-- Quote marks (2026-10-25, Greptile on repo-skins): the query goes to the encoder as $ESCINFO, a JSON string
 	     literal (Kodi escapes \ and " and adds the quotes), and the xsp holds the encoded value without %22 wrappers,
 	     so "Superman" or Waiting for "Superman" search fine. esc=%25 in the encoder URL keeps Kodi from turning those
@@ -58,22 +58,22 @@
 		<value>$INFO[Container(9104).NumItems]</value>
 	</variable>
 	<variable name="Search_EncoderPath">
-		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Daylight.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
+		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Moonrise.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
 	</variable>
 	<!-- ================================================================ paths -->
 	<!-- xsp JSON, URL-encoded except the query itself. $ESCINFO quotes the query and escapes " and \ as JSON
 	     expects (QA 2026-10-18). Kodi has no URL-encode infolabel, so & % + in a query still break the path. -->
 	<variable name="Search_PathMovies">
-		<value condition="$EXP[Search_HasEncoded]">videodb://movies/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Daylight.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[Search_HasEncoded]">videodb://movies/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
 	<variable name="Search_PathTV">
-		<value condition="$EXP[Search_HasEncoded]">videodb://tvshows/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Daylight.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+		<value condition="$EXP[Search_HasEncoded]">videodb://tvshows/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
 	</variable>
 	<variable name="Search_PathAlbums">
-		<value condition="$EXP[Search_HasEncoded]">musicdb://albums/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22album%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22album%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Daylight.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22albums%22%7D</value>
+		<value condition="$EXP[Search_HasEncoded]">musicdb://albums/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22album%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22album%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22albums%22%7D</value>
 	</variable>
 	<variable name="Search_PathArtists">
-		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Daylight.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
+		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
 	</variable>
 	<!-- ================================================================ pieces -->
 	<!-- Row header: rule, title 24/700, mono count + focused item on the right.
@@ -94,7 +94,7 @@
 						<width>auto</width>
 						<height>36</height>
 						<font>serif_28</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[title]</label>
 					</control>
 					<control type="label">
@@ -102,7 +102,7 @@
 						<width>auto</width>
 						<height>26</height>
 						<font>small_20_bold</font>
-						<textcolor>$VAR[DL_AccentText]</textcolor>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
 						<label>$VAR[Search_N$PARAM[id]]</label>
 						<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
 					</control>
@@ -111,7 +111,7 @@
 						<width>auto</width>
 						<height>26</height>
 						<font>small_20</font>
-						<textcolor>$VAR[DL_Ink3]</textcolor>
+						<textcolor>$VAR[MR_Ink3]</textcolor>
 						<label>$LOCALIZE[31238]</label>
 						<visible>!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating + $EXP[Search_HasEncoded]</visible>
 					</control>
@@ -120,7 +120,7 @@
 						<width>auto</width>
 						<height>26</height>
 						<font>small_20</font>
-						<textcolor>$VAR[DL_Ink3]</textcolor>
+						<textcolor>$VAR[MR_Ink3]</textcolor>
 						<label>$LOCALIZE[31239]</label>
 						<visible>Container($PARAM[id]).IsUpdating | !$EXP[Search_HasEncoded]</visible>
 					</control>
@@ -133,7 +133,7 @@
 					<height>24</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[detail]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
@@ -172,7 +172,7 @@
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
 						</include>
-						<include>DL_WatchedMarkers</include>
+						<include>MR_WatchedMarkers</include>
 					</control>
 				</itemlayout>
 				<focusedlayout width="$PARAM[pitch]" height="$PARAM[list_h]">
@@ -187,10 +187,10 @@
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
 						</include>
-						<include>DL_WatchedMarkers</include>
-						<include content="DL_FocusRing">
+						<include>MR_WatchedMarkers</include>
+						<include content="MR_FocusRing">
 							<param name="r" value="14"/>
-							<param name="gap" value="$VAR[DL_Ground]"/>
+							<param name="gap" value="$VAR[MR_Ground]"/>
 							<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 						</include>
 					</control>
@@ -226,7 +226,7 @@
 							<top>0</top>
 							<width>search_artist_w</width>
 							<height>search_artist_h</height>
-							<texture border="28,0,28,0" colordiffuse="$VAR[DL_Surface]">daylight/pill_56.png</texture>
+							<texture border="28,0,28,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_56.png</texture>
 						</control>
 						<control type="label">
 							<left>20</left>
@@ -234,7 +234,7 @@
 							<width>200</width>
 							<height>search_artist_h</height>
 							<font>ui_22_bold</font>
-							<textcolor>$VAR[DL_Ink2]</textcolor>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 					</control>
@@ -251,7 +251,7 @@
 							<top>0</top>
 							<width>search_artist_w</width>
 							<height>search_artist_h</height>
-							<texture border="28,0,28,0" colordiffuse="$VAR[DL_Surface]">daylight/pill_56.png</texture>
+							<texture border="28,0,28,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_56.png</texture>
 						</control>
 						<control type="label">
 							<left>20</left>
@@ -259,7 +259,7 @@
 							<width>200</width>
 							<height>search_artist_h</height>
 							<font>ui_22_bold</font>
-							<textcolor>$VAR[DL_Ink]</textcolor>
+							<textcolor>$VAR[MR_Ink]</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 						<control type="image">
@@ -267,7 +267,7 @@
 							<top>-5</top>
 							<right>-5</right>
 							<bottom>-5</bottom>
-							<texture border="33,0,33,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_56_ring.png</texture>
+							<texture border="33,0,33,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_56_ring.png</texture>
 							<visible>Control.HasFocus($PARAM[id])</visible>
 						</control>
 					</control>
@@ -284,10 +284,10 @@
 			<top>160</top>
 			<width>page_width</width>
 			<height>116</height>
-			<include>DL_Card</include>
-			<include content="DL_FocusRing">
+			<include>MR_Card</include>
+			<include content="MR_FocusRing">
 				<param name="r" value="28"/>
-				<param name="gap" value="$VAR[DL_Ground]"/>
+				<param name="gap" value="$VAR[MR_Ground]"/>
 				<param name="visible" value="Control.HasFocus(9001)"/>
 			</include>
 			<control type="image">
@@ -295,7 +295,7 @@
 				<top>38</top>
 				<width>40</width>
 				<height>40</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/icons/search.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/search.png</texture>
 			</control>
 		</control>
 		<control type="edit" id="9001">
@@ -304,9 +304,9 @@
 			<width>1540</width>
 			<height>search_edit_h</height>
 			<font>display_48</font>
-			<textcolor>$VAR[DL_Ink]</textcolor>
-			<focusedcolor>$VAR[DL_Ink]</focusedcolor>
-			<disabledcolor>$VAR[DL_Ink3]</disabledcolor>
+			<textcolor>$VAR[MR_Ink]</textcolor>
+			<focusedcolor>$VAR[MR_Ink]</focusedcolor>
+			<disabledcolor>$VAR[MR_Ink3]</disabledcolor>
 			<textoffsetx>0</textoffsetx>
 			<aligny>center</aligny>
 			<label/>
@@ -324,7 +324,7 @@
 			<width>page_width</width>
 			<height>22</height>
 			<font>small_20</font>
-			<textcolor>$VAR[DL_Ink3]</textcolor>
+			<textcolor>$VAR[MR_Ink3]</textcolor>
 			<label>$LOCALIZE[31241]</label>
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
@@ -410,7 +410,7 @@
 			<width>page_width</width>
 			<height>30</height>
 			<font>ui_22_reg</font>
-			<textcolor>$VAR[DL_Ink2]</textcolor>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
 			<label>$LOCALIZE[31242]</label>
 			<visible>!$EXP[Search_HasQuery]</visible>
 		</control>

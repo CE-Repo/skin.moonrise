@@ -5,7 +5,7 @@
 	the page underneath until the first frame, so the page "flashes". This black dialog covers the
 	screen from the moment a video player exists until fullscreen video has been shown once, then
 	fades out over the picture.
-	- Window(Home).Property(daylight.fsseen) is set by VideoFullScreen.xml onload and cleared by
+	- Window(Home).Property(moonrise.fsseen) is set by VideoFullScreen.xml onload and cleared by
 	  Custom_1154_PlayCurtainReset.xml when nothing is playing, so leaving fullscreen to browse
 	  while a video plays never brings the curtain back.
 	- Safety: never more than 8 s after the last key press (System.IdleTime), so a player that
@@ -13,7 +13,7 @@
 	Conditions are written out in full (window-level <visible>).
 -->
 <window type="dialog" id="1153">
-	<visible>[Player.HasVideo | [Player.HasMedia + !Player.HasAudio]] + !Window.IsActive(fullscreenvideo) + String.IsEmpty(Window(Home).Property(daylight.fsseen)) + !System.IdleTime(8)</visible>
+	<visible>[Player.HasVideo | [Player.HasMedia + !Player.HasAudio]] + !Window.IsActive(fullscreenvideo) + String.IsEmpty(Window(Home).Property(moonrise.fsseen)) + !System.IdleTime(8)</visible>
 	<zorder>2</zorder>
 	<controls>
 		<control type="image">

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	DialogMusicInfo pieces (Daylight): the same page as the film info (hero card with cover, title,
+	DialogMusicInfo pieces (Moonrise): the same page as the film info (hero card with cover, title,
 	meta and pill buttons; artist fanart fading in from the right), then a Tracklist / Discography
 	card (left) and an About card (right). The page slides up 440 px while the list has focus so the
 	tall list card fits. Buttons reuse VidInfo_Button (Includes_VideoInfo.xml). Prefix MusInfo_.
@@ -16,8 +16,8 @@
 		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart))">$INFO[ListItem.Art(artist.fanart)]</value>
 	</variable>
 	<variable name="MusInfo_CoverMask">
-		<value condition="$EXP[Music_InfoIsArtist]">daylight/mask_circle.png</value>
-		<value>daylight/mask_cover.png</value>
+		<value condition="$EXP[Music_InfoIsArtist]">moonrise/mask_circle.png</value>
+		<value>moonrise/mask_cover.png</value>
 	</variable>
 	<variable name="MusInfo_Meta">
 		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Genre]$INFO[ListItem.Property(Artist_Born),  ·  $LOCALIZE[31579] ,]$INFO[ListItem.Property(Artist_Formed),  ·  $LOCALIZE[31580] ,]</value>
@@ -54,7 +54,7 @@
 			<top>168</top>
 			<width>page_width</width>
 			<height>520</height>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 			<control type="image">
 				<left>540</left>
 				<top>0</top>
@@ -62,7 +62,7 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="daylight/mask_hero_tall.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusInfo_Fanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_hero_tall.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusInfo_Fanart]</texture>
 				<visible>!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))</visible>
 			</control>
 			<control type="image">
@@ -70,7 +70,7 @@
 				<top>0</top>
 				<width>1140</width>
 				<height>520</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/hero_fade.png</texture>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 				<visible>!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))</visible>
 			</control>
 			<!-- cover (square for albums / songs, round for artists) -->
@@ -84,7 +84,7 @@
 					<top>-90</top>
 					<right>-120</right>
 					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[DL_Shadow]">daylight/card_shadow.png</texture>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 					<visible>!$EXP[Music_InfoIsArtist]</visible>
 				</control>
 				<control type="image">
@@ -92,14 +92,14 @@
 					<top>0</top>
 					<width>390</width>
 					<height>390</height>
-					<texture diffuse="$VAR[MusInfo_CoverMask]" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="$VAR[MusInfo_CoverMask]" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 				</control>
 				<control type="image">
 					<left>143</left>
 					<top>143</top>
 					<width>104</width>
 					<height>104</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/music.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/music.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -122,7 +122,7 @@
 					<top>9</top>
 					<width>10</width>
 					<height>10</height>
-					<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 				</control>
 				<control type="label">
 					<left>20</left>
@@ -130,7 +130,7 @@
 					<width>640</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[Music_InfoKicker]</label>
 				</control>
 				<control type="grouplist">
@@ -154,14 +154,14 @@
 						<width>660</width>
 						<height>36</height>
 						<font>ui_26_semibold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[Music_InfoSubline]</label>
 					</control>
 					<control type="label">
 						<width>660</width>
 						<height>34</height>
 						<font>ui_22</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$VAR[MusInfo_Meta]</label>
 					</control>
 					<control type="image">
@@ -173,7 +173,7 @@
 						<width>660</width>
 						<height>32</height>
 						<font>ui_22</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$VAR[MusInfo_EndLine]</label>
 					</control>
 				</control>
@@ -183,7 +183,7 @@
 					<width>660</width>
 					<include content="T_MusInfo_Title">
 						<param name="label" value="$VAR[Music_InfoTitle]"/>
-						<param name="color" value="$VAR[DL_Ink]"/>
+						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
 			</control>
@@ -191,7 +191,7 @@
 		</control>
 	</include>
 	<!-- Buttons. Kodi ids: 8 play (hidden for artists), 12 artist / album info (hidden for artists),
-	     6 refresh (hidden for songs). Daylight: 9012 play all (artist), 9011 shuffle. The wrapper
+	     6 refresh (hidden for songs). Moonrise: 9012 play all (artist), 9011 shuffle. The wrapper
 	     groups mirror Kodi's hide rules so no label floats without its button. Down: the list first. -->
 	<include name="MusInfo_Buttons">
 		<control type="grouplist" id="9000">
@@ -211,7 +211,7 @@
 				<param name="id" value="8"/>
 				<param name="width" value="185"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
-				<param name="icon" value="daylight/icons/play.png"/>
+				<param name="icon" value="moonrise/icons/play.png"/>
 				<param name="visible" value="!$EXP[Music_InfoIsArtist]"/>
 				<param name="down1" value="50"/>
 				<param name="down2" value="9001"/>
@@ -224,7 +224,7 @@
 				<param name="id" value="9012"/>
 				<param name="width" value="225"/>
 				<param name="label" value="$LOCALIZE[31592]"/>
-				<param name="icon" value="daylight/icons/play.png"/>
+				<param name="icon" value="moonrise/icons/play.png"/>
 				<param name="onclick" value="PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)"/>
 				<param name="visible" value="$EXP[Music_InfoIsArtist] + Integer.IsGreater(ListItem.DBID,0)"/>
 				<param name="down1" value="50"/>
@@ -236,7 +236,7 @@
 				<param name="id" value="9011"/>
 				<param name="width" value="166"/>
 				<param name="label" value="$LOCALIZE[31568]"/>
-				<param name="icon" value="daylight/icons/shuffle.png"/>
+				<param name="icon" value="moonrise/icons/shuffle.png"/>
 				<param name="onclick" value="$VAR[Music_InfoShuffleAction]"/>
 				<param name="onclick2" value="PlayerControl(RandomOn)"/>
 				<param name="visible" value="[$EXP[Music_InfoIsAlbum] | $EXP[Music_InfoIsArtist]] + Integer.IsGreater(ListItem.DBID,0)"/>
@@ -291,14 +291,14 @@
 			<width>1040</width>
 			<height>732</height>
 			<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 			<control type="label">
 				<left>40</left>
 				<top>26</top>
 				<width>600</width>
 				<height>36</height>
 				<font>serif_28</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[Music_InfoListCaption]</label>
 			</control>
 			<control type="label">
@@ -308,7 +308,7 @@
 				<height>32</height>
 				<align>right</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[MusInfo_Hint]</label>
 			</control>
 			<control type="list" id="50">
@@ -343,7 +343,7 @@
 				<top>3</top>
 				<width>1000</width>
 				<height>64</height>
-				<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
 			<!-- track number / album cover -->
@@ -353,7 +353,7 @@
 				<width>50</width>
 				<height>70</height>
 				<font>num_22</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.TrackNumber]</label>
 				<visible>String.IsEqual(ListItem.DBType,song) + [!$PARAM[focused] | !Control.HasFocus(50)]</visible>
 			</control>
@@ -363,7 +363,7 @@
 				<width>50</width>
 				<height>70</height>
 				<font>num_22</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$INFO[ListItem.TrackNumber]</label>
 				<visible>String.IsEqual(ListItem.DBType,song) + $PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
@@ -378,14 +378,14 @@
 					<top>0</top>
 					<width>48</width>
 					<height>48</height>
-					<texture diffuse="daylight/mask_cover_s.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_cover_s.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 				</control>
 				<control type="image">
 					<left>12</left>
 					<top>12</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/music.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/music.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -393,7 +393,7 @@
 					<width>48</width>
 					<height>48</height>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="daylight/mask_cover_s.png">$VAR[MusInfo_RowArt]</texture>
+					<texture background="true" diffuse="moonrise/mask_cover_s.png">$VAR[MusInfo_RowArt]</texture>
 				</control>
 			</control>
 			<!-- title -->
@@ -403,7 +403,7 @@
 				<width>760</width>
 				<height>70</height>
 				<font>ui_24</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[MusInfo_RowTitle]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(50)</visible>
 			</control>
@@ -413,7 +413,7 @@
 				<width>760</width>
 				<height>70</height>
 				<font>ui_24_semibold</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<scroll>true</scroll>
 				<label>$VAR[MusInfo_RowTitle]</label>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
@@ -426,7 +426,7 @@
 				<height>70</height>
 				<align>right</align>
 				<font>num_22</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[MusInfo_RowRight]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(50)</visible>
 			</control>
@@ -437,7 +437,7 @@
 				<height>70</height>
 				<align>right</align>
 				<font>num_22</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$VAR[MusInfo_RowRight]</label>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
@@ -446,7 +446,7 @@
 				<top>69</top>
 				<width>960</width>
 				<height>1</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 				<visible>!$PARAM[focused] | !Control.HasFocus(50)</visible>
 			</control>
 		</definition>
@@ -466,10 +466,10 @@
 			<top>724</top>
 			<width>604</width>
 			<height>292</height>
-			<include>DL_Card</include>
-			<include content="DL_FocusRing">
+			<include>MR_Card</include>
+			<include content="MR_FocusRing">
 				<param name="r" value="28"/>
-				<param name="gap" value="$VAR[DL_Ground]"/>
+				<param name="gap" value="$VAR[MR_Ground]"/>
 				<param name="visible" value="Control.HasFocus(9001)"/>
 			</include>
 			<control type="label">
@@ -478,7 +478,7 @@
 				<width>532</width>
 				<height>36</height>
 				<font>serif_28</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[MusInfo_AboutTitle]</label>
 				<visible>$EXP[Music_InfoHasDescription]</visible>
 			</control>
@@ -488,7 +488,7 @@
 				<width>532</width>
 				<height>180</height>
 				<font>body_24</font>
-				<textcolor>$VAR[DL_Body]</textcolor>
+				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[Music_InfoDescription]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9001)</autoscroll>
 				<visible>$EXP[Music_InfoHasDescription]</visible>
@@ -502,7 +502,7 @@
 					<width>532</width>
 					<height>36</height>
 					<font>serif_28</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31105]</label>
 				</control>
 				<control type="grouplist">
@@ -536,7 +536,7 @@
 						<width>532</width>
 						<height>34</height>
 						<font>ui_22</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$LOCALIZE[31233]</label>
 						<visible>String.IsEmpty(ListItem.DateAdded) + String.IsEmpty(ListItem.LastPlayed) + String.IsEmpty(ListItem.Property(Album_Label))</visible>
 					</control>
@@ -574,14 +574,14 @@
 				<width>auto</width>
 				<height>32</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[label]</label>
 			</control>
 			<control type="label">
 				<width max="400">auto</width>
 				<height>32</height>
 				<font>ui_22</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$INFO[$PARAM[info]]</label>
 			</control>
 		</control>
@@ -596,21 +596,21 @@
 				<top>0</top>
 				<width>screen_w</width>
 				<height>screen_h</height>
-				<texture colordiffuse="$VAR[DL_DimDialog]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
 			</control>
 			<control type="group">
 				<left>300</left>
 				<top>110</top>
 				<width>1320</width>
 				<height>860</height>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 				<control type="label">
 					<left>60</left>
 					<top>48</top>
 					<width>1200</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[MusInfo_AboutTitle]</label>
 				</control>
 				<control type="label">
@@ -619,7 +619,7 @@
 					<width>1200</width>
 					<height>76</height>
 					<font>display_52</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[Music_InfoTitle]</label>
 				</control>
 				<control type="textbox">
@@ -628,7 +628,7 @@
 					<width>1180</width>
 					<height>576</height>
 					<font>body_26</font>
-					<textcolor>$VAR[DL_Body]</textcolor>
+					<textcolor>$VAR[MR_Body]</textcolor>
 					<pagecontrol>61</pagecontrol>
 					<label>$VAR[Music_InfoDescription]</label>
 				</control>
@@ -649,7 +649,7 @@
 					<width>1200</width>
 					<height>30</height>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31234]</label>
 				</control>
 			</control>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Play queue: musicplaylist and videoplaylist both load this file (SPEC 5 Minimal, M4; Builder C).
-	Reached from the music OSD (QUEUE). Daylight generic list language: top bar, mono sub-nav, list 50
+	Reached from the music OSD (QUEUE). Moonrise generic list language: top bar, mono sub-nav, list 50
 	+ focused-item art panel, now-playing bar while audio plays.
 
 	Kodi id contract (Estuary Omega MyPlaylist.xml / GUIWindowMusicPlaylist.cpp):
 	  menucontrol 9000, 20 shuffle (Kodi toggles on click), 26 repeat (Kodi writes the label
 	  "Repeat: Off/One/All"), 21 save, 22 clear. 23/24/25 (play/next/prev) not shipped.
-	  Estuary's views 55/503 are replaced by Daylight view 50 (any id listed in <views> works).
+	  Estuary's views 55/503 are replaced by Moonrise view 50 (any id listed in <views> works).
 	Navigation: list Up -> sub-nav; sub-nav Down / Back -> list; Back on the list -> previous window.
 -->
 <window>
@@ -19,8 +19,8 @@
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
 	<include>Anim_WindowOpenClose</include>
 	<controls>
-		<include>DL_Background</include>
-		<include content="DL_TopBar">
+		<include>MR_Background</include>
+		<include content="MR_TopBar">
 			<param name="index" value="$VAR[Music_QueueIndex]"/>
 			<param name="title" value="$VAR[Music_QueueTitle]"/>
 			<param name="sub" value="$VAR[PL_Container_NumItems_Item]$INFO[Container.TotalTime,  ·  ,]"/>
@@ -37,22 +37,22 @@
 			<onleft>noop</onleft>
 			<onright>noop</onright>
 			<onback>50</onback>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="20"/>
 				<param name="label" value="$VAR[Music_QueueShuffleLabel]"/>
 				<param name="w" value="160"/>
 				<param name="align" value="center"/>
 			</include>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="26"/>
 				<param name="label" value="$LOCALIZE[595]"/>
 			</include>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="21"/>
 				<param name="label" value="$LOCALIZE[190]"/>
 				<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
 			</include>
-			<include content="DL_SubNavButton">
+			<include content="MR_SubNavButton">
 				<param name="id" value="22"/>
 				<param name="label" value="$LOCALIZE[192]"/>
 				<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
@@ -76,7 +76,7 @@
 					<param name="number" value="$INFO[ListItem.CurrentItem]"/>
 				</include>
 			</control>
-			<include content="DL_Scrollbar">
+			<include content="MR_Scrollbar">
 				<param name="id" value="60"/>
 				<param name="left" value="1196"/>
 				<param name="top" value="200"/>
@@ -94,7 +94,7 @@
 			<width>list_w</width>
 			<height>66</height>
 			<font>cap_21</font>
-			<textcolor>$VAR[DL_Ink3]</textcolor>
+			<textcolor>$VAR[MR_Ink3]</textcolor>
 			<label>$LOCALIZE[31251]</label>
 			<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
 		</control>

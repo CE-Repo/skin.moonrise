@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight video OSD (mockup DaylightOSD): soft rounded bottom panel, title row with the bedtime
+	Moonrise video OSD (mockup MoonriseOSD): soft rounded bottom panel, title row with the bedtime
 	line ("ends 11:41 PM · 11 min past your bedtime"), rounded progress, circle transport buttons,
 	pills, and "Sleep after this" (70060, Custom_1155_SleepAfter.xml does the work).
-	Prefix DLOSD_. The engine's OSD_* variables (Includes_OSD.xml) are reused for labels.
+	Prefix MROSD_. The engine's OSD_* variables (Includes_OSD.xml) are reused for labels.
 
 	Panel geometry (1920x1080): panel 120,686 1680x330; inner box 168..1752.
 	  title row y 722 (108), progress row y 860 (30, track x 252..1662 = 1410 px), controls y 920 (64).
@@ -14,36 +14,36 @@
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
-	<variable name="DLOSD_Sub">
-		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[DL_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
+	<variable name="MROSD_Sub">
+		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[MR_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
-		<value>$INFO[VideoPlayer.Year]$VAR[DLOSD_MPAAMeta]</value>
+		<value>$INFO[VideoPlayer.Year]$VAR[MROSD_MPAAMeta]</value>
 	</variable>
 	<!-- films: rest of the sub line after the rating (director · genre); starts with its own dot -->
-	<variable name="DLOSD_SubTail">
+	<variable name="MROSD_SubTail">
 		<value condition="VideoPlayer.Content(episodes) | VideoPlayer.Content(musicvideos)"></value>
 		<value condition="!String.IsEmpty(VideoPlayer.Director)">·  $INFO[VideoPlayer.Director]$INFO[VideoPlayer.Genre,  ·  ,]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
 	</variable>
 	<!-- film rating shown as star + number after the age rating -->
-	<expression name="DLOSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
-	<variable name="DLOSD_MPAAMeta">
+	<expression name="MROSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
+	<variable name="MROSD_MPAAMeta">
 		<value condition="!String.IsEmpty(VideoPlayer.mpaa)">  ·  $VAR[OSD_MPAA]</value>
 	</variable>
-	<variable name="DLOSD_Poster">
+	<variable name="MROSD_Poster">
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
-	<expression name="DLOSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
-	<variable name="DLOSD_EndLine">
-		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31775] $INFO[Player.FinishTime]$VAR[DL_BedLine]</value>
+	<expression name="MROSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
+	<variable name="MROSD_EndLine">
+		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31775] $INFO[Player.FinishTime]$VAR[MR_BedLine]</value>
 	</variable>
-	<variable name="DLOSD_SleepLabel">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$LOCALIZE[31608]</value>
+	<variable name="MROSD_SleepLabel">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">$LOCALIZE[31608]</value>
 		<value>$LOCALIZE[31609]</value>
 	</variable>
-	<variable name="DLOSD_State">
+	<variable name="MROSD_State">
 		<value condition="Player.Caching">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
 		<value condition="$EXP[OSD_HasSkipStep]">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
@@ -51,21 +51,21 @@
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
-	<variable name="DLOSD_PlayIcon">
-		<value condition="Player.Paused | Player.Forwarding | Player.Rewinding">daylight/icons/play.png</value>
-		<value>daylight/icons/pause.png</value>
+	<variable name="MROSD_PlayIcon">
+		<value condition="Player.Paused | Player.Forwarding | Player.Rewinding">moonrise/icons/play.png</value>
+		<value>moonrise/icons/pause.png</value>
 	</variable>
 	<!-- PlayerControls kicker (0.9.4): state, then what's playing -->
 	<variable name="PC_Kicker">
-		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DLOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
-		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]">$VAR[DLOSD_State]</value>
+		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[MROSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
+		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]">$VAR[MROSD_State]</value>
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
-	<expression name="DLOSD_ShowBedtime">System.Time(17:00,05:00) + Player.HasVideo</expression>
+	<expression name="MROSD_ShowBedtime">System.Time(17:00,05:00) + Player.HasVideo</expression>
 	<!-- ============================================================ pieces -->
 	<!-- night-style scrims (pre-rendered, dithered), each with its own fades -->
-	<include name="DLOSD_Scrims">
+	<include name="MROSD_Scrims">
 		<param name="top">true</param>
 		<param name="bottomalpha">100</param>
 		<definition>
@@ -76,7 +76,7 @@
 				<height>240</height>
 				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
-				<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_top.png</texture>
+				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_top.png</texture>
 				<visible>$PARAM[top]</visible>
 			</control>
 			<control type="image">
@@ -88,12 +88,12 @@
 				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
 				<!-- bottomalpha: 100 = full scrim; lower values soften it (alpha multiplies with the fades) -->
 				<animation effect="fade" start="$PARAM[bottomalpha]" end="$PARAM[bottomalpha]" time="0" condition="true">Conditional</animation>
-				<texture colordiffuse="$VAR[DL_Scrim]">daylight/osd_scrim_bottom.png</texture>
+				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
 		</definition>
 	</include>
 	<!-- the rounded panel (shadow + 94 % surface) -->
-	<include name="DLOSD_Panel">
+	<include name="MROSD_Panel">
 		<param name="left">page_margin</param>
 		<param name="width">page_width</param>
 		<param name="top">686</param>
@@ -106,20 +106,20 @@
 				<height>$PARAM[height]</height>
 				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Panel]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Panel]"/>
 				</include>
 			</control>
 		</definition>
 	</include>
 	<!-- title row: poster, title, sub line; bedtime block on the right -->
-	<include name="DLOSD_TitleRow">
+	<include name="MROSD_TitleRow">
 		<param name="top">722</param>
 		<param name="weather">false</param>
 		<!-- poster size / mask and where the title + sub line start (x inside the row) -->
 		<param name="poster_w">72</param>
 		<param name="poster_h">108</param>
-		<param name="poster_mask">daylight/mask_poster_xs.png</param>
+		<param name="poster_mask">moonrise/mask_poster_xs.png</param>
 		<!-- placeholder icon (centred in the poster) when the player has no poster / thumb -->
 		<param name="ph_x">20</param>
 		<param name="ph_y">38</param>
@@ -142,7 +142,7 @@
 						<top>0</top>
 						<width>$PARAM[poster_w]</width>
 						<height>$PARAM[poster_h]</height>
-						<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+						<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					</control>
 					<control type="image">
 						<left>0</left>
@@ -150,15 +150,15 @@
 						<width>$PARAM[poster_w]</width>
 						<height>$PARAM[poster_h]</height>
 						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DL_ArtDim]">$VAR[DLOSD_Poster]</texture>
+						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[MR_ArtDim]">$VAR[MROSD_Poster]</texture>
 					</control>
 					<control type="image">
 						<left>$PARAM[ph_x]</left>
 						<top>$PARAM[ph_y]</top>
 						<width>$PARAM[ph_size]</width>
 						<height>$PARAM[ph_size]</height>
-						<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/film.png</texture>
-						<visible>$EXP[DLOSD_NoPoster]</visible>
+						<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/film.png</texture>
+						<visible>$EXP[MROSD_NoPoster]</visible>
 					</control>
 				</control>
 				<control type="group">
@@ -167,7 +167,7 @@
 					<width>$PARAM[text_w]</width>
 					<include content="T_OSD_Title">
 						<param name="label" value="$VAR[OSD_Title]"/>
-						<param name="color" value="$VAR[DL_Ink]"/>
+						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
 				<!-- sub line: year · age rating [· star rating] · director · genre (ui_24, 10 px gaps ~ "  ·  ") -->
@@ -183,39 +183,39 @@
 						<width max="$PARAM[sub_w]">auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
-						<label>$VAR[DLOSD_Sub]</label>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$VAR[MROSD_Sub]</label>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
-						<visible>$EXP[DLOSD_HasRating]</visible>
+						<visible>$EXP[MROSD_HasRating]</visible>
 					</control>
 					<control type="image">
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Accent]">daylight/icons/star.png</texture>
-						<visible>$EXP[DLOSD_HasRating]</visible>
+						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
+						<visible>$EXP[MROSD_HasRating]</visible>
 					</control>
 					<control type="label">
 						<left>-4</left>
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[VideoPlayer.Rating]</label>
-						<visible>$EXP[DLOSD_HasRating]</visible>
+						<visible>$EXP[MROSD_HasRating]</visible>
 					</control>
 					<control type="label">
 						<width max="$PARAM[sub_w]">auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
-						<label>$VAR[DLOSD_SubTail]</label>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$VAR[MROSD_SubTail]</label>
 					</control>
 				</control>
 				<!-- bedtime block -->
@@ -232,14 +232,14 @@
 						<top>7</top>
 						<width>26</width>
 						<height>26</height>
-						<texture colordiffuse="$VAR[DL_AccentText]">$VAR[DL_MoodIcon]</texture>
+						<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_MoodIcon]</texture>
 					</control>
 					<control type="label">
 						<width max="640">auto</width>
 						<height>40</height>
 						<font>ui_26_semibold</font>
-						<textcolor>$VAR[DL_AccentText]</textcolor>
-						<label>$VAR[DLOSD_EndLine]</label>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$VAR[MROSD_EndLine]</label>
 					</control>
 				</control>
 				<!-- note line: [clock icon] clock (or bedtime note) · weather icon + temperature; icons/dot only when weather=true.
@@ -259,51 +259,51 @@
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Ink2]">daylight/icons/clock.png</texture>
+						<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/clock.png</texture>
 						<visible>$PARAM[weather]</visible>
 					</control>
 					<control type="label">
 						<width max="560">auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
-						<label>$VAR[DLOSD_BedtimeNote]</label>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$VAR[MROSD_BedtimeNote]</label>
 					</control>
 					<control type="label">
 						<left>6</left>
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
-						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
 					</control>
 					<control type="image">
 						<left>6</left>
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Ink2]">$VAR[DL_WeatherIcon]</texture>
-						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+						<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
+						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
 					</control>
 					<control type="label">
 						<width>auto</width>
 						<height>32</height>
 						<font>ui_24</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
-						<label>$VAR[DL_WeatherShort]</label>
-						<visible>$PARAM[weather] + $EXP[DL_HasWeather]</visible>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$VAR[MR_WeatherShort]</label>
+						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
 					</control>
 				</control>
 			</control>
 		</definition>
 	</include>
 	<!-- note line text: always the clock (no sleep / bedtime notes here) -->
-	<variable name="DLOSD_BedtimeNote">
+	<variable name="MROSD_BedtimeNote">
 		<value>$INFO[System.Time]</value>
 	</variable>
 	<!-- progress row: elapsed, rounded track with playhead, remaining. param top -->
-	<include name="DLOSD_ProgressRow">
+	<include name="MROSD_ProgressRow">
 		<param name="top">860</param>
 		<definition>
 			<control type="group">
@@ -317,7 +317,7 @@
 					<width>110</width>
 					<height>30</height>
 					<font>num_22</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[OSD_SeekTimeLabel]</label>
 				</control>
 				<control type="label">
@@ -327,15 +327,15 @@
 					<height>30</height>
 					<align>right</align>
 					<font>num_22</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[Player.TimeRemaining,−,]</label>
 				</control>
-				<include>DLOSD_Track</include>
+				<include>MROSD_Track</include>
 			</control>
 		</definition>
 	</include>
 	<!-- track at (dlosd_track_x, +9), 12 px, rounded ends -->
-	<include name="DLOSD_Track">
+	<include name="MROSD_Track">
 		<control type="group">
 			<left>dlosd_track_x</left>
 			<top>9</top>
@@ -346,7 +346,7 @@
 				<top>0</top>
 				<width>dlosd_track_w</width>
 				<height>12</height>
-				<texture border="6,0,6,0" colordiffuse="$VAR[DL_Line2]">daylight/track_12.png</texture>
+				<texture border="6,0,6,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12.png</texture>
 			</control>
 			<control type="progress">
 				<left>0</left>
@@ -354,8 +354,8 @@
 				<width>dlosd_track_w</width>
 				<height>12</height>
 				<info>Player.ProgressCache</info>
-				<texturebg border="6,0,6,0" colordiffuse="clear">daylight/track_12.png</texturebg>
-				<midtexture border="6,0,6,0" colordiffuse="$VAR[DL_Line2]">daylight/track_12.png</midtexture>
+				<texturebg border="6,0,6,0" colordiffuse="clear">moonrise/track_12.png</texturebg>
+				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12.png</midtexture>
 				<visible>Player.SeekEnabled</visible>
 			</control>
 			<control type="progress">
@@ -364,31 +364,31 @@
 				<width>dlosd_track_w</width>
 				<height>12</height>
 				<info>Player.SeekBar</info>
-				<texturebg border="6,0,6,0" colordiffuse="clear">daylight/track_12.png</texturebg>
-				<midtexture border="6,0,6,0" colordiffuse="$VAR[DL_Accent]">daylight/track_12.png</midtexture>
+				<texturebg border="6,0,6,0" colordiffuse="clear">moonrise/track_12.png</texturebg>
+				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_12.png</midtexture>
 			</control>
-			<!-- bedtime tick: where your bedtime falls in the film (daylight.bedpct, set when the OSD /
+			<!-- bedtime tick: where your bedtime falls in the film (moonrise.bedpct, set when the OSD /
 			     seek bar / info opens; 1 % = 14.1 px, same slide trick as the bubble) -->
 			<control type="group">
 				<left>-3</left>
 				<top>-9</top>
 				<width>6</width>
 				<height>30</height>
-				<visible>$EXP[DLOSD_ShowBedtime] + !String.IsEmpty(Window(Home).Property(daylight.bedpct))</visible>
-				<include>DLOSD_BedTickSlide</include>
+				<visible>$EXP[MROSD_ShowBedtime] + !String.IsEmpty(Window(Home).Property(moonrise.bedpct))</visible>
+				<include>MROSD_BedTickSlide</include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>6</width>
 					<height>30</height>
-					<texture colordiffuse="$VAR[DL_Ink]">daylight/tick_bed.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/tick_bed.png</texture>
 				</control>
 				<control type="image">
 					<left>-8</left>
 					<top>-28</top>
 					<width>22</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/moon.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/moon.png</texture>
 				</control>
 			</control>
 			<control type="ranges">
@@ -399,7 +399,7 @@
 				<texturebg>osd/slider_bg.png</texturebg>
 				<lefttexture/>
 				<midtexture/>
-				<righttexture colordiffuse="$VAR[DL_Ink2]">osd/tick.png</righttexture>
+				<righttexture colordiffuse="$VAR[MR_Ink2]">osd/tick.png</righttexture>
 				<info>Player.Chapters</info>
 				<visible>$EXP[OSD_HasChapters]</visible>
 			</control>
@@ -412,8 +412,8 @@
 				<height>40</height>
 				<info>Player.SeekBar</info>
 				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
-				<textureslidernib colordiffuse="$VAR[DL_Surface]">daylight/nib_36_mask.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[DL_Surface]">daylight/nib_36_mask.png</textureslidernibfocus>
+				<textureslidernib colordiffuse="$VAR[MR_Surface]">moonrise/nib_36_mask.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[MR_Surface]">moonrise/nib_36_mask.png</textureslidernibfocus>
 				<visible>Player.SeekEnabled</visible>
 			</control>
 			<control type="slider">
@@ -429,15 +429,15 @@
 				<!-- bar texture must be as tall as the control (40) and the nib (40): Kodi scales the nib by
 				     height / bar texture height and top-aligns it, so a 32px bar pushed it 5px low -->
 				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
-				<textureslidernib colordiffuse="$VAR[DL_Ink]">daylight/nib_36.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[DL_Ink]">daylight/nib_36.png</textureslidernibfocus>
+				<textureslidernib colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernibfocus>
 				<visible>Player.SeekEnabled</visible>
 			</control>
 		</control>
 	</include>
 	<!-- time bubble above the playhead while seeking (100 cumulative 1 % slides of 14.1 px = dlosd_track_w / 100; left = track x - 60).
 	     32 px tall so it fits between the title row's sub line and the track in the Video OSD -->
-	<include name="DLOSD_Bubble">
+	<include name="MROSD_Bubble">
 		<param name="top">0</param>
 		<param name="visible">true</param>
 		<definition>
@@ -447,13 +447,13 @@
 				<width>120</width>
 				<height>32</height>
 				<visible>$PARAM[visible]</visible>
-				<include>DLOSD_BubbleSlide</include>
+				<include>MROSD_BubbleSlide</include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>120</width>
 					<height>32</height>
-					<texture border="16,0,16,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_32.png</texture>
+					<texture border="16,0,16,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_32.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -462,7 +462,7 @@
 					<height>32</height>
 					<align>center</align>
 					<font>num_20</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$VAR[OSD_SeekTimeLabel]</label>
 				</control>
 			</control>
@@ -470,11 +470,11 @@
 	</include>
 	<!-- bedtime maths for the tick: past first, then the percentage (onload actions run in order and
 	     each resolves its $VAR when it runs) -->
-	<include name="DLOSD_BedTickOnload">
-		<onload>SetProperty(daylight.bedpast,$VAR[DL_BedPastMins],home)</onload>
-		<onload>SetProperty(daylight.bedpct,$VAR[DL_BedPct],home)</onload>
+	<include name="MROSD_BedTickOnload">
+		<onload>SetProperty(moonrise.bedpast,$VAR[MR_BedPastMins],home)</onload>
+		<onload>SetProperty(moonrise.bedpct,$VAR[MR_BedPct],home)</onload>
 	</include>
-	<include name="DLOSD_BubbleSlide">
+	<include name="MROSD_BubbleSlide">
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,0)">Conditional</animation>
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,1)">Conditional</animation>
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,2)">Conditional</animation>
@@ -577,18 +577,18 @@
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
 	</include>
 	<!-- media flag pill (display only). params: label, visible -->
-	<include name="DLOSD_Flag">
+	<include name="MROSD_Flag">
 		<param name="visible">true</param>
 		<definition>
 			<control type="button">
 				<width>auto</width>
 				<height>40</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<disabledcolor>$VAR[DL_Ink2]</disabledcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<disabledcolor>$VAR[MR_Ink2]</disabledcolor>
 				<textoffsetx>16</textoffsetx>
-				<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_40_line.png</texturefocus>
-				<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_40_line.png</texturenofocus>
+				<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texturefocus>
+				<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texturenofocus>
 				<label>$PARAM[label]</label>
 				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
@@ -596,7 +596,7 @@
 		</definition>
 	</include>
 	<!-- circle transport button 64. params: id, icon, onclick, visible, nav (onleft/onright pairs) -->
-	<include name="DLOSD_Circle">
+	<include name="MROSD_Circle">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
 		<param name="onleft2_if">false</param>
@@ -625,8 +625,8 @@
 					<width>64</width>
 					<height>64</height>
 					<label/>
-					<texturefocus colordiffuse="$VAR[DL_Accent]">daylight/circle_64.png</texturefocus>
-					<texturenofocus colordiffuse="$VAR[DL_Raised]">daylight/circle_64.png</texturenofocus>
+					<texturefocus colordiffuse="$VAR[MR_Accent]">moonrise/circle_64.png</texturefocus>
+					<texturenofocus colordiffuse="$VAR[MR_Raised]">moonrise/circle_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 					<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
@@ -635,14 +635,14 @@
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]">7100</ondown>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
 					<centertop>32</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="$VAR[DL_OnAccent]">$PARAM[icon]</texture>
+					<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 				<control type="image">
@@ -650,7 +650,7 @@
 					<centertop>32</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="$VAR[DL_Ink]">$PARAM[icon]</texture>
+					<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</control>
@@ -664,24 +664,24 @@
 	<!-- reload keys for the stream lists: the property skinvariables sets after a switch (on whichever window
 	     is active), a delayed one the skin sets itself (Home), and the player's current stream, so the
 	     list (and its check mark) refreshes once Kodi has really switched -->
-	<variable name="DLOSD_StreamReload">
-		<value>$INFO[Window(fullscreenvideo).Property(daylight.streams)]$INFO[Window(videoosd).Property(daylight.streams)]$INFO[Window(home).Property(daylight.streams)]</value>
+	<variable name="MROSD_StreamReload">
+		<value>$INFO[Window(fullscreenvideo).Property(moonrise.streams)]$INFO[Window(videoosd).Property(moonrise.streams)]$INFO[Window(home).Property(moonrise.streams)]</value>
 	</variable>
-	<variable name="DLOSD_SubReload">
-		<value>$VAR[DLOSD_StreamReload]$ESCINFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]</value>
+	<variable name="MROSD_SubReload">
+		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]</value>
 	</variable>
-	<variable name="DLOSD_AudioReload">
-		<value>$VAR[DLOSD_StreamReload]$ESCINFO[VideoPlayer.AudioLanguage]$ESCINFO[VideoPlayer.AudioCodec]$ESCINFO[VideoPlayer.AudioChannels]</value>
+	<variable name="MROSD_AudioReload">
+		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.AudioLanguage]$ESCINFO[VideoPlayer.AudioCodec]$ESCINFO[VideoPlayer.AudioChannels]</value>
 	</variable>
 	<!-- skinvariables drops falsy properties, so stream 0 has no "index": treat empty as 0 -->
-	<variable name="DLOSD_StreamIndex">
+	<variable name="MROSD_StreamIndex">
 		<value condition="String.IsEmpty(ListItem.Property(index))">0</value>
 		<value>$INFO[ListItem.Property(index)]</value>
 	</variable>
-	<variable name="DLOSD_StreamTitle">
+	<variable name="MROSD_StreamTitle">
 		<value condition="!String.IsEmpty(ListItem.Label2)">$INFO[ListItem.Label2]</value>
-		<value condition="String.IsEqual(ListItem.Property(dl_off),1)">$INFO[ListItem.Label]</value>
-		<value>$VAR[DLOSD_StreamLang]</value>
+		<value condition="String.IsEqual(ListItem.Property(mr_off),1)">$INFO[ListItem.Label]</value>
+		<value>$VAR[MROSD_StreamLang]</value>
 	</variable>
 	<!-- ============================================================ stream names
 	     Raw stream ids (ListItem.Property(language / codec / channels) from script.skinvariables)
@@ -690,7 +690,7 @@
 	     Unknown ids fall back to the raw value. Generated: keep the tables in one place. -->
 	<!-- language: the code itself in capitals (de -> DE, ger -> GER); Kodi labels have no upper-case
 	     function, so each known code is listed. Unknown codes show as they come. -->
-	<variable name="DLOSD_StreamLang">
+	<variable name="MROSD_StreamLang">
 		<value condition="String.IsEqual(ListItem.Property(language),afr)">AFR</value>
 		<value condition="String.IsEqual(ListItem.Property(language),af)">AF</value>
 		<value condition="String.IsEqual(ListItem.Property(language),alb)">ALB</value>
@@ -947,7 +947,7 @@
 		<value condition="String.IsEqual(ListItem.Property(language),zxx)">ZXX</value>
 		<value>$INFO[ListItem.Property(language)]</value>
 	</variable>
-	<variable name="DLOSD_StreamCodec">
+	<variable name="MROSD_StreamCodec">
 		<value condition="String.IsEqual(ListItem.Property(codec),aac) | String.IsEqual(ListItem.Property(codec),aac_latm)">AAC</value>
 		<value condition="String.IsEqual(ListItem.Property(codec),aac_lc)">AAC-LC</value>
 		<value condition="String.IsEqual(ListItem.Property(codec),he_aac)">HE-AAC</value>
@@ -1005,7 +1005,7 @@
 		<value condition="String.IsEqual(ListItem.Property(codec),xsub)">XSUB</value>
 		<value>$INFO[ListItem.Property(codec)]</value>
 	</variable>
-	<variable name="DLOSD_StreamChannels">
+	<variable name="MROSD_StreamChannels">
 		<value condition="String.IsEqual(ListItem.Property(channels),1)">1.0</value>
 		<value condition="String.IsEqual(ListItem.Property(channels),2)">2.0</value>
 		<value condition="String.IsEqual(ListItem.Property(channels),4)">4.0</value>
@@ -1016,30 +1016,30 @@
 		<value condition="String.IsEqual(ListItem.Property(channels),10)">9.1</value>
 		<value>$INFO[ListItem.Property(channels),, ch]</value>
 	</variable>
-	<variable name="DLOSD_StreamCodecPart">
-		<value condition="!String.IsEmpty(ListItem.Property(codec)) + !String.IsEmpty(ListItem.Property(language))">  ·  $VAR[DLOSD_StreamCodec]</value>
-		<value condition="!String.IsEmpty(ListItem.Property(codec))">$VAR[DLOSD_StreamCodec]</value>
+	<variable name="MROSD_StreamCodecPart">
+		<value condition="!String.IsEmpty(ListItem.Property(codec)) + !String.IsEmpty(ListItem.Property(language))">  ·  $VAR[MROSD_StreamCodec]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(codec))">$VAR[MROSD_StreamCodec]</value>
 	</variable>
-	<variable name="DLOSD_StreamChannelPart">
-		<value condition="!String.IsEmpty(ListItem.Property(channels)) + [!String.IsEmpty(ListItem.Property(language)) | !String.IsEmpty(ListItem.Property(codec))]">  ·  $VAR[DLOSD_StreamChannels]</value>
-		<value condition="!String.IsEmpty(ListItem.Property(channels))">$VAR[DLOSD_StreamChannels]</value>
+	<variable name="MROSD_StreamChannelPart">
+		<value condition="!String.IsEmpty(ListItem.Property(channels)) + [!String.IsEmpty(ListItem.Property(language)) | !String.IsEmpty(ListItem.Property(codec))]">  ·  $VAR[MROSD_StreamChannels]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(channels))">$VAR[MROSD_StreamChannels]</value>
 	</variable>
-	<variable name="DLOSD_StreamLangPart">
-		<value condition="!String.IsEmpty(ListItem.Property(language))">$VAR[DLOSD_StreamLang]</value>
+	<variable name="MROSD_StreamLangPart">
+		<value condition="!String.IsEmpty(ListItem.Property(language))">$VAR[MROSD_StreamLang]</value>
 	</variable>
-	<variable name="DLOSD_StreamMeta">
-		<value condition="String.IsEqual(ListItem.Property(dl_off),1)"></value>
-		<value condition="!String.IsEmpty(ListItem.Label2)">$VAR[DLOSD_StreamLangPart]$VAR[DLOSD_StreamCodecPart]$VAR[DLOSD_StreamChannelPart]</value>
-		<value>$VAR[DLOSD_StreamCodec]$VAR[DLOSD_StreamChannelPart]</value>
+	<variable name="MROSD_StreamMeta">
+		<value condition="String.IsEqual(ListItem.Property(mr_off),1)"></value>
+		<value condition="!String.IsEmpty(ListItem.Label2)">$VAR[MROSD_StreamLangPart]$VAR[MROSD_StreamCodecPart]$VAR[MROSD_StreamChannelPart]</value>
+		<value>$VAR[MROSD_StreamCodec]$VAR[MROSD_StreamChannelPart]</value>
 	</variable>
-	<expression name="DLOSD_SubCurrent">[String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled] | [String.IsEqual(ListItem.Property(dl_off),1) + !VideoPlayer.SubtitlesEnabled]</expression>
-	<expression name="DLOSD_OffCurrent">!VideoPlayer.SubtitlesEnabled</expression>
-	<expression name="DLOSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
+	<expression name="MROSD_SubCurrent">[String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled] | [String.IsEqual(ListItem.Property(mr_off),1) + !VideoPlayer.SubtitlesEnabled]</expression>
+	<expression name="MROSD_OffCurrent">!VideoPlayer.SubtitlesEnabled</expression>
+	<expression name="MROSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
 	<!-- one stream row. params: list (id), current (condition), focused -->
-	<include name="DLOSD_StreamItem">
+	<include name="MROSD_StreamItem">
 		<param name="focused">false</param>
-		<param name="title">$VAR[DLOSD_StreamTitle]</param>
-		<param name="meta">$VAR[DLOSD_StreamMeta]</param>
+		<param name="title">$VAR[MROSD_StreamTitle]</param>
+		<param name="meta">$VAR[MROSD_StreamMeta]</param>
 		<!-- title box: top line by default; a row without meta passes 0 / 60 to centre it -->
 		<param name="title_top">6</param>
 		<param name="title_h">28</param>
@@ -1049,7 +1049,7 @@
 				<top>2</top>
 				<width>516</width>
 				<height>56</height>
-				<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
 			</control>
 			<control type="image">
@@ -1057,7 +1057,7 @@
 				<top>19</top>
 				<width>22</width>
 				<height>22</height>
-				<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/check.png</texture>
+				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/check.png</texture>
 				<visible>$EXP[$PARAM[current]] + !Control.HasFocus($PARAM[list])</visible>
 			</control>
 			<control type="image">
@@ -1065,7 +1065,7 @@
 				<top>19</top>
 				<width>22</width>
 				<height>22</height>
-				<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/check.png</texture>
+				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/check.png</texture>
 				<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list]) + !$PARAM[focused]</visible>
 			</control>
 			<control type="image">
@@ -1073,7 +1073,7 @@
 				<top>19</top>
 				<width>22</width>
 				<height>22</height>
-				<texture colordiffuse="$VAR[DL_OnAccent]">daylight/icons/check.png</texture>
+				<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/check.png</texture>
 				<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list]) + $PARAM[focused]</visible>
 			</control>
 			<control type="label">
@@ -1083,7 +1083,7 @@
 				<height>$PARAM[title_h]</height>
 				<font>ui_22_semibold</font>
 				<aligny>center</aligny>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[list])</visible>
 			</control>
@@ -1094,7 +1094,7 @@
 				<height>$PARAM[title_h]</height>
 				<font>ui_22_semibold</font>
 				<aligny>center</aligny>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$PARAM[title]</label>
 				<scroll>true</scroll>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
@@ -1105,7 +1105,7 @@
 				<width>452</width>
 				<height>22</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[meta]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[list])</visible>
 			</control>
@@ -1115,13 +1115,13 @@
 				<width>452</width>
 				<height>22</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_OnAccent]</textcolor>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$PARAM[meta]</label>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
 			</control>
 		</definition>
 	</include>
-	<include name="DLOSD_StreamPopups">
+	<include name="MROSD_StreamPopups">
 		<!-- $LOCALIZE[31127] pop-up: list 7201 above pill 70046 -->
 		<control type="group">
 			<left>510</left>
@@ -1140,8 +1140,8 @@
 				<width>540</width>
 				<height>140</height>
 				<visible>Integer.IsEqual(Container(7201).NumItems,0)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1150,8 +1150,8 @@
 				<width>540</width>
 				<height>200</height>
 				<visible>Integer.IsEqual(Container(7201).NumItems,1)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1160,8 +1160,8 @@
 				<width>540</width>
 				<height>260</height>
 				<visible>Integer.IsEqual(Container(7201).NumItems,2)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1170,8 +1170,8 @@
 				<width>540</width>
 				<height>320</height>
 				<visible>Integer.IsEqual(Container(7201).NumItems,3)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1180,8 +1180,8 @@
 				<width>540</width>
 				<height>380</height>
 				<visible>Integer.IsEqual(Container(7201).NumItems,4)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1190,8 +1190,8 @@
 				<width>540</width>
 				<height>440</height>
 				<visible>Integer.IsGreaterOrEqual(Container(7201).NumItems,5)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1209,7 +1209,7 @@
 					<width>492</width>
 					<height>36</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31127]</label>
 				</control>
 				<!-- "Off": its own one-row list above the streams -->
@@ -1227,9 +1227,9 @@
 					<onright>70049</onright>
 					<onback>70046</onback>
 					<itemlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7203"/>
-							<param name="current" value="DLOSD_OffCurrent"/>
+							<param name="current" value="MROSD_OffCurrent"/>
 							<param name="title" value="$LOCALIZE[31777]"/>
 							<param name="meta" value=""/>
 							<param name="title_top" value="0"/>
@@ -1237,9 +1237,9 @@
 						</include>
 					</itemlayout>
 					<focusedlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7203"/>
-							<param name="current" value="DLOSD_OffCurrent"/>
+							<param name="current" value="MROSD_OffCurrent"/>
 							<param name="title" value="$LOCALIZE[31777]"/>
 							<param name="meta" value=""/>
 							<param name="title_top" value="0"/>
@@ -1250,9 +1250,9 @@
 					<content>
 						<item>
 							<label>$LOCALIZE[31777]</label>
-							<property name="dl_off">1</property>
+							<property name="mr_off">1</property>
 							<onclick condition="VideoPlayer.SubtitlesEnabled">Action(ShowSubtitles)</onclick>
-							<onclick>AlarmClock(daylightstreams,&quot;SetProperty(daylight.streams,off$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
+							<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,off$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 						</item>
 					</content>
 				</control>
@@ -1270,22 +1270,22 @@
 					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
 					<onright>70049</onright>
 					<onback>70046</onback>
-					<onclick>RunScript(script.skinvariables,set_player_subtitle=$VAR[DLOSD_StreamIndex],reload_property=daylight.streams)</onclick>
-					<onclick>AlarmClock(daylightstreams,&quot;SetProperty(daylight.streams,$VAR[DLOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
+					<onclick>RunScript(script.skinvariables,set_player_subtitle=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
+					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7201"/>
-							<param name="current" value="DLOSD_SubCurrent"/>
+							<param name="current" value="MROSD_SubCurrent"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7201"/>
-							<param name="current" value="DLOSD_SubCurrent"/>
+							<param name="current" value="MROSD_SubCurrent"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=subtitle&amp;reload=$VAR[DLOSD_SubReload]</content>
+					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=subtitle&amp;reload=$VAR[MROSD_SubReload]</content>
 				</control>
 			</control>
 		</control>
@@ -1307,8 +1307,8 @@
 				<width>540</width>
 				<height>140</height>
 				<visible>Integer.IsEqual(Container(7202).NumItems,1)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1317,8 +1317,8 @@
 				<width>540</width>
 				<height>200</height>
 				<visible>Integer.IsEqual(Container(7202).NumItems,2)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1327,8 +1327,8 @@
 				<width>540</width>
 				<height>260</height>
 				<visible>Integer.IsEqual(Container(7202).NumItems,3)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1337,8 +1337,8 @@
 				<width>540</width>
 				<height>320</height>
 				<visible>Integer.IsEqual(Container(7202).NumItems,4)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1347,8 +1347,8 @@
 				<width>540</width>
 				<height>380</height>
 				<visible>Integer.IsEqual(Container(7202).NumItems,5)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1357,8 +1357,8 @@
 				<width>540</width>
 				<height>440</height>
 				<visible>Integer.IsGreaterOrEqual(Container(7202).NumItems,6)</visible>
-				<include content="DL_Card">
-					<param name="color" value="$VAR[DL_Raised]"/>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Raised]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -1377,7 +1377,7 @@
 					<width>492</width>
 					<height>36</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31128]</label>
 				</control>
 				<control type="list" id="7202">
@@ -1393,29 +1393,29 @@
 					<onleft>70046</onleft>
 					<onright>70048</onright>
 					<onback>70049</onback>
-					<onclick>RunScript(script.skinvariables,set_player_audiostream=$VAR[DLOSD_StreamIndex],reload_property=daylight.streams)</onclick>
-					<onclick>AlarmClock(daylightstreams,&quot;SetProperty(daylight.streams,$VAR[DLOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
+					<onclick>RunScript(script.skinvariables,set_player_audiostream=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
+					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7202"/>
-							<param name="current" value="DLOSD_AudioCurrent"/>
+							<param name="current" value="MROSD_AudioCurrent"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="516" height="60">
-						<include content="DLOSD_StreamItem">
+						<include content="MROSD_StreamItem">
 							<param name="list" value="7202"/>
-							<param name="current" value="DLOSD_AudioCurrent"/>
+							<param name="current" value="MROSD_AudioCurrent"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=audio&amp;reload=$VAR[DLOSD_AudioReload]</content>
+					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=audio&amp;reload=$VAR[MROSD_AudioReload]</content>
 				</control>
 			</control>
 		</control>
 	</include>
 	<!-- icon + label pill 64 high, fixed width, content centred. params: id, width, label, icon, onclick,
-	     visible, nav (same as DLOSD_Pill) -->
-	<include name="DLOSD_IconPill">
+	     visible, nav (same as MROSD_Pill) -->
+	<include name="MROSD_IconPill">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
 		<param name="onleft2_if">false</param>
@@ -1450,8 +1450,8 @@
 					<width>$PARAM[width]</width>
 					<height>64</height>
 					<label/>
-					<texturefocus border="32,0,32,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_64.png</texturefocus>
-					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[DL_Raised]">daylight/pill_64.png</texturenofocus>
+					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
+					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 					<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
@@ -1461,14 +1461,14 @@
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="$PARAM[onup_if]">$PARAM[onup]</onup>
 					<onup condition="$PARAM[onup2_if]">$PARAM[onup2]</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
+					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]">7100</ondown>
 				</control>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>64</height>
-					<texture border="32,0,32,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_64.png</texture>
+					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texture>
 					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
 				</control>
 				<control type="grouplist">
@@ -1484,14 +1484,14 @@
 						<top>21</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_OnAccent]">$PARAM[icon]</texture>
+						<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
 					</control>
 					<control type="image">
 						<top>21</top>
 						<width>22</width>
 						<height>22</height>
-						<texture colordiffuse="$VAR[DL_Ink]">$PARAM[icon]</texture>
+						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]]</visible>
 					</control>
 					<control type="label">
@@ -1499,7 +1499,7 @@
 						<height>64</height>
 						<font>ui_22_semibold</font>
 						<aligny>center</aligny>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
 					</control>
@@ -1508,7 +1508,7 @@
 						<height>64</height>
 						<font>ui_22_semibold</font>
 						<aligny>center</aligny>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]]</visible>
 					</control>
@@ -1517,7 +1517,7 @@
 		</definition>
 	</include>
 	<!-- text pill 64 high. params: id, width, label, onclick, visible, nav -->
-	<include name="DLOSD_Pill">
+	<include name="MROSD_Pill">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
 		<param name="onleft2_if">false</param>
@@ -1534,7 +1534,7 @@
 		<param name="onup">87</param>
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="ondown">7100</param>
-		<param name="ondown_if">Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]</param>
+		<param name="ondown_if">Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -1554,10 +1554,10 @@
 					<font>ui_22_semibold</font>
 					<align>center</align>
 					<textoffsetx>0</textoffsetx>
-					<textcolor>$VAR[DL_Ink]</textcolor>
-					<focusedcolor>$VAR[DL_OnAccent]</focusedcolor>
-					<texturefocus border="32,0,32,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_64.png</texturefocus>
-					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[DL_Raised]">daylight/pill_64.png</texturenofocus>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
+					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
@@ -1579,15 +1579,15 @@
 	     (role = Director exactly) and cast lists by tmdb id, else title + year / show title. Without it:
 	     Kodi's library nodes filtered to the playing film / show (library items only, no roles,
 	     library order). -->
-	<variable name="DLOSD_DirectorsPath">
+	<variable name="MROSD_DirectorsPath">
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/directors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
 	</variable>
 	<!-- no cast for Live TV, radio or PVR recordings: an empty list hides the card and Down never reaches it -->
-	<expression name="DLOSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
-	<variable name="DLOSD_CastPath">
-		<value condition="$EXP[DLOSD_IsPVR]"></value>
+	<expression name="MROSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
+	<variable name="MROSD_CastPath">
+		<value condition="$EXP[MROSD_IsPVR]"></value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
@@ -1595,11 +1595,11 @@
 		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">videodb://tvshows/actors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.TvShowTitle]"}]},"type":"tvshows"}</value>
 	</variable>
 	<!-- second line: "Director" for the directors (TMDb department / library directors node), else the role -->
-	<variable name="DLOSD_CastLine2">
+	<variable name="MROSD_CastLine2">
 		<value condition="String.IsEqual(ListItem.Property(department),Directing) | String.Contains(ListItem.FolderPath,/directors/)">$LOCALIZE[31371]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
-	<include name="DLOSD_CastRow">
+	<include name="MROSD_CastRow">
 		<control type="group">
 			<left>dlosd_panel_x</left>
 			<top>620</top>
@@ -1610,9 +1610,9 @@
 			<animation type="Conditional" condition="!Control.HasFocus(7100)" reversible="true">
 				<effect type="fade" start="100" end="0" time="180"/>
 			</animation>
-			<!-- same slightly see-through panel colour as the OSD panel (DLOSD_Panel) -->
-			<include content="DL_Card">
-				<param name="color" value="$VAR[DL_Panel]"/>
+			<!-- same slightly see-through panel colour as the OSD panel (MROSD_Panel) -->
+			<include content="MR_Card">
+				<param name="color" value="$VAR[MR_Panel]"/>
 			</include>
 			<control type="label">
 				<left>40</left>
@@ -1620,7 +1620,7 @@
 				<width>900</width>
 				<height>36</height>
 				<font>serif_28</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$LOCALIZE[31372]</label>
 			</control>
 			<control type="list" id="7100">
@@ -1632,8 +1632,8 @@
 				<preloaditems>1</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<!-- keep the OSD up while browsing the cast (auto-hide helper Custom_1152 reads this) -->
-				<onfocus>SetProperty(daylight.osdhold,1,home)</onfocus>
-				<onunfocus>ClearProperty(daylight.osdhold,home)</onunfocus>
+				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
+				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>200</onup>
 				<onback>200</onback>
 				<ondown>noop</ondown>
@@ -1642,23 +1642,23 @@
 				<itemlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="listid" value="7100"/>
-						<param name="line2" value="$VAR[DLOSD_CastLine2]"/>
+						<param name="line2" value="$VAR[MROSD_CastLine2]"/>
 					</include>
 				</itemlayout>
 				<focusedlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="focused" value="true"/>
 						<param name="listid" value="7100"/>
-						<param name="line2" value="$VAR[DLOSD_CastLine2]"/>
+						<param name="line2" value="$VAR[MROSD_CastLine2]"/>
 					</include>
 				</focusedlayout>
-				<content target="videos">$VAR[DLOSD_DirectorsPath]</content>
-				<content target="videos">$VAR[DLOSD_CastPath]</content>
+				<content target="videos">$VAR[MROSD_DirectorsPath]</content>
+				<content target="videos">$VAR[MROSD_CastPath]</content>
 			</control>
 		</control>
 	</include>
 	<!-- controls row (group 200). param top -->
-	<include name="DLOSD_Controls">
+	<include name="MROSD_Controls">
 		<param name="top">920</param>
 		<definition>
 			<control type="group" id="200">
@@ -1676,9 +1676,9 @@
 					<itemgap>0</itemgap>
 					<!-- 0.9.3: Play/Pause, Stop, then Previous / Next (chapters or playlist); no seek
 					     buttons (Left/Right seek without the OSD, Up lights the track) -->
-					<include content="DLOSD_Circle">
+					<include content="MROSD_Circle">
 						<param name="id" value="602"/>
-						<param name="icon" value="$VAR[DLOSD_PlayIcon]"/>
+						<param name="icon" value="$VAR[MROSD_PlayIcon]"/>
 						<param name="icon_size" value="26"/>
 						<param name="onclick" value="PlayerControl(Play)"/>
 						<param name="onleft" value="70060"/>
@@ -1688,9 +1688,9 @@
 						<width>8</width>
 						<height>10</height>
 					</control>
-					<include content="DLOSD_Circle">
+					<include content="MROSD_Circle">
 						<param name="id" value="603"/>
-						<param name="icon" value="daylight/icons/stop.png"/>
+						<param name="icon" value="moonrise/icons/stop.png"/>
 						<param name="icon_size" value="24"/>
 						<param name="onclick" value="PlayerControl(Stop)"/>
 						<param name="onleft" value="602"/>
@@ -1704,9 +1704,9 @@
 						<height>10</height>
 						<visible>$EXP[OSD_HasPrevNext]</visible>
 					</control>
-					<include content="DLOSD_Circle">
+					<include content="MROSD_Circle">
 						<param name="id" value="600"/>
-						<param name="icon" value="daylight/icons/prev.png"/>
+						<param name="icon" value="moonrise/icons/prev.png"/>
 						<param name="onclick" value="PlayerControl(Previous)"/>
 						<param name="visible" value="$EXP[OSD_HasPrevNext]"/>
 						<param name="onleft" value="603"/>
@@ -1717,9 +1717,9 @@
 						<height>10</height>
 						<visible>$EXP[OSD_HasPrevNext]</visible>
 					</control>
-					<include content="DLOSD_Circle">
+					<include content="MROSD_Circle">
 						<param name="id" value="607"/>
-						<param name="icon" value="daylight/icons/next.png"/>
+						<param name="icon" value="moonrise/icons/next.png"/>
 						<param name="onclick" value="PlayerControl(Next)"/>
 						<param name="visible" value="$EXP[OSD_HasPrevNext]"/>
 						<param name="onleft" value="600"/>
@@ -1735,11 +1735,11 @@
 							<top>24</top>
 							<width>2</width>
 							<height>32</height>
-							<texture colordiffuse="$VAR[DL_Line2]">common/white.png</texture>
+							<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 						</control>
 					</control>
 				</control>
-				<!-- five equal pills (icon + label, DLOSD_IconPill, 180 px + 8 px margin each, 8 px spacers -> 16 px gaps like the transport circles): subtitles, audio,
+				<!-- five equal pills (icon + label, MROSD_IconPill, 180 px + 8 px margin each, 8 px spacers -> 16 px gaps like the transport circles): subtitles, audio,
 				     video, chapters, stats (info lives in the panel now), centred between the two divider lines.
 				     Box 502..1474 is exactly 5 x 188 + 4 x 8 (visual centre 992 = between lines 456 and 1526); without Previous / Next
 				     the left line sits at 296, so the box slides 80 px left (centre 912). -->
@@ -1753,14 +1753,14 @@
 					<usecontrolcoords>true</usecontrolcoords>
 					<itemgap>0</itemgap>
 					<animation effect="slide" start="0,0" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
-					<include content="DLOSD_IconPill">
+					<include content="MROSD_IconPill">
 						<param name="id" value="70046"/>
 						<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
 						<param name="onup" value="7201"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
 						<param name="onup2" value="7203"/>
 						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0)"/>
-						<param name="icon" value="daylight/icons/subtitles.png"/>
+						<param name="icon" value="moonrise/icons/subtitles.png"/>
 						<param name="label" value="$LOCALIZE[31127]"/>
 						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
 						<param name="onleft" value="607"/>
@@ -1773,12 +1773,12 @@
 						<width>8</width>
 						<height>10</height>
 					</control>
-					<include content="DLOSD_IconPill">
+					<include content="MROSD_IconPill">
 						<param name="id" value="70049"/>
 						<param name="active" value="Control.HasFocus(7202)"/>
 						<param name="onup" value="7202"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7202).NumItems,0)"/>
-						<param name="icon" value="daylight/icons/audio.png"/>
+						<param name="icon" value="moonrise/icons/audio.png"/>
 						<param name="label" value="$LOCALIZE[31128]"/>
 						<param name="onclick" value="ActivateWindow(osdaudiosettings)"/>
 						<param name="onleft" value="70046"/>
@@ -1788,9 +1788,9 @@
 						<width>8</width>
 						<height>10</height>
 					</control>
-					<include content="DLOSD_IconPill">
+					<include content="MROSD_IconPill">
 						<param name="id" value="70048"/>
-						<param name="icon" value="daylight/icons/film.png"/>
+						<param name="icon" value="moonrise/icons/film.png"/>
 						<param name="label" value="$LOCALIZE[31398]"/>
 						<param name="onclick" value="ActivateWindow(osdvideosettings)"/>
 						<param name="onleft" value="70049"/>
@@ -1804,9 +1804,9 @@
 						<height>10</height>
 						<visible>$EXP[OSD_HasChapters]</visible>
 					</control>
-					<include content="DLOSD_IconPill">
+					<include content="MROSD_IconPill">
 						<param name="id" value="70044"/>
-						<param name="icon" value="daylight/icons/chapters.png"/>
+						<param name="icon" value="moonrise/icons/chapters.png"/>
 						<param name="label" value="$LOCALIZE[31614]"/>
 						<param name="onclick" value="ActivateWindow(videobookmarks)"/>
 						<param name="visible" value="$EXP[OSD_HasChapters]"/>
@@ -1817,9 +1817,9 @@
 						<width>8</width>
 						<height>10</height>
 					</control>
-					<include content="DLOSD_IconPill">
+					<include content="MROSD_IconPill">
 						<param name="id" value="70051"/>
-						<param name="icon" value="daylight/icons/stats.png"/>
+						<param name="icon" value="moonrise/icons/stats.png"/>
 						<param name="label" value="$LOCALIZE[31616]"/>
 						<param name="onclick" value="Action(PlayerProcessInfo)"/>
 						<param name="onleft" value="70044"/>
@@ -1835,7 +1835,7 @@
 					<top>16</top>
 					<width>2</width>
 					<height>32</height>
-					<texture colordiffuse="$VAR[DL_Line2]">common/white.png</texture>
+					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 				</control>
 				<!-- Sleep after this (the single "evening" action, right): 22 | icon 24 | 10 | label (<= 167, Figtree Bold 22) | 22; right edge 1792 -->
 				<control type="group">
@@ -1853,14 +1853,14 @@
 							<top>-14</top>
 							<right>-24</right>
 							<bottom>-34</bottom>
-							<texture border="56,0,56,0" colordiffuse="$VAR[DL_Halo]">daylight/pill_64_glow.png</texture>
+							<texture border="56,0,56,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_64_glow.png</texture>
 						</control>
 						<control type="image">
 							<left>-5</left>
 							<top>-5</top>
 							<right>-5</right>
 							<bottom>-5</bottom>
-							<texture border="37,0,37,0" colordiffuse="$VAR[DL_Halo]">daylight/pill_64_ring.png</texture>
+							<texture border="37,0,37,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_64_ring.png</texture>
 						</control>
 					</control>
 					<control type="button" id="70060">
@@ -1869,22 +1869,22 @@
 						<width>244</width>
 						<height>64</height>
 						<label/>
-						<texturefocus border="32,0,32,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_64.png</texturefocus>
-						<texturenofocus border="32,0,32,0" colordiffuse="$VAR[DLOSD_SleepRest]">daylight/pill_64.png</texturenofocus>
-						<onclick condition="String.IsEmpty(Window(Home).Property(daylight.sleepafter))">SetProperty(daylight.sleepafter,1,home)</onclick>
-						<onclick condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">CancelAlarm(daylightsleep,silent)</onclick>
-						<onclick condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">ClearProperty(daylight.sleepafter,home)</onclick>
+						<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
+						<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MROSD_SleepRest]">moonrise/pill_64.png</texturenofocus>
+						<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">SetProperty(moonrise.sleepafter,1,home)</onclick>
+						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">CancelAlarm(moonrisesleep,silent)</onclick>
+						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">ClearProperty(moonrise.sleepafter,home)</onclick>
 						<onleft>70051</onleft>
 						<onright>602</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DLOSD_IsPVR]">7100</ondown>
+						<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]">7100</ondown>
 					</control>
 					<control type="image">
 						<left>22</left>
 						<top>20</top>
 						<width>24</width>
 						<height>24</height>
-						<texture colordiffuse="$VAR[DL_OnAccent]">daylight/icons/sleep.png</texture>
+						<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/sleep.png</texture>
 						<visible>Control.HasFocus(70060)</visible>
 					</control>
 					<control type="image">
@@ -1892,7 +1892,7 @@
 						<top>20</top>
 						<width>24</width>
 						<height>24</height>
-						<texture colordiffuse="$VAR[DLOSD_SleepInk]">daylight/icons/sleep.png</texture>
+						<texture colordiffuse="$VAR[MROSD_SleepInk]">moonrise/icons/sleep.png</texture>
 						<visible>!Control.HasFocus(70060)</visible>
 					</control>
 					<control type="label">
@@ -1901,8 +1901,8 @@
 						<width>172</width>
 						<height>64</height>
 						<font>button_22</font>
-						<textcolor>$VAR[DL_OnAccent]</textcolor>
-						<label>$VAR[DLOSD_SleepLabel]</label>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
+						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>Control.HasFocus(70060)</visible>
 					</control>
 					<control type="label">
@@ -1911,20 +1911,20 @@
 						<width>172</width>
 						<height>64</height>
 						<font>button_22</font>
-						<textcolor>$VAR[DLOSD_SleepInk]</textcolor>
-						<label>$VAR[DLOSD_SleepLabel]</label>
+						<textcolor>$VAR[MROSD_SleepInk]</textcolor>
+						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>!Control.HasFocus(70060)</visible>
 					</control>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<variable name="DLOSD_SleepRest">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$VAR[DL_Halo]</value>
-		<value>$VAR[DL_Raised]</value>
+	<variable name="MROSD_SleepRest">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">$VAR[MR_Halo]</value>
+		<value>$VAR[MR_Raised]</value>
 	</variable>
-	<variable name="DLOSD_SleepInk">
-		<value condition="!String.IsEmpty(Window(Home).Property(daylight.sleepafter))">$VAR[DL_AccentText]</value>
-		<value>$VAR[DL_Ink]</value>
+	<variable name="MROSD_SleepInk">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">$VAR[MR_AccentText]</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
 </includes>

@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Video OSD (mockup DaylightOSD). Pieces: Includes_OSD_Daylight.xml (DLOSD_*).
+	Video OSD (mockup MoonriseOSD). Pieces: Includes_OSD_Moonrise.xml (MROSD_*).
 
 	Id contract (Estuary Omega VideoOSD.xml): 602 play/pause (default), 603 stop (focus when pause is
 	not possible), 600 previous / 607 next (chapter or playlist item; 0.9.3 order Play/Pause, Stop,
 	Previous, Next, no 601 / 606 seek buttons), 87 hidden seek stepper (Left/Right = StepBack/StepForward, frame advance
 	when paused), 200 = controls group, 70044 chapters, 70046 subtitles, 70048 video
-	settings, 70049 audio, 70051 player stats. Daylight: 70060 Sleep after this.
+	settings, 70049 audio, 70051 player stats. Moonrise: 70060 Sleep after this.
 
 	Focus map: open -> 602. Left/Right walk the row (wraps). Up from any button -> 87 (the track
 	lights up, the bubble shows the target); Down from 87 -> back to the row (group 200).
 	The chrome hides while a playback dialog is on top ($EXP[OSD_PanelOpen]).
 -->
 <window>
-	<include>DLOSD_BedTickOnload</include>
+	<include>MROSD_BedTickOnload</include>
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
-	<onunload>ClearProperty(daylight.osdhold,home)</onunload>
+	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
 		<!-- scrim stays put (outside the sliding group); no top line: clock + weather sit in the panel's title row -->
 		<control type="group">
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
-			<include content="DLOSD_Scrims">
+			<include content="MROSD_Scrims">
 				<param name="top" value="false"/>
 				<param name="bottomalpha" value="50"/>
 			</include>
@@ -31,7 +31,7 @@
 		<control type="group">
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- Down from the controls row: chrome slides up, the cast card (DLOSD_CastRow) shows below -->
+			<!-- Down from the controls row: chrome slides up, the cast card (MROSD_CastRow) shows below -->
 			<animation type="Conditional" condition="Control.HasFocus(7100) + !$EXP[ReduceMotion]" reversible="true">
 				<effect type="slide" start="0,0" end="0,-420" time="220" tween="cubic" easing="out"/>
 			</animation>
@@ -46,7 +46,7 @@
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="DLOSD_Panel">
+				<include content="MROSD_Panel">
 					<param name="left" value="dlosd_panel_x"/>
 					<param name="width" value="dlosd_panel_w"/>
 					<param name="top" value="490"/>
@@ -56,7 +56,7 @@
 			<control type="group">
 				<visible>Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="DLOSD_Panel">
+				<include content="MROSD_Panel">
 					<param name="left" value="dlosd_panel_x"/>
 					<param name="width" value="dlosd_panel_w"/>
 					<param name="top" value="310"/>
@@ -68,12 +68,12 @@
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="DLOSD_TitleRow">
+				<include content="MROSD_TitleRow">
 					<param name="top" value="526"/>
 					<param name="weather" value="true"/>
 					<param name="poster_w" value="196"/>
 					<param name="poster_h" value="294"/>
-					<param name="poster_mask" value="daylight/mask_poster_s.png"/>
+					<param name="poster_mask" value="moonrise/mask_poster_s.png"/>
 					<param name="ph_x" value="62"/>
 					<param name="ph_y" value="111"/>
 					<param name="ph_size" value="72"/>
@@ -85,13 +85,13 @@
 			<control type="group">
 				<visible>Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="DLOSD_TitleRow">
+				<include content="MROSD_TitleRow">
 					<param name="top" value="346"/>
 					<param name="weather" value="true"/>
 					<param name="poster_w" value="316"/>
 					<param name="poster_h" value="474"/>
 					<!-- the info page's poster mask: flatter corners at this size than the scaled-up small mask -->
-					<param name="poster_mask" value="daylight/mask_poster_info.png"/>
+					<param name="poster_mask" value="moonrise/mask_poster_info.png"/>
 					<param name="ph_x" value="122"/>
 					<param name="ph_y" value="201"/>
 					<param name="ph_size" value="96"/>
@@ -130,7 +130,7 @@
 				<width>1440</width>
 				<height>36</height>
 				<font>body_24</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$LOCALIZE[31776]</label>
 				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
 			</control>
@@ -148,19 +148,19 @@
 				<animation type="Conditional" condition="Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
 					<effect type="slide" start="0,0" end="120,0" time="0"/>
 				</animation>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagResolution]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagHDR]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagAudio]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
 				</include>
@@ -179,7 +179,7 @@
 					<top>8</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/nextup.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/nextup.png</texture>
 				</control>
 				<control type="label">
 					<width max="700">auto</width>
@@ -188,8 +188,8 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 				</control>
 			</control>
-			<include>DLOSD_ProgressRow</include>
-			<include content="DLOSD_Bubble">
+			<include>MROSD_ProgressRow</include>
+			<include content="MROSD_Bubble">
 				<param name="top" value="824"/>
 				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
 			</include>
@@ -210,19 +210,19 @@
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
-					<label>$VAR[DLOSD_State]</label>
+					<label>$VAR[MROSD_State]</label>
 					<font>small_20_bold</font>
 					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[DL_OnAccent]</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</texturefocus>
+					<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
 					<enable>false</enable>
 				</control>
 			</control>
 			<!-- seek stepper (invisible; the lit track + bubble show it) -->
 			<control type="button" id="87">
 				<description>seek stepper</description>
-				<include>DL_Hidden</include>
+				<include>MR_Hidden</include>
 				<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
 				<ondown>200</ondown>
 				<onleft>StepBack</onleft>
@@ -233,10 +233,10 @@
 			<!-- plot expander (invisible): holds focus while the plot is open -->
 			<control type="button" id="88">
 				<description>plot expander</description>
-				<include>DL_Hidden</include>
+				<include>MR_Hidden</include>
 				<!-- tells the auto-hide helper (Custom_1152) to keep the OSD up while the plot is open -->
-				<onfocus>SetProperty(daylight.osdhold,1,home)</onfocus>
-				<onunfocus>ClearProperty(daylight.osdhold,home)</onunfocus>
+				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
+				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>noop</onup>
 				<ondown>87</ondown>
 				<onleft>noop</onleft>
@@ -249,27 +249,27 @@
 				<top>859</top>
 				<width>1430</width>
 				<height>32</height>
-				<texture border="16,0,16,0" colordiffuse="$VAR[DL_Halo]">daylight/pill_32_line.png</texture>
+				<texture border="16,0,16,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_32_line.png</texture>
 				<visible>Control.HasFocus(87)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- Subtitles / Audio (pill or its stream pop-up) focused: dim only the panel (same rounded card
-			     shape and box as DLOSD_Panel above); the buttons and the pop-up card are drawn on top -->
+			     shape and box as MROSD_Panel above); the buttons and the pop-up card are drawn on top -->
 			<control type="image">
 				<left>dlosd_panel_x</left>
 				<top>490</top>
 				<width>dlosd_panel_w</width>
 				<height>526</height>
-				<texture border="40" colordiffuse="$VAR[DL_DimDialog]">daylight/card.png</texture>
+				<texture border="40" colordiffuse="$VAR[MR_DimDialog]">moonrise/card.png</texture>
 				<visible>Control.HasFocus(70046) | Control.HasFocus(70049) | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)</visible>
 				<include>Anim_FadeVisible</include>
 				<!-- at 85 % of the dialog dim: a clear step back, not a blackout -->
 				<animation effect="fade" start="85" end="85" time="0" condition="true">Conditional</animation>
 			</control>
-			<include>DLOSD_Controls</include>
+			<include>MROSD_Controls</include>
 			<!-- stream pop-ups above Subtitles / Audio (drawn over the panel) -->
-			<include>DLOSD_StreamPopups</include>
+			<include>MROSD_StreamPopups</include>
 		</control>
-		<include>DLOSD_CastRow</include>
+		<include>MROSD_CastRow</include>
 	</controls>
 </window>

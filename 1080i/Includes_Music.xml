@@ -12,8 +12,8 @@
 	  Window(Home).Property(TMDbHelper.ListItem.BlurImage) (+ .Original = source path).
 	  Needs Skin.HasSetting(TMDbHelper.EnableBlur).
 	- Now playing: no list item, so the cover is blurred on demand with
-	  RunScript(plugin.video.themoviedb.helper,blur_image=<path>,prefix=DaylightPlayer)
-	  -> Window(Home).Property(TMDbHelper.DaylightPlayer.BlurImage) (checked in tmdbhelper 6.17.x
+	  RunScript(plugin.video.themoviedb.helper,blur_image=<path>,prefix=MoonrisePlayer)
+	  -> Window(Home).Property(TMDbHelper.MoonrisePlayer.BlurImage) (checked in tmdbhelper 6.17.x
 	  script/method/image_functions.py + monitor/images.py).
 -->
 <includes>
@@ -57,7 +57,7 @@
 	<constant name="music_panel_art">560</constant>
 	<!-- Header tabs (inside the 120 px top bar, Music.dc.html) -->
 	<constant name="music_tab_top">47</constant>
-	<!-- centre 65 = the header date's centre (DL_Clock) -->
+	<!-- centre 65 = the header date's centre (MR_Clock) -->
 	<constant name="music_tab_h">36</constant>
 	<!-- Now-playing bar (DESIGN 7.9) -->
 	<constant name="music_np_top">984</constant>
@@ -81,12 +81,12 @@
 	<!-- At a tab root (used to hide the folder caption in the page header) -->
 	<expression name="Music_AtTabRoot">String.IsEqual(Container.FolderPath,musicdb://albums/) | String.IsEqual(Container.FolderPath,musicdb://artists/) | String.IsEqual(Container.FolderPath,musicdb://songs/) | String.IsEqual(Container.FolderPath,musicdb://genres/)</expression>
 	<!-- Soft / Visible artwork background: add the focus halo behind the frame (DESIGN 7.2) -->
-	<expression name="Music_ArtStrong">$EXP[ArtBackgroundOn] + [String.IsEqual(Skin.String(daylight.artbackground),soft) | String.IsEqual(Skin.String(daylight.artbackground),visible)]</expression>
+	<expression name="Music_ArtStrong">$EXP[ArtBackgroundOn] + [String.IsEqual(Skin.String(moonrise.artbackground),soft) | String.IsEqual(Skin.String(moonrise.artbackground),visible)]</expression>
 	<expression name="Music_InfoIsAlbum">String.IsEqual(ListItem.DBType,album)</expression>
 	<expression name="Music_InfoIsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
 	<expression name="Music_InfoIsSong">String.IsEqual(ListItem.DBType,song)</expression>
 	<!-- Now playing: the cover blur exists and belongs to the track that is playing now -->
-	<expression name="Music_PlayerBlurReady">!String.IsEmpty(Window(Home).Property(TMDbHelper.DaylightPlayer.BlurImage)) + String.IsEqual(Window(Home).Property(daylight.np.blursrc),Player.Art(thumb))</expression>
+	<expression name="Music_PlayerBlurReady">!String.IsEmpty(Window(Home).Property(TMDbHelper.MoonrisePlayer.BlurImage)) + String.IsEqual(Window(Home).Property(moonrise.np.blursrc),Player.Art(thumb))</expression>
 	<!-- ============================================================ variables -->
 	<!-- Title for any item; the ".." parent item (filelists.showparentdiritems = on) reads "Back" -->
 	<variable name="Music_ItemLabel">
@@ -186,7 +186,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 				</control>
 				<control type="textbox">
 					<left>16</left>
@@ -194,7 +194,7 @@
 					<right>16</right>
 					<height>52</height>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$PARAM[title]</label>
 				</control>
 				<control type="image">
@@ -237,14 +237,14 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture border="10" colordiffuse="$VAR[DL_Line2]">$VAR[ButtonOutline]</texture>
+					<texture border="10" colordiffuse="$VAR[MR_Line2]">$VAR[ButtonOutline]</texture>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[DL_Ink2]">icons/back.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink2]">icons/back.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -253,7 +253,7 @@
 					<height>22</height>
 					<align>center</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$LOCALIZE[31232]</label>
 					<visible>$PARAM[caption_visible]</visible>
 				</control>
@@ -278,14 +278,14 @@
 					<top>0</top>
 					<width>screen_w</width>
 					<height>music_np_h</height>
-					<texture colordiffuse="$VAR[DL_Ground]">common/white.png</texture>
+					<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>screen_w</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line2]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line2]">common/hairline.png</texture>
 				</control>
 				<control type="group">
 					<left>page_margin</left>
@@ -304,7 +304,7 @@
 					<width>420</width>
 					<height>20</height>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Accent]</textcolor>
+					<textcolor>$VAR[MR_Accent]</textcolor>
 					<label>$VAR[Music_NPKicker]</label>
 				</control>
 				<control type="grouplist">
@@ -319,14 +319,14 @@
 						<width max="300">auto</width>
 						<height>32</height>
 						<font>ui_22_bold</font>
-						<textcolor>$VAR[DL_Ink]</textcolor>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$INFO[MusicPlayer.Title]</label>
 					</control>
 					<control type="label">
 						<width max="400">auto</width>
 						<height>32</height>
 						<font>ui_22</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[MusicPlayer.Artist,  ·  ,]</label>
 					</control>
 				</control>
@@ -335,8 +335,8 @@
 					<top>47</top>
 					<width>1014</width>
 					<height>2</height>
-					<texturebg colordiffuse="$VAR[DL_Line2]">common/white.png</texturebg>
-					<midtexture colordiffuse="$VAR[DL_Ink]">common/white.png</midtexture>
+					<texturebg colordiffuse="$VAR[MR_Line2]">common/white.png</texturebg>
+					<midtexture colordiffuse="$VAR[MR_Ink]">common/white.png</midtexture>
 					<info>Player.Progress</info>
 				</control>
 				<control type="label">
@@ -346,7 +346,7 @@
 					<height>30</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
 				</control>
 			</control>
@@ -359,9 +359,9 @@
 	<!-- Library / info: blur source for the TMDb Helper image monitor. Saves the previous value
 	     (Home or video windows may use another source) and puts it back on unload.
 	     param slot: Home property that holds the saved value; must differ per window because the
-	     info dialog opens on top of the library (default daylight.blursrc.prev.music). -->
+	     info dialog opens on top of the library (default moonrise.blursrc.prev.music). -->
 	<include name="Music_BlurSourceOnload">
-		<param name="slot">daylight.blursrc.prev.music</param>
+		<param name="slot">moonrise.blursrc.prev.music</param>
 		<definition>
 			<onload>SetProperty($PARAM[slot],$ESCINFO[Window(Home).Property(TMDbHelper.Blur.SourceImage)],Home)</onload>
 			<onload>SetProperty(TMDbHelper.Blur.SourceImage,Art(thumb),Home)</onload>
@@ -386,7 +386,7 @@
 					<right>200</right>
 					<height>66</height>
 					<font>ui_25_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[Music_ItemLabel]</label>
 				</control>
 				<control type="label">
@@ -396,7 +396,7 @@
 					<height>66</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
 				</control>
 				<control type="image">
@@ -404,7 +404,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</itemlayout>
 			<focusedlayout width="$PARAM[width]" height="66" condition="$PARAM[condition]">
@@ -413,7 +413,7 @@
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>66</height>
-					<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="label">
@@ -422,7 +422,7 @@
 					<right>200</right>
 					<height>66</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<scroll>true</scroll>
 					<label>$VAR[Music_ItemLabel]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
@@ -433,7 +433,7 @@
 					<right>200</right>
 					<height>66</height>
 					<font>ui_25_bold</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<scroll>true</scroll>
 					<label>$VAR[Music_ItemLabel]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
@@ -445,7 +445,7 @@
 					<height>66</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
 					<visible>!Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -456,7 +456,7 @@
 					<height>66</height>
 					<align>right</align>
 					<font>num_21</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -465,7 +465,7 @@
 					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</focusedlayout>
 		</definition>
@@ -483,7 +483,7 @@
 					<param name="width" value="$PARAM[width]"/>
 					<param name="number" value="$PARAM[number]"/>
 					<param name="title_font" value="ui_25_semibold"/>
-					<param name="title_color" value="$VAR[DL_Ink2]"/>
+					<param name="title_color" value="$VAR[MR_Ink2]"/>
 					<param name="scroll" value="false"/>
 				</include>
 			</itemlayout>
@@ -493,14 +493,14 @@
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>66</height>
-					<texture border="20" colordiffuse="$VAR[DL_Accent]">daylight/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<include content="Music_SongRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="number" value="$PARAM[number]"/>
 					<param name="title_font" value="ui_25_bold"/>
-					<param name="title_color" value="$VAR[DL_Ink]"/>
+					<param name="title_color" value="$VAR[MR_Ink]"/>
 					<param name="scroll" value="true"/>
 				</include>
 			</focusedlayout>
@@ -510,7 +510,7 @@
 		<param name="width">1080</param>
 		<param name="number">$INFO[ListItem.TrackNumber]</param>
 		<param name="title_font">ui_25_semibold</param>
-		<param name="title_color">$VAR[DL_Ink2]</param>
+		<param name="title_color">$VAR[MR_Ink2]</param>
 		<param name="scroll">false</param>
 		<definition>
 			<control type="label">
@@ -519,7 +519,7 @@
 				<width>52</width>
 				<height>66</height>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
 				<visible>!ListItem.IsPlaying</visible>
 			</control>
@@ -529,7 +529,7 @@
 				<width>52</width>
 				<height>66</height>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Accent]</textcolor>
+				<textcolor>$VAR[MR_Accent]</textcolor>
 				<label>→</label>
 				<visible>ListItem.IsPlaying</visible>
 			</control>
@@ -561,7 +561,7 @@
 				<right>150</right>
 				<height>66</height>
 				<font>ui_22_reg</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Artist]$INFO[ListItem.TVShowTitle]</label>
 			</control>
 			<control type="label">
@@ -571,7 +571,7 @@
 				<height>66</height>
 				<align>right</align>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Duration]</label>
 			</control>
 			<control type="image">
@@ -579,7 +579,7 @@
 				<bottom>0</bottom>
 				<width>$PARAM[width]</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 			</control>
 		</definition>
 	</include>
@@ -606,7 +606,7 @@
 					<width>music_panel_art</width>
 					<height>36</height>
 					<font>ui_22_bold</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[Music_ItemLabel]</label>
 				</control>
 				<control type="label">
@@ -615,7 +615,7 @@
 					<width>music_panel_art</width>
 					<height>28</height>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]$INFO[ListItem.Year,  ·  ,]</label>
 				</control>
 				<control type="label">
@@ -624,7 +624,7 @@
 					<width>music_panel_art</width>
 					<height>28</height>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink3]</textcolor>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>$INFO[ListItem.Genre]</label>
 				</control>
 			</control>

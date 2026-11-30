@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Daylight: spotlight auto-advance on Home.
+"""Moonrise: spotlight auto-advance on Home.
 
-RunScript(special://skin/scripts/daylight_hero.py)   (Home.xml onload)
+RunScript(special://skin/scripts/moonrise_hero.py)   (Home.xml onload)
 
-Every Skin.String(daylight.herorotate) seconds (empty = 10, 0 = off) the hero list 9101 moves on to its
+Every Skin.String(moonrise.herorotate) seconds (empty = 10, 0 = off) the hero list 9101 moves on to its
 next pick (Control.Move wraps). The countdown only runs while Home itself has focus (no dialog on top:
 Control.Move acts on the focused window, and id 9101 exists in other windows too), the spotlight has more
 than one pick and none of its buttons has focus; a manual change of pick starts it again. The loop ends when
@@ -16,7 +16,7 @@ import xbmcgui
 
 HOME = 10000
 HERO = 9101
-TOKEN = 'daylight.herorotate.token'
+TOKEN = 'moonrise.herorotate.token'
 TICK = 0.5
 READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
          ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
@@ -27,7 +27,7 @@ READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisi
 
 
 def interval():
-    value = xbmc.getInfoLabel('Skin.String(daylight.herorotate)').strip()
+    value = xbmc.getInfoLabel('Skin.String(moonrise.herorotate)').strip()
     if not value:
         return 10
     try:

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Home "For now" (mockups DaylightEvening / DaylightNight). Includes_Home.xml has the ids and focus map;
-	Includes_Daylight.xml decides the greeting, countdown, hero and rows from the clock, bedtime and weather.
+	Home "For now" (mockups MoonriseEvening / MoonriseNight). Includes_Home.xml has the ids and focus map;
+	Includes_Moonrise.xml decides the greeting, countdown, hero and rows from the clock, bedtime and weather.
 	Kodi hard-codes no control ids on Home. Home is KEEP_IN_MEMORY: <include condition> is evaluated
 	at skin load only, so everything here switches with <visible> / $VAR instead.
 -->
@@ -11,30 +11,30 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<!-- TMDb Helper borrowed colour (optional): colour service on, normalised per mood -->
-	<onload condition="$EXP[DL_ArtColourOn] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
-	<onload condition="!$EXP[DL_ArtColourOn] + Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
-	<onload condition="$EXP[DL_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[DL_ColorLum])</onload>
-	<onload condition="$EXP[DL_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[DL_ColorSat])</onload>
-	<onload condition="$EXP[DL_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(thumb)||Art(fanart),home)</onload>
-	<onload condition="$EXP[DL_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<onload condition="$EXP[MR_ArtColourOn] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
+	<onload condition="!$EXP[MR_ArtColourOn] + Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
+	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
+	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
+	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(thumb)||Art(fanart),home)</onload>
+	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
-	<!-- 0.9.23: spotlight auto-advance (scripts/daylight_hero.py runs while Home is open; Off = no script) -->
-	<onload condition="$EXP[Home_HeroRotateOn]">RunScript(special://skin/scripts/daylight_hero.py)</onload>
-	<!-- 0.9.17: Back from a custom main-menu item comes home on its pill (it set daylight.custommenu on OK);
+	<!-- 0.9.23: spotlight auto-advance (scripts/moonrise_hero.py runs while Home is open; Off = no script) -->
+	<onload condition="$EXP[Home_HeroRotateOn]">RunScript(special://skin/scripts/moonrise_hero.py)</onload>
+	<!-- 0.9.17: Back from a custom main-menu item comes home on its pill (it set moonrise.custommenu on OK);
 	     Home otherwise opens on For now (defaultcontrol). Never focus a pill that no longer shows. -->
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),2) + $EXP[CustomMenu2On]">SetFocus(9012)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),3) + $EXP[CustomMenu3On]">SetFocus(9013)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),4) + $EXP[CustomMenu4On]">SetFocus(9014)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),5) + $EXP[CustomMenu5On]">SetFocus(9015)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),6) + $EXP[CustomMenu6On]">SetFocus(9016)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),7) + $EXP[CustomMenu7On]">SetFocus(9017)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(daylight.custommenu),8) + $EXP[CustomMenu8On]">SetFocus(9018)</onload>
-	<onload>ClearProperty(daylight.custommenu,home)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),2) + $EXP[CustomMenu2On]">SetFocus(9012)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),3) + $EXP[CustomMenu3On]">SetFocus(9013)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),4) + $EXP[CustomMenu4On]">SetFocus(9014)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),5) + $EXP[CustomMenu5On]">SetFocus(9015)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),6) + $EXP[CustomMenu6On]">SetFocus(9016)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),7) + $EXP[CustomMenu7On]">SetFocus(9017)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),8) + $EXP[CustomMenu8On]">SetFocus(9018)</onload>
+	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<include>Anim_WindowOpenClose</include>
 	<controls>
-		<include>DL_Background</include>
+		<include>MR_Background</include>
 		<include>Home_DataLists</include>
 		<include>CustomRows_Probes</include>
 		<!-- 0.9.23: second-page grid positions (hidden static lists, Includes_Home.xml) -->

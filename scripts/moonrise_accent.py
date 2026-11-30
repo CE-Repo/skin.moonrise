@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Daylight: evening accent colour.
+"""Moonrise: evening accent colour.
 
 Derives the whole Evening palette from one accent colour (RRGGBB) and stores it in skin strings
-daylight.eve.<token> (AARRGGBB), read by the colour tokens in 1080i/Includes_Daylight.xml.
+moonrise.eve.<token> (AARRGGBB), read by the colour tokens in 1080i/Includes_Moonrise.xml.
 Every evening colour keeps its lightness, takes the accent's hue (offset kept for the secondary glow)
 and a saturation scaled by the accent's saturation, so Amber (f2a65a) gives the original palette.
 
-RunScript(special://skin/scripts/daylight_accent.py,<arg>)
+RunScript(special://skin/scripts/moonrise_accent.py,<arg>)
   pick    Kodi's colour picker (Kodi 20+): a HEX tile first (keyboard), Amber (the default), then the palette;
           without the picker the keyboard opens
   RRGGBB  use this colour (f2a65a = reset to the original Amber palette)
   input   ask for a colour with the keyboard (6 hex digits, a leading # is fine)
   reset   back to the original Amber palette
-The chosen tile's name goes to Skin.String(daylight.eveningaccentname) (empty for a typed colour: the
+The chosen tile's name goes to Skin.String(moonrise.eveningaccentname) (empty for a typed colour: the
 settings show #RRGGBB then).
 """
 import colorsys
@@ -129,10 +129,10 @@ def builtin(cmd):
 
 
 def reset():
-    builtin('Skin.Reset(daylight.eveningaccent)')
-    builtin('Skin.Reset(daylight.eveningaccentname)')
+    builtin('Skin.Reset(moonrise.eveningaccent)')
+    builtin('Skin.Reset(moonrise.eveningaccentname)')
     for name in TOKENS:
-        builtin('Skin.Reset(daylight.eve.%s)' % name)
+        builtin('Skin.Reset(moonrise.eve.%s)' % name)
 
 
 def apply(accent, label=''):
@@ -141,12 +141,12 @@ def apply(accent, label=''):
         reset()
         return
     for name, value in palette(accent).items():
-        builtin('Skin.SetString(daylight.eve.%s,%s)' % (name, value))
-    builtin('Skin.SetString(daylight.eveningaccent,%s)' % accent)
+        builtin('Skin.SetString(moonrise.eve.%s,%s)' % (name, value))
+    builtin('Skin.SetString(moonrise.eveningaccent,%s)' % accent)
     if label:
-        builtin('Skin.SetString(daylight.eveningaccentname,"%s")' % label.replace('"', ''))
+        builtin('Skin.SetString(moonrise.eveningaccentname,"%s")' % label.replace('"', ''))
     else:
-        builtin('Skin.Reset(daylight.eveningaccentname)')
+        builtin('Skin.Reset(moonrise.eveningaccentname)')
 
 
 def clean(text):
@@ -157,7 +157,7 @@ def clean(text):
 
 
 def ask():
-    current = xbmc.getInfoLabel('Skin.String(daylight.eveningaccent)') or AMBER
+    current = xbmc.getInfoLabel('Skin.String(moonrise.eveningaccent)') or AMBER
     heading = xbmc.getLocalizedString(31037)
     value = current
     while True:
@@ -177,7 +177,7 @@ def pick():
     if not hasattr(dialog, 'colorpicker'):
         ask()
         return
-    current = (xbmc.getInfoLabel('Skin.String(daylight.eveningaccent)') or AMBER).lower()
+    current = (xbmc.getInfoLabel('Skin.String(moonrise.eveningaccent)') or AMBER).lower()
     tiles = palette_tiles()
     known = dict((rgb, name) for name, rgb in tiles)
     # the HEX tile shows a typed colour that is not in the palette; otherwise it is empty
