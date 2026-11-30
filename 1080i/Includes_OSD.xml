@@ -2,7 +2,7 @@
 <!--
 	Playback building blocks (Builder D, M3): VideoOSD, DialogSeekBar, DialogFullScreenInfo,
 	DialogPlayerProcessInfo, DialogSlider (offset strip), DialogSubtitles, VideoOSDBookmarks,
-	PlayerControls. Mockups: docs/skin.daylight/mockups/OSD / Seek / Offset / SubDownload .dc.html.
+	PlayerControls. Mockups: docs/skin.moonrise/mockups/OSD / Seek / Offset / SubDownload .dc.html.
 
 	Rules: no panels over the picture (one top + one bottom scrim only), mono captions, outlined
 	typographic media flags (DESIGN 7.8), accent only for "where you are" (played part, Play
@@ -46,7 +46,7 @@
 	<expression name="OSD_HasPrevNext">Integer.IsGreater(Player.ChapterCount,1) | Integer.IsGreater(Playlist.Length(video),1) | Player.HasSceneMarkers</expression>
 	<expression name="OSD_SeekActive">Player.Seeking | Player.HasPerformedSeek(3) | !String.IsEmpty(Player.SeekNumeric)</expression>
 	<expression name="OSD_HasNext">!String.IsEmpty(VideoPlayer.offset(1).Title) + Window.IsActive(fullscreenvideo)</expression>
-	<expression name="OSD_OffsetBarBottom">String.IsEqual(Skin.String(daylight.offsetbar),bottom)</expression>
+	<expression name="OSD_OffsetBarBottom">String.IsEqual(Skin.String(moonrise.offsetbar),bottom)</expression>
 	<!-- ============================================================= variables -->
 	<variable name="OSD_Speed">
 		<value condition="Player.Forwarding2x | Player.Rewinding2x">2x</value>
@@ -269,7 +269,7 @@
 					<width>220</width>
 					<height>40</height>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[key]</label>
 				</control>
 				<control type="label">
@@ -278,7 +278,7 @@
 					<width>640</width>
 					<height>40</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
@@ -286,7 +286,7 @@
 					<bottom>0</bottom>
 					<width>860</width>
 					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -303,7 +303,7 @@
 				<top>27</top>
 				<width>52</width>
 				<height>30</height>
-				<texture border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texture>
+				<texture border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texture>
 			</control>
 			<control type="label">
 				<left>16</left>
@@ -312,7 +312,7 @@
 				<height>30</height>
 				<align>center</align>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$INFO[ListItem.Thumb]</label>
 			</control>
 			<control type="label">
@@ -321,7 +321,7 @@
 				<width>464</width>
 				<height>32</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$INFO[ListItem.Label2]</label>
 				<scroll>$PARAM[focused]</scroll>
 			</control>
@@ -331,7 +331,7 @@
 				<width>464</width>
 				<height>24</height>
 				<font>cap_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Label]$INFO[ListItem.ActualIcon,  ·  $LOCALIZE[31607] , / 5]</label>
 			</control>
 			<!-- HI: next to SYNC, or at the right edge without it -->
@@ -346,7 +346,7 @@
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
-					<texture border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texture>
+					<texture border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -355,7 +355,7 @@
 					<height>30</height>
 					<align>center</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>HI</label>
 				</control>
 			</control>
@@ -370,7 +370,7 @@
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
-					<texture border="10" colordiffuse="$VAR[DL_Line2]">common/rect_outline_1.png</texture>
+					<texture border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -379,7 +379,7 @@
 					<height>30</height>
 					<align>center</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>HI</label>
 				</control>
 			</control>
@@ -394,7 +394,7 @@
 					<top>0</top>
 					<width>62</width>
 					<height>30</height>
-					<texture colordiffuse="$VAR[DL_Accent]">common/white.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">common/white.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -403,7 +403,7 @@
 					<height>30</height>
 					<align>center</align>
 					<font>cap_20</font>
-					<textcolor>$VAR[DL_OnAccent]</textcolor>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$LOCALIZE[31237]</label>
 				</control>
 			</control>
@@ -412,7 +412,7 @@
 				<bottom>0</bottom>
 				<width>696</width>
 				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DL_Line]">common/hairline.png</texture>
+				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 			</control>
 		</definition>
 	</include>
@@ -420,14 +420,14 @@
 	<!-- One VideoOSDBookmarks thumb (item 344 x 290; thumb 320 x 180 at 8,12 so the focus frame
 	     is not clipped by the panel). No art -> raised block with the time. param label_color -->
 	<include name="OSD_BookmarkItem">
-		<param name="label_color">$VAR[DL_Ink2]</param>
+		<param name="label_color">$VAR[MR_Ink2]</param>
 		<definition>
 			<control type="image">
 				<left>8</left>
 				<top>12</top>
 				<width>320</width>
 				<height>180</height>
-				<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 			</control>
 			<control type="label">
 				<left>8</left>
@@ -436,7 +436,7 @@
 				<height>180</height>
 				<align>center</align>
 				<font>num_21</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Label2]</label>
 				<visible>String.IsEmpty(ListItem.Art(thumb))</visible>
 			</control>
@@ -465,7 +465,7 @@
 				<width>320</width>
 				<height>26</height>
 				<font>num_20</font>
-				<textcolor>$VAR[DL_Ink3]</textcolor>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Label2]</label>
 			</control>
 		</definition>

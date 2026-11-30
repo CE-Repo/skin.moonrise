@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Fullscreen info - info on demand during playback (Daylight): the OSD's rounded panel, taller, with
+	Fullscreen info - info on demand during playback (Moonrise): the OSD's rounded panel, taller, with
 	the plot and "Next" in place of the buttons. Title row + bedtime line, 3-line plot, media flags +
 	next item, progress row. Opened by Kodi's Info action in fullscreen video and by the OSD "Info" pill;
 	Info again or Back closes it (GUIDialogFullScreenInfo.cpp).
@@ -9,7 +9,7 @@
 	(default, always): Left/Right step seek, Up/Down chapter or big step, OK opens the OSD.
 -->
 <window>
-	<include>DLOSD_BedTickOnload</include>
+	<include>MROSD_BedTickOnload</include>
 	<defaultcontrol always="true">999</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
@@ -29,18 +29,18 @@
 		<control type="group">
 			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdvideosettings)</visible>
 			<!-- bottom scrim at 50 % like the Video OSD; top stays full behind the mood line / clock -->
-			<include content="DLOSD_Scrims">
+			<include content="MROSD_Scrims">
 				<param name="bottomalpha" value="50"/>
 			</include>
-			<include>DL_MoodLine</include>
-			<include>DL_ClockOnly</include>
-			<include content="DLOSD_Panel">
+			<include>MR_MoodLine</include>
+			<include>MR_ClockOnly</include>
+			<include content="MROSD_Panel">
 				<param name="left" value="dlosd_panel_x"/>
 				<param name="width" value="dlosd_panel_w"/>
 				<param name="top" value="590"/>
 				<param name="height" value="426"/>
 			</include>
-			<include content="DLOSD_TitleRow">
+			<include content="MROSD_TitleRow">
 				<param name="top" value="626"/>
 			</include>
 			<!-- plot, 3 lines exactly -->
@@ -61,19 +61,19 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagResolution]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagHDR]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
 				</include>
-				<include content="DLOSD_Flag">
+				<include content="MROSD_Flag">
 					<param name="label" value="$VAR[OSD_FlagAudio]"/>
 					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
 				</include>
@@ -92,7 +92,7 @@
 					<top>8</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/nextup.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/nextup.png</texture>
 				</control>
 				<control type="label">
 					<width max="700">auto</width>
@@ -101,10 +101,10 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 				</control>
 			</control>
-			<include content="DLOSD_ProgressRow">
+			<include content="MROSD_ProgressRow">
 				<param name="top" value="950"/>
 			</include>
-			<include content="DLOSD_Bubble">
+			<include content="MROSD_Bubble">
 				<param name="top" value="912"/>
 				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
 			</include>

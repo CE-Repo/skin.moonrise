@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Music library (Daylight): same composition as Films - detail panel on the left (square cover,
+	Music library (Moonrise): same composition as Films - detail panel on the left (square cover,
 	title, artist, meta, description), a soft card on the right with the cover grid or the list.
 	Views: 504 Grid (albums, artists, genres with art; 0.9.18 also songs), 508 Wall (albums, artists, genres, full
 	page), 507 Spotlight (artists, albums; 0.9.18 also songs: the artist's fanart, the song, its album notes), 50 List
@@ -67,7 +67,7 @@
 					<param name="mask" value="masks/square_round8.png"/>
 					<param name="fade" value="160"/>
 				</include>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(504)"/>
 				</include>
@@ -78,7 +78,7 @@
 				<width>184</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[MusicView_TileLabel]</label>
 			</control>
 			<control type="label">
@@ -87,7 +87,7 @@
 				<width>184</width>
 				<height>26</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[ListItem.Artist]</label>
 				<visible>String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</visible>
 			</control>
@@ -126,15 +126,15 @@
 	<!-- ============================================================ list rows (songs and the rest) -->
 	<include name="MusicView_SongRow">
 		<param name="focused">false</param>
-		<param name="ink">$VAR[DL_Ink]</param>
-		<param name="ink2">$VAR[DL_Ink2]</param>
+		<param name="ink">$VAR[MR_Ink]</param>
+		<param name="ink2">$VAR[MR_Ink2]</param>
 		<definition>
 			<control type="image">
 				<left>4</left>
 				<top>4</top>
 				<width>1068</width>
 				<height>68</height>
-				<texture border="24" colordiffuse="$VAR[DL_Accent]">daylight/card20.png</texture>
+				<texture border="24" colordiffuse="$VAR[MR_Accent]">moonrise/card20.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
 			<control type="label">
@@ -178,12 +178,12 @@
 		</definition>
 	</include>
 	<variable name="MusicView_FocusInk">
-		<value condition="Control.HasFocus(50)">$VAR[DL_OnAccent]</value>
-		<value>$VAR[DL_Ink]</value>
+		<value condition="Control.HasFocus(50)">$VAR[MR_OnAccent]</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
 	<variable name="MusicView_FocusInk2">
-		<value condition="Control.HasFocus(50)">$VAR[DL_OnAccent]</value>
-		<value>$VAR[DL_Ink2]</value>
+		<value condition="Control.HasFocus(50)">$VAR[MR_OnAccent]</value>
+		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<include name="Music_View_50">
 		<control type="group">
@@ -213,10 +213,10 @@
 					</include>
 				</focusedlayout>
 				<itemlayout width="1076" height="76" condition="!Container.Content(songs)">
-					<include>DL_LibListRow</include>
+					<include>MR_LibListRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76" condition="!Container.Content(songs)">
-					<include content="DL_LibListRow">
+					<include content="MR_LibListRow">
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
@@ -253,7 +253,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -261,7 +261,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="masks/square_round8.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="masks/square_round8.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -269,7 +269,7 @@
 					<centertop>50%</centertop>
 					<width>44</width>
 					<height>44</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/music.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/music.png</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(thumb))</visible>
 				</control>
 				<control type="image">
@@ -279,7 +279,7 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>160</fadetime>
-					<texture background="true" diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusicView_Art]</texture>
+					<texture background="true" diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -289,12 +289,12 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>160</fadetime>
-					<texture background="true" diffuse="masks/square_round8.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusicView_Art]</texture>
+					<texture background="true" diffuse="masks/square_round8.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(508) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="DL_FocusRing">
+					<include content="MR_FocusRing">
 						<param name="r" value="14"/>
 					</include>
 				</control>
@@ -305,7 +305,7 @@
 						<top>-9</top>
 						<right>-9</right>
 						<bottom>-9</bottom>
-						<texture colordiffuse="$VAR[DL_Accent]">daylight/ring_circle.png</texture>
+						<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle.png</texture>
 					</control>
 				</control>
 			</control>
@@ -315,8 +315,8 @@
 				<width>168</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 				<label>$VAR[Music_ItemLabel]</label>
 				<visible>!$EXP[MusicView_IsArtist]</visible>
 			</control>
@@ -327,8 +327,8 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 				<label>$VAR[Music_ItemLabel]</label>
 				<visible>$EXP[MusicView_IsArtist]</visible>
 			</control>
@@ -338,8 +338,8 @@
 				<width>168</width>
 				<height>26</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$INFO[ListItem.Artist]</label>
 				<visible>String.IsEqual(ListItem.DBType,album)</visible>
 			</control>
@@ -420,7 +420,7 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>240</fadetime>
-				<texture background="true" diffuse="daylight/mask_spot.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusicView_SpotFanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_SpotFanart]</texture>
 				<visible>$EXP[MusicView_SpotHasFanart]</visible>
 			</control>
 			<!-- no fanart: the portrait (round) or the cover (rounded square) stands on the card -->
@@ -435,7 +435,7 @@
 					<top>-90</top>
 					<right>-120</right>
 					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[DL_Shadow]">daylight/card_shadow.png</texture>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 					<visible>!$EXP[MusicView_IsArtist]</visible>
 				</control>
 				<control type="image">
@@ -445,7 +445,7 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>200</fadetime>
-					<texture background="true" diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
+					<texture background="true" diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
 					<visible>String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -455,7 +455,7 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>200</fadetime>
-					<texture background="true" diffuse="masks/square_round8_large.png" colordiffuse="$VAR[DL_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
+					<texture background="true" diffuse="masks/square_round8_large.png" colordiffuse="$VAR[MR_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
 					<visible>!String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 			</control>
@@ -471,7 +471,7 @@
 					<top>0</top>
 					<width>340</width>
 					<height>340</height>
-					<texture diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -479,7 +479,7 @@
 					<top>0</top>
 					<width>340</width>
 					<height>340</height>
-					<texture diffuse="masks/square_round8_large.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="masks/square_round8_large.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>!String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -487,7 +487,7 @@
 					<centertop>50%</centertop>
 					<width>96</width>
 					<height>96</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/music.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/music.png</texture>
 				</control>
 			</control>
 			<control type="image">
@@ -495,7 +495,7 @@
 				<top>113</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 			</control>
 			<control type="label">
 				<left>60</left>
@@ -503,7 +503,7 @@
 				<width>740</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[MusicView_SpotKicker]</label>
 			</control>
 			<control type="grouplist">
@@ -526,7 +526,7 @@
 					<width>760</width>
 					<height>34</height>
 					<font>ui_26</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[MusicView_SpotSub]</label>
 					<visible>!ListItem.IsParentFolder</visible>
 				</control>
@@ -534,7 +534,7 @@
 					<width>760</width>
 					<height>32</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[MusicView_SpotMeta]</label>
 					<visible>!ListItem.IsParentFolder</visible>
 				</control>
@@ -547,7 +547,7 @@
 					<width>720</width>
 					<height>144</height>
 					<font>body_24</font>
-					<textcolor>$VAR[DL_Body]</textcolor>
+					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$VAR[MusicView_SpotText]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!ListItem.IsParentFolder</visible>
@@ -559,7 +559,7 @@
 				<width>760</width>
 				<include content="T_Spot_Title">
 					<param name="label" value="$VAR[MusicView_Title]"/>
-					<param name="color" value="$VAR[DL_Ink]"/>
+					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
 		</control>
@@ -585,7 +585,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -593,7 +593,7 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="masks/square_round8.png" colordiffuse="$VAR[DL_Raised]">common/white.png</texture>
+					<texture diffuse="masks/square_round8.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -601,7 +601,7 @@
 					<centertop>50%</centertop>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[DL_Ink3]">daylight/icons/music.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/music.png</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(thumb))</visible>
 				</control>
 				<control type="image">
@@ -611,7 +611,7 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>160</fadetime>
-					<texture background="true" diffuse="daylight/mask_circle.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusicView_Art]</texture>
+					<texture background="true" diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="image">
@@ -621,12 +621,12 @@
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>160</fadetime>
-					<texture background="true" diffuse="masks/square_round8.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[MusicView_Art]</texture>
+					<texture background="true" diffuse="masks/square_round8.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(507) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="DL_FocusRing">
+					<include content="MR_FocusRing">
 						<param name="r" value="14"/>
 					</include>
 				</control>
@@ -635,7 +635,7 @@
 					<top>-9</top>
 					<right>-9</right>
 					<bottom>-9</bottom>
-					<texture colordiffuse="$VAR[DL_Accent]">daylight/ring_circle.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle.png</texture>
 					<visible>$PARAM[focused] + Control.HasFocus(507) + $EXP[MusicView_IsArtist]</visible>
 				</control>
 			</control>
@@ -646,8 +646,8 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<selectedcolor>$VAR[DL_Ink]</selectedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
 				<label>$VAR[MusicView_TileLabel]</label>
 			</control>
 			<control type="label">
@@ -657,8 +657,8 @@
 				<height>26</height>
 				<align>center</align>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$INFO[ListItem.Year]</label>
 				<visible>String.IsEqual(ListItem.DBType,album)</visible>
 			</control>
@@ -669,8 +669,8 @@
 				<height>26</height>
 				<align>center</align>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<selectedcolor>$VAR[DL_Ink2]</selectedcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$INFO[ListItem.Duration]</label>
 				<visible>String.IsEqual(ListItem.DBType,song)</visible>
 			</control>
@@ -726,7 +726,7 @@
 					<top>-90</top>
 					<right>-120</right>
 					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[DL_Shadow]">daylight/card_shadow.png</texture>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 				</control>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="masks/square_round8_large.png"/>
@@ -744,7 +744,7 @@
 				<top>381</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 			</control>
 			<control type="label">
 				<left>20</left>
@@ -752,7 +752,7 @@
 				<width>480</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[MusicView_Kicker]</label>
 			</control>
 			<control type="grouplist">
@@ -774,14 +774,14 @@
 					<width>500</width>
 					<height>34</height>
 					<font>ui_26</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[MusicView_Sub]</label>
 				</control>
 				<control type="label">
 					<width>500</width>
 					<height>32</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[MusicView_Meta]</label>
 				</control>
 				<control type="image">
@@ -793,7 +793,7 @@
 					<width>500</width>
 					<height>150</height>
 					<font>body_24</font>
-					<textcolor>$VAR[DL_Body]</textcolor>
+					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Property(Album_Description)]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				</control>
@@ -804,7 +804,7 @@
 				<width>500</width>
 				<include content="T_MusicView_Title">
 					<param name="label" value="$VAR[MusicView_Title]"/>
-					<param name="color" value="$VAR[DL_Ink]"/>
+					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
 		</control>
@@ -821,7 +821,7 @@
 				<top>0</top>
 				<width>500</width>
 				<height>64</height>
-				<texture border="32,0,32,0" colordiffuse="$VAR[DL_Surface]">daylight/pill_64.png</texture>
+				<texture border="32,0,32,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_64.png</texture>
 			</control>
 			<control type="image">
 				<left>8</left>
@@ -829,7 +829,7 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="daylight/circle_64.png">$INFO[Player.Art(thumb)]</texture>
+				<texture background="true" diffuse="moonrise/circle_64.png">$INFO[Player.Art(thumb)]</texture>
 			</control>
 			<control type="label">
 				<left>72</left>
@@ -837,7 +837,7 @@
 				<width>400</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</label>
 			</control>
 			<control type="progress">
@@ -845,8 +845,8 @@
 				<top>42</top>
 				<width>396</width>
 				<height>8</height>
-				<texturebg border="4,0,4,0" colordiffuse="$VAR[DL_Line2]">daylight/track_8.png</texturebg>
-				<midtexture border="4,0,4,0" colordiffuse="$VAR[DL_Accent]">daylight/track_8.png</midtexture>
+				<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_8.png</texturebg>
+				<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 				<info>Player.Progress</info>
 			</control>
 		</control>
@@ -859,13 +859,13 @@
 				<include>VidView_PillLook</include>
 				<label>$PARAM[label]</label>
 				<altlabel>$PARAM[label]</altlabel>
-				<alttexturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Accent]">daylight/pill_40.png</alttexturefocus>
-				<alttexturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Line2]">daylight/pill_40.png</alttexturenofocus>
+				<alttexturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</alttexturefocus>
+				<alttexturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40.png</alttexturenofocus>
 				<texturenofocus/>
 				<usealttexture>$PARAM[active]</usealttexture>
-				<onclick condition="!String.IsEqual(Container.FolderPath,$PARAM[path])">SetProperty(daylight.musictab,$PARAM[id],home)</onclick>
+				<onclick condition="!String.IsEqual(Container.FolderPath,$PARAM[path])">SetProperty(moonrise.musictab,$PARAM[id],home)</onclick>
 				<onclick>ReplaceWindow(Music,$PARAM[path],return)</onclick>
-				<altclick condition="!String.IsEqual(Container.FolderPath,$PARAM[path])">SetProperty(daylight.musictab,$PARAM[id],home)</altclick>
+				<altclick condition="!String.IsEqual(Container.FolderPath,$PARAM[path])">SetProperty(moonrise.musictab,$PARAM[id],home)</altclick>
 				<altclick>ReplaceWindow(Music,$PARAM[path],return)</altclick>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -956,11 +956,11 @@
 		</control>
 		<control type="button" id="3">
 			<description>Sort by (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 		<control type="button" id="4">
 			<description>Sort order (Kodi)</description>
-			<include>DL_Hidden</include>
+			<include>MR_Hidden</include>
 		</control>
 	</include>
 </includes>

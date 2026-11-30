@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight skin settings. Eight groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home); each row is one
+	Moonrise skin settings. Eight groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9557, list 9570 (poster / landscape per Home row), rows 9510-9541, list 9560 (main menu order),
+	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9557, list 9570 (poster / landscape per Home row), rows 9510-9541, list 9560 (main menu order),
 	9580-9585 (custom rows, 6 slots), 9590-9597 (custom menu items), favourites data list 9889.
 -->
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<onload>SetProperty(daylight.skincat,time,home)</onload>
-	<onload>ClearProperty(daylight.resetarmed,home)</onload>
+	<onload>SetProperty(moonrise.skincat,time,home)</onload>
+	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
 	<include>Anim_WindowOpenClose</include>
 	<controls>
-		<include>DL_Background</include>
-		<include content="DL_TopBar">
+		<include>MR_Background</include>
+		<include content="MR_TopBar">
 			<param name="title" value="$LOCALIZE[31200]"/>
 		</include>
 		<control type="group">
@@ -98,18 +98,18 @@
 			<top>168</top>
 			<width>980</width>
 			<height>848</height>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),time)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),time)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>208</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9510"/>
 					<param name="label" value="$LOCALIZE[31598]"/>
-					<param name="hint" value="$VAR[DL_MoodHint]"/>
+					<param name="hint" value="$VAR[MR_MoodHint]"/>
 				</include>
 				<control type="button" id="9510">
 					<include>Dlg_SkinRowButton</include>
@@ -117,20 +117,20 @@
 					<ondown>9511</ondown>
 					<onback>9550</onback>
 					<!-- Auto -> Evening -> Night (older saved morning / afternoon values count as Auto) -->
-					<onclick condition="$EXP[DL_MoodAuto]">Skin.SetString(daylight.mood,evening)</onclick>
-					<onright condition="$EXP[DL_MoodAuto]">Skin.SetString(daylight.mood,evening)</onright>
-					<onleft condition="$EXP[DL_MoodAuto]">SetFocus(9550)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,night)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,night)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.mood),evening)">Skin.SetString(daylight.mood,auto)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.mood),night)">Skin.SetString(daylight.mood,auto)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(daylight.mood),night)">Skin.SetString(daylight.mood,evening)</onleft>
+					<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
+					<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
+					<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="613"/>
 					<param name="width" value="82"/>
 					<param name="label" value="$LOCALIZE[31757]"/>
-					<param name="selected" value="$EXP[DL_MoodAuto]"/>
+					<param name="selected" value="$EXP[MR_MoodAuto]"/>
 					<param name="row" value="9510"/>
 				</include>
 				<!-- 0.9.23: "Evening" is called Day (Tag) now; the stored value stays "evening" -->
@@ -138,14 +138,14 @@
 					<param name="left" value="695"/>
 					<param name="width" value="76"/>
 					<param name="label" value="$LOCALIZE[31410]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.mood),evening)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),evening)"/>
 					<param name="row" value="9510"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="771"/>
 					<param name="width" value="89"/>
 					<param name="label" value="$LOCALIZE[31409]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.mood),night)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),night)"/>
 					<param name="row" value="9510"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -165,13 +165,13 @@
 					<onup>9510</onup>
 					<ondown>9512</ondown>
 					<onback>9550</onback>
-					<onclick>Skin.SetString(daylight.bedtime,$VAR[DL_NextBedtime])</onclick>
-					<onright>Skin.SetString(daylight.bedtime,$VAR[DL_NextBedtime])</onright>
-					<onleft>Skin.SetString(daylight.bedtime,$VAR[DL_PrevBedtime])</onleft>
+					<onclick>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onclick>
+					<onright>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onright>
+					<onleft>Skin.SetString(moonrise.bedtime,$VAR[MR_PrevBedtime])</onleft>
 				</control>
 				<include content="Dlg_StepValue">
 					<param name="row" value="9511"/>
-					<param name="label" value="$VAR[DL_BedtimeLabelLong]"/>
+					<param name="label" value="$VAR[MR_BedtimeLabelLong]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -179,31 +179,31 @@
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9512"/>
 					<param name="label" value="$LOCALIZE[31759]"/>
-					<param name="hint" value="$VAR[DL_WeatherHint]"/>
+					<param name="hint" value="$VAR[MR_WeatherHint]"/>
 				</include>
 				<control type="button" id="9512">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9511</onup>
 					<ondown>9513</ondown>
 					<onback>9550</onback>
-					<onclick condition="!Skin.HasSetting(daylight.noweather)">Skin.SetBool(daylight.noweather)</onclick>
-					<onright condition="!Skin.HasSetting(daylight.noweather)">Skin.SetBool(daylight.noweather)</onright>
-					<onleft condition="!Skin.HasSetting(daylight.noweather)">SetFocus(9550)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.noweather)">Skin.Reset(daylight.noweather)</onclick>
-					<onleft condition="Skin.HasSetting(daylight.noweather)">Skin.Reset(daylight.noweather)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.noweather)">SetFocus(9550)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="730"/>
 					<param name="width" value="62"/>
 					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(daylight.noweather)"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.noweather)"/>
 					<param name="row" value="9512"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="792"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(daylight.noweather)"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.noweather)"/>
 					<param name="row" value="9512"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -211,7 +211,7 @@
 					<param name="width" value="130"/>
 				</include>
 			</control>
-			<!-- Evening accent: OK opens Kodi's colour picker (scripts/daylight_accent.py,pick: a HEX tile, Amber = the
+			<!-- Evening accent: OK opens Kodi's colour picker (scripts/moonrise_accent.py,pick: a HEX tile, Amber = the
 			     default, then the palette); the script derives the whole Evening palette from the chosen colour -->
 			<control type="group">
 				<top>556</top>
@@ -227,18 +227,18 @@
 					<onback>9550</onback>
 					<onleft>SetFocus(9550)</onleft>
 					<onright>noop</onright>
-					<onclick>RunScript(special://skin/scripts/daylight_accent.py,pick)</onclick>
+					<onclick>RunScript(special://skin/scripts/moonrise_accent.py,pick)</onclick>
 				</control>
 				<include>Dlg_EveAccentSwatch</include>
 				<include content="Dlg_TextValue">
 					<param name="row" value="9513"/>
-					<param name="label" value="$VAR[DL_EveAccentName]"/>
+					<param name="label" value="$VAR[MR_EveAccentName]"/>
 				</include>
 			</control>
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),look)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),look)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>208</top>
@@ -253,27 +253,27 @@
 					<onup>9523</onup>
 					<ondown>9521</ondown>
 					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(daylight.noartcolour)">Skin.SetBool(daylight.noartcolour)</onclick>
-					<onright condition="!Skin.HasSetting(daylight.noartcolour)">Skin.SetBool(daylight.noartcolour)</onright>
-					<onleft condition="!Skin.HasSetting(daylight.noartcolour)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.noartcolour)">Skin.Reset(daylight.noartcolour)</onclick>
-					<onleft condition="Skin.HasSetting(daylight.noartcolour)">Skin.Reset(daylight.noartcolour)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-					<onclick condition="!Skin.HasSetting(daylight.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.noartcolour)">SetFocus(9551)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
 					<enable>System.AddonIsEnabled(plugin.video.themoviedb.helper)</enable>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="730"/>
 					<param name="width" value="62"/>
 					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(daylight.noartcolour)"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour)"/>
 					<param name="row" value="9520"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="792"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(daylight.noartcolour)"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.noartcolour)"/>
 					<param name="row" value="9520"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -293,44 +293,44 @@
 					<onup>9520</onup>
 					<ondown>9522</ondown>
 					<onback>9551</onback>
-					<onclick condition="String.IsEqual(Skin.String(daylight.watchedmarkers),unwatched)">Skin.SetString(daylight.watchedmarkers,watched)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.watchedmarkers),unwatched)">Skin.SetString(daylight.watchedmarkers,watched)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.watchedmarkers),unwatched)">SetFocus(9551)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.watchedmarkers),watched)">Skin.SetString(daylight.watchedmarkers,both)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.watchedmarkers),watched)">Skin.SetString(daylight.watchedmarkers,both)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.watchedmarkers),watched)">Skin.SetString(daylight.watchedmarkers,unwatched)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both)]">Skin.SetString(daylight.watchedmarkers,off)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both)]">Skin.SetString(daylight.watchedmarkers,off)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both)]">Skin.SetString(daylight.watchedmarkers,watched)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.watchedmarkers),off)">Skin.SetString(daylight.watchedmarkers,unwatched)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(daylight.watchedmarkers),off)">Skin.SetString(daylight.watchedmarkers,both)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">SetFocus(9551)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onleft>
+					<onclick condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onclick>
+					<onright condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onright>
+					<onleft condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,watched)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onclick>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,both)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="428"/>
 					<param name="width" value="148"/>
 					<param name="label" value="$LOCALIZE[31691]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.watchedmarkers),unwatched)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)"/>
 					<param name="row" value="9521"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="576"/>
 					<param name="width" value="125"/>
 					<param name="label" value="$LOCALIZE[31301]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.watchedmarkers),watched)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)"/>
 					<param name="row" value="9521"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="701"/>
 					<param name="width" value="91"/>
 					<param name="label" value="$LOCALIZE[31080]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(daylight.watchedmarkers)) | String.IsEqual(Skin.String(daylight.watchedmarkers),both)]"/>
+					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]"/>
 					<param name="row" value="9521"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="792"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.watchedmarkers),off)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)"/>
 					<param name="row" value="9521"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -350,24 +350,24 @@
 					<onup>9521</onup>
 					<ondown>9523</ondown>
 					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(daylight.hidetrailer)">Skin.SetBool(daylight.hidetrailer)</onclick>
-					<onright condition="!Skin.HasSetting(daylight.hidetrailer)">Skin.SetBool(daylight.hidetrailer)</onright>
-					<onleft condition="!Skin.HasSetting(daylight.hidetrailer)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.hidetrailer)">Skin.Reset(daylight.hidetrailer)</onclick>
-					<onleft condition="Skin.HasSetting(daylight.hidetrailer)">Skin.Reset(daylight.hidetrailer)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.hidetrailer)">SetFocus(9551)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="592"/>
 					<param name="width" value="124"/>
 					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(daylight.hidetrailer)"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.hidetrailer)"/>
 					<param name="row" value="9522"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="716"/>
 					<param name="width" value="144"/>
 					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(daylight.hidetrailer)"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.hidetrailer)"/>
 					<param name="row" value="9522"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -375,7 +375,7 @@
 					<param name="width" value="268"/>
 				</include>
 			</control>
-			<!-- 0.9.23: spotlight auto-advance (Skin.String(daylight.herorotate): 0 = off, empty = 10 s) -->
+			<!-- 0.9.23: spotlight auto-advance (Skin.String(moonrise.herorotate): 0 = off, empty = 10 s) -->
 			<control type="group">
 				<top>556</top>
 				<include content="Dlg_SkinRowChrome">
@@ -388,54 +388,54 @@
 					<onup>9522</onup>
 					<ondown>9520</ondown>
 					<onback>9551</onback>
-					<onclick condition="String.IsEqual(Skin.String(daylight.herorotate),0)">Skin.SetString(daylight.herorotate,5)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.herorotate),0)">Skin.SetString(daylight.herorotate,5)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.herorotate),0)">SetFocus(9551)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.herorotate),5)">Skin.SetString(daylight.herorotate,10)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.herorotate),5)">Skin.SetString(daylight.herorotate,10)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.herorotate),5)">Skin.SetString(daylight.herorotate,0)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(daylight.herorotate)) | String.IsEqual(Skin.String(daylight.herorotate),10)]">Skin.SetString(daylight.herorotate,15)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(daylight.herorotate)) | String.IsEqual(Skin.String(daylight.herorotate),10)]">Skin.SetString(daylight.herorotate,15)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(daylight.herorotate)) | String.IsEqual(Skin.String(daylight.herorotate),10)]">Skin.SetString(daylight.herorotate,5)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.herorotate),15)">Skin.SetString(daylight.herorotate,30)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.herorotate),15)">Skin.SetString(daylight.herorotate,30)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.herorotate),15)">Skin.SetString(daylight.herorotate,10)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.herorotate),30)">Skin.SetString(daylight.herorotate,0)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(daylight.herorotate),30)">Skin.SetString(daylight.herorotate,15)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">SetFocus(9551)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,0)</onleft>
+					<onclick condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onclick>
+					<onright condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onright>
+					<onleft condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,5)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,10)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,0)</onclick>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,15)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="482"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.herorotate),0)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),0)"/>
 					<param name="row" value="9523"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="550"/>
 					<param name="width" value="70"/>
 					<param name="label" value="5 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.herorotate),5)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),5)"/>
 					<param name="row" value="9523"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="620"/>
 					<param name="width" value="80"/>
 					<param name="label" value="10 $LOCALIZE[31093]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(daylight.herorotate)) | String.IsEqual(Skin.String(daylight.herorotate),10)]"/>
+					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]"/>
 					<param name="row" value="9523"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="700"/>
 					<param name="width" value="80"/>
 					<param name="label" value="15 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.herorotate),15)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),15)"/>
 					<param name="row" value="9523"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="780"/>
 					<param name="width" value="80"/>
 					<param name="label" value="30 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.herorotate),30)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),30)"/>
 					<param name="row" value="9523"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -446,7 +446,7 @@
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),playback)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),playback)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>208</top>
@@ -460,44 +460,44 @@
 					<onup>9532</onup>
 					<ondown>9531</ondown>
 					<onback>9552</onback>
-					<onclick condition="String.IsEqual(Skin.String(daylight.osdhide),off)">Skin.SetString(daylight.osdhide,3)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.osdhide),off)">Skin.SetString(daylight.osdhide,3)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.osdhide),off)">SetFocus(9552)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.osdhide),3)">Skin.SetString(daylight.osdhide,5)</onclick>
-					<onright condition="String.IsEqual(Skin.String(daylight.osdhide),3)">Skin.SetString(daylight.osdhide,5)</onright>
-					<onleft condition="String.IsEqual(Skin.String(daylight.osdhide),3)">Skin.SetString(daylight.osdhide,off)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(daylight.osdhide)) | String.IsEqual(Skin.String(daylight.osdhide),5)]">Skin.SetString(daylight.osdhide,10)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(daylight.osdhide)) | String.IsEqual(Skin.String(daylight.osdhide),5)]">Skin.SetString(daylight.osdhide,10)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(daylight.osdhide)) | String.IsEqual(Skin.String(daylight.osdhide),5)]">Skin.SetString(daylight.osdhide,3)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.osdhide),10)">Skin.SetString(daylight.osdhide,off)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(daylight.osdhide),10)">Skin.SetString(daylight.osdhide,5)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">SetFocus(9552)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onclick>
+					<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onright>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,off)</onleft>
+					<onclick condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onclick>
+					<onright condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onright>
+					<onleft condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,3)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,off)</onclick>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,5)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="601"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.osdhide),off)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),off)"/>
 					<param name="row" value="9530"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="669"/>
 					<param name="width" value="59"/>
 					<param name="label" value="3 s"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.osdhide),3)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),3)"/>
 					<param name="row" value="9530"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="728"/>
 					<param name="width" value="60"/>
 					<param name="label" value="5 s"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(daylight.osdhide)) | String.IsEqual(Skin.String(daylight.osdhide),5)]"/>
+					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]"/>
 					<param name="row" value="9530"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="788"/>
 					<param name="width" value="72"/>
 					<param name="label" value="10 s"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.osdhide),10)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),10)"/>
 					<param name="row" value="9530"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -517,24 +517,24 @@
 					<onup>9530</onup>
 					<ondown>9532</ondown>
 					<onback>9552</onback>
-					<onclick condition="[String.IsEmpty(Skin.String(daylight.offsetbar)) | String.IsEqual(Skin.String(daylight.offsetbar),top)]">Skin.SetString(daylight.offsetbar,bottom)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(daylight.offsetbar)) | String.IsEqual(Skin.String(daylight.offsetbar),top)]">Skin.SetString(daylight.offsetbar,bottom)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(daylight.offsetbar)) | String.IsEqual(Skin.String(daylight.offsetbar),top)]">SetFocus(9552)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(daylight.offsetbar),bottom)">Skin.SetString(daylight.offsetbar,top)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(daylight.offsetbar),bottom)">Skin.SetString(daylight.offsetbar,top)</onleft>
+					<onclick condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onclick>
+					<onright condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onright>
+					<onleft condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">SetFocus(9552)</onleft>
+					<onclick condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onclick>
+					<onleft condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="671"/>
 					<param name="width" value="80"/>
 					<param name="label" value="$LOCALIZE[31768]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(daylight.offsetbar)) | String.IsEqual(Skin.String(daylight.offsetbar),top)]"/>
+					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]"/>
 					<param name="row" value="9531"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="751"/>
 					<param name="width" value="109"/>
 					<param name="label" value="$LOCALIZE[31769]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(daylight.offsetbar),bottom)"/>
+					<param name="selected" value="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)"/>
 					<param name="row" value="9531"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -555,24 +555,24 @@
 					<onup>9531</onup>
 					<ondown>9530</ondown>
 					<onback>9552</onback>
-					<onclick condition="!Skin.HasSetting(daylight.search.nokeyboard)">Skin.SetBool(daylight.search.nokeyboard)</onclick>
-					<onright condition="!Skin.HasSetting(daylight.search.nokeyboard)">Skin.SetBool(daylight.search.nokeyboard)</onright>
-					<onleft condition="!Skin.HasSetting(daylight.search.nokeyboard)">SetFocus(9552)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.search.nokeyboard)">Skin.Reset(daylight.search.nokeyboard)</onclick>
-					<onleft condition="Skin.HasSetting(daylight.search.nokeyboard)">Skin.Reset(daylight.search.nokeyboard)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.search.nokeyboard)">SetFocus(9552)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="730"/>
 					<param name="width" value="62"/>
 					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(daylight.search.nokeyboard)"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.search.nokeyboard)"/>
 					<param name="row" value="9532"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="792"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(daylight.search.nokeyboard)"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.search.nokeyboard)"/>
 					<param name="row" value="9532"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -583,7 +583,7 @@
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),motion)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),motion)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>208</top>
@@ -597,24 +597,24 @@
 					<onup>9541</onup>
 					<ondown>9541</ondown>
 					<onback>9553</onback>
-					<onclick condition="!Skin.HasSetting(daylight.reducemotion)">Skin.SetBool(daylight.reducemotion)</onclick>
-					<onright condition="!Skin.HasSetting(daylight.reducemotion)">Skin.SetBool(daylight.reducemotion)</onright>
-					<onleft condition="!Skin.HasSetting(daylight.reducemotion)">SetFocus(9553)</onleft>
-					<onclick condition="Skin.HasSetting(daylight.reducemotion)">Skin.Reset(daylight.reducemotion)</onclick>
-					<onleft condition="Skin.HasSetting(daylight.reducemotion)">Skin.Reset(daylight.reducemotion)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9553)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="730"/>
 					<param name="width" value="68"/>
 					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="!Skin.HasSetting(daylight.reducemotion)"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion)"/>
 					<param name="row" value="9540"/>
 				</include>
 				<include content="Dlg_SegOption">
 					<param name="left" value="798"/>
 					<param name="width" value="62"/>
 					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="Skin.HasSetting(daylight.reducemotion)"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.reducemotion)"/>
 					<param name="row" value="9540"/>
 				</include>
 				<include content="Dlg_SegFrame">
@@ -634,11 +634,11 @@
 					<onup>9540</onup>
 					<ondown>9540</ondown>
 					<onback>9553</onback>
-					<onclick condition="String.IsEmpty(Window(Home).Property(daylight.resetarmed))">SetProperty(daylight.resetarmed,1,home)</onclick>
-					<onclick condition="!String.IsEmpty(Window(Home).Property(daylight.resetarmed))">Skin.ResetSettings</onclick>
-					<onclick condition="!String.IsEmpty(Window(Home).Property(daylight.resetarmed))">ReloadSkin()</onclick>
+					<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">SetProperty(moonrise.resetarmed,1,home)</onclick>
+					<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">Skin.ResetSettings</onclick>
+					<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">ReloadSkin()</onclick>
 					<onleft>SetFocus(9553)</onleft>
-					<onunfocus>ClearProperty(daylight.resetarmed,home)</onunfocus>
+					<onunfocus>ClearProperty(moonrise.resetarmed,home)</onunfocus>
 				</control>
 				<control type="label">
 					<left>400</left>
@@ -647,9 +647,9 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31316]</label>
-					<visible>String.IsEmpty(Window(Home).Property(daylight.resetarmed))</visible>
+					<visible>String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
 				</control>
 				<control type="label">
 					<left>400</left>
@@ -658,18 +658,18 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$LOCALIZE[31317]</label>
-					<visible>!String.IsEmpty(Window(Home).Property(daylight.resetarmed))</visible>
+					<visible>!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
 				</control>
 			</control>
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),menu)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menu)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 0.9.23: the nine main-menu items in their top-line order (Skin.String(daylight.nav.1-9)); OK = move up /
-			     move down / show or hide (scripts/daylight_slots.py) -->
+			<!-- 0.9.23: the nine main-menu items in their top-line order (Skin.String(moonrise.nav.1-9)); OK = move up /
+			     move down / show or hide (scripts/moonrise_slots.py) -->
 			<control type="list" id="9560">
 				<!-- 4 px wider / the items inset, so the focus outline is not clipped by the list -->
 				<left>-24</left>
@@ -692,56 +692,56 @@
 				</focusedlayout>
 				<content>
 					<item>
-						<label>$VAR[DL_NavName1]</label>
-						<label2>$VAR[DL_NavState1]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:1)</onclick>
+						<label>$VAR[MR_NavName1]</label>
+						<label2>$VAR[MR_NavState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:1)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName2]</label>
-						<label2>$VAR[DL_NavState2]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:2)</onclick>
+						<label>$VAR[MR_NavName2]</label>
+						<label2>$VAR[MR_NavState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:2)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName3]</label>
-						<label2>$VAR[DL_NavState3]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:3)</onclick>
+						<label>$VAR[MR_NavName3]</label>
+						<label2>$VAR[MR_NavState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:3)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName4]</label>
-						<label2>$VAR[DL_NavState4]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:4)</onclick>
+						<label>$VAR[MR_NavName4]</label>
+						<label2>$VAR[MR_NavState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:4)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName5]</label>
-						<label2>$VAR[DL_NavState5]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:5)</onclick>
+						<label>$VAR[MR_NavName5]</label>
+						<label2>$VAR[MR_NavState5]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:5)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName6]</label>
-						<label2>$VAR[DL_NavState6]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:6)</onclick>
+						<label>$VAR[MR_NavName6]</label>
+						<label2>$VAR[MR_NavState6]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:6)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName7]</label>
-						<label2>$VAR[DL_NavState7]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:7)</onclick>
+						<label>$VAR[MR_NavName7]</label>
+						<label2>$VAR[MR_NavState7]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:7)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName8]</label>
-						<label2>$VAR[DL_NavState8]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:8)</onclick>
+						<label>$VAR[MR_NavName8]</label>
+						<label2>$VAR[MR_NavState8]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:8)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_NavName9]</label>
-						<label2>$VAR[DL_NavState9]</label2>
-						<onclick>RunScript(special://skin/scripts/daylight_slots.py,menu:9)</onclick>
+						<label>$VAR[MR_NavName9]</label>
+						<label2>$VAR[MR_NavState9]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:9)</onclick>
 					</item>
 				</content>
 			</control>
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),rows)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rows)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>196</top>
@@ -779,7 +779,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
 				</control>
@@ -820,7 +820,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
 				</control>
@@ -861,7 +861,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
 				</control>
@@ -902,7 +902,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
 				</control>
@@ -943,7 +943,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
 				</control>
@@ -984,7 +984,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
 				</control>
@@ -992,7 +992,7 @@
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),menuitems)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menuitems)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<top>196</top>
@@ -1030,7 +1030,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.1.Path))</visible>
 				</control>
@@ -1071,7 +1071,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.2.Path))</visible>
 				</control>
@@ -1112,7 +1112,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
 				</control>
@@ -1153,7 +1153,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
 				</control>
@@ -1194,7 +1194,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
 				</control>
@@ -1235,7 +1235,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
 				</control>
@@ -1276,7 +1276,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
 				</control>
@@ -1317,7 +1317,7 @@
 					<height>100</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
 				</control>
@@ -1325,10 +1325,10 @@
 		</control>
 		<control type="group">
 			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),rowart)</visible>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rowart)</visible>
 			<include>Anim_FadeVisible</include>
 			<!-- 0.9.23: poster or landscape tiles per Home row, in Home order (page 1: A, C; page 2: B, custom rows
-			     that are set up). A / C: Skin.String(daylight.rowart.A / C), B: daylight.rowart.B (default landscape),
+			     that are set up). A / C: Skin.String(moonrise.rowart.A / C), B: moonrise.rowart.B (default landscape),
 			     custom rows: CustomRow.<n>.Art (moves with the row). OK toggles. -->
 			<control type="list" id="9570">
 				<left>-24</left>
@@ -1353,22 +1353,22 @@
 				</focusedlayout>
 				<content>
 					<item>
-						<label>$VAR[DL_RowA_Title]</label>
+						<label>$VAR[MR_RowA_Title]</label>
 						<label2>$VAR[Dlg_RowArtA]</label2>
-						<onclick condition="$EXP[Home_LandA]">Skin.SetString(daylight.rowart.A,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandA]">Skin.SetString(daylight.rowart.A,landscape)</onclick>
+						<onclick condition="$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,landscape)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_RowC_Title]</label>
+						<label>$VAR[MR_RowC_Title]</label>
 						<label2>$VAR[Dlg_RowArtC]</label2>
-						<onclick condition="$EXP[Home_LandC]">Skin.SetString(daylight.rowart.C,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandC]">Skin.SetString(daylight.rowart.C,landscape)</onclick>
+						<onclick condition="$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,landscape)</onclick>
 					</item>
 					<item>
-						<label>$VAR[DL_RowB_Title]</label>
+						<label>$VAR[MR_RowB_Title]</label>
 						<label2>$VAR[Dlg_RowArtB]</label2>
-						<onclick condition="$EXP[Home_LandB]">Skin.SetString(daylight.rowart.B,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandB]">Skin.SetString(daylight.rowart.B,landscape)</onclick>
+						<onclick condition="$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,landscape)</onclick>
 					</item>
 					<item>
 						<label>$VAR[CustomRow_Title1]</label>
@@ -1426,7 +1426,7 @@
 				<top>0</top>
 				<width>34</width>
 				<height>34</height>
-				<texture colordiffuse="$VAR[DL_Accent]">$VAR[DL_MoodIcon]</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon]</texture>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -1434,7 +1434,7 @@
 				<width>244</width>
 				<height>720</height>
 				<font>ui_22_reg</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[Dlg_SkinHelp]</label>
 			</control>
 		</control>

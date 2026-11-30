@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Home "For now" (docs/concepts/mockups/DaylightEvening + DaylightNight). Everything on this page is
-	chosen by the time engine in Includes_Daylight.xml (greeting, countdown, rows, hero).
+	Home "For now" (docs/concepts/mockups/MoonriseEvening + MoonriseNight). Everything on this page is
+	chosen by the time engine in Includes_Moonrise.xml (greeting, countdown, rows, hero).
 
 	Ids
 	  9000 top line nav: 9001 For now, 9002 Films, 9003 Shows, 9004 Music, 9005 Search, 9006 System menu
-	  9101 hero data list (up to 5 picks, $VAR[DL_Hero_Path]; 0.9.3 browsable), 9110 Play, 9111 More, 9112 Trailer, (Play becomes "Browse films" when nothing matches)
+	  9101 hero data list (up to 5 picks, $VAR[MR_Hero_Path]; 0.9.3 browsable), 9110 Play, 9111 More, 9112 Trailer, (Play becomes "Browse films" when nothing matches)
 	  9120 card A (time row, posters), 9130 card B (Next up, episodes), 9140 card C (weather / just added)
 
 	0.9.18 (layout): the hero (spotlight) fills the first page; the second page holds A / B / C, ahead of
@@ -16,7 +16,7 @@
 	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
 
 	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> row A (B, C when A is empty).
-	Hero picks (0.9.3, Omar rule 2): Left on Play = previous pick, Right off the last visible button
+	Hero picks (0.9.3, rule 2): Left on Play = previous pick, Right off the last visible button
 	(Trailer, else More) = next pick, both Control.Move(9101) and wrapping; Trailer hands focus to
 	More first when the next pick has no trailer, so focus never sits on a hidden button. Dots show
 	which pick.
@@ -50,8 +50,8 @@
 	<!-- 0.9.23: the first page (hero, cards A / C) always shows, also with Films hidden from the main menu
 	     (HideMenu.Movies / HideMenu.TVShows now only remove the pills; card B stays too) -->
 	<expression name="Home_HeroOn">true</expression>
-	<!-- 0.9.23: spotlight auto-advance on (Skin.String(daylight.herorotate): seconds, empty = 10, 0 = off) -->
-	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(daylight.herorotate),0)</expression>
+	<!-- 0.9.23: spotlight auto-advance on (Skin.String(moonrise.herorotate): seconds, empty = 10, 0 = off) -->
+	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(moonrise.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
@@ -59,9 +59,9 @@
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
 	<!-- 0.9.23: poster or landscape tiles per row (Skin settings > Rows on Home). A / C / custom rows: poster
 	     unless set to landscape; B (Next up): landscape unless set to poster -->
-	<expression name="Home_LandA">String.IsEqual(Skin.String(daylight.rowart.A),landscape)</expression>
-	<expression name="Home_LandB">!String.IsEqual(Skin.String(daylight.rowart.B),poster)</expression>
-	<expression name="Home_LandC">String.IsEqual(Skin.String(daylight.rowart.C),landscape)</expression>
+	<expression name="Home_LandA">String.IsEqual(Skin.String(moonrise.rowart.A),landscape)</expression>
+	<expression name="Home_LandB">!String.IsEqual(Skin.String(moonrise.rowart.B),poster)</expression>
+	<expression name="Home_LandC">String.IsEqual(Skin.String(moonrise.rowart.C),landscape)</expression>
 	<expression name="Home_LandCustom1">String.IsEqual(Skin.String(CustomRow.1.Art),landscape)</expression>
 	<expression name="Home_LandCustom2">String.IsEqual(Skin.String(CustomRow.2.Art),landscape)</expression>
 	<expression name="Home_LandCustom3">String.IsEqual(Skin.String(CustomRow.3.Art),landscape)</expression>
@@ -132,19 +132,19 @@
 		<value>$INFO[Container(9101).ListItem.Director,,  ·  ]$INFO[Container(9101).ListItem.Year]$INFO[Container(9101).ListItem.Genre,  ·  ,]</value>
 	</variable>
 	<variable name="Home_EmptyHero">
-		<value condition="$EXP[DL_FitsOn] + $EXP[DL_BedMidnight]">$LOCALIZE[31350]</value>
-		<value condition="$EXP[DL_FitsOn]">$LOCALIZE[31351]</value>
+		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
+		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
 	<!-- poster caption: "ends 11:32 PM" when counting down, else runtime -->
 	<variable name="Home_PosterCaption">
-		<value condition="$EXP[DL_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
+		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),,h ]$INFO[ListItem.Duration(m),,m]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(m),,m]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="Home_PosterCaptionC">
-		<value condition="$EXP[DL_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
+		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),,h ]$INFO[ListItem.Duration(m),,m]</value>
 		<value>$INFO[ListItem.Duration(m),,m]</value>
 	</variable>
@@ -173,8 +173,8 @@
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="Home_EpNoteColor">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[DL_Ink2]</value>
-		<value>$VAR[DL_AccentText]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[MR_Ink2]</value>
+		<value>$VAR[MR_AccentText]</value>
 	</variable>
 	<variable name="Home_NowPlayingLine">
 		<value>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
@@ -194,37 +194,37 @@
 				<top>11</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[DL_Accent]">$VAR[DL_MoodIcon]</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon]</texture>
 			</control>
 			<control type="label">
 				<width>auto</width>
 				<height>topbar_item_h</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<label>$VAR[DL_DayPart]</label>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$VAR[MR_DayPart]</label>
 			</control>
 			<control type="label">
 				<width>auto</width>
 				<height>topbar_item_h</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>·</label>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 			<control type="image">
 				<top>14</top>
 				<width>24</width>
 				<height>24</height>
-				<texture colordiffuse="$VAR[DL_Ink2]">$VAR[DL_WeatherIcon]</texture>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 			<control type="label">
 				<width>auto</width>
 				<height>topbar_item_h</height>
 				<font>ui_22</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$VAR[DL_WeatherShort]</label>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$VAR[MR_WeatherShort]</label>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 		</control>
 		<!-- right: clock -->
@@ -235,11 +235,11 @@
 			<height>topbar_item_h</height>
 			<align>right</align>
 			<font>clock_30</font>
-			<textcolor>$VAR[DL_Ink]</textcolor>
+			<textcolor>$VAR[MR_Ink]</textcolor>
 			<label>$VAR[ClockLabel]</label>
 		</control>
 		<!-- nav pills -->
-		<include content="DL_NavPills">
+		<include content="MR_NavPills">
 			<param name="gid" value="9000"/>
 			<param name="p" value="900"/>
 			<param name="ondown" value="$VAR[Home_DownFromNav]"/>
@@ -256,8 +256,8 @@
 			<width>1100</width>
 			<height>88</height>
 			<font>display_72</font>
-			<textcolor>$VAR[DL_Ink]</textcolor>
-			<label>$VAR[DL_Greeting]</label>
+			<textcolor>$VAR[MR_Ink]</textcolor>
+			<label>$VAR[MR_Greeting]</label>
 		</control>
 		<control type="grouplist">
 			<left>page_margin</left>
@@ -271,31 +271,31 @@
 				<width max="760">auto</width>
 				<height>40</height>
 				<font>ui_28</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
-				<label>$VAR[DL_Subline]</label>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$VAR[MR_Subline]</label>
 			</control>
 			<control type="label">
 				<width>auto</width>
 				<height>40</height>
 				<font>ui_28</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>·</label>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 			<control type="image">
 				<top>6</top>
 				<width>28</width>
 				<height>28</height>
-				<texture colordiffuse="$VAR[DL_Ink2]">$VAR[DL_WeatherIcon]</texture>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 			<control type="label">
 				<width max="420">auto</width>
 				<height>40</height>
 				<font>ui_28</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$VAR[DL_WeatherLong]</label>
-				<visible>$EXP[DL_HasWeather]</visible>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$VAR[MR_WeatherLong]</label>
+				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 		</control>
 	</include>
@@ -313,7 +313,7 @@
 				<top>0</top>
 				<width>620</width>
 				<height>64</height>
-				<texture border="32,0,32,0" colordiffuse="$VAR[DL_Surface]">daylight/pill_64.png</texture>
+				<texture border="32,0,32,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_64.png</texture>
 			</control>
 			<control type="image">
 				<left>8</left>
@@ -321,7 +321,7 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="daylight/circle_64.png">$INFO[Player.Art(thumb)]</texture>
+				<texture background="true" diffuse="moonrise/circle_64.png">$INFO[Player.Art(thumb)]</texture>
 			</control>
 			<control type="label">
 				<left>72</left>
@@ -329,7 +329,7 @@
 				<width>520</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[Home_NowPlayingLine]</label>
 			</control>
 			<control type="progress">
@@ -337,8 +337,8 @@
 				<top>42</top>
 				<width>440</width>
 				<height>8</height>
-				<texturebg border="4,0,4,0" colordiffuse="$VAR[DL_Line2]">daylight/track_8.png</texturebg>
-				<midtexture border="4,0,4,0" colordiffuse="$VAR[DL_Accent]">daylight/track_8.png</midtexture>
+				<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_8.png</texturebg>
+				<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 				<info>Player.Progress</info>
 			</control>
 			<control type="label">
@@ -348,7 +348,7 @@
 				<height>26</height>
 				<align>right</align>
 				<font>num_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[Player.TimeRemaining,-,]</label>
 			</control>
 		</control>
@@ -385,7 +385,7 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</focusedlayout>
-			<content target="videos" limit="5" sortby="random" browse="never">$VAR[DL_Hero_Path]</content>
+			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
 			<!-- 0.9.3: the xsp "order" in URL options is ignored (alphabetical); sortby on the content shuffles, browse never drops "More..." -->
 		</control>
 	</include>
@@ -399,7 +399,7 @@
 			<include content="Anim_RowStagger">
 				<param name="delay" value="40"/>
 			</include>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 			<!-- art, right 1140 px, right corners rounded -->
 			<control type="image">
 				<left>540</left>
@@ -408,7 +408,7 @@
 				<height>home_hero_h</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="daylight/mask_hero.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[Home_HeroArt]</texture>
+				<texture background="true" diffuse="moonrise/mask_hero.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroArt]</texture>
 				<visible>$EXP[Home_HasHero]</visible>
 			</control>
 			<control type="image">
@@ -416,7 +416,7 @@
 				<top>0</top>
 				<width>1140</width>
 				<height>home_hero_h</height>
-				<texture colordiffuse="$VAR[DL_Surface]">daylight/hero_fade.png</texture>
+				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
 			<!-- caption chip on the art: Director · year · genres (auto-width disabled button) -->
 			<control type="grouplist">
@@ -433,9 +433,9 @@
 					<label>$VAR[Home_HeroChip]</label>
 					<font>small_20</font>
 					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[DL_ChipText]</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DL_Chip]">daylight/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[DL_Chip]">daylight/pill_40.png</texturefocus>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
 					<enable>false</enable>
 				</control>
 			</control>
@@ -461,7 +461,7 @@
 							<top>9</top>
 							<width>10</width>
 							<height>10</height>
-							<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+							<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 						</control>
 						<control type="label">
 							<left>20</left>
@@ -469,8 +469,8 @@
 							<width>560</width>
 							<height>28</height>
 							<font>ui_22_semibold</font>
-							<textcolor>$VAR[DL_AccentText]</textcolor>
-							<label>$VAR[DL_Hero_Kicker]</label>
+							<textcolor>$VAR[MR_AccentText]</textcolor>
+							<label>$VAR[MR_Hero_Kicker]</label>
 						</control>
 					</control>
 					<control type="image">
@@ -497,21 +497,21 @@
 							<width max="420">auto</width>
 							<height>30</height>
 							<font>ui_24</font>
-							<textcolor>$VAR[DL_Ink2]</textcolor>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$VAR[Home_HeroMeta]</label>
 						</control>
 						<control type="image">
 							<top>4</top>
 							<width>22</width>
 							<height>22</height>
-							<texture colordiffuse="$VAR[DL_AccentText]">$VAR[DL_Hero_BadgeIcon]</texture>
+							<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_Hero_BadgeIcon]</texture>
 						</control>
 						<control type="label">
 							<width max="340">auto</width>
 							<height>30</height>
 							<font>ui_24_semibold</font>
-							<textcolor>$VAR[DL_AccentText]</textcolor>
-							<label>$VAR[DL_Hero_Badge]</label>
+							<textcolor>$VAR[MR_AccentText]</textcolor>
+							<label>$VAR[MR_Hero_Badge]</label>
 						</control>
 					</control>
 				</control>
@@ -522,7 +522,7 @@
 					<width>620</width>
 					<include content="T_HomeHero_Title">
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
-						<param name="color" value="$VAR[DL_Ink]"/>
+						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
 			</control>
@@ -532,7 +532,7 @@
 				<top>252</top>
 				<width>620</width>
 				<height>56</height>
-				<include content="DL_ButtonPrimary">
+				<include content="MR_ButtonPrimary">
 					<!-- 221 = 56 (icon) + "Wiedergeben" (137, button_22) + 28; Mehr / Trailer / dots follow 20 px apart -->
 					<param name="id" value="9110"/>
 					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
@@ -548,7 +548,7 @@
 					<param name="onleft_pre" value="Control.Move(9101,-1)"/>
 					<param name="onleft_pre_if" value="$EXP[Home_HeroMany]"/>
 				</include>
-				<include content="DL_ButtonSecondary">
+				<include content="MR_ButtonSecondary">
 					<param name="id" value="9111"/>
 					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
 					<param name="left" value="241"/>
@@ -568,7 +568,7 @@
 					<param name="onright_pre" value="Control.Move(9101,1)"/>
 					<param name="onright_pre_if" value="!$EXP[Home_TrailerOn] + $EXP[Home_HeroMany]"/>
 				</include>
-				<include content="DL_ButtonSecondary">
+				<include content="MR_ButtonSecondary">
 					<param name="id" value="9112"/>
 					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
 					<param name="left" value="372"/>
@@ -625,7 +625,7 @@
 					<width>1000</width>
 					<height>60</height>
 					<font>serif_34</font>
-					<textcolor>$VAR[DL_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[Home_EmptyHero]</label>
 				</control>
 				<control type="label">
@@ -634,7 +634,7 @@
 					<width>1000</width>
 					<height>34</height>
 					<font>ui_24</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31227]</label>
 				</control>
 			</control>
@@ -645,13 +645,13 @@
 			<control type="image">
 				<width>8</width>
 				<height>8</height>
-				<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 				<visible>String.IsEqual(Container(9101).CurrentItem,$PARAM[n])</visible>
 			</control>
 			<control type="image">
 				<width>8</width>
 				<height>8</height>
-				<texture colordiffuse="$VAR[DL_Line2]">daylight/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Line2]">moonrise/circle_12.png</texture>
 				<visible>!String.IsEqual(Container(9101).CurrentItem,$PARAM[n]) + Integer.IsGreaterOrEqual(Container(9101).NumItems,$PARAM[n])</visible>
 			</control>
 		</definition>
@@ -669,13 +669,13 @@
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<width>home_card_w</width>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>858</left>
 				<width>home_card_w</width>
 				<visible>Integer.IsGreater(Container(9910).NumItems,1)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 		</control>
 	</include>
@@ -730,8 +730,8 @@
 		<value>$LOCALIZE[31331]</value>
 	</variable>
 	<variable name="Home_PlayIcon">
-		<value condition="$EXP[Home_HasHero]">daylight/icons/play.png</value>
-		<value>daylight/icons/film.png</value>
+		<value condition="$EXP[Home_HasHero]">moonrise/icons/play.png</value>
+		<value>moonrise/icons/film.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
@@ -751,7 +751,7 @@
 				<top>30</top>
 				<width>28</width>
 				<height>28</height>
-				<texture colordiffuse="$VAR[DL_Accent]">$PARAM[icon]</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">$PARAM[icon]</texture>
 			</control>
 			<control type="label">
 				<left>68</left>
@@ -759,7 +759,7 @@
 				<width>$PARAM[titlew]</width>
 				<height>36</height>
 				<font>serif_28</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
 			</control>
@@ -769,7 +769,7 @@
 				<width>$PARAM[titlew]</width>
 				<height>36</height>
 				<font>serif_28</font>
-				<textcolor>$VAR[DL_AccentText]</textcolor>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 			</control>
@@ -778,7 +778,7 @@
 				<top>32</top>
 				<width>24</width>
 				<height>24</height>
-				<texture colordiffuse="$VAR[DL_AccentText]">daylight/icons/chevron_down.png</texture>
+				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/chevron_down.png</texture>
 				<visible>Control.HasFocus($PARAM[id]) + $PARAM[hasnext]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
@@ -798,11 +798,11 @@
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
-					<include content="DL_Artwork">
+					<include content="MR_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="daylight/mask_poster_s.png"/>
+						<param name="mask_round" value="moonrise/mask_poster_s.png"/>
 					</include>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[ismore]</visible>
@@ -811,7 +811,7 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -820,11 +820,11 @@
 						<bottom>0</bottom>
 						<align>center</align>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$LOCALIZE[31228]</label>
 					</control>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
@@ -835,7 +835,7 @@
 				<width>home_poster_w</width>
 				<height>26</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
 			</control>
 		</definition>
@@ -855,11 +855,11 @@
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
-					<include content="DL_Artwork">
+					<include content="MR_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="daylight/mask_thumb.png"/>
+						<param name="mask_round" value="moonrise/mask_thumb.png"/>
 					</include>
-					<include>DL_WatchedMarkers</include>
+					<include>MR_WatchedMarkers</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[ismore]</visible>
@@ -868,7 +868,7 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<texture border="20" colordiffuse="$VAR[DL_Raised]">daylight/card16.png</texture>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -877,11 +877,11 @@
 						<bottom>0</bottom>
 						<align>center</align>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$LOCALIZE[31228]</label>
 					</control>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
@@ -892,7 +892,7 @@
 				<width>368</width>
 				<height>26</height>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
 			</control>
 		</definition>
@@ -908,7 +908,7 @@
 				<width>home_card_w</width>
 				<height>home_card_h</height>
 				<control type="group">
-					<include>DL_Card</include>
+					<include>MR_Card</include>
 					<include content="Home_CardHeader">
 						<param name="icon" value="$PARAM[icon]"/>
 						<param name="title" value="$PARAM[title]"/>
@@ -924,7 +924,7 @@
 					<width>766</width>
 					<height>90</height>
 					<font>ui_24</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[empty]</label>
 					<visible>!$PARAM[has] + !Container($PARAM[id]).IsUpdating</visible>
 				</control>
@@ -985,9 +985,9 @@
 				<width>226</width>
 				<height>127</height>
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
-				<include content="DL_Artwork">
+				<include content="MR_Artwork">
 					<param name="art" value="$VAR[Home_EpArt]"/>
-					<param name="mask_round" value="daylight/mask_thumb.png"/>
+					<param name="mask_round" value="moonrise/mask_thumb.png"/>
 					<param name="title" value="$VAR[Home_EpShow]"/>
 				</include>
 				<control type="progress">
@@ -995,12 +995,12 @@
 					<right>12</right>
 					<bottom>10</bottom>
 					<height>8</height>
-					<texturebg border="4,0,4,0" colordiffuse="$VAR[DL_ScrimTrack]">daylight/track_8.png</texturebg>
-					<midtexture border="4,0,4,0" colordiffuse="$VAR[DL_Accent]">daylight/track_8.png</midtexture>
+					<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_ScrimTrack]">moonrise/track_8.png</texturebg>
+					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 					<info>ListItem.PercentPlayed</info>
 					<visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
 				</control>
-				<include content="DL_FocusRing" condition="$PARAM[focused]">
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
@@ -1011,7 +1011,7 @@
 				<width>226</width>
 				<height>30</height>
 				<font>ui_24_semibold</font>
-				<textcolor>$VAR[DL_Ink]</textcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[Home_EpShow]</label>
 			</control>
 			<control type="label">
@@ -1020,7 +1020,7 @@
 				<width>226</width>
 				<height>26</height>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[Home_EpLine]</label>
 			</control>
 			<control type="label">
@@ -1041,10 +1041,10 @@
 			<include>Home_FirstCellA</include>
 			<include content="Home_PosterCard">
 				<param name="id" value="9120"/>
-				<param name="title" value="$VAR[DL_RowA_Title]"/>
-				<param name="icon" value="$VAR[DL_RowA_Icon]"/>
-				<param name="content" value="$VAR[DL_RowA_Path]"/>
-				<param name="sortby" value="$VAR[DL_RowA_Sort]"/>
+				<param name="title" value="$VAR[MR_RowA_Title]"/>
+				<param name="icon" value="$VAR[MR_RowA_Icon]"/>
+				<param name="content" value="$VAR[MR_RowA_Path]"/>
+				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
@@ -1060,10 +1060,10 @@
 			<include>Home_FirstCellC</include>
 			<include content="Home_PosterCard">
 				<param name="id" value="9140"/>
-				<param name="title" value="$VAR[DL_RowC_Title]"/>
-				<param name="icon" value="$VAR[DL_RowC_Icon]"/>
-				<param name="content" value="$VAR[DL_RowC_Path]"/>
-				<param name="sortby" value="$VAR[DL_RowC_Sort]"/>
+				<param name="title" value="$VAR[MR_RowC_Title]"/>
+				<param name="icon" value="$VAR[MR_RowC_Icon]"/>
+				<param name="content" value="$VAR[MR_RowC_Path]"/>
+				<param name="sortby" value="$VAR[MR_RowC_Sort]"/>
 				<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>
@@ -1110,10 +1110,10 @@
 			<height>home_card_h</height>
 			<control type="group">
 				<visible>$PARAM[deco]</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 				<include content="Home_CardHeader">
-					<param name="icon" value="daylight/icons/nextup.png"/>
-					<param name="title" value="$VAR[DL_RowB_Title]"/>
+					<param name="icon" value="moonrise/icons/nextup.png"/>
+					<param name="title" value="$VAR[MR_RowB_Title]"/>
 					<param name="id" value="$PARAM[id]"/>
 					<param name="hasnext" value="$EXP[Home_GHasNext1]"/>
 					<param name="titlew" value="694"/>
@@ -1164,7 +1164,7 @@
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
-				<content target="videos" limit="20">$VAR[DL_RowB_Path]</content>
+				<content target="videos" limit="20">$VAR[MR_RowB_Path]</content>
 			</control>
 		</control>
 		</definition>
@@ -1200,12 +1200,12 @@
 	<!-- ============================================================ shared with Search -->
 	<!-- Rounded art with placeholder (search results). params: art, diffuse, mask_round, title -->
 	<include name="Home_Art">
-		<param name="diffuse">$VAR[DL_ArtDim]</param>
+		<param name="diffuse">$VAR[MR_ArtDim]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="mask_square">masks/poster_square.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<definition>
-			<include content="DL_Artwork">
+			<include content="MR_Artwork">
 				<param name="art" value="$PARAM[art]"/>
 				<param name="mask_round" value="$PARAM[mask_round]"/>
 				<param name="title" value="$PARAM[title]"/>
@@ -1214,7 +1214,7 @@
 	</include>
 	<!-- ============================================================ custom rows (0.9.11) -->
 	<!-- Opt-in rows from Skin settings > Custom rows (Includes_CustomRows.xml, generated). They continue the
-	     second-page grid after card B (slots 2-9): each is a half-wide Daylight card (header with
+	     second-page grid after card B (slots 2-9): each is a half-wide Moonrise card (header with
 	     icon + Fraunces title, accent + chevron while focused) holding a strip of card-A posters with their
 	     titles. Back = nav. Rows without items draw nothing and take no place in the grid. params: n, id, g, deco
 	     (card drawn), w / listw / chevx / countx (size: half wide, or page wide for the wide twin), listvis, listfade -->
@@ -1233,9 +1233,9 @@
 				<height>home_card_h</height>
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
-					<include>DL_Card</include>
+					<include>MR_Card</include>
 					<include content="Home_CardHeader">
-						<param name="icon" value="daylight/icons/home.png"/>
+						<param name="icon" value="moonrise/icons/home.png"/>
 						<param name="title" value="$VAR[CustomRow_Title$PARAM[n]]"/>
 						<param name="id" value="$PARAM[id]"/>
 						<param name="hasnext" value="$EXP[Home_GHasNext$PARAM[g]]"/>
@@ -1248,7 +1248,7 @@
 						<height>28</height>
 						<align>right</align>
 						<font>small_20</font>
-						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$VAR[CustomRow_Count$PARAM[n]]</label>
 					</control>
 				</control>

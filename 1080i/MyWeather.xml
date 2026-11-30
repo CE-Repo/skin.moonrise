@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Weather (Daylight). A "now" card (icon, temperature in Fraunces, the condition, facts), pill
+	Weather (Moonrise). A "now" card (icon, temperature in Fraunces, the condition, facts), pill
 	buttons under it and a forecast card on the right. Condition words and icons come from the
-	FanartCode (DL_WeatherWordCap / DL_WeatherWordItem): weather.gismeteo writes its condition text
-	with a Cyrillic first letter on Omar's box, which Figtree can't draw.
+	FanartCode (MR_WeatherWordCap / MR_WeatherWordItem): weather.gismeteo writes its condition text
+	with a Cyrillic first letter on some boxes, which Figtree can't draw.
 	Kodi writes no control ids that Estuary Omega MyWeather.xml relies on: everything is Weather.* /
 	Window(Weather).Property(...) from the weather add-on (Current.*, Day0-6.*, Daily.* when filled).
 	Menu: grouplist 9000 (next location, refresh, weather settings); forecast list 15100 (Estuary's id).
@@ -15,8 +15,8 @@
 	<backgroundcolor>ff000000</backgroundcolor>
 	<include>Anim_WindowOpenClose</include>
 	<controls>
-		<include>DL_Background</include>
-		<include content="DL_TopBar">
+		<include>MR_Background</include>
+		<include content="MR_TopBar">
 			<param name="index" value="11"/>
 			<param name="title" value="$LOCALIZE[8]"/>
 			<param name="sub" value="$INFO[Window(Weather).Property(WeatherProvider)]"/>
@@ -27,7 +27,7 @@
 			<top>content_top</top>
 			<width>760</width>
 			<height>620</height>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 			<control type="group">
 				<visible>Weather.IsFetched + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
 				<include>Anim_FadeVisible</include>
@@ -36,7 +36,7 @@
 					<top>45</top>
 					<width>10</width>
 					<height>10</height>
-					<texture colordiffuse="$VAR[DL_Accent]">daylight/circle_12.png</texture>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 				</control>
 				<control type="label">
 					<left>60</left>
@@ -44,7 +44,7 @@
 					<width>660</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[DL_AccentText]</textcolor>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$INFO[Weather.Location]$INFO[Window(Weather).Property(Updated),  ·  $LOCALIZE[31726] ,]</label>
 				</control>
 				<control type="image">
@@ -52,7 +52,7 @@
 					<top>96</top>
 					<width>104</width>
 					<height>104</height>
-					<texture colordiffuse="$VAR[DL_AccentText]">$VAR[DL_WeatherIcon]</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_WeatherIcon]</texture>
 				</control>
 				<control type="label">
 					<left>170</left>
@@ -68,7 +68,7 @@
 					<width>680</width>
 					<height>48</height>
 					<font>serif_34</font>
-					<label>$VAR[DL_WeatherWordCap]</label>
+					<label>$VAR[MR_WeatherWordCap]</label>
 				</control>
 				<control type="grouplist">
 					<left>40</left>
@@ -159,21 +159,21 @@
 			<onright condition="!Control.IsVisible(15100)">noop</onright>
 			<onup>noop</onup>
 			<ondown>noop</ondown>
-			<include content="DL_DialogButton">
+			<include content="MR_DialogButton">
 				<param name="id" value="9011"/>
 				<param name="width" value="240"/>
 				<param name="label" value="$LOCALIZE[31734]"/>
 				<param name="onclick" value="Weather.LocationNext"/>
 				<param name="visible" value="Weather.IsFetched"/>
 			</include>
-			<include content="DL_DialogButton">
+			<include content="MR_DialogButton">
 				<param name="id" value="9012"/>
 				<param name="width" value="200"/>
 				<param name="label" value="$LOCALIZE[184]"/>
 				<param name="onclick" value="Weather.Refresh"/>
 				<param name="visible" value="Weather.IsFetched"/>
 			</include>
-			<include content="DL_DialogButton">
+			<include content="MR_DialogButton">
 				<param name="id" value="9013"/>
 				<param name="width" value="200"/>
 				<param name="label" value="$LOCALIZE[5]"/>
@@ -187,7 +187,7 @@
 			<width>880</width>
 			<height>848</height>
 			<visible>Weather.IsFetched</visible>
-			<include>DL_Card</include>
+			<include>MR_Card</include>
 			<control type="label">
 				<left>40</left>
 				<top>30</top>

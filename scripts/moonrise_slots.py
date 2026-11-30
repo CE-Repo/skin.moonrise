@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Daylight: order of the main menu, the custom rows and the custom menu items.
+"""Moonrise: order of the main menu, the custom rows and the custom menu items.
 
-RunScript(special://skin/scripts/daylight_slots.py,<arg>)
+RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                 Skin settings > Main menu, OK on position n: move up / move down / show or hide
   move:<kind>:<n>:<up|down>  swap custom slot n with its neighbour; kind = CustomRow | CustomMenu
 
-Main menu order: Skin.String(daylight.nav.1 .. daylight.nav.9) = item keys (all nine written at once;
-daylight.nav.1 empty = the default order). Show / hide: the skin bools the rest of the skin already reads
+Main menu order: Skin.String(moonrise.nav.1 .. moonrise.nav.9) = item keys (all nine written at once;
+moonrise.nav.1 empty = the default order). Show / hide: the skin bools the rest of the skin already reads
 (HideMenu.* = hidden when set, ShowMenu.* = shown when set). Custom slots: Skin.String(<kind>.<n>.<field>).
 """
 import sys
@@ -51,7 +51,7 @@ def loc(num):
 
 # ------------------------------------------------------------------ main menu
 def nav_order():
-    order = [skin_string('daylight.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
+    order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
     if sorted(order) != sorted(NAV_DEFAULT):
         return list(NAV_DEFAULT)
     return order
@@ -59,7 +59,7 @@ def nav_order():
 
 def save_nav(order):
     for i, key in enumerate(order, 1):
-        builtin('Skin.SetString(daylight.nav.%d,%s)' % (i, key))
+        builtin('Skin.SetString(moonrise.nav.%d,%s)' % (i, key))
 
 
 def nav_shown(key):

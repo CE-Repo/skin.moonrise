@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight Search - custom window 1150 (replaces Estuary's Custom_1107_SearchDialog; SPEC 5 / T16).
+	Moonrise Search - custom window 1150 (replaces Estuary's Custom_1107_SearchDialog; SPEC 5 / T16).
 	Owner: Builder A. Opened from Home's search icon: ActivateWindow(1150).
 	No Kodi-owned control ids. Pieces live in Includes_Search.xml.
 
 	Flow: the window opens on the edit field and, when it is empty, opens the keyboard straight away
-	(unless Skin.HasSetting(daylight.search.nokeyboard); then OK on the field opens it).
+	(unless Skin.HasSetting(moonrise.search.nokeyboard); then OK on the field opens it).
 	Done -> results load (library only). Down walks Movies -> TV shows -> Albums -> Artists (empty rows
 	are skipped). OK on a result does Kodi's normal action (play/info per select action, open show /
 	album / artist). Back from a row -> edit field; Back from the edit field -> Home.
@@ -15,9 +15,9 @@
 	<backgroundcolor>ff000000</backgroundcolor>
 	<include>Anim_WindowOpenClose</include>
 	<!-- the encoded query (Includes_Search.xml) must not outlive the window: a stale one would show old rows -->
-	<onunload>ClearProperty(Daylight.Search.Encoded,home)</onunload>
+	<onunload>ClearProperty(Moonrise.Search.Encoded,home)</onunload>
 	<controls>
-		<!-- query encoder (script.skinvariables): its items are never shown; it exists to set Daylight.Search.Encoded -->
+		<!-- query encoder (script.skinvariables): its items are never shown; it exists to set Moonrise.Search.Encoded -->
 		<control type="list" id="9710">
 			<left>-20</left>
 			<top>-20</top>
@@ -29,7 +29,7 @@
 		</control>
 		<!-- Opens the keyboard on arrival: the window starts focused on this invisible button, whose
 		     onfocus moves to the field and clicks it (onload/AlarmClock clicks were lost on the Shield).
-		     With a query already present, or with the skin setting daylight.search.nokeyboard (Skin settings ->
+		     With a query already present, or with the skin setting moonrise.search.nokeyboard (Skin settings ->
 		     Playback -> Search keyboard: Off), it just hands focus to the field; OK there opens the keyboard. -->
 		<control type="button" id="9099">
 			<left>-100</left>
@@ -38,12 +38,12 @@
 			<height>1</height>
 			<texturefocus/>
 			<onfocus>SetFocus(9001)</onfocus>
-			<onfocus condition="!$EXP[Search_HasQuery] + !Skin.HasSetting(daylight.search.nokeyboard)">Action(Select)</onfocus>
+			<onfocus condition="!$EXP[Search_HasQuery] + !Skin.HasSetting(moonrise.search.nokeyboard)">Action(Select)</onfocus>
 			<!-- SendClick does not open an edit field's keyboard; Select does -->
 			<visible allowhiddenfocus="true">false</visible>
 		</control>
-		<include>DL_Background</include>
-		<include content="DL_LibraryTopLine">
+		<include>MR_Background</include>
+		<include content="MR_LibraryTopLine">
 			<param name="gid" value="9400"/>
 			<param name="p" value="940"/>
 			<param name="ondown" value="9001"/>

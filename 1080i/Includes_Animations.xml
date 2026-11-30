@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight motion system - owned by Builder M (Motion). Spec: docs/skin.daylight/MOTION.md.
+	Moonrise motion system - owned by Builder M (Motion). Spec: docs/skin.moonrise/MOTION.md.
 
 	Budget (SPEC 9): focus <= 160 ms cubic out, window/dialog open <= 200 ms, close faster than open,
 	list scrolltime ~200 ms. Entering = cubic out, leaving = cubic in. No loop animations, no
 	Conditional animations inside item layouts, cheap effects only (fade / slide / small zoom).
 
-	Reduce motion: Skin.HasSetting(daylight.reducemotion). Every include carries a pair of animations per
+	Reduce motion: Skin.HasSetting(moonrise.reducemotion). Every include carries a pair of animations per
 	trigger with mutually exclusive animation-level conditions (effect-level conditions are NOT used:
 	Kodi does not honour them). Reduce motion = short fades only, no zoom/slide; focus = instant.
 
@@ -19,33 +19,33 @@
 	<!-- ===================================================================================== -->
 	<!-- Full-screen windows (Home, library, settings). Place as a direct child of <window>. -->
 	<include name="Anim_WindowOpenClose">
-		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out"/>
 			<effect type="zoom" start="98" end="100" center="auto" time="200" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
 	<!-- Centred modal dialogs: fade + 2% zoom in, fade out. Direct child of <window>. -->
 	<include name="Anim_DialogOpenClose">
-		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 			<effect type="zoom" start="98" end="100" center="auto" time="180" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
@@ -54,34 +54,34 @@
 	<include name="Anim_SidePanel">
 		<param name="offset" default="80"/>
 		<definition>
-			<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out"/>
 				<effect type="slide" start="$PARAM[offset],0" end="0,0" time="200" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
-			<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
 				<effect type="slide" start="0,0" end="$PARAM[offset],0" time="140" tween="cubic" easing="in"/>
 			</animation>
-			<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="100" end="0" time="60"/>
 			</animation>
 		</definition>
 	</include>
 	<!-- Toasts (notification, busy, progress, volume, seek bar): fade only - shown over playback. -->
 	<include name="Anim_Toast">
-		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="160" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
@@ -91,46 +91,46 @@
 	<!-- Video/music OSD as a WINDOW: fade + 40 px rise from the bottom. Direct child of <window>
 	     or on the bottom OSD group. -->
 	<include name="Anim_OSDSlideUp">
-		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 			<effect type="slide" start="0,40" end="0,0" time="180" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
 			<effect type="slide" start="0,0" end="0,40" time="140" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
 	<!-- Top strip (offset/info strip, OSD top bar): drops 24 px from the top + fade.
 	     Put on the strip GROUP (not window level). Fires on window open AND when its <visible> flips. -->
 	<include name="Anim_TopStrip">
-		<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 			<effect type="slide" start="0,-24" end="0,0" time="180" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="Visible" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 			<effect type="slide" start="0,-24" end="0,0" time="180" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="Visible" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
-		<animation type="Hidden" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Hidden" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 			<effect type="slide" start="0,0" end="0,-24" time="120" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="100" end="0" time="60"/>
 		</animation>
 	</include>
@@ -139,10 +139,10 @@
 	<!-- ===================================================================================== -->
 	<!-- Generic Visible/Hidden fade for any group (hubs, spotlight, info panels, labels). -->
 	<include name="Anim_FadeVisible">
-		<animation type="Visible" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="Visible" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
 		<animation type="Hidden">
@@ -159,18 +159,18 @@
 	<include name="Anim_RowStagger">
 		<param name="delay" default="0"/>
 		<definition>
-			<animation type="WindowOpen" condition="!Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 				<effect type="slide" start="0,12" end="0,0" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="WindowOpen" condition="Skin.HasSetting(daylight.reducemotion)">
+			<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
-			<animation type="Visible" condition="!Skin.HasSetting(daylight.reducemotion)">
+			<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 				<effect type="slide" start="0,12" end="0,0" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="Visible" condition="Skin.HasSetting(daylight.reducemotion)">
+			<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
 			<animation type="Hidden">
@@ -186,7 +186,7 @@
 	     Focus-only + reversible: losing focus reverses from the current value, so fast d-pad
 	     scrolling never stacks or snaps. Reduce motion: no zoom (focus frame still shows). -->
 	<include name="Anim_FocusZoom">
-		<animation type="Focus" reversible="true" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Focus" reversible="true" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="zoom" start="100" end="105" center="auto" time="150" tween="cubic" easing="out"/>
 		</animation>
 	</include>
@@ -198,12 +198,12 @@
 	     image when its <visible> flips. Pair with background="true" on large art.
 	     Note: fadetime is read at window load, so a Reduce motion toggle applies on next window open. -->
 	<include name="Anim_BackgroundCrossfade">
-		<include condition="!Skin.HasSetting(daylight.reducemotion)">Anim_BackgroundCrossfade_Normal</include>
-		<include condition="Skin.HasSetting(daylight.reducemotion)">Anim_BackgroundCrossfade_Reduced</include>
-		<animation type="Visible" condition="!Skin.HasSetting(daylight.reducemotion)">
+		<include condition="!Skin.HasSetting(moonrise.reducemotion)">Anim_BackgroundCrossfade_Normal</include>
+		<include condition="Skin.HasSetting(moonrise.reducemotion)">Anim_BackgroundCrossfade_Reduced</include>
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="350" tween="cubic" easing="out"/>
 		</animation>
-		<animation type="Visible" condition="Skin.HasSetting(daylight.reducemotion)">
+		<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="120"/>
 		</animation>
 		<animation type="Hidden">

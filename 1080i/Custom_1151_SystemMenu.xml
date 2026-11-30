@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight System menu (custom dialog 1151) - the gear pill of the top line, the escape hatch. A soft
-	card drops under the gear: Daylight settings, Settings, File manager, System info, Add-ons, then
+	Moonrise System menu (custom dialog 1151) - the gear pill of the top line, the escape hatch. A soft
+	card drops under the gear: Moonrise settings, Settings, File manager, System info, Add-ons, then
 	(0.9.23: Live TV / Pictures / Favourites / Files moved to optional main-menu pills, Skin settings > Main menu)
 	Power: Exit / Reboot / Power off / Power menu. 0.9.8: Update library / Clean library (Library panel
-	1160 with daylight.libmode = update / clean: choose Films and shows or Music; Clean asks first).
+	1160 with moonrise.libmode = update / clean: choose Films and shows or Music; Clean asks first).
 	Back closes. No Kodi-owned ids.
 -->
 <window type="dialog" id="1151">
@@ -20,7 +20,7 @@
 			<!-- own fades: without them Kodi draws this dim over the dialog (seen on Shield 2026-10-18) -->
 			<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
-			<texture colordiffuse="$VAR[DL_DimDialog]">common/white.png</texture>
+			<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
 		</control>
 		<control type="group">
 			<left>1200</left>
@@ -34,7 +34,7 @@
 				<width>600</width>
 				<height>492</height>
 				<visible>!Integer.IsGreater(Container(100).NumItems,6)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -42,7 +42,7 @@
 				<width>600</width>
 				<height>560</height>
 				<visible>Integer.IsEqual(Container(100).NumItems,7)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -50,7 +50,7 @@
 				<width>600</width>
 				<height>628</height>
 				<visible>Integer.IsEqual(Container(100).NumItems,8)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -58,7 +58,7 @@
 				<width>600</width>
 				<height>696</height>
 				<visible>Integer.IsEqual(Container(100).NumItems,9)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -66,7 +66,7 @@
 				<width>600</width>
 				<height>764</height>
 				<visible>Integer.IsEqual(Container(100).NumItems,10)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -74,7 +74,7 @@
 				<width>600</width>
 				<height>832</height>
 				<visible>Integer.IsEqual(Container(100).NumItems,11)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="group">
 				<left>0</left>
@@ -82,7 +82,7 @@
 				<width>600</width>
 				<height>900</height>
 				<visible>Integer.IsGreaterOrEqual(Container(100).NumItems,12)</visible>
-				<include>DL_Card</include>
+				<include>MR_Card</include>
 			</control>
 			<control type="label">
 				<left>28</left>
@@ -99,7 +99,7 @@
 				<height>56</height>
 				<align>right</align>
 				<font>small_20</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$INFO[System.Date(DDDD d MMMM)]</label>
 			</control>
 			<control type="list" id="100">
@@ -155,14 +155,14 @@
 						<label>$LOCALIZE[31203]</label>
 						<label2>$LOCALIZE[31204]</label2>
 						<onclick>Dialog.Close(1151,true)</onclick>
-						<onclick>SetProperty(daylight.libmode,update,home)</onclick>
+						<onclick>SetProperty(moonrise.libmode,update,home)</onclick>
 						<onclick>ActivateWindow(1160)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[31205]</label>
 						<label2>$LOCALIZE[31204]</label2>
 						<onclick>Dialog.Close(1151,true)</onclick>
-						<onclick>SetProperty(daylight.libmode,clean,home)</onclick>
+						<onclick>SetProperty(moonrise.libmode,clean,home)</onclick>
 						<onclick>ActivateWindow(1160)</onclick>
 					</item>
 					<item>

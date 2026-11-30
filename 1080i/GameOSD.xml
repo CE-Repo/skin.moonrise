@@ -4,9 +4,9 @@
 	Kodi id contract (Estuary Omega GameOSD.xml / DialogGameOSDHelp): group 1 (hidden while a game
 	sub-dialog is open), help group 10 with help textbox 1101 (Kodi writes the text and treats the
 	help as shown while 1101 is visible), menu group 20 with list 1103 + scrollbar 2200, headings 2 / 3.
-	Daylight differences: the menu list stays focusable underneath the help (it is only faded out), so
+	Moonrise differences: the menu list stays focusable underneath the help (it is only faded out), so
 	when the first Back hides the help (Kodi consumes that press) focus is already on the menu; the
-	next Back closes the OSD. Estuary's Settings item opened its own Custom_1101 list, which Daylight
+	next Back closes the OSD. Estuary's Settings item opened its own Custom_1101 list, which Moonrise
 	omits, so the game settings windows are listed directly.
 -->
 <window>
@@ -23,7 +23,7 @@
 				<width>760</width>
 				<height>960</height>
 				<animation effect="fade" start="100" end="0" time="0" condition="System.GetBool(gamesgeneral.showosdhelp)">Conditional</animation>
-				<include content="DL_GenericDialog">
+				<include content="MR_GenericDialog">
 					<param name="width" value="760"/>
 					<param name="height" value="960"/>
 					<param name="header_id" value="3"/>
@@ -42,7 +42,7 @@
 						<pagecontrol>2200</pagecontrol>
 						<scrolltime tween="cubic" easing="out">200</scrolltime>
 						<orientation>vertical</orientation>
-						<include content="DL_ListLayout">
+						<include content="MR_ListLayout">
 							<param name="width" value="700"/>
 							<param name="height" value="dialog_row_h"/>
 							<param name="list_id" value="1103"/>
@@ -100,7 +100,7 @@
 							</item>
 						</content>
 					</control>
-					<include content="DL_Scrollbar">
+					<include content="MR_Scrollbar">
 						<param name="id" value="2200"/>
 						<param name="left" value="736"/>
 						<param name="top" value="dialog_content_top"/>
@@ -116,7 +116,7 @@
 				<height>960</height>
 				<visible>System.GetBool(gamesgeneral.showosdhelp)</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="DL_GenericDialog">
+				<include content="MR_GenericDialog">
 					<param name="width" value="760"/>
 					<param name="height" value="960"/>
 					<param name="header_id" value="2"/>
@@ -146,7 +146,7 @@
 							<height>89</height>
 							<!-- 3 lines exactly: no half-clipped line at the bottom -->
 							<font>small_20</font>
-							<textcolor>$VAR[DL_Ink2]</textcolor>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$LOCALIZE[35236]</label>
 						</control>
 						<control type="label">
@@ -155,7 +155,7 @@
 							<width>680</width>
 							<height>36</height>
 							<font>cap_20</font>
-							<textcolor>$VAR[DL_Ink3]</textcolor>
+							<textcolor>$VAR[MR_Ink3]</textcolor>
 							<label>$LOCALIZE[31225]</label>
 						</control>
 					</control>
