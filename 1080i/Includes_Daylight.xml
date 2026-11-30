@@ -7,7 +7,7 @@
 -->
 <includes>
 	<!-- ============================================================ moods (palette) -->
-	<!-- Two palettes: Evening (warm dusk, accent selectable) and Night (deep blue).
+	<!-- Two palettes: Evening, shown as "Day" (warm, accent selectable), and Night (deep blue).
 	     daylight.mood: empty/auto = Night 22-06, Evening the rest of the day; evening / night = kept all day. -->
 	<expression name="DL_MoodAuto">String.IsEmpty(Skin.String(daylight.mood)) | String.IsEqual(Skin.String(daylight.mood),auto) | [!String.IsEqual(Skin.String(daylight.mood),evening) + !String.IsEqual(Skin.String(daylight.mood),night)]</expression>
 	<expression name="DL_IsNight">String.IsEqual(Skin.String(daylight.mood),night) | [$EXP[DL_MoodAuto] + System.Time(22:00,06:00)]</expression>
