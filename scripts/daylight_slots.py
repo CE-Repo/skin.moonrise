@@ -22,7 +22,7 @@ NAV_BOOL = {
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
 }
-SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
+SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art']
 SLOTS = 8
 MENU_LIST = 9560
 

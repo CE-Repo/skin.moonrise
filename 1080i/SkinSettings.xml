@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Daylight skin settings. Seven groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items); each row is one
+	Daylight skin settings. Eight groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9556, rows 9510-9541, list 9560 (main menu order),
+	Group = Window(Home).Property(daylight.skincat). Ids: groups 9550-9557, list 9570 (poster / landscape per Home row), rows 9510-9541, list 9560 (main menu order),
 	9580-9587 (custom rows), 9590-9597 (custom menu items), favourites data list 9889.
 -->
 <window>
@@ -24,7 +24,7 @@
 				<param name="label" value="$LOCALIZE[31753]"/>
 				<param name="key" value="time"/>
 				<param name="onright" value="9510"/>
-				<param name="onup" value="9556"/>
+				<param name="onup" value="9557"/>
 				<param name="ondown" value="9551"/>
 			</include>
 			<include content="Dlg_SkinCategory">
@@ -81,6 +81,15 @@
 				<param name="key" value="menuitems"/>
 				<param name="onright" value="9590"/>
 				<param name="onup" value="9555"/>
+				<param name="ondown" value="9557"/>
+			</include>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9557"/>
+				<param name="top" value="764"/>
+				<param name="label" value="$LOCALIZE[31780]"/>
+				<param name="key" value="rowart"/>
+				<param name="onright" value="9570"/>
+				<param name="onup" value="9556"/>
 				<param name="ondown" value="9550"/>
 			</include>
 		</control>
@@ -1412,6 +1421,112 @@
 					<label>$LOCALIZE[31944]</label>
 					<visible>String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
 				</control>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(daylight.skincat),rowart)</visible>
+			<include>Anim_FadeVisible</include>
+			<!-- 0.9.23: poster or landscape tiles per Home row, in Home order (page 1: A, C; page 2: B, custom rows
+			     that are set up). A / C: Skin.String(daylight.rowart.A / C), B: daylight.rowart.B (default landscape),
+			     custom rows: CustomRow.<n>.Art (moves with the row). OK toggles. -->
+			<control type="list" id="9570">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9557)</onleft>
+				<onright>noop</onright>
+				<onback>9557</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9570"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9570"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[DL_RowA_Title]</label>
+						<label2>$VAR[Dlg_RowArtA]</label2>
+						<onclick condition="$EXP[Home_LandA]">Skin.SetString(daylight.rowart.A,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandA]">Skin.SetString(daylight.rowart.A,landscape)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_RowC_Title]</label>
+						<label2>$VAR[Dlg_RowArtC]</label2>
+						<onclick condition="$EXP[Home_LandC]">Skin.SetString(daylight.rowart.C,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandC]">Skin.SetString(daylight.rowart.C,landscape)</onclick>
+					</item>
+					<item>
+						<label>$VAR[DL_RowB_Title]</label>
+						<label2>$VAR[Dlg_RowArtB]</label2>
+						<onclick condition="$EXP[Home_LandB]">Skin.SetString(daylight.rowart.B,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandB]">Skin.SetString(daylight.rowart.B,landscape)</onclick>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title1]</label>
+						<label2>$VAR[Dlg_RowArtCustom1]</label2>
+						<onclick condition="$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title2]</label>
+						<label2>$VAR[Dlg_RowArtCustom2]</label2>
+						<onclick condition="$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title3]</label>
+						<label2>$VAR[Dlg_RowArtCustom3]</label2>
+						<onclick condition="$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title4]</label>
+						<label2>$VAR[Dlg_RowArtCustom4]</label2>
+						<onclick condition="$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title5]</label>
+						<label2>$VAR[Dlg_RowArtCustom5]</label2>
+						<onclick condition="$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title6]</label>
+						<label2>$VAR[Dlg_RowArtCustom6]</label2>
+						<onclick condition="$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title7]</label>
+						<label2>$VAR[Dlg_RowArtCustom7]</label2>
+						<onclick condition="$EXP[Home_LandCustom7]">Skin.SetString(CustomRow.7.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom7]">Skin.SetString(CustomRow.7.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.7.Path))</visible>
+					</item>
+					<item>
+						<label>$VAR[CustomRow_Title8]</label>
+						<label2>$VAR[Dlg_RowArtCustom8]</label2>
+						<onclick condition="$EXP[Home_LandCustom8]">Skin.SetString(CustomRow.8.Art,poster)</onclick>
+						<onclick condition="!$EXP[Home_LandCustom8]">Skin.SetString(CustomRow.8.Art,landscape)</onclick>
+						<visible>!String.IsEmpty(Skin.String(CustomRow.8.Path))</visible>
+					</item>
+				</content>
 			</control>
 		</control>
 		<include>CustomRows_FavData</include>
