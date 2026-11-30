@@ -70,24 +70,38 @@ def palette(accent):
     return out
 
 
-# the picker's palette: (family string id, (light, mid, dark)); accents that read well on the dark Evening ground
+# the picker's palette: 25 families round the colour wheel plus earthy tones and grey, each in five shades
+# (pastel, light, mid, vivid, dark). (family string id, hue in degrees, saturation); the shades are made
+# from it in HLS, so every family covers the same lightness steps and the families stay clearly apart.
 FAMILIES = [
-    (31791, ('ff8a80', 'f26b6b', 'e04848')),   # red
-    (31792, ('ffab91', 'f28b7a', 'e0664f')),   # coral
-    (31793, ('ffb870', 'f59342', 'e07a1f')),   # orange
-    (31794, ('f7c38a', 'e8964a', 'd98a3a')),   # amber (the default f2a65a has its own tile)
-    (31795, ('f5d77a', 'e8c15a', 'cfa33a')),   # gold
-    (31796, ('d4e88a', 'b8d65a', '9cbf3a')),   # lime
-    (31797, ('a5d6a7', '81c784', '5fa864')),   # green
-    (31798, ('c2d6b0', '9cc97a', '7fae5e')),   # sage
-    (31799, ('80cbc4', '5ac8c0', '26a69a')),   # teal
-    (31800, ('80deea', '4dd0e1', '26b6cf')),   # cyan
-    (31801, ('90caf9', '7ab8f2', '4f97e8')),   # blue
-    (31802, ('9fa8da', '7986cb', '5c6bc0')),   # indigo
-    (31803, ('c5b3f5', 'b49cf0', '9575cd')),   # violet
-    (31804, ('f8bbd0', 'e89ab8', 'e06b9a')),   # pink
-    (31805, ('d0c8c2', 'a89f99', '7f7772')),   # grey
+    (31791, 0, 0.85),     # red
+    (31806, 345, 0.75),   # crimson
+    (31792, 10, 0.88),    # coral
+    (31793, 24, 0.92),    # orange
+    (31794, 32, 0.86),    # amber
+    (31795, 44, 0.80),    # gold
+    (31807, 54, 0.92),    # yellow
+    (31796, 80, 0.65),    # lime
+    (31798, 95, 0.25),    # sage
+    (31797, 120, 0.45),   # green
+    (31808, 145, 0.62),   # emerald
+    (31809, 160, 0.55),   # mint
+    (31799, 176, 0.60),   # teal
+    (31800, 188, 0.80),   # cyan
+    (31810, 200, 0.85),   # sky blue
+    (31801, 215, 0.80),   # blue
+    (31802, 235, 0.55),   # indigo
+    (31803, 258, 0.70),   # violet
+    (31811, 280, 0.60),   # purple
+    (31812, 300, 0.70),   # magenta
+    (31804, 330, 0.80),   # pink
+    (31813, 350, 0.42),   # rose
+    (31814, 25, 0.38),    # brown
+    (31815, 38, 0.30),    # sand
+    (31805, 30, 0.06),    # grey
 ]
+# (shade name string id or None, lightness): pastel, light, mid, vivid, dark
+SHADES = [(31816, 0.86), (31789, 0.75), (None, 0.64), (31817, 0.53), (31790, 0.42)]
 HEX_TILE_EMPTY = '00000000'
 
 
@@ -96,12 +110,17 @@ def loc(num):
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: Amber first, then each family light to dark."""
+    """(name, rrggbb) in picker order: Amber first, then each family pastel to dark."""
     tiles = [('%s %s' % (loc(31998), loc(31788)), AMBER)]
-    for family, shades in FAMILIES:
+    seen = {AMBER}
+    for family, hue, sat in FAMILIES:
         name = loc(family)
-        for shade, rgb in zip((loc(31789), '', loc(31790)), shades):
-            tiles.append(((name + ' ' + shade).strip(), rgb))
+        for shade, light in SHADES:
+            rgb = _hex(hue / 360.0, light, sat)
+            if rgb in seen:
+                continue
+            seen.add(rgb)
+            tiles.append(((name + ' ' + loc(shade)).strip() if shade else name, rgb))
     return tiles
 
 
