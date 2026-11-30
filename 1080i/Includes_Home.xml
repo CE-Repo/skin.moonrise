@@ -12,7 +12,7 @@
 	the custom rows (Home_GridCell<n> / Home_CustomRowsPageAnim place and scroll them; A / C: Home_FirstCell*).
 	0.9.23: the hero is back to 352 px; cards A and C sit side by side below it on the first page (always
 	shown, an empty one with a hint; they stay with Films hidden from the menu). The
-	second page is a grid of two half-wide cards per line: B, then custom rows 1-8. Cards without items are
+	second page is a grid of two half-wide cards per line: B, then custom rows 1-6 (slots 8 / 9 unused). Cards without items are
 	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
 
 	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> row A (B, C when A is empty).
@@ -2870,7 +2870,7 @@
 		<value>noop</value>
 	</variable>
 	<expression name="Home_GHasNext9">[Integer.IsEqual(Container(9909).NumItems,0) + Integer.IsGreater(Container(9910).NumItems,2)] | [Integer.IsEqual(Container(9909).NumItems,1) + Integer.IsGreater(Container(9910).NumItems,2)] | [Integer.IsEqual(Container(9909).NumItems,2) + Integer.IsGreater(Container(9910).NumItems,4)] | [Integer.IsEqual(Container(9909).NumItems,3) + Integer.IsGreater(Container(9910).NumItems,4)] | [Integer.IsEqual(Container(9909).NumItems,4) + Integer.IsGreater(Container(9910).NumItems,6)] | [Integer.IsEqual(Container(9909).NumItems,5) + Integer.IsGreater(Container(9910).NumItems,6)] | [Integer.IsEqual(Container(9909).NumItems,6) + Integer.IsGreater(Container(9910).NumItems,8)] | [Integer.IsEqual(Container(9909).NumItems,7) + Integer.IsGreater(Container(9910).NumItems,8)] | [Integer.IsEqual(Container(9909).NumItems,8) + Integer.IsGreater(Container(9910).NumItems,10)]</expression>
-	<!-- the custom rows: grid slots 2-9 (each with its wide twin 9891-9898 for the last card alone on its line) -->
+	<!-- the custom rows: grid slots 2-7 (each with its wide twin 9891-9896 for the last card alone on its line); 0.9.23: 6 custom rows, slots 8 / 9 stay empty -->
 	<include name="Home_CustomRows">
 		<control type="group">
 			<include>Home_GridCell2</include>
@@ -2996,48 +2996,6 @@
 				<param name="chevx" value="1628"/>
 				<param name="countx" value="1334"/>
 				<param name="listvis" value="$EXP[Home_GWide7]"/>
-			</include>
-		</control>
-		<control type="group">
-			<include>Home_GridCell8</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="7"/>
-				<param name="id" value="9887"/>
-				<param name="g" value="8"/>
-				<param name="deco" value="$EXP[CustomRow7On] + !$EXP[Home_GWide8]"/>
-				<param name="listfade" value="$EXP[Home_GWide8]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="7"/>
-				<param name="id" value="9897"/>
-				<param name="g" value="8"/>
-				<param name="deco" value="$EXP[Home_GWide8]"/>
-				<param name="w" value="page_width"/>
-				<param name="listw" value="1652"/>
-				<param name="chevx" value="1628"/>
-				<param name="countx" value="1334"/>
-				<param name="listvis" value="$EXP[Home_GWide8]"/>
-			</include>
-		</control>
-		<control type="group">
-			<include>Home_GridCell9</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="8"/>
-				<param name="id" value="9888"/>
-				<param name="g" value="9"/>
-				<param name="deco" value="$EXP[CustomRow8On] + !$EXP[Home_GWide9]"/>
-				<param name="listfade" value="$EXP[Home_GWide9]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="8"/>
-				<param name="id" value="9898"/>
-				<param name="g" value="9"/>
-				<param name="deco" value="$EXP[Home_GWide9]"/>
-				<param name="w" value="page_width"/>
-				<param name="listw" value="1652"/>
-				<param name="chevx" value="1628"/>
-				<param name="countx" value="1334"/>
-				<param name="listvis" value="$EXP[Home_GWide9]"/>
 			</include>
 		</control>
 	</include>

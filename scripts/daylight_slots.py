@@ -22,8 +22,10 @@ NAV_BOOL = {
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
 }
-SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art']
+SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 SLOTS = 8
+# 0.9.23: six custom rows, eight custom menu items
+KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
 
 
@@ -106,7 +108,8 @@ def menu(pos):
 # ------------------------------------------------------------------ custom slots
 def move(kind, num, direction):
     other = num - 1 if direction == 'up' else num + 1
-    if kind not in ('CustomRow', 'CustomMenu') or not (1 <= num <= SLOTS and 1 <= other <= SLOTS):
+    slots = KIND_SLOTS.get(kind, 0)
+    if not (1 <= num <= slots and 1 <= other <= slots):
         return
     a = dict((f, skin_string('%s.%d.%s' % (kind, num, f))) for f in SLOT_FIELDS)
     b = dict((f, skin_string('%s.%d.%s' % (kind, other, f))) for f in SLOT_FIELDS)

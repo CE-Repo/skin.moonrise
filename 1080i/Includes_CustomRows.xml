@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Custom rows on Home (opt-in; nothing shows until a row is set up in Skin settings > Custom rows).
-	Home lists 9881-9888 (rows 1-8, drawn by this skin's own row look), add-on probes 9871-9878, settings
+	Home lists 9881-9886 (rows 1-6; 0.9.23: 7 / 8 are off, CustomRow7On / 8On = false), drawn by this skin's own row look), add-on probes 9871-9878, settings
 	favourites list 9889.
 	Skin strings CustomRow.<n>.Path / .Label / .Target (/ .Icon) are written by script.skinvariables
 	(set_shortcut browser, run_dialog menus, run_executebuiltin rules in shortcuts/customrows-favourite.json).
 	The row lists have NO onclick: Kodi's list provider opens folders in the <content target> window and plays
 	files (with the user's video select action), favourites included (CDirectoryProvider::OnClick, Omega).
+	0.9.23: Skin.String(CustomRow.<n>.Hidden) set = the row is hidden on Home (its path resolves to nothing) but
+	keeps its settings; Hide / Show in its options.
 	Keep the lists always visible (a hidden container never loads); gate their decorations on CustomRow<n>On.
 -->
 <includes>
@@ -16,8 +18,8 @@
 	<expression name="CustomRow4On">Integer.IsGreater(Container(9884).NumItems,0)</expression>
 	<expression name="CustomRow5On">Integer.IsGreater(Container(9885).NumItems,0)</expression>
 	<expression name="CustomRow6On">Integer.IsGreater(Container(9886).NumItems,0)</expression>
-	<expression name="CustomRow7On">Integer.IsGreater(Container(9887).NumItems,0)</expression>
-	<expression name="CustomRow8On">Integer.IsGreater(Container(9888).NumItems,0)</expression>
+	<expression name="CustomRow7On">false</expression>
+	<expression name="CustomRow8On">false</expression>
 	<expression name="CustomRowsFocus">Control.HasFocus(9881) | Control.HasFocus(9882) | Control.HasFocus(9883) | Control.HasFocus(9884) | Control.HasFocus(9885) | Control.HasFocus(9886) | Control.HasFocus(9887) | Control.HasFocus(9888)</expression>
 	<expression name="CustomRowsAnyOn">Integer.IsGreater(Container(9881).NumItems,0) | Integer.IsGreater(Container(9882).NumItems,0) | Integer.IsGreater(Container(9883).NumItems,0) | Integer.IsGreater(Container(9884).NumItems,0) | Integer.IsGreater(Container(9885).NumItems,0) | Integer.IsGreater(Container(9886).NumItems,0) | Integer.IsGreater(Container(9887).NumItems,0) | Integer.IsGreater(Container(9888).NumItems,0)</expression>
 	<!-- folder target of row n: what the picker stored, else a guess from the path -->
@@ -145,41 +147,49 @@
 	</variable>
 	<!-- settings: the row's current value -->
 	<variable name="CustomRow_Value1">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Path)) + !String.IsEmpty(Skin.String(CustomRow.1.Hidden))">$INFO[Skin.String(CustomRow.1.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Path)) + !String.IsEmpty(Skin.String(CustomRow.1.Label))">$INFO[Skin.String(CustomRow.1.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Path))">$INFO[Skin.String(CustomRow.1.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value2">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Path)) + !String.IsEmpty(Skin.String(CustomRow.2.Hidden))">$INFO[Skin.String(CustomRow.2.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Path)) + !String.IsEmpty(Skin.String(CustomRow.2.Label))">$INFO[Skin.String(CustomRow.2.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Path))">$INFO[Skin.String(CustomRow.2.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value3">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Path)) + !String.IsEmpty(Skin.String(CustomRow.3.Hidden))">$INFO[Skin.String(CustomRow.3.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Path)) + !String.IsEmpty(Skin.String(CustomRow.3.Label))">$INFO[Skin.String(CustomRow.3.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Path))">$INFO[Skin.String(CustomRow.3.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value4">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Path)) + !String.IsEmpty(Skin.String(CustomRow.4.Hidden))">$INFO[Skin.String(CustomRow.4.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Path)) + !String.IsEmpty(Skin.String(CustomRow.4.Label))">$INFO[Skin.String(CustomRow.4.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Path))">$INFO[Skin.String(CustomRow.4.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value5">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Path)) + !String.IsEmpty(Skin.String(CustomRow.5.Hidden))">$INFO[Skin.String(CustomRow.5.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Path)) + !String.IsEmpty(Skin.String(CustomRow.5.Label))">$INFO[Skin.String(CustomRow.5.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Path))">$INFO[Skin.String(CustomRow.5.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value6">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Path)) + !String.IsEmpty(Skin.String(CustomRow.6.Hidden))">$INFO[Skin.String(CustomRow.6.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Path)) + !String.IsEmpty(Skin.String(CustomRow.6.Label))">$INFO[Skin.String(CustomRow.6.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Path))">$INFO[Skin.String(CustomRow.6.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value7">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path)) + !String.IsEmpty(Skin.String(CustomRow.7.Hidden))">$INFO[Skin.String(CustomRow.7.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path)) + !String.IsEmpty(Skin.String(CustomRow.7.Label))">$INFO[Skin.String(CustomRow.7.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path))">$INFO[Skin.String(CustomRow.7.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
 	<variable name="CustomRow_Value8">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path)) + !String.IsEmpty(Skin.String(CustomRow.8.Hidden))">$INFO[Skin.String(CustomRow.8.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path)) + !String.IsEmpty(Skin.String(CustomRow.8.Label))">$INFO[Skin.String(CustomRow.8.Label)]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path))">$INFO[Skin.String(CustomRow.8.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
@@ -233,6 +243,7 @@
 	     ignores a path that turns empty and keeps showing the old items, so a cleared row (or a probe with nothing
 	     to probe) points at special://skin/shortcuts/customrows-none.xsp, a smart playlist that is always empty. -->
 	<variable name="CustomRow_Path1">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.1.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.1.Addon))">$INFO[Skin.String(CustomRow.1.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9871).NumItems,0)">$INFO[Skin.String(CustomRow.1.Path)]</value>
@@ -244,6 +255,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path2">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.2.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.2.Addon))">$INFO[Skin.String(CustomRow.2.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9872).NumItems,0)">$INFO[Skin.String(CustomRow.2.Path)]</value>
@@ -255,6 +267,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path3">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.3.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.3.Addon))">$INFO[Skin.String(CustomRow.3.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9873).NumItems,0)">$INFO[Skin.String(CustomRow.3.Path)]</value>
@@ -266,6 +279,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path4">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.4.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.4.Addon))">$INFO[Skin.String(CustomRow.4.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9874).NumItems,0)">$INFO[Skin.String(CustomRow.4.Path)]</value>
@@ -277,6 +291,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path5">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.5.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.5.Addon))">$INFO[Skin.String(CustomRow.5.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9875).NumItems,0)">$INFO[Skin.String(CustomRow.5.Path)]</value>
@@ -288,6 +303,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path6">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.6.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.6.Addon))">$INFO[Skin.String(CustomRow.6.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9876).NumItems,0)">$INFO[Skin.String(CustomRow.6.Path)]</value>
@@ -299,6 +315,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path7">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.7.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.7.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.7.Addon))">$INFO[Skin.String(CustomRow.7.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9877).NumItems,0)">$INFO[Skin.String(CustomRow.7.Path)]</value>
@@ -310,6 +327,7 @@
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path8">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.8.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.8.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.8.Addon))">$INFO[Skin.String(CustomRow.8.Path)]</value>
 		<value condition="Integer.IsGreater(Container(9878).NumItems,0)">$INFO[Skin.String(CustomRow.8.Path)]</value>
@@ -420,8 +438,10 @@
 		<definition>
 			<onclick condition="String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_2=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
 			<onclick condition="String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/customrows-favourite.json,use_rules,row=$PARAM[row],list=9889,index={{x}},heading=$PARAM[heading],msg=$LOCALIZE[31949],msgaddon=$LOCALIZE[31956])),executebuiltin_2=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_3=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
-			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31947]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_2=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art),executebuiltin_3=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_4=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
-			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31947]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/customrows-favourite.json,use_rules,row=$PARAM[row],list=9889,index={{x}},heading=$PARAM[heading],msg=$LOCALIZE[31949],msgaddon=$LOCALIZE[31956])),executebuiltin_2=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_3=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art),executebuiltin_4=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_5=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Hidden)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31947]|$LOCALIZE[31784]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_2=Skin.SetString(CustomRow.$PARAM[row].Hidden,1),executebuiltin_3=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art)||Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_4=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_5=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + !String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Hidden)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31947]|$LOCALIZE[31785]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_2=Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_3=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art)||Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_4=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_5=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Hidden)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31947]|$LOCALIZE[31784]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/customrows-favourite.json,use_rules,row=$PARAM[row],list=9889,index={{x}},heading=$PARAM[heading],msg=$LOCALIZE[31949],msgaddon=$LOCALIZE[31956])),executebuiltin_2=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_3=Skin.SetString(CustomRow.$PARAM[row].Hidden,1),executebuiltin_4=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art)||Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_5=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_6=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + !String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Hidden)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31947]|$LOCALIZE[31785]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/customrows-favourite.json,use_rules,row=$PARAM[row],list=9889,index={{x}},heading=$PARAM[heading],msg=$LOCALIZE[31949],msgaddon=$LOCALIZE[31956])),executebuiltin_2=Skin.SetString(CustomRow.$PARAM[row].Label),executebuiltin_3=Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_4=Skin.Reset(CustomRow.$PARAM[row].Path)||Skin.Reset(CustomRow.$PARAM[row].Label)||Skin.Reset(CustomRow.$PARAM[row].Target)||Skin.Reset(CustomRow.$PARAM[row].Icon)||Skin.Reset(CustomRow.$PARAM[row].Addon)||Skin.Reset(CustomRow.$PARAM[row].Art)||Skin.Reset(CustomRow.$PARAM[row].Hidden),executebuiltin_5=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_6=RunScript(special://skin/scripts/daylight_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>
 		</definition>
 	</include>
 </includes>
