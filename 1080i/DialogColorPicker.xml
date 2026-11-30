@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Colour picker (Kodi / add-on colour settings; Daylight's accent uses its own swatches).
+	Colour picker (Kodi / add-on colour settings and Daylight's evening accent, scripts/daylight_accent.py).
+	An empty tile (00000000, the accent's HEX tile) shows a # instead of a colour.
 	SPEC 5: Minimal, DL_GenericDialog. Builder F, M4.
 	Kodi id contract (Estuary Omega DialogColorPicker.xml / GUIDialogColorPicker): heading 1,
 	colour panel 6 (ListItem.Label = name, Label2 = AARRGGBB), scrollbar 61, cancel button 7 in
@@ -49,6 +50,18 @@
 						<texture>common/white.png</texture>
 						<colordiffuse>$INFO[ListItem.Label2]</colordiffuse>
 					</control>
+					<control type="label">
+						<left>10</left>
+						<top>8</top>
+						<width>126</width>
+						<height>64</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>ui_25_semibold</font>
+						<textcolor>$VAR[DL_Ink2]</textcolor>
+						<label>#</label>
+						<visible>String.IsEqual(ListItem.Label2,00000000)</visible>
+					</control>
 				</itemlayout>
 				<focusedlayout width="146" height="80">
 					<control type="group">
@@ -71,6 +84,18 @@
 							<texture>common/white.png</texture>
 							<colordiffuse>$INFO[ListItem.Label2]</colordiffuse>
 						</control>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>126</width>
+							<height>64</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>ui_25_semibold</font>
+							<textcolor>$VAR[DL_Ink2]</textcolor>
+							<label>#</label>
+							<visible>String.IsEqual(ListItem.Label2,00000000)</visible>
+						</control>
 						<include content="DL_FocusFrameAlways">
 							<param name="visible" value="Control.HasFocus(6)"/>
 						</include>
@@ -92,7 +117,7 @@
 				<height>36</height>
 				<font>num_21</font>
 				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$INFO[Container(6).ListItem.Label]$INFO[Container(6).ListItem.Label2,  ·  #,]</label>
+				<label>$INFO[Container(6).ListItem.Label]$VAR[Dlg_ColourPickHex]</label>
 			</control>
 			<control type="grouplist" id="9001">
 				<left>944</left>

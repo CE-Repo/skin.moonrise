@@ -7,9 +7,13 @@ Every evening colour keeps its lightness, takes the accent's hue (offset kept fo
 and a saturation scaled by the accent's saturation, so Amber (f2a65a) gives the original palette.
 
 RunScript(special://skin/scripts/daylight_accent.py,<arg>)
+  pick    Kodi's colour picker (Kodi 20+): a HEX tile first (keyboard), Amber (the default), then the palette;
+          without the picker the keyboard opens
   RRGGBB  use this colour (f2a65a = reset to the original Amber palette)
   input   ask for a colour with the keyboard (6 hex digits, a leading # is fine)
   reset   back to the original Amber palette
+The chosen tile's name goes to Skin.String(daylight.eveningaccentname) (empty for a typed colour: the
+settings show #RRGGBB then).
 """
 import colorsys
 import re
@@ -66,17 +70,53 @@ def palette(accent):
     return out
 
 
+# the picker's palette: (family string id, (light, mid, dark)); accents that read well on the dark Evening ground
+FAMILIES = [
+    (31791, ('ff8a80', 'f26b6b', 'e04848')),   # red
+    (31792, ('ffab91', 'f28b7a', 'e0664f')),   # coral
+    (31793, ('ffb870', 'f59342', 'e07a1f')),   # orange
+    (31794, ('f7c38a', 'e8964a', 'd98a3a')),   # amber (the default f2a65a has its own tile)
+    (31795, ('f5d77a', 'e8c15a', 'cfa33a')),   # gold
+    (31796, ('d4e88a', 'b8d65a', '9cbf3a')),   # lime
+    (31797, ('a5d6a7', '81c784', '5fa864')),   # green
+    (31798, ('c2d6b0', '9cc97a', '7fae5e')),   # sage
+    (31799, ('80cbc4', '5ac8c0', '26a69a')),   # teal
+    (31800, ('80deea', '4dd0e1', '26b6cf')),   # cyan
+    (31801, ('90caf9', '7ab8f2', '4f97e8')),   # blue
+    (31802, ('9fa8da', '7986cb', '5c6bc0')),   # indigo
+    (31803, ('c5b3f5', 'b49cf0', '9575cd')),   # violet
+    (31804, ('f8bbd0', 'e89ab8', 'e06b9a')),   # pink
+    (31805, ('d0c8c2', 'a89f99', '7f7772')),   # grey
+]
+HEX_TILE_EMPTY = '00000000'
+
+
+def loc(num):
+    return xbmc.getLocalizedString(num)
+
+
+def palette_tiles():
+    """(name, rrggbb) in picker order: Amber first, then each family light to dark."""
+    tiles = [('%s %s' % (loc(31998), loc(31788)), AMBER)]
+    for family, shades in FAMILIES:
+        name = loc(family)
+        for shade, rgb in zip((loc(31789), '', loc(31790)), shades):
+            tiles.append(((name + ' ' + shade).strip(), rgb))
+    return tiles
+
+
 def builtin(cmd):
     xbmc.executebuiltin(cmd, True)
 
 
 def reset():
     builtin('Skin.Reset(daylight.eveningaccent)')
+    builtin('Skin.Reset(daylight.eveningaccentname)')
     for name in TOKENS:
         builtin('Skin.Reset(daylight.eve.%s)' % name)
 
 
-def apply(accent):
+def apply(accent, label=''):
     accent = accent.lower()
     if accent == AMBER:
         reset()
@@ -84,6 +124,10 @@ def apply(accent):
     for name, value in palette(accent).items():
         builtin('Skin.SetString(daylight.eve.%s,%s)' % (name, value))
     builtin('Skin.SetString(daylight.eveningaccent,%s)' % accent)
+    if label:
+        builtin('Skin.SetString(daylight.eveningaccentname,"%s")' % label.replace('"', ''))
+    else:
+        builtin('Skin.Reset(daylight.eveningaccentname)')
 
 
 def clean(text):
@@ -108,9 +152,37 @@ def ask():
         xbmcgui.Dialog().ok(heading, xbmc.getLocalizedString(31038))
 
 
+def pick():
+    """Kodi's colour picker with the palette; the first tile types a HEX colour."""
+    dialog = xbmcgui.Dialog()
+    if not hasattr(dialog, 'colorpicker'):
+        ask()
+        return
+    current = (xbmc.getInfoLabel('Skin.String(daylight.eveningaccent)') or AMBER).lower()
+    tiles = palette_tiles()
+    known = dict((rgb, name) for name, rgb in tiles)
+    # the HEX tile shows a typed colour that is not in the palette; otherwise it is empty
+    hex_tile = ('ff' + current) if current not in known else HEX_TILE_EMPTY
+    items = [xbmcgui.ListItem(loc(31787), hex_tile, offscreen=True)]
+    items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
+    selected = ('ff' + current) if current in known else hex_tile
+    chosen = dialog.colorpicker(loc(31996), selected, colorlist=items)
+    if not chosen:
+        return
+    chosen = chosen.lower()
+    if chosen == hex_tile.lower():
+        ask()
+        return
+    rgb = chosen[-6:]
+    if rgb in known:
+        apply(rgb, '' if rgb == AMBER else known[rgb])
+
+
 def main(args):
-    arg = args[0] if args else 'input'
-    if arg == 'input':
+    arg = args[0] if args else 'pick'
+    if arg == 'pick':
+        pick()
+    elif arg == 'input':
         ask()
     elif arg == 'reset':
         reset()

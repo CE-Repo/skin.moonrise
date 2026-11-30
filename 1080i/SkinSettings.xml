@@ -113,7 +113,7 @@
 				</include>
 				<control type="button" id="9510">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9514</onup>
+					<onup>9513</onup>
 					<ondown>9511</ondown>
 					<onback>9550</onback>
 					<!-- Auto -> Evening -> Night (older saved morning / afternoon values count as Auto) -->
@@ -210,7 +210,8 @@
 					<param name="width" value="130"/>
 				</include>
 			</control>
-			<!-- Evening accent: presets (stepper) + own hex colour; scripts/daylight_accent.py derives the Evening palette -->
+			<!-- Evening accent: OK opens Kodi's colour picker (scripts/daylight_accent.py,pick: a HEX tile, Amber = the
+			     default, then the palette); the script derives the whole Evening palette from the chosen colour -->
 			<control type="group">
 				<top>556</top>
 				<include content="Dlg_SkinRowChrome">
@@ -221,36 +222,16 @@
 				<control type="button" id="9513">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9512</onup>
-					<ondown>9514</ondown>
-					<onback>9550</onback>
-					<onclick>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onclick>
-					<onright>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_NextEveAccent])</onright>
-					<onleft>RunScript(special://skin/scripts/daylight_accent.py,$VAR[DL_PrevEveAccent])</onleft>
-				</control>
-				<include>Dlg_EveAccentSwatch</include>
-				<include content="Dlg_StepValue">
-					<param name="row" value="9513"/>
-					<param name="label" value="$VAR[DL_EveAccentName]"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>672</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9514"/>
-					<param name="label" value="$LOCALIZE[31033]"/>
-					<param name="hint" value="$LOCALIZE[31034]"/>
-				</include>
-				<control type="button" id="9514">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9513</onup>
 					<ondown>9510</ondown>
 					<onback>9550</onback>
 					<onleft>SetFocus(9550)</onleft>
-					<onclick>RunScript(special://skin/scripts/daylight_accent.py,input)</onclick>
+					<onright>noop</onright>
+					<onclick>RunScript(special://skin/scripts/daylight_accent.py,pick)</onclick>
 				</control>
+				<include>Dlg_EveAccentSwatch</include>
 				<include content="Dlg_TextValue">
-					<param name="row" value="9514"/>
-					<param name="label" value="#$VAR[DL_EveAccentHex]"/>
+					<param name="row" value="9513"/>
+					<param name="label" value="$VAR[DL_EveAccentName]"/>
 				</include>
 			</control>
 		</control>
