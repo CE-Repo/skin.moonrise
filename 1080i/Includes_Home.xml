@@ -25,7 +25,7 @@
 	beside it at its ends. Empty cards are skipped.
 	Back from anywhere -> nav.
 	0.9.11: Films / Shows hidden in Skin settings (HideMenu.*): the hero + cards A / C (films) or card B (TV)
-	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves). 0.9.23: Films hidden keeps the first page.
+	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves). 0.9.23: Films / Shows hidden only remove the pills, Home keeps all its cards.
 	TMDb Helper reads Container(TMDbHelper.WidgetContainer).ListItem for the borrowed colour; every
 	focusable list sets it on focus.
 -->
@@ -48,14 +48,14 @@
 	<!-- ============================================================== expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
 	<!-- 0.9.23: the first page (hero, cards A / C) always shows, also with Films hidden from the main menu
-	     (HideMenu.Movies now only removes the pill); card B still goes with HideMenu.TVShows -->
+	     (HideMenu.Movies / HideMenu.TVShows now only remove the pills; card B stays too) -->
 	<expression name="Home_HeroOn">true</expression>
 	<!-- 0.9.23: spotlight auto-advance on (Skin.String(daylight.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(daylight.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
-	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0) + !Skin.HasSetting(HideMenu.TVShows)</expression>
+	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0)</expression>
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
 	<!-- 0.9.23: poster or landscape tiles per row (Skin settings > Rows on Home). A / C / custom rows: poster
 	     unless set to landscape; B (Next up): landscape unless set to poster -->
@@ -1134,7 +1134,7 @@
 				<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">240</scrolltime>
-				<visible>!Skin.HasSetting(HideMenu.TVShows) + $PARAM[listvis]</visible>
+				<visible>$PARAM[listvis]</visible>
 				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
 				<itemlayout width="254" height="272" condition="$EXP[Home_LandB]">
 					<include content="Home_EpItem">
