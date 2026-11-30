@@ -121,8 +121,7 @@
 		<value>$INFO[Container(9101).ListItem.Art(poster)]</value>
 	</variable>
 	<variable name="Home_HeroRuntime">
-		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),,h ]$INFO[Container(9101).ListItem.Duration(m),,m]</value>
-		<value>$INFO[Container(9101).ListItem.Duration(m),,m]</value>
+		<value>$VAR[MR_DurHero]</value>
 	</variable>
 	<variable name="Home_HeroMeta">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]  ·  $LOCALIZE[31540] $INFO[Container(9101).ListItem.EndTime]  ·</value>
@@ -139,14 +138,12 @@
 	<!-- poster caption: "ends 11:32 PM" when counting down, else runtime -->
 	<variable name="Home_PosterCaption">
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),,h ]$INFO[ListItem.Duration(m),,m]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(m),,m]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="Home_PosterCaptionC">
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),,h ]$INFO[ListItem.Duration(m),,m]</value>
-		<value>$INFO[ListItem.Duration(m),,m]</value>
+		<value>$VAR[MR_DurItem]</value>
 	</variable>
 	<!-- Next up row (episodes from embuary helper, or in-progress shows from the xsp fallback) -->
 	<variable name="Home_EpArt">
@@ -170,7 +167,7 @@
 	<variable name="Home_EpNote">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31544]]</value>
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, min]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="Home_EpNoteColor">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[MR_Ink2]</value>

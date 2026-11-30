@@ -129,16 +129,15 @@
 		<value condition="Integer.IsEqual(ListItem.Property(TotalSeasons),1)">  ·  $LOCALIZE[31694]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(TotalSeasons),1)">$INFO[ListItem.Property(TotalSeasons),  ·  , $LOCALIZE[31695]]</value>
 	</variable>
-	<!-- meta line before the rating star: 2026 · PG-13 · 2h 25m · -->
+	<!-- meta line before the rating star: 2026 · PG-13 · 2 Std. 25 Min. · -->
 	<variable name="VidView_MetaLeft">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]$INFO[ListItem.Duration(mins),  ·  , min]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]$VAR[VidView_RuntimeMeta]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Year]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Year]$VAR[VidView_MPAAMeta]$VAR[VidView_RuntimeMeta]</value>
 	</variable>
 	<variable name="VidView_RuntimeMeta">
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">  ·  $INFO[ListItem.Duration(h),,h ]$INFO[ListItem.Duration(m),,m]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $INFO[ListItem.Duration(m),,m]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[MR_DurItem]</value>
 	</variable>
 	<variable name="VidView_Credits">
 		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
@@ -155,11 +154,20 @@
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$LOCALIZE[31084]</value>
 		<value>$LOCALIZE[31088]</value>
 	</variable>
-	<!-- duration in hours + minutes for the small line: "1 Std. 56 Min." / "45 Min." (English "1 h 56 min") -->
+	<!-- runtime in the language's units: "1 Std. 12 Min." / "2 Std." / "45 Min." (English "1 h 12 min") -->
+	<variable name="MR_DurItem">
+		<value condition="Integer.IsGreater(ListItem.Duration(h),0) + Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
+		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+	</variable>
+	<variable name="MR_DurHero">
+		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0) + Integer.IsGreater(Container(9101).ListItem.Duration(m),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
+		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+	</variable>
+	<!-- duration for the small line: "1 Std. 56 Min.  ·  " -->
 	<variable name="VidView_WhenDuration">
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0) + Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]  ·  </value>
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]  ·  </value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]  ·  </value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]  ·  </value>
 	</variable>
 	<variable name="VidView_WhenLine">
 		<value condition="ListItem.IsResumable">$VAR[VidView_WhenDuration]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
@@ -183,7 +191,7 @@
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Genre,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, min]$INFO[ListItem.Premiered,  ·  $LOCALIZE[31711] ,]$INFO[ListItem.Rating,  ·  $LOCALIZE[31712] ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[MR_DurItem]$INFO[ListItem.Premiered,  ·  $LOCALIZE[31711] ,]$INFO[ListItem.Rating,  ·  $LOCALIZE[31712] ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
@@ -1467,7 +1475,7 @@
 	</variable>
 	<variable name="VidView_WideSub">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.Duration(mins),  ·  , min]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$VAR[VidView_RuntimeMeta]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]$VAR[PL_Total_Film]</value>
