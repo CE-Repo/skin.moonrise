@@ -8,28 +8,31 @@
 	  9101 hero data list (up to 5 picks, $VAR[DL_Hero_Path]; 0.9.3 browsable), 9110 Play, 9111 More, 9112 Trailer, (Play becomes "Browse films" when nothing matches)
 	  9120 card A (time row, posters), 9130 card B (Next up, episodes), 9140 card C (weather / just added)
 
-	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> card A (B, C when A is empty).
+	0.9.18 (layout): the hero (spotlight) fills the first page; A / B / C are full-width rows on the
+	second page, ahead of the custom rows (Home_RowSlide / Home_CustomRowsPageAnim place and scroll them).
+
+	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> row A (B, C when A is empty).
 	Hero picks (0.9.3, Omar rule 2): Left on Play = previous pick, Right off the last visible button
 	(Trailer, else More) = next pick, both Control.Move(9101) and wrapping; Trailer hands focus to
 	More first when the next pick has no trailer, so focus never sits on a hidden button. Dots show
 	which pick.
-	Cards are one sequence (hero, A, B, C): Down = next card, Up = previous card (A: hero), from
-	any item; Left/Right scroll inside a card and spill over at its ends. Empty cards are skipped.
+	Rows are one sequence (hero, A, B, C, custom rows): Down = next row, Up = previous row (A: hero),
+	from any item; Left/Right scroll inside a row. Empty rows are hidden and skipped.
 	Back from anywhere -> nav.
 	0.9.11: Films / Shows hidden in Skin settings (HideMenu.*): the hero + cards A / C (films) or card B (TV)
-	disappear with them; card B then moves to the first slot (Home_HasA/B/C + Home_HeroOn gate the moves).
+	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves).
 	TMDb Helper reads Container(TMDbHelper.WidgetContainer).ListItem for the borrowed colour; every
 	focusable list sets it on focus.
 -->
 <includes>
 	<!-- ================================================================ constants -->
 	<constant name="home_hero_y">280</constant>
-	<constant name="home_hero_h">352</constant>
-	<constant name="home_cards_y">668</constant>
-	<constant name="home_card_w">536</constant>
+	<!-- 0.9.18: the spotlight fills the first page down to its bottom margin (280 + 736 = 1016) -->
+	<constant name="home_hero_h">736</constant>
+	<constant name="home_hero_text_y">384</constant>
+	<!-- second page: one screen below the first + 60 -->
+	<constant name="home_rows_y">1140</constant>
 	<constant name="home_card_h">348</constant>
-	<constant name="home_card_b_x">692</constant>
-	<constant name="home_card_c_x">1264</constant>
 	<constant name="home_poster_w">140</constant>
 	<constant name="home_poster_h">210</constant>
 	<constant name="home_pad">14</constant>
@@ -38,6 +41,8 @@
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
 	<!-- 0.9.11: the hero and cards A / C are films, card B is TV (hidden with HideMenu.Movies / HideMenu.TVShows) -->
 	<expression name="Home_HeroOn">!Skin.HasSetting(HideMenu.Movies)</expression>
+	<!-- 0.9.23: spotlight auto-advance on (Skin.String(daylight.herorotate): seconds, empty = 10, 0 = off) -->
+	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(daylight.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
@@ -328,28 +333,28 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>DL_Card</include>
-			<!-- art, right 1140 px, right corners rounded -->
+			<!-- art, right 1340 px (16:9 at the spotlight height), right corners rounded -->
 			<control type="image">
-				<left>540</left>
+				<left>340</left>
 				<top>0</top>
-				<width>1140</width>
+				<width>1340</width>
 				<height>home_hero_h</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="daylight/mask_hero.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[Home_HeroArt]</texture>
+				<texture background="true" diffuse="daylight/mask_hero_spot.png" colordiffuse="$VAR[DL_ArtDim]">$VAR[Home_HeroArt]</texture>
 				<visible>$EXP[Home_HasHero]</visible>
 			</control>
 			<control type="image">
-				<left>540</left>
+				<left>340</left>
 				<top>0</top>
-				<width>1140</width>
+				<width>1340</width>
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[DL_Surface]">daylight/hero_fade.png</texture>
 			</control>
 			<!-- caption chip on the art: Director · year · genres (auto-width disabled button) -->
 			<control type="grouplist">
 				<left>700</left>
-				<top>282</top>
+				<top>666</top>
 				<width>940</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>
@@ -367,12 +372,12 @@
 					<enable>false</enable>
 				</control>
 			</control>
-			<!-- text block -->
+			<!-- text block (0.9.18: at the bottom of the spotlight, like the buttons) -->
 			<control type="group">
 				<left>56</left>
-				<top>0</top>
+				<top>home_hero_text_y</top>
 				<width>620</width>
-				<height>home_hero_h</height>
+				<height>352</height>
 				<visible>$EXP[Home_HasHero]</visible>
 				<control type="grouplist">
 					<left>0</left>
@@ -457,7 +462,7 @@
 			<!-- buttons -->
 			<control type="group">
 				<left>56</left>
-				<top>252</top>
+				<top>636</top>
 				<width>620</width>
 				<height>56</height>
 				<include content="DL_ButtonPrimary">
@@ -549,7 +554,7 @@
 				<visible>!$EXP[Home_HasHero] + !Container(9101).IsUpdating</visible>
 				<control type="label">
 					<left>0</left>
-					<top>110</top>
+					<top>302</top>
 					<width>1000</width>
 					<height>60</height>
 					<font>serif_34</font>
@@ -558,7 +563,7 @@
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>170</top>
+					<top>362</top>
 					<width>1000</width>
 					<height>34</height>
 					<font>ui_24</font>
@@ -583,6 +588,20 @@
 				<visible>!String.IsEqual(Container(9101).CurrentItem,$PARAM[n]) + Integer.IsGreaterOrEqual(Container(9101).NumItems,$PARAM[n])</visible>
 			</control>
 		</definition>
+	</include>
+	<!-- 0.9.18: the top edge of an empty card peeks in at the bottom of the first page (like the cast card on
+	     the info page) as a hint that rows follow below. Only while a second-page row has items and the first
+	     page shows; the real rows slide in on Down. -->
+	<include name="Home_NextPeek">
+		<control type="group">
+			<left>page_margin</left>
+			<top>1060</top>
+			<width>page_width</width>
+			<height>home_card_h</height>
+			<visible>[$EXP[Home_HasA] | $EXP[Home_HasB] | $EXP[Home_HasC] | $EXP[CustomRowsAnyOn]] + !$EXP[Home_RowsFocus]</visible>
+			<include>Anim_FadeVisible</include>
+			<include>DL_Card</include>
+		</control>
 	</include>
 	<!-- 0.9.11: Films hidden = no hero: the nav goes straight to the first card that is shown -->
 	<variable name="Home_DownFromNav">
@@ -725,56 +744,44 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A poster card (A or C). params: id, x, title, icon, content, caption, onleft, onright, empty -->
+	<!-- A poster row (A or C), 0.9.18: a full-width row on the second page like the custom rows.
+	     params: id, title, icon, content, caption, has (the row has items), hide (HideMenu.* setting) -->
 	<include name="Home_PosterCard">
 		<param name="sortby">none</param>
-		<param name="onleft">noop</param>
-		<param name="onright">noop</param>
 		<param name="onup">SetFocus(9110)</param>
 		<param name="ondown">noop</param>
 		<param name="hasnext">false</param>
-		<param name="delay">80</param>
 		<definition>
 			<control type="group">
-				<left>$PARAM[x]</left>
-				<top>home_cards_y</top>
-				<width>home_card_w</width>
+				<left>page_margin</left>
+				<top>0</top>
+				<width>page_width</width>
 				<height>home_card_h</height>
-				<visible>!Skin.HasSetting(HideMenu.Movies)</visible>
-				<include content="Anim_RowStagger">
-					<param name="delay" value="$PARAM[delay]"/>
-				</include>
-				<include>DL_Card</include>
-				<include content="Home_CardHeader">
-					<param name="icon" value="$PARAM[icon]"/>
-					<param name="title" value="$PARAM[title]"/>
-					<param name="id" value="$PARAM[id]"/>
-					<param name="hasnext" value="$PARAM[hasnext]"/>
-				</include>
-				<control type="label">
-					<left>28</left>
-					<top>110</top>
-					<width>480</width>
-					<height>90</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[DL_Ink2]</textcolor>
-					<label>$PARAM[empty]</label>
-					<visible>!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating</visible>
+				<control type="group">
+					<visible>$PARAM[has]</visible>
+					<include>DL_Card</include>
+					<include content="Home_CardHeader">
+						<param name="icon" value="$PARAM[icon]"/>
+						<param name="title" value="$PARAM[title]"/>
+						<param name="id" value="$PARAM[id]"/>
+						<param name="hasnext" value="$PARAM[hasnext]"/>
+					</include>
 				</control>
 				<control type="list" id="$PARAM[id]">
 					<left>14</left>
 					<top>64</top>
-					<width>508</width>
+					<width>1652</width>
 					<height>272</height>
 					<orientation>horizontal</orientation>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
-					<onleft>$PARAM[onleft]</onleft>
-					<onright>$PARAM[onright]</onright>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
 					<onback>9000</onback>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="cubic" easing="out">240</scrolltime>
+					<visible>!Skin.HasSetting($PARAM[hide])</visible>
 					<itemlayout width="170" height="272">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
@@ -788,7 +795,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="12" sortby="$PARAM[sortby]" sortorder="descending">$PARAM[content]</content>
+					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="descending">$PARAM[content]</content>
 				</control>
 			</control>
 		</definition>
@@ -854,127 +861,108 @@
 			</control>
 		</definition>
 	</include>
+	<!-- 0.9.18: the cards are rows on the second page, ahead of the custom rows (same block top, same 384 px
+	     step; Home_RowSlide<n> drops a row below every row above it that has items). Empty rows draw nothing
+	     and are skipped by the navigation. Down from the hero scrolls the page to them. -->
 	<include name="Home_Cards">
-		<include content="Home_PosterCard">
-			<param name="id" value="9120"/>
-			<param name="x" value="page_margin"/>
-			<param name="title" value="$VAR[DL_RowA_Title]"/>
-			<param name="icon" value="$VAR[DL_RowA_Icon]"/>
-			<param name="content" value="$VAR[DL_RowA_Path]"/>
-			<param name="sortby" value="$VAR[DL_RowA_Sort]"/>
-			<param name="caption" value="$VAR[Home_PosterCaption]"/>
-			<param name="onright" value="$VAR[Home_RightFromA]"/>
-			<param name="onup" value="SetFocus(9110)"/>
-			<param name="ondown" value="$VAR[Home_DownFromA]"/>
-			<param name="hasnext" value="[$EXP[Home_HasB] | $EXP[Home_HasC] | $EXP[CustomRowsAnyOn]]"/>
-			<param name="empty" value="$LOCALIZE[31545]."/>
-			<param name="delay" value="80"/>
-		</include>
-		<!-- card B: Next up -->
 		<control type="group">
-			<left>home_card_b_x</left>
-			<top>home_cards_y</top>
-			<width>home_card_w</width>
-			<height>home_card_h</height>
-			<visible>!Skin.HasSetting(HideMenu.TVShows)</visible>
-			<!-- 0.9.11: Films hidden = no hero and no card A: card B moves to the first slot, under the greeting -->
-			<animation effect="slide" start="0,0" end="-572,-388" time="0" condition="Skin.HasSetting(HideMenu.Movies)">Conditional</animation>
-			<include content="Anim_RowStagger">
-				<param name="delay" value="120"/>
+			<left>0</left>
+			<top>home_rows_y</top>
+			<include content="Home_PosterCard">
+				<param name="id" value="9120"/>
+				<param name="title" value="$VAR[DL_RowA_Title]"/>
+				<param name="icon" value="$VAR[DL_RowA_Icon]"/>
+				<param name="content" value="$VAR[DL_RowA_Path]"/>
+				<param name="sortby" value="$VAR[DL_RowA_Sort]"/>
+				<param name="caption" value="$VAR[Home_PosterCaption]"/>
+				<param name="onup" value="$VAR[Home_UpFromA]"/>
+				<param name="ondown" value="$VAR[Home_DownFromA]"/>
+				<param name="hasnext" value="[$EXP[Home_HasB] | $EXP[Home_HasC] | $EXP[CustomRowsAnyOn]]"/>
+				<param name="has" value="$EXP[Home_HasA]"/>
+				<param name="hide" value="HideMenu.Movies"/>
 			</include>
-			<include>DL_Card</include>
-			<include content="Home_CardHeader">
-				<param name="icon" value="daylight/icons/nextup.png"/>
-				<param name="title" value="$VAR[DL_RowB_Title]"/>
-				<param name="id" value="9130"/>
-				<param name="hasnext" value="[$EXP[Home_HasC] | $EXP[CustomRowsAnyOn]]"/>
-			</include>
-			<control type="label">
-				<left>28</left>
-				<top>110</top>
-				<width>480</width>
-				<height>90</height>
-				<font>ui_24</font>
-				<textcolor>$VAR[DL_Ink2]</textcolor>
-				<label>$LOCALIZE[31229]</label>
-				<visible>!$EXP[Home_HasB] + !Container(9130).IsUpdating</visible>
+			<!-- row B: Next up (episode tiles) -->
+			<control type="group">
+				<include>Home_RowSlide2</include>
+				<control type="group">
+					<left>page_margin</left>
+					<top>0</top>
+					<width>page_width</width>
+					<height>home_card_h</height>
+					<control type="group">
+						<visible>$EXP[Home_HasB]</visible>
+						<include>DL_Card</include>
+						<include content="Home_CardHeader">
+							<param name="icon" value="daylight/icons/nextup.png"/>
+							<param name="title" value="$VAR[DL_RowB_Title]"/>
+							<param name="id" value="9130"/>
+							<param name="hasnext" value="[$EXP[Home_HasC] | $EXP[CustomRowsAnyOn]]"/>
+						</include>
+					</control>
+					<control type="list" id="9130">
+						<left>14</left>
+						<top>64</top>
+						<width>1652</width>
+						<height>272</height>
+						<orientation>horizontal</orientation>
+						<onup>$VAR[Home_UpFromB]</onup>
+						<ondown>$VAR[Home_DownFromBRow]</ondown>
+						<onleft>noop</onleft>
+						<onright>noop</onright>
+						<onback>9000</onback>
+						<onfocus>SetProperty(TMDbHelper.WidgetContainer,9130,home)</onfocus>
+						<preloaditems>2</preloaditems>
+						<scrolltime tween="cubic" easing="out">240</scrolltime>
+						<visible>!Skin.HasSetting(HideMenu.TVShows)</visible>
+						<itemlayout width="254" height="272">
+							<include content="Home_EpItem">
+								<param name="id" value="9130"/>
+							</include>
+						</itemlayout>
+						<focusedlayout width="254" height="272">
+							<include content="Home_EpItem">
+								<param name="id" value="9130"/>
+								<param name="focused" value="true"/>
+							</include>
+						</focusedlayout>
+						<content target="videos" limit="20">$VAR[DL_RowB_Path]</content>
+					</control>
+				</control>
 			</control>
-			<control type="list" id="9130">
-				<left>14</left>
-				<top>64</top>
-				<width>508</width>
-				<height>272</height>
-				<orientation>horizontal</orientation>
-				<onup>$VAR[Home_UpFromB]</onup>
-				<ondown>$VAR[Home_DownFromBRow]</ondown>
-				<onleft>$VAR[Home_LeftFromB]</onleft>
-				<onright>$VAR[Home_DownFromB]</onright>
-				<onback>9000</onback>
-				<onfocus>SetProperty(TMDbHelper.WidgetContainer,9130,home)</onfocus>
-				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">240</scrolltime>
-				<itemlayout width="254" height="272">
-					<include content="Home_EpItem">
-						<param name="id" value="9130"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="254" height="272">
-					<include content="Home_EpItem">
-						<param name="id" value="9130"/>
-						<param name="focused" value="true"/>
-					</include>
-				</focusedlayout>
-				<content target="videos" limit="10">$VAR[DL_RowB_Path]</content>
+			<control type="group">
+				<include>Home_RowSlide3</include>
+				<include content="Home_PosterCard">
+					<param name="id" value="9140"/>
+					<param name="title" value="$VAR[DL_RowC_Title]"/>
+					<param name="icon" value="$VAR[DL_RowC_Icon]"/>
+					<param name="content" value="$VAR[DL_RowC_Path]"/>
+					<param name="sortby" value="$VAR[DL_RowC_Sort]"/>
+					<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
+					<param name="onup" value="$VAR[Home_UpFromC]"/>
+					<param name="ondown" value="$VAR[Home_DownFromC]"/>
+					<param name="hasnext" value="$EXP[CustomRowsAnyOn]"/>
+					<param name="has" value="$EXP[Home_HasC]"/>
+					<param name="hide" value="HideMenu.Movies"/>
+				</include>
 			</control>
 		</control>
-		<include content="Home_PosterCard">
-			<param name="id" value="9140"/>
-			<param name="x" value="home_card_c_x"/>
-			<param name="title" value="$VAR[DL_RowC_Title]"/>
-			<param name="icon" value="$VAR[DL_RowC_Icon]"/>
-			<param name="content" value="$VAR[DL_RowC_Path]"/>
-			<param name="sortby" value="$VAR[DL_RowC_Sort]"/>
-			<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
-			<param name="onleft" value="$VAR[Home_LeftFromC]"/>
-			<param name="onup" value="$VAR[Home_UpFromC]"/>
-			<param name="ondown" value="$VAR[Home_DownFromC]"/>
-			<param name="empty" value="$LOCALIZE[31546]."/>
-			<param name="hasnext" value="$EXP[CustomRowsAnyOn]"/>
-			<param name="delay" value="160"/>
-		</include>
 	</include>
-	<!-- Card-to-card navigation (0.9.2). The cards are one sequence, hero, A, B, C:
-	     Down = next card, Up = previous card (the hero from A), from ANY item; Left/Right scroll
-	     the strip inside a card and spill into the neighbour at its ends. Empty cards are skipped.
-	     Lists keep their own selected item, so SetFocus(card) lands where you left it. -->
-	<variable name="Home_RightFromA">
-		<value condition="$EXP[Home_HasB]">SetFocus(9130)</value>
-		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
-		<value>noop</value>
+	<!-- Row-to-row navigation: Down = next row with items, Up = previous one (the hero above row A, the nav
+	     when Films are hidden); Left/Right only scroll inside a row. Lists keep their selected item. -->
+	<variable name="Home_UpFromA">
+		<value condition="!$EXP[Home_HeroOn]">SetFocus(9000)</value>
+		<value>SetFocus(9110)</value>
 	</variable>
 	<variable name="Home_UpFromB">
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
 		<value condition="!$EXP[Home_HeroOn]">SetFocus(9000)</value>
 		<value>SetFocus(9110)</value>
 	</variable>
-	<variable name="Home_LeftFromB">
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_DownFromB">
-		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
-		<value>noop</value>
-	</variable>
 	<variable name="Home_UpFromC">
 		<value condition="$EXP[Home_HasB]">SetFocus(9130)</value>
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
 		<value condition="!$EXP[Home_HeroOn]">SetFocus(9000)</value>
 		<value>SetFocus(9110)</value>
-	</variable>
-	<variable name="Home_LeftFromC">
-		<value condition="$EXP[Home_HasB]">SetFocus(9130)</value>
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>noop</value>
 	</variable>
 	<!-- ============================================================ shared with Search -->
 	<!-- Rounded art with placeholder (search results). params: art, diffuse, mask_round, title -->
@@ -999,26 +987,12 @@
 	     titles. Up = previous row (the last card from row 1), Back = nav. Nothing changes until a row has
 	     items: the block sits below the screen and empty rows draw nothing. -->
 	<include name="Home_CustomRow">
-		<param name="after1">false</param>
-		<param name="after2">false</param>
-		<param name="after3">false</param>
-		<param name="after4">false</param>
-		<param name="after5">false</param>
-		<param name="after6">false</param>
-		<param name="after7">false</param>
 		<definition>
 			<control type="group">
 				<left>page_margin</left>
 				<top>0</top>
-				<width>1680</width>
+				<width>page_width</width>
 				<height>home_card_h</height>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after1] + $EXP[CustomRow1On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after2] + $EXP[CustomRow2On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after3] + $EXP[CustomRow3On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after4] + $EXP[CustomRow4On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after5] + $EXP[CustomRow5On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after6] + $EXP[CustomRow6On]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,384" time="0" condition="$PARAM[after7] + $EXP[CustomRow7On]">Conditional</animation>
 				<control type="group">
 					<visible>$EXP[CustomRow$PARAM[n]On]</visible>
 					<include>DL_Card</include>
@@ -1077,178 +1051,285 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the block: one screen below the first page (top 1080 + 60) inside the Home.xml page wrapper; row n sits
-	     384 px lower for every row above it that has items -->
+	<!-- ============================================ second-page rows (0.9.18, generated pattern)
+	     Rows 1-11 = A (9120), B (9130), C (9140), custom rows 1-8 (9881-9888), one block at home_rows_y
+	     (one screen below the first page + 60). Home_RowOn<n>: row n has items. Home_RowAbove1/2_<n>: at
+	     least one / two rows above row n have items. -->
+	<expression name="Home_RowOn1">$EXP[Home_HasA]</expression>
+	<expression name="Home_RowOn2">$EXP[Home_HasB]</expression>
+	<expression name="Home_RowOn3">$EXP[Home_HasC]</expression>
+	<expression name="Home_RowOn4">$EXP[CustomRow1On]</expression>
+	<expression name="Home_RowOn5">$EXP[CustomRow2On]</expression>
+	<expression name="Home_RowOn6">$EXP[CustomRow3On]</expression>
+	<expression name="Home_RowOn7">$EXP[CustomRow4On]</expression>
+	<expression name="Home_RowOn8">$EXP[CustomRow5On]</expression>
+	<expression name="Home_RowOn9">$EXP[CustomRow6On]</expression>
+	<expression name="Home_RowOn10">$EXP[CustomRow7On]</expression>
+	<expression name="Home_RowOn11">$EXP[CustomRow8On]</expression>
+	<expression name="Home_RowAbove1_2">$EXP[Home_RowOn1]</expression>
+	<expression name="Home_RowAbove1_3">$EXP[Home_RowAbove1_2] | $EXP[Home_RowOn2]</expression>
+	<expression name="Home_RowAbove1_4">$EXP[Home_RowAbove1_3] | $EXP[Home_RowOn3]</expression>
+	<expression name="Home_RowAbove1_5">$EXP[Home_RowAbove1_4] | $EXP[Home_RowOn4]</expression>
+	<expression name="Home_RowAbove1_6">$EXP[Home_RowAbove1_5] | $EXP[Home_RowOn5]</expression>
+	<expression name="Home_RowAbove1_7">$EXP[Home_RowAbove1_6] | $EXP[Home_RowOn6]</expression>
+	<expression name="Home_RowAbove1_8">$EXP[Home_RowAbove1_7] | $EXP[Home_RowOn7]</expression>
+	<expression name="Home_RowAbove1_9">$EXP[Home_RowAbove1_8] | $EXP[Home_RowOn8]</expression>
+	<expression name="Home_RowAbove1_10">$EXP[Home_RowAbove1_9] | $EXP[Home_RowOn9]</expression>
+	<expression name="Home_RowAbove1_11">$EXP[Home_RowAbove1_10] | $EXP[Home_RowOn10]</expression>
+	<expression name="Home_RowAbove2_3">$EXP[Home_RowOn1] + $EXP[Home_RowOn2]</expression>
+	<expression name="Home_RowAbove2_4">$EXP[Home_RowAbove2_3] | [$EXP[Home_RowAbove1_3] + $EXP[Home_RowOn3]]</expression>
+	<expression name="Home_RowAbove2_5">$EXP[Home_RowAbove2_4] | [$EXP[Home_RowAbove1_4] + $EXP[Home_RowOn4]]</expression>
+	<expression name="Home_RowAbove2_6">$EXP[Home_RowAbove2_5] | [$EXP[Home_RowAbove1_5] + $EXP[Home_RowOn5]]</expression>
+	<expression name="Home_RowAbove2_7">$EXP[Home_RowAbove2_6] | [$EXP[Home_RowAbove1_6] + $EXP[Home_RowOn6]]</expression>
+	<expression name="Home_RowAbove2_8">$EXP[Home_RowAbove2_7] | [$EXP[Home_RowAbove1_7] + $EXP[Home_RowOn7]]</expression>
+	<expression name="Home_RowAbove2_9">$EXP[Home_RowAbove2_8] | [$EXP[Home_RowAbove1_8] + $EXP[Home_RowOn8]]</expression>
+	<expression name="Home_RowAbove2_10">$EXP[Home_RowAbove2_9] | [$EXP[Home_RowAbove1_9] + $EXP[Home_RowOn9]]</expression>
+	<expression name="Home_RowAbove2_11">$EXP[Home_RowAbove2_10] | [$EXP[Home_RowAbove1_10] + $EXP[Home_RowOn10]]</expression>
+	<expression name="Home_RowsFocus">Control.HasFocus(9120) | Control.HasFocus(9130) | Control.HasFocus(9140) | $EXP[CustomRowsFocus]</expression>
+	<!-- row n sits 384 px lower for every row above it that has items -->
+	<include name="Home_RowSlide2">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide3">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide4">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide5">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide6">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide7">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn6]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide8">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn6]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn7]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide9">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn6]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn7]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn8]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide10">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn6]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn7]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn8]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn9]">Conditional</animation>
+	</include>
+	<include name="Home_RowSlide11">
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn1]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn2]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn3]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn4]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn5]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn6]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn7]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn8]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn9]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,384" time="0" condition="$EXP[Home_RowOn10]">Conditional</animation>
+	</include>
+	<!-- the custom rows follow rows A / B / C in the same block -->
 	<include name="Home_CustomRows">
 		<control type="group">
 			<left>0</left>
-			<top>1140</top>
-			<include content="Home_CustomRow">
-				<param name="n" value="1"/>
-				<param name="id" value="9881"/>
-				<param name="hasnext" value="[$EXP[CustomRow2On] | $EXP[CustomRow3On] | $EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="2"/>
-				<param name="id" value="9882"/>
-				<param name="after1" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow3On] | $EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="3"/>
-				<param name="id" value="9883"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="4"/>
-				<param name="id" value="9884"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="after3" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="5"/>
-				<param name="id" value="9885"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="after3" value="true"/>
-				<param name="after4" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="6"/>
-				<param name="id" value="9886"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="after3" value="true"/>
-				<param name="after4" value="true"/>
-				<param name="after5" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="7"/>
-				<param name="id" value="9887"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="after3" value="true"/>
-				<param name="after4" value="true"/>
-				<param name="after5" value="true"/>
-				<param name="after6" value="true"/>
-				<param name="hasnext" value="[$EXP[CustomRow8On]]"/>
-			</include>
-			<include content="Home_CustomRow">
-				<param name="n" value="8"/>
-				<param name="id" value="9888"/>
-				<param name="after1" value="true"/>
-				<param name="after2" value="true"/>
-				<param name="after3" value="true"/>
-				<param name="after4" value="true"/>
-				<param name="after5" value="true"/>
-				<param name="after6" value="true"/>
-				<param name="after7" value="true"/>
-				<param name="hasnext" value="false"/>
-			</include>
+			<top>home_rows_y</top>
+			<control type="group">
+				<include>Home_RowSlide4</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="1"/>
+					<param name="id" value="9881"/>
+					<param name="hasnext" value="[$EXP[CustomRow2On] | $EXP[CustomRow3On] | $EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide5</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="2"/>
+					<param name="id" value="9882"/>
+					<param name="hasnext" value="[$EXP[CustomRow3On] | $EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide6</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="3"/>
+					<param name="id" value="9883"/>
+					<param name="hasnext" value="[$EXP[CustomRow4On] | $EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide7</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="4"/>
+					<param name="id" value="9884"/>
+					<param name="hasnext" value="[$EXP[CustomRow5On] | $EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide8</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="5"/>
+					<param name="id" value="9885"/>
+					<param name="hasnext" value="[$EXP[CustomRow6On] | $EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide9</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="6"/>
+					<param name="id" value="9886"/>
+					<param name="hasnext" value="[$EXP[CustomRow7On] | $EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide10</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="7"/>
+					<param name="id" value="9887"/>
+					<param name="hasnext" value="[$EXP[CustomRow8On]]"/>
+				</include>
+			</control>
+			<control type="group">
+				<include>Home_RowSlide11</include>
+				<include content="Home_CustomRow">
+					<param name="n" value="8"/>
+					<param name="id" value="9888"/>
+					<param name="hasnext" value="false"/>
+				</include>
+			</control>
 		</control>
 	</include>
-	<!-- page wrapper animation: one screen up while a custom row has focus; from the third row with items on,
-	     further up so the focused row ends 48 px above the screen bottom: 384 px per row above it with items,
-	     less 624 (no shift for none or one row above: the two correction slides cancel it) -->
+	<!-- page wrapper animation: one screen up while a second-page row has focus; from the third row with items
+	     on, further up so the focused row ends 48 px above the screen bottom (384 px per row above it with
+	     items, less 624): 144 once two rows above have items, plus 384 for every row above that itself has
+	     two rows with items above it -->
 	<include name="Home_CustomRowsPageAnim">
-		<animation effect="slide" start="0,0" end="0,-1080" time="280" tween="cubic" easing="out" condition="$EXP[CustomRowsFocus] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-1080" time="0" condition="$EXP[CustomRowsFocus] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9883) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9883) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9883) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9883) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9883) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On]]] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9884) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9884) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9884) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On]]] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[CustomRow4On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[CustomRow4On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9885) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9885) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9885) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On]]] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[CustomRow4On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[CustomRow4On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[CustomRow5On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[CustomRow5On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9886) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9886) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9886) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On]]] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow4On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow4On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow5On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow5On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[CustomRow6On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[CustomRow6On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9887) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9887) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + $EXP[CustomRow6On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9887) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On] + !$EXP[CustomRow6On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + $EXP[CustomRow6On]]] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow1On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow1On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow2On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow2On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow3On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow3On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow4On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow4On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow5On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow5On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow6On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow6On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[CustomRow7On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[CustomRow7On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,624" time="0" condition="Control.HasFocus(9888) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-624" time="0" condition="Control.HasFocus(9888) + !$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On] + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + $EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + $EXP[CustomRow7On]]] + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-240" time="0" condition="Control.HasFocus(9888) + [[$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + $EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + $EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + $EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + $EXP[CustomRow5On] + !$EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + $EXP[CustomRow6On] + !$EXP[CustomRow7On]] | [!$EXP[CustomRow1On] + !$EXP[CustomRow2On] + !$EXP[CustomRow3On] + !$EXP[CustomRow4On] + !$EXP[CustomRow5On] + !$EXP[CustomRow6On] + $EXP[CustomRow7On]]] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-1080" time="280" tween="cubic" easing="out" condition="$EXP[Home_RowsFocus] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-1080" time="0" condition="$EXP[Home_RowsFocus] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9140) + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9140) + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9881) + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9881) + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9881) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9881) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9882) + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9882) + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9882) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9882) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9882) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9882) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9883) + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9883) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9883) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9883) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9883) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[Home_RowAbove2_7] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9884) + $EXP[Home_RowAbove2_7] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9884) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9884) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowAbove2_8] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowAbove2_8] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9885) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9885) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowAbove2_9] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowAbove2_9] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9886) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9886) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowAbove2_10] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowAbove2_10] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9887) + $EXP[Home_RowOn9] + $EXP[Home_RowAbove2_9] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9887) + $EXP[Home_RowOn9] + $EXP[Home_RowAbove2_9] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowAbove2_11] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowAbove2_11] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn3] + $EXP[Home_RowAbove2_3] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn4] + $EXP[Home_RowAbove2_4] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn5] + $EXP[Home_RowAbove2_5] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn6] + $EXP[Home_RowAbove2_6] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn7] + $EXP[Home_RowAbove2_7] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn8] + $EXP[Home_RowAbove2_8] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn9] + $EXP[Home_RowAbove2_9] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn9] + $EXP[Home_RowAbove2_9] + $EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="240" tween="cubic" easing="out" condition="Control.HasFocus(9888) + $EXP[Home_RowOn10] + $EXP[Home_RowAbove2_10] + !$EXP[ReduceMotion]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,-384" time="0" condition="Control.HasFocus(9888) + $EXP[Home_RowOn10] + $EXP[Home_RowAbove2_10] + $EXP[ReduceMotion]">Conditional</animation>
 	</include>
 	<!-- Up from a custom row: the row above with items, else the last card shown, else the hero / nav -->
 	<variable name="Home_UpFromCustom1">
