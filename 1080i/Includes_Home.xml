@@ -11,7 +11,7 @@
 	0.9.18 (layout): the hero (spotlight) fills the first page; the second page holds A / B / C, ahead of
 	the custom rows (Home_GridCell<n> / Home_CustomRowsPageAnim place and scroll them; A / C: Home_FirstCell*).
 	0.9.23: the hero is back to 352 px; cards A and C sit side by side below it on the first page (always
-	shown, an empty one with a hint; Films hidden removes them with the hero). The
+	shown, an empty one with a hint; they stay with Films hidden from the menu). The
 	second page is a grid of two half-wide cards per line: B, then custom rows 1-8. Cards without items are
 	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
 
@@ -25,7 +25,7 @@
 	beside it at its ends. Empty cards are skipped.
 	Back from anywhere -> nav.
 	0.9.11: Films / Shows hidden in Skin settings (HideMenu.*): the hero + cards A / C (films) or card B (TV)
-	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves).
+	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves). 0.9.23: Films hidden keeps the first page.
 	TMDb Helper reads Container(TMDbHelper.WidgetContainer).ListItem for the borrowed colour; every
 	focusable list sets it on focus.
 -->
@@ -46,16 +46,17 @@
 	<constant name="home_pad">14</constant>
 	<!-- room inside a list for zoom 5% + the 9 px focus ring -->
 	<!-- ============================================================== expressions -->
-	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
-	<!-- 0.9.11: the hero and cards A / C are films, card B is TV (hidden with HideMenu.Movies / HideMenu.TVShows) -->
-	<expression name="Home_HeroOn">!Skin.HasSetting(HideMenu.Movies)</expression>
+	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
+	<!-- 0.9.23: the first page (hero, cards A / C) always shows, also with Films hidden from the main menu
+	     (HideMenu.Movies now only removes the pill); card B still goes with HideMenu.TVShows -->
+	<expression name="Home_HeroOn">true</expression>
 	<!-- 0.9.23: spotlight auto-advance on (Skin.String(daylight.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(daylight.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
-	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
+	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
 	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0) + !Skin.HasSetting(HideMenu.TVShows)</expression>
-	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0) + !Skin.HasSetting(HideMenu.Movies)</expression>
+	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
 	<!-- 0.9.23: poster or landscape tiles per row (Skin settings > Rows on Home). A / C / custom rows: poster
 	     unless set to landscape; B (Next up): landscape unless set to poster -->
 	<expression name="Home_LandA">String.IsEqual(Skin.String(daylight.rowart.A),landscape)</expression>
@@ -678,7 +679,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- 0.9.11: Films hidden = no hero: the nav goes straight to the first card that is shown -->
+	<!-- Down from the nav: Play (the hero always shows since 0.9.23) -->
 	<variable name="Home_DownFromNav">
 		<value condition="$EXP[Home_HeroOn]">SetFocus(9110)</value>
 		<value condition="$EXP[Home_HasB] + $EXP[Home_GWide1]">SetFocus(9131)</value>
@@ -906,7 +907,6 @@
 				<top>0</top>
 				<width>home_card_w</width>
 				<height>home_card_h</height>
-				<visible>!Skin.HasSetting($PARAM[hide])</visible>
 				<control type="group">
 					<include>DL_Card</include>
 					<include content="Home_CardHeader">
@@ -942,8 +942,7 @@
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="cubic" easing="out">240</scrolltime>
-					<visible>!Skin.HasSetting($PARAM[hide])</visible>
-					<itemlayout width="170" height="272" condition="!$PARAM[land]">
+						<itemlayout width="170" height="272" condition="!$PARAM[land]">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
@@ -1050,7 +1049,6 @@
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
 				<param name="empty" value="$LOCALIZE[31545]."/>
-				<param name="hide" value="HideMenu.Movies"/>
 				<param name="onup" value="$VAR[Home_UpFromCards]"/>
 				<param name="ondown" value="$VAR[Home_DownFromA]"/>
 				<param name="onleft" value="noop"/>
@@ -1070,7 +1068,6 @@
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>
 				<param name="empty" value="$LOCALIZE[31546]."/>
-				<param name="hide" value="HideMenu.Movies"/>
 				<param name="onup" value="$VAR[Home_UpFromCards]"/>
 				<param name="ondown" value="$VAR[Home_DownFromC]"/>
 				<param name="onleft" value="$VAR[Home_LeftFromC]"/>
