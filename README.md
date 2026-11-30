@@ -1,0 +1,79 @@
+# Moonrise
+
+**A Kodi skin that knows what time it is.**
+
+![Moonrise](fanart.png)
+
+Moonrise is soft, rounded and calm. Its colours follow the day – warm evening colours by day with an accent of your choice, a dim deep blue at night – and Home suggests what fits right now: films that end before your bedtime, the next episode, or something long when it's raining outside.
+
+## Features
+
+### Time & mood
+- **Automatic mood:** warm day colours from 6:00 to 22:00, a dim deep-blue night from 22:00 to 6:00. You can also pin one mood for the whole day.
+- **Your own accent colour:** pick one in the colour picker (or type it as `RRGGBB`) and it tints the whole Day mood – backgrounds, cards, dialogs, lines, focus and glows. *Amber* is the default; Night keeps its blue.
+- **Bedtime:** Home counts down to your bedtime, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
+- **"Sleep after this":** put the system to sleep once the current title ends.
+
+### Home
+- **Spotlight** with auto-advance (interval configurable, 0 = off).
+- **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
+- **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
+- **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
+- **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
+- **Borrowed colour:** with TMDb Helper, the colour of the focused poster glows softly behind the page.
+
+### Also
+- Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
+- "Reduce motion": replaces zooms, slides and the rain with short fades.
+- Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
+- Languages: English and German.
+
+## Requirements
+
+| Dependency | Version | |
+|---|---|---|
+| Kodi | 22 "Piers" or later | required |
+| [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | required |
+| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 4.0.0 | optional |
+| [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
+
+The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
+
+## Installation
+
+1. Download the repository as a ZIP (**Code → Download ZIP**) or clone it:
+   ```bash
+   git clone https://github.com/CE-Repo/skin.moonrise.git
+   ```
+2. Rename the folder to `skin.moonrise` (if needed) and zip it again so the archive contains exactly one folder, `skin.moonrise/`.
+3. In Kodi: **Settings → Add-ons → Install from zip file** and choose the ZIP. Missing dependencies are installed from the official Kodi repository.
+4. Choose "Moonrise" under **Settings → Interface → Skin**.
+
+> Note: installing from ZIP files requires **Unknown sources** to be enabled under **Settings → System → Add-ons**.
+
+## Settings
+
+Open the skin settings via the gear in the main menu → **Moonrise settings**:
+
+- **Time & mood** – mood, accent colour, bedtime, weather row
+- **Rows** – main menu, custom rows and custom menu items
+- **Playback** – trailer button, watched indicators, OSD auto-hide
+- **Motion & reset** – reduce motion, reset all skin settings
+
+## Project structure
+
+```
+1080i/       Skin XML (windows, includes, variables)
+colors/      Colour definitions
+fonts/       Fonts (Fraunces/Figtree, OFL)
+language/    Translations (de_de, en_gb)
+media/       Graphics
+playlists/   Smart playlists for Home
+scripts/     Python helpers (accent colour, spotlight, menu order)
+shortcuts/   Configuration for script.skinvariables
+```
+
+## License
+
+Moonrise is licensed under **GPL-2.0-or-later** – see [LICENSE.txt](LICENSE.txt).
+The Fraunces and Figtree fonts are licensed under the SIL Open Font License (see `fonts/OFL-*.txt`).
