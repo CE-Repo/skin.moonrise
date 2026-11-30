@@ -1,79 +1,79 @@
 # Moonrise
 
-**Eine Kodi-Skin, die weiß, wie spät es ist.**
+**A Kodi skin that knows what time it is.**
 
 ![Moonrise](fanart.png)
 
-Moonrise ist sanft, abgerundet und ruhig. Die Farben folgen dem Tag – warme Abendfarben am Tag mit frei wählbarer Akzentfarbe, ein gedämpftes Tiefblau in der Nacht – und die Startseite schlägt vor, was gerade passt: Filme, die vor deiner Schlafenszeit enden, die nächste Episode oder etwas Langes, wenn es draußen regnet.
+Moonrise is soft, rounded and calm. Its colours follow the day – warm evening colours by day with an accent of your choice, a dim deep blue at night – and Home suggests what fits right now: films that end before your bedtime, the next episode, or something long when it's raining outside.
 
-## Funktionen
+## Features
 
-### Zeit & Stimmung
-- **Automatische Stimmung:** Von 6 bis 22 Uhr warme Tagesfarben, von 22 bis 6 Uhr eine dunkle, tiefblaue Nacht. Alternativ lässt sich eine Stimmung fest einstellen.
-- **Eigene Akzentfarbe:** Über den Farbwähler (oder als Hex-Wert `RRGGBB`) wird die gesamte Tagesstimmung eingefärbt – Hintergründe, Karten, Dialoge, Linien, Fokus und Glow. Standard ist *Amber*; die Nacht behält ihr Blau.
-- **Schlafenszeit:** Die Startseite zählt bis zur eingestellten Schlafenszeit herunter, schlägt Filme vor, die vorher zu Ende sind („Fits tonight“), und die Wiedergabesteuerung zeigt an, wenn ein Film darüber hinausläuft.
-- **„Sleep after this“:** Das System nach dem aktuellen Titel schlafen schicken.
+### Time & mood
+- **Automatic mood:** warm day colours from 6:00 to 22:00, a dim deep-blue night from 22:00 to 6:00. You can also pin one mood for the whole day.
+- **Your own accent colour:** pick one in the colour picker (or type it as `RRGGBB`) and it tints the whole Day mood – backgrounds, cards, dialogs, lines, focus and glows. *Amber* is the default; Night keeps its blue.
+- **Bedtime:** Home counts down to your bedtime, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
+- **"Sleep after this":** put the system to sleep once the current title ends.
 
-### Startseite
-- **Spotlight** mit automatischem Weiterblättern (Intervall einstellbar, 0 = aus).
-- **Wetterzeile & Regen:** Bei Regen oder Schnee schlägt die Startseite etwas Langes vor, und ein paar langsame Regenstreifen ziehen über den Bildschirm.
-- **Kontextbezogene Reihen:** Weiterschauen, neue Episoden, neueste Filme und Alben, bestbewertet & ungesehen u. v. m.
-- **Bis zu sechs eigene Reihen:** Add-on-Ordner (z. B. *Continue Watching* von JellyCon), Smart-Playlists, Bibliotheksknoten oder Favoriten. Jede Reihe wahlweise mit Postern oder Landscape-Bildern.
-- **Hauptmenü frei sortierbar:** Einträge verschieben, ein- und ausblenden, plus bis zu acht eigene Menüeinträge (Add-ons, Favoriten, Bibliotheksordner).
-- **Borrowed colour:** Mit TMDb Helper glüht die Farbe des fokussierten Posters sanft hinter der Seite.
+### Home
+- **Spotlight** with auto-advance (interval configurable, 0 = off).
+- **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
+- **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
+- **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
+- **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
+- **Borrowed colour:** with TMDb Helper, the colour of the focused poster glows softly behind the page.
 
-### Sonstiges
-- Eigene Schriften (Fraunces + Figtree), alternativ Arial für eine breitere Zeichenabdeckung.
-- „Reduce motion“: ersetzt Zooms, Slides und Regen durch kurze Überblendungen.
-- Vollständig überarbeitete Dialoge, OSD, PVR/Live-TV, Musik, Suche, Untertitel und Einstellungen.
-- Sprachen: Deutsch und Englisch.
+### Also
+- Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
+- "Reduce motion": replaces zooms, slides and the rain with short fades.
+- Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
+- Languages: English and German.
 
-## Voraussetzungen
+## Requirements
 
-| Abhängigkeit | Version | |
+| Dependency | Version | |
 |---|---|---|
-| Kodi | 21 „Omega“ oder neuer (`xbmc.gui` 5.17.0) | erforderlich |
-| [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | erforderlich |
+| Kodi | 22 "Piers" or later | required |
+| [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | required |
 | [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 4.0.0 | optional |
 | [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
 
-Für die Wetterfunktionen wird ein Wetter-Add-on benötigt, eingerichtet in Kodi unter **Einstellungen → Dienste → Wetter**. Ohne Wetter-Add-on lässt Moonrise das Wetter einfach weg.
+The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
 
 ## Installation
 
-1. Repository als ZIP herunterladen (**Code → Download ZIP**) oder klonen:
+1. Download the repository as a ZIP (**Code → Download ZIP**) or clone it:
    ```bash
    git clone https://github.com/CE-Repo/skin.moonrise.git
    ```
-2. Den Ordner in `skin.moonrise` umbenennen (falls nötig) und wieder als ZIP packen, sodass das ZIP genau einen Ordner `skin.moonrise/` enthält.
-3. In Kodi: **Einstellungen → Add-ons → Aus ZIP-Datei installieren** und die ZIP-Datei auswählen. Fehlende Abhängigkeiten werden aus dem offiziellen Kodi-Repository nachinstalliert.
-4. Unter **Einstellungen → Oberfläche → Skin** „Moonrise“ auswählen.
+2. Rename the folder to `skin.moonrise` (if needed) and zip it again so the archive contains exactly one folder, `skin.moonrise/`.
+3. In Kodi: **Settings → Add-ons → Install from zip file** and choose the ZIP. Missing dependencies are installed from the official Kodi repository.
+4. Choose "Moonrise" under **Settings → Interface → Skin**.
 
-> Hinweis: Für die Installation aus ZIP-Dateien muss in Kodi unter **Einstellungen → System → Add-ons** die Option **Unbekannte Quellen** aktiviert sein.
+> Note: installing from ZIP files requires **Unknown sources** to be enabled under **Settings → System → Add-ons**.
 
-## Einstellungen
+## Settings
 
-Die Skin-Einstellungen erreichst du über das Zahnrad im Hauptmenü → **Moonrise settings**:
+Open the skin settings via the gear in the main menu → **Moonrise settings**:
 
-- **Time & mood** – Stimmung, Akzentfarbe, Schlafenszeit, Wetterzeile
-- **Rows** – Hauptmenü, eigene Reihen und Menüeinträge
-- **Playback** – Trailer-Button, Gesehen-Markierungen, Ausblendzeit der Wiedergabesteuerung
-- **Motion & reset** – Bewegungen reduzieren, alle Skin-Einstellungen zurücksetzen
+- **Time & mood** – mood, accent colour, bedtime, weather row
+- **Rows** – main menu, custom rows and custom menu items
+- **Playback** – trailer button, watched indicators, OSD auto-hide
+- **Motion & reset** – reduce motion, reset all skin settings
 
-## Projektstruktur
+## Project structure
 
 ```
-1080i/       Skin-XML (Fenster, Includes, Variablen)
-colors/      Farbdefinitionen
-fonts/       Schriften (Fraunces/Figtree, OFL)
-language/    Übersetzungen (de_de, en_gb)
-media/       Grafiken
-playlists/   Smart-Playlists für die Startseite
-scripts/     Python-Helfer (Akzentfarbe, Spotlight, Menü-Reihenfolge)
-shortcuts/   Konfiguration für script.skinvariables
+1080i/       Skin XML (windows, includes, variables)
+colors/      Colour definitions
+fonts/       Fonts (Fraunces/Figtree, OFL)
+language/    Translations (de_de, en_gb)
+media/       Graphics
+playlists/   Smart playlists for Home
+scripts/     Python helpers (accent colour, spotlight, menu order)
+shortcuts/   Configuration for script.skinvariables
 ```
 
-## Lizenz
+## License
 
-Moonrise steht unter der **GPL-2.0-or-later** – siehe [LICENSE.txt](LICENSE.txt).
-Die Schriften Fraunces und Figtree stehen unter der SIL Open Font License (siehe `fonts/OFL-*.txt`).
+Moonrise is licensed under **GPL-2.0-or-later** – see [LICENSE.txt](LICENSE.txt).
+The Fraunces and Figtree fonts are licensed under the SIL Open Font License (see `fonts/OFL-*.txt`).
