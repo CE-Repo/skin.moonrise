@@ -751,7 +751,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- colour dot left of the evening accent stepper: the chosen evening accent, whatever the current mood -->
+	<!-- colour dot left of the evening accent value: the chosen evening accent, whatever the current mood -->
 	<include name="Dlg_EveAccentSwatch">
 		<control type="image">
 			<left>490</left>
@@ -769,7 +769,7 @@
 		</control>
 	</include>
 	<variable name="Dlg_StepInk">
-		<value condition="Control.HasFocus(9511) | Control.HasFocus(9513) | Control.HasFocus(9514)">$VAR[DL_OnAccent]</value>
+		<value condition="Control.HasFocus(9511) | Control.HasFocus(9513)">$VAR[DL_OnAccent]</value>
 		<value>$VAR[DL_Ink]</value>
 	</variable>
 	<variable name="DL_BedtimeLabelLong">
@@ -778,6 +778,7 @@
 	</variable>
 	<!-- Skin settings > Main menu: one item of the order list (name left, Shown / Hidden right). param focused -->
 	<include name="Dlg_MenuOrderItem">
+		<param name="list">9560</param>
 		<definition>
 			<control type="image">
 				<left>4</left>
@@ -785,7 +786,7 @@
 				<width>900</width>
 				<height>80</height>
 				<texture border="24" colordiffuse="$VAR[DL_Raised]">daylight/card20.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(9560)</visible>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
 			</control>
 			<control type="image">
 				<left>2</left>
@@ -793,7 +794,7 @@
 				<width>904</width>
 				<height>84</height>
 				<texture border="16" colordiffuse="$VAR[DL_Accent]">focus/outline_3_round.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(9560)</visible>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
 			</control>
 			<control type="label">
 				<left>24</left>
@@ -818,8 +819,58 @@
 			</control>
 		</definition>
 	</include>
+	<!-- 0.9.23: Rows on Home: the current tile style of each row -->
+	<variable name="Dlg_RowArtA">
+		<value condition="$EXP[Home_LandA]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtC">
+		<value condition="$EXP[Home_LandC]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtB">
+		<value condition="$EXP[Home_LandB]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom1">
+		<value condition="$EXP[Home_LandCustom1]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom2">
+		<value condition="$EXP[Home_LandCustom2]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom3">
+		<value condition="$EXP[Home_LandCustom3]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom4">
+		<value condition="$EXP[Home_LandCustom4]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom5">
+		<value condition="$EXP[Home_LandCustom5]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom6">
+		<value condition="$EXP[Home_LandCustom6]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom7">
+		<value condition="$EXP[Home_LandCustom7]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<variable name="Dlg_RowArtCustom8">
+		<value condition="$EXP[Home_LandCustom8]">$LOCALIZE[31782]</value>
+		<value>$LOCALIZE[31781]</value>
+	</variable>
+	<!-- colour picker: the selected tile's colour after its name, none for an empty (HEX) tile -->
+	<variable name="Dlg_ColourPickHex">
+		<value condition="!String.IsEqual(Container(6).ListItem.Label2,00000000)">$INFO[Container(6).ListItem.Label2,  ·  #,]</value>
+	</variable>
 	<variable name="Dlg_SkinHelp">
 		<value condition="Control.HasFocus(9560)">$LOCALIZE[31007]</value>
+		<value condition="Control.HasFocus(9570)">$LOCALIZE[31783]</value>
 		<value condition="Control.HasFocus(9580)">$LOCALIZE[31950]</value>
 		<value condition="Control.HasFocus(9581)">$LOCALIZE[31950]</value>
 		<value condition="Control.HasFocus(9582)">$LOCALIZE[31950]</value>
@@ -844,7 +895,6 @@
 		<value condition="Control.HasFocus(9511)">$LOCALIZE[31643].</value>
 		<value condition="Control.HasFocus(9512)">$LOCALIZE[31644].[CR][CR]$LOCALIZE[31645].</value>
 		<value condition="Control.HasFocus(9513)">$LOCALIZE[31035].</value>
-		<value condition="Control.HasFocus(9514)">$LOCALIZE[31036].</value>
 		<value condition="Control.HasFocus(9520)">$LOCALIZE[31646].[CR][CR]$LOCALIZE[31647].</value>
 		<value condition="Control.HasFocus(9521)">$LOCALIZE[31648].</value>
 		<value condition="Control.HasFocus(9522)">$LOCALIZE[31649]).</value>
