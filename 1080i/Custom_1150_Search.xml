@@ -4,7 +4,8 @@
 	Owner: Builder A. Opened from Home's search icon: ActivateWindow(1150).
 	No Kodi-owned control ids. Pieces live in Includes_Search.xml.
 
-	Flow: the window opens on the edit field and, when it is empty, opens the keyboard straight away.
+	Flow: the window opens on the edit field and, when it is empty, opens the keyboard straight away
+	(unless Skin.HasSetting(daylight.search.nokeyboard); then OK on the field opens it).
 	Done -> results load (library only). Down walks Movies -> TV shows -> Albums -> Artists (empty rows
 	are skipped). OK on a result does Kodi's normal action (play/info per select action, open show /
 	album / artist). Back from a row -> edit field; Back from the edit field -> Home.
@@ -28,7 +29,8 @@
 		</control>
 		<!-- Opens the keyboard on arrival: the window starts focused on this invisible button, whose
 		     onfocus moves to the field and clicks it (onload/AlarmClock clicks were lost on the Shield).
-		     With a query already present it just hands focus to the field. -->
+		     With a query already present, or with the skin setting daylight.search.nokeyboard (Skin settings ->
+		     Playback -> Search keyboard: Off), it just hands focus to the field; OK there opens the keyboard. -->
 		<control type="button" id="9099">
 			<left>-100</left>
 			<top>-100</top>
@@ -36,7 +38,7 @@
 			<height>1</height>
 			<texturefocus/>
 			<onfocus>SetFocus(9001)</onfocus>
-			<onfocus condition="!$EXP[Search_HasQuery]">Action(Select)</onfocus>
+			<onfocus condition="!$EXP[Search_HasQuery] + !Skin.HasSetting(daylight.search.nokeyboard)">Action(Select)</onfocus>
 			<!-- SendClick does not open an edit field's keyboard; Select does -->
 			<visible allowhiddenfocus="true">false</visible>
 		</control>
