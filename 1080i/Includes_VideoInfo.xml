@@ -17,10 +17,16 @@
 		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonDept]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$VAR[VidInfo_Studio,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]$VAR[PL_Total_Film]</value>
 		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
-		<value>$VAR[VidView_Status]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value>$VAR[VidView_Status]$VAR[VidInfo_Studio,  ·  ,]</value>
+	</variable>
+	<!-- only the first studio: scripts/moonrise_studio.py (DialogVideoInfo.xml onload) splits ListItem.Studio while
+	     the page is open; until it caught up with this item, the full list -->
+	<variable name="VidInfo_Studio">
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.studio.src),ListItem.Studio) + !String.IsEmpty(Window(Home).Property(moonrise.studio.first))">$INFO[Window(Home).Property(moonrise.studio.first)]</value>
+		<value>$INFO[ListItem.Studio]</value>
 	</variable>
 	<variable name="VidInfo_Title">
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
@@ -99,10 +105,16 @@
 	     (CGUIBaseContainer::AllocResources) and Container.IsUpdating stays true until the result is taken, so
 	     "shown = has items or still loading" lets each row load once per opening. -->
 	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
-	<!-- quiet fallback icon for title rows without a poster -->
+	<!-- quiet fallback icon for title rows without a poster (film or TV icon on the raised tile, like the person icon
+	     in the cast rows; the title stays in the label under the tile) -->
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">moonrise/icons/tv.png</value>
 		<value>moonrise/icons/film.png</value>
+	</variable>
+	<variable name="VidInfo_PosterPlaceholderIcon">
+		<value condition="$EXP[VidInfo_IsPerson]">moonrise/icons/person.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
+		<value>$VAR[VidInfo_TitlePlaceholderIcon]</value>
 	</variable>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="VidInfo_TmdbIdent">
@@ -422,8 +434,13 @@
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
-	<!-- Kodi's own rating stands in for TMDb (same switch) -->
-	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + !$EXP[VidInfo_RHero] + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + $EXP[VidView_HasRating]</expression>
+	<!-- Kodi's own rating stands in for TMDb (same switch): the dialog's item, or on Home the hero's film (Container(9101)) -->
+	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
+	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + [[!$EXP[VidInfo_RHero] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]]]</expression>
+	<variable name="VidInfo_KodiRating">
+		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
+		<value>$INFO[ListItem.Rating]</value>
+	</variable>
 	<!-- Ratings take the title's colour (MR_Ink) on the info page and in the home hero. Rating icons: Arctic Fuse 3's sets by jurialmunkey (CC BY-NC-SA 4.0), monochrome (default, tinted with the ink
 	     colour) or colour (Skin settings > Info page > Rating icons: moonrise.ratings.color) -->
 	<variable name="VidInfo_RatingDir">
@@ -507,19 +524,23 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<!-- meta line of a film: runtime only; year and genres live on the fanart chip -->
+	<!-- meta line of a film: year · age rating · runtime; director and genres live on the fanart chip -->
 	<variable name="VidInfo_MetaLeft">
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]$VAR[VidInfo_Age,  ·  ,]$VAR[MR_DurItem,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Mpaa)">$VAR[VidInfo_Age]$VAR[MR_DurItem,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$VAR[MR_DurItem]</value>
 		<value>$VAR[VidView_MetaLeft]</value>
 	</variable>
-	<!-- caption on the hero art: director · year · genres -->
+	<!-- caption on the hero art: director · genres (the year sits in the meta line) -->
 	<variable name="VidInfo_HeroChip">
-		<value>$INFO[ListItem.Director,,  ·  ]$INFO[ListItem.Year]$INFO[ListItem.Genre,  ·  ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
+		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
-	<variable name="VidInfo_AgeMeta">
-		<value condition="$EXP[VidInfo_IsFSK]">  ·  FSK $VAR[VidInfo_FSKLevel]</value>
-		<value condition="$EXP[VidInfo_IsMPA]">  ·  $VAR[VidInfo_MPALevel]</value>
-		<value>$VAR[VidView_MPAAMeta]</value>
+	<!-- age rating: "FSK 12" / "PG-13", else Kodi's MPAA text (VidView_MPAA) -->
+	<variable name="VidInfo_Age">
+		<value condition="$EXP[VidInfo_IsFSK]">FSK $VAR[VidInfo_FSKLevel]</value>
+		<value condition="$EXP[VidInfo_IsMPA]">$VAR[VidInfo_MPALevel]</value>
+		<value condition="!String.IsEmpty(ListItem.MPAA)">$VAR[VidView_MPAA]</value>
 	</variable>
 	<!-- award totals as text, translated: TVDb awards database (total_awards_*), else the counts TMDb Helper parses
 	     from OMDb's English awards line (award_wins / award_nominations), else its Oscar / Emmy counts -->
@@ -984,7 +1005,7 @@
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption on the fanart: Director · year · genres -->
+			<!-- caption on the fanart: Director · genres -->
 			<control type="grouplist">
 				<left>715</left>
 				<top>455</top>
@@ -992,7 +1013,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Genre)</visible>
+				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Genre)</visible>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
@@ -1020,9 +1041,16 @@
 				</control>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_poster_info.png"/>
-					<param name="label" value="$VAR[VidInfo_Title]"/>
-					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
+					<param name="label_visible" value="false"/>
 				</include>
+				<!-- no cover: the quiet film / TV / person icon on the raised tile (behind the art, so a poster covers it) -->
+				<control type="image">
+					<left>78</left>
+					<top>147</top>
+					<width>120</width>
+					<height>120</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
+				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidInfo_Poster]"/>
 					<param name="mask" value="moonrise/mask_poster_info.png"/>
@@ -1946,7 +1974,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -1955,7 +1983,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2011,7 +2039,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2020,7 +2048,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2076,7 +2104,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2085,7 +2113,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2306,7 +2334,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2315,7 +2343,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2385,7 +2413,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2394,7 +2422,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2464,7 +2492,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2473,7 +2501,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2541,7 +2569,7 @@
 	<variable name="VidInfo_RValue1">
 		<value condition="$EXP[VidInfo_RIs1_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs1_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs1_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -2643,7 +2671,7 @@
 	<variable name="VidInfo_RValue2">
 		<value condition="$EXP[VidInfo_RIs2_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs2_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs2_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -2745,7 +2773,7 @@
 	<variable name="VidInfo_RValue3">
 		<value condition="$EXP[VidInfo_RIs3_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs3_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs3_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -2847,7 +2875,7 @@
 	<variable name="VidInfo_RValue4">
 		<value condition="$EXP[VidInfo_RIs4_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs4_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs4_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -2949,7 +2977,7 @@
 	<variable name="VidInfo_RValue5">
 		<value condition="$EXP[VidInfo_RIs5_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs5_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs5_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3051,7 +3079,7 @@
 	<variable name="VidInfo_RValue6">
 		<value condition="$EXP[VidInfo_RIs6_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs6_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs6_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3153,7 +3181,7 @@
 	<variable name="VidInfo_RValue7">
 		<value condition="$EXP[VidInfo_RIs7_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs7_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs7_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3255,7 +3283,7 @@
 	<variable name="VidInfo_RValue8">
 		<value condition="$EXP[VidInfo_RIs8_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs8_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs8_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3357,7 +3385,7 @@
 	<variable name="VidInfo_RValue9">
 		<value condition="$EXP[VidInfo_RIs9_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs9_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs9_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3459,7 +3487,7 @@
 	<variable name="VidInfo_RValue10">
 		<value condition="$EXP[VidInfo_RIs10_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs10_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs10_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3561,7 +3589,7 @@
 	<variable name="VidInfo_RValue11">
 		<value condition="$EXP[VidInfo_RIs11_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs11_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs11_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3663,7 +3691,7 @@
 	<variable name="VidInfo_RValue12">
 		<value condition="$EXP[VidInfo_RIs12_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs12_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs12_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3765,7 +3793,7 @@
 	<variable name="VidInfo_RValue13">
 		<value condition="$EXP[VidInfo_RIs13_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs13_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs13_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
@@ -3867,7 +3895,7 @@
 	<variable name="VidInfo_RValue14">
 		<value condition="$EXP[VidInfo_RIs14_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_RIs14_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
-		<value condition="$EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs14_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>

@@ -147,13 +147,30 @@
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 	</variable>
-	<!-- meta line: runtime (the end time sits in the play block since 2026-12) -->
-	<variable name="Home_HeroMeta">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]</value>
-		<value>$INFO[Container(9101).ListItem.Year]</value>
+	<!-- the hero's age rating (as VidInfo_Age: "FSK 12" / "PG-13", else Kodi's MPAA text) -->
+	<variable name="Home_HeroAge">
+		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,18)] | String.IsEqual(Container(9101).ListItem.Mpaa,18)">FSK 18</value>
+		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,16)] | String.IsEqual(Container(9101).ListItem.Mpaa,16)">FSK 16</value>
+		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,12)] | String.IsEqual(Container(9101).ListItem.Mpaa,12)">FSK 12</value>
+		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,6)] | String.IsEqual(Container(9101).ListItem.Mpaa,6)">FSK 6</value>
+		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,0)] | String.IsEqual(Container(9101).ListItem.Mpaa,0)">FSK 0</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,NC-17) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated NC-17)">NC-17</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,PG-13) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated PG-13)">PG-13</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,PG) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated PG)">PG</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,R) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated R)">R</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,G) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated G)">G</value>
+		<value>$INFO[Container(9101).ListItem.Mpaa]</value>
 	</variable>
+	<!-- meta line: year · age rating · runtime (the end time sits in the play block since 2026-12) -->
+	<variable name="Home_HeroMeta">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]$VAR[Home_HeroAge,  ·  ,]$VAR[Home_HeroRuntime,  ·  ,]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa)">$VAR[Home_HeroAge]$VAR[Home_HeroRuntime,  ·  ,]</value>
+		<value>$VAR[Home_HeroRuntime]</value>
+	</variable>
+	<!-- caption chip on the art: director · genres (the year sits in the meta line) -->
 	<variable name="Home_HeroChip">
-		<value>$INFO[Container(9101).ListItem.Director,,  ·  ]$INFO[Container(9101).ListItem.Year]$INFO[Container(9101).ListItem.Genre,  ·  ,]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
+		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
 	</variable>
 	<variable name="Home_EmptyHero">
 		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
@@ -422,7 +439,7 @@
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption chip on the art: Director · year · genres (auto-width disabled button) -->
+			<!-- caption chip on the art: Director · genres (auto-width disabled button) -->
 			<control type="grouplist">
 				<left>700</left>
 				<top>362</top>
@@ -430,7 +447,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>$EXP[Home_HasHero]</visible>
+				<visible>$EXP[Home_HasHero] + [!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre)]</visible>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
@@ -1321,11 +1338,13 @@
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="mask_square">masks/poster_square.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="icon">$VAR[MR_TypeIcon]</param>
 		<definition>
 			<include content="MR_Artwork">
 				<param name="art" value="$PARAM[art]"/>
 				<param name="mask_round" value="$PARAM[mask_round]"/>
 				<param name="title" value="$PARAM[title]"/>
+				<param name="icon" value="$PARAM[icon]"/>
 			</include>
 		</definition>
 	</include>

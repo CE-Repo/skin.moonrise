@@ -1060,11 +1060,21 @@
 	<!-- ========================================================== posters -->
 	<!-- Poster/cover with rounded mask and a soft placeholder. Sits inside a group of the poster size.
 	     params: art, mask_round, mask_square (unused, engine compat), title -->
+	<!-- media types that get a quiet type icon on an empty art tile (film / TV / music) instead of their title -->
+	<expression name="MR_HasTypeIcon">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
+	<variable name="MR_TypeIcon">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
+	</variable>
 	<include name="MR_Artwork">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="mask_square">masks/poster_square.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="icon">$VAR[MR_TypeIcon]</param>
+		<param name="icon_size">48</param>
+		<param name="title_visible">!$EXP[MR_HasTypeIcon]</param>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -1081,6 +1091,15 @@
 				<font>small_20_semibold</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[title]</label>
+				<visible>$PARAM[title_visible]</visible>
+			</control>
+			<!-- optional quiet icon on the tile, under the art: shows when there is no art or it cannot load -->
+			<control type="image">
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>$PARAM[icon_size]</width>
+				<height>$PARAM[icon_size]</height>
+				<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
