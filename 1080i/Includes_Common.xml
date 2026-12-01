@@ -267,18 +267,20 @@
 	</include>
 	<!-- ===================================================== nav pills -->
 	<!-- Top-line navigation: [Options] · the nine main items in the order of Skin settings > Main menu (default Home ·
-	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8], then the fixed gear (system menu) right of the row. 0.9.23: one horizontal grouplist with a fixed width
-	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the gear) exactly four pills wide: all pills share
+	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8], then the system zone (gear + clock, opens the system menu) right of the row. 1.11: row, divider
+	     and system zone share one MR_Surface capsule; the page you are on shows its label in the accent colour, the focus is a
+	     soft ink pill (pill_52_soft). 0.9.23: one horizontal grouplist with a fixed width
+	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the divider) exactly four pills wide: all pills share
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
 	     0.9.23: the nine main items sit in slots p31..p39 whose content follows Skin settings > Main menu.
-	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System, p7 Options), ondown, active1..active4 (unused, the page
+	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System zone, p7 Options), ondown, active1..active4 (unused, the page
 	     highlight comes from MR_NavActive<k>), click1 (Home action), open, options, custom -->
 	<expression name="MR_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
 	<expression name="MR_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="MR_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
 	<expression name="MR_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
-	<!-- the page you are on: a soft surface pill and full ink (For now on Home, Films / Shows in Videos, Music) -->
+	<!-- the page you are on: its label in the accent colour, no fill (Home, Films / Shows in Videos, Music) -->
 	<expression name="MR_NavOn1">Window.IsActive(home)</expression>
 	<expression name="MR_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="MR_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
@@ -381,10 +383,6 @@
 	</variable>
 	<expression name="MR_NavShown1">$EXP[MR_NavIs1_home] | [$EXP[MR_NavIs1_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs1_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs1_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs1_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs1_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs1_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs1_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs1_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive1">[$EXP[MR_NavIs1_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs1_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs1_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs1_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot1">
-		<value condition="$EXP[MR_NavActive1]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot1">
 		<value condition="$EXP[MR_NavActive1]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -407,10 +405,6 @@
 	</variable>
 	<expression name="MR_NavShown2">$EXP[MR_NavIs2_home] | [$EXP[MR_NavIs2_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs2_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs2_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs2_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs2_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs2_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs2_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs2_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive2">[$EXP[MR_NavIs2_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs2_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs2_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs2_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot2">
-		<value condition="$EXP[MR_NavActive2]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot2">
 		<value condition="$EXP[MR_NavActive2]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -433,10 +427,6 @@
 	</variable>
 	<expression name="MR_NavShown3">$EXP[MR_NavIs3_home] | [$EXP[MR_NavIs3_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs3_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs3_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs3_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs3_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs3_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs3_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs3_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive3">[$EXP[MR_NavIs3_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs3_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs3_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs3_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot3">
-		<value condition="$EXP[MR_NavActive3]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot3">
 		<value condition="$EXP[MR_NavActive3]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -459,10 +449,6 @@
 	</variable>
 	<expression name="MR_NavShown4">$EXP[MR_NavIs4_home] | [$EXP[MR_NavIs4_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs4_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs4_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs4_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs4_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs4_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs4_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs4_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive4">[$EXP[MR_NavIs4_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs4_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs4_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs4_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot4">
-		<value condition="$EXP[MR_NavActive4]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot4">
 		<value condition="$EXP[MR_NavActive4]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -485,10 +471,6 @@
 	</variable>
 	<expression name="MR_NavShown5">$EXP[MR_NavIs5_home] | [$EXP[MR_NavIs5_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs5_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs5_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs5_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs5_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs5_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs5_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs5_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive5">[$EXP[MR_NavIs5_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs5_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs5_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs5_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot5">
-		<value condition="$EXP[MR_NavActive5]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot5">
 		<value condition="$EXP[MR_NavActive5]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -511,10 +493,6 @@
 	</variable>
 	<expression name="MR_NavShown6">$EXP[MR_NavIs6_home] | [$EXP[MR_NavIs6_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs6_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs6_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs6_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs6_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs6_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs6_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs6_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive6">[$EXP[MR_NavIs6_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs6_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs6_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs6_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot6">
-		<value condition="$EXP[MR_NavActive6]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot6">
 		<value condition="$EXP[MR_NavActive6]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -537,10 +515,6 @@
 	</variable>
 	<expression name="MR_NavShown7">$EXP[MR_NavIs7_home] | [$EXP[MR_NavIs7_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs7_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs7_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs7_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs7_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs7_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs7_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs7_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive7">[$EXP[MR_NavIs7_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs7_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs7_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs7_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot7">
-		<value condition="$EXP[MR_NavActive7]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot7">
 		<value condition="$EXP[MR_NavActive7]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -563,10 +537,6 @@
 	</variable>
 	<expression name="MR_NavShown8">$EXP[MR_NavIs8_home] | [$EXP[MR_NavIs8_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs8_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs8_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs8_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs8_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs8_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs8_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs8_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive8">[$EXP[MR_NavIs8_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs8_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs8_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs8_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot8">
-		<value condition="$EXP[MR_NavActive8]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot8">
 		<value condition="$EXP[MR_NavActive8]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -589,10 +559,6 @@
 	</variable>
 	<expression name="MR_NavShown9">$EXP[MR_NavIs9_home] | [$EXP[MR_NavIs9_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs9_search] + !Skin.HasSetting(HideMenu.Search)] | [$EXP[MR_NavIs9_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs9_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs9_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs9_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs9_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs9_files] + $EXP[MR_MenuFiles]]</expression>
 	<expression name="MR_NavActive9">[$EXP[MR_NavIs9_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs9_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs9_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs9_music] + $EXP[MR_NavOn4]]</expression>
-	<variable name="MR_NavBgSlot9">
-		<value condition="$EXP[MR_NavActive9]">$VAR[MR_Accent]</value>
-		<value>00ffffff</value>
-	</variable>
 	<variable name="MR_NavInkSlot9">
 		<value condition="$EXP[MR_NavActive9]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
@@ -615,7 +581,15 @@
 		<definition>
 			<control type="group" id="$PARAM[gid]">
 				<defaultcontrol always="true">$PARAM[p]31</defaultcontrol>
-				<!-- more pills to the left / right: only while the top line has focus; the right one sits past the gear -->
+				<!-- the capsule behind row, divider and system zone -->
+				<control type="image">
+					<left>dl_nav_cap_x</left>
+					<top>dl_nav_cap_top</top>
+					<width>dl_nav_cap_w</width>
+					<height>64</height>
+					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_64.png</texture>
+				</control>
+				<!-- more pills to the left (outside the capsule) / right (inside it, before the divider) -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
 					<top>topbar_item_top</top>
@@ -623,7 +597,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/back.png</texture>
-					<visible>Container($PARAM[gid]0).HasPrevious + ControlGroup($PARAM[gid]).HasFocus</visible>
+					<visible>Container($PARAM[gid]0).HasPrevious</visible>
 				</control>
 				<control type="image">
 					<left>dl_nav_more_r</left>
@@ -632,7 +606,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/chevron_right.png</texture>
-					<visible>Container($PARAM[gid]0).HasNext + ControlGroup($PARAM[gid]).HasFocus</visible>
+					<visible>Container($PARAM[gid]0).HasNext</visible>
 				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
@@ -644,7 +618,7 @@
 					<itemgap>dl_nav_gap</itemgap>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<usecontrolcoords>false</usecontrolcoords>
-					<!-- past either end of the row: the gear (which wraps on to the first pill) -->
+					<!-- past either end of the row: the system zone (which wraps on to the first pill) -->
 					<onleft>$PARAM[p]6</onleft>
 					<onright>$PARAM[p]6</onright>
 					<ondown>$PARAM[ondown]</ondown>
@@ -661,7 +635,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName1]</label>
 						<textcolor>$VAR[MR_NavInkSlot1]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot1]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs1_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_search]">$PARAM[open](1150)</onclick>
@@ -678,7 +651,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName2]</label>
 						<textcolor>$VAR[MR_NavInkSlot2]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot2]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs2_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_search]">$PARAM[open](1150)</onclick>
@@ -695,7 +667,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName3]</label>
 						<textcolor>$VAR[MR_NavInkSlot3]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot3]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs3_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_search]">$PARAM[open](1150)</onclick>
@@ -712,7 +683,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName4]</label>
 						<textcolor>$VAR[MR_NavInkSlot4]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot4]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs4_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_search]">$PARAM[open](1150)</onclick>
@@ -729,7 +699,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName5]</label>
 						<textcolor>$VAR[MR_NavInkSlot5]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot5]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs5_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_search]">$PARAM[open](1150)</onclick>
@@ -746,7 +715,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName6]</label>
 						<textcolor>$VAR[MR_NavInkSlot6]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot6]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs6_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_search]">$PARAM[open](1150)</onclick>
@@ -763,7 +731,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName7]</label>
 						<textcolor>$VAR[MR_NavInkSlot7]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot7]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs7_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_search]">$PARAM[open](1150)</onclick>
@@ -780,7 +747,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName8]</label>
 						<textcolor>$VAR[MR_NavInkSlot8]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot8]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs8_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_search]">$PARAM[open](1150)</onclick>
@@ -797,7 +763,6 @@
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName9]</label>
 						<textcolor>$VAR[MR_NavInkSlot9]</textcolor>
-						<texturenofocus border="26,0,26,0" colordiffuse="$VAR[MR_NavBgSlot9]">moonrise/pill_52_active.png</texturenofocus>
 						<onclick condition="$EXP[MR_NavIs9_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_search]">$PARAM[open](1150)</onclick>
@@ -844,7 +809,7 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
 				</control>
-				<!-- a quiet divider between the pill row and the gear -->
+				<!-- a quiet divider between the pill row and the system zone -->
 				<control type="image">
 					<left>dl_nav_divider_x</left>
 					<top>78</top>
@@ -852,17 +817,17 @@
 					<height>24</height>
 					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 				</control>
-				<!-- the system menu: a round gear right of the row, always there -->
+				<!-- the system zone: gear + clock as one focus target, opens the system menu -->
 				<control type="group">
-					<left>dl_nav_gear_left</left>
+					<left>dl_nav_sys_x</left>
 					<top>topbar_item_top</top>
-					<width>52</width>
+					<width>dl_nav_sys_w</width>
 					<height>52</height>
 					<control type="button" id="$PARAM[p]6">
-						<width>52</width>
+						<width>dl_nav_sys_w</width>
 						<height>52</height>
 						<label/>
-						<texturefocus colordiffuse="$VAR[MR_Accent]">moonrise/circle_64.png</texturefocus>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 						<texturenofocus/>
 						<onclick>ActivateWindow(1151)</onclick>
 						<!-- into the row from the right: its last pill (hidden ones fall through to the left) -->
@@ -871,21 +836,35 @@
 						<onright>$PARAM[p]7</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
-					<control type="image">
-						<left>13</left>
-						<top>13</top>
-						<width>26</width>
-						<height>26</height>
-						<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/settings.png</texture>
-						<visible>Control.HasFocus($PARAM[p]6)</visible>
-					</control>
-					<control type="image">
-						<left>13</left>
-						<top>13</top>
-						<width>26</width>
-						<height>26</height>
-						<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/settings.png</texture>
-						<visible>!Control.HasFocus($PARAM[p]6)</visible>
+					<control type="grouplist">
+						<width>dl_nav_sys_w</width>
+						<height>52</height>
+						<orientation>horizontal</orientation>
+						<align>center</align>
+						<itemgap>12</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<control type="image">
+							<top>13</top>
+							<width>26</width>
+							<height>26</height>
+							<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/settings.png</texture>
+							<visible>Control.HasFocus($PARAM[p]6)</visible>
+						</control>
+						<control type="image">
+							<top>13</top>
+							<width>26</width>
+							<height>26</height>
+							<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/settings.png</texture>
+							<visible>!Control.HasFocus($PARAM[p]6)</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>52</height>
+							<aligny>center</aligny>
+							<font>ui_26_semibold</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$VAR[ClockLabel]</label>
+						</control>
 					</control>
 				</control>
 			</control>
@@ -899,8 +878,9 @@
 		<align>center</align>
 		<aligny>center</aligny>
 		<textoffsetx>dl_nav_pad</textoffsetx>
-		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-		<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_52.png</texturefocus>
+		<focusedcolor>$VAR[MR_Ink]</focusedcolor>
+		<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
+		<texturenofocus/>
 	</include>
 	<!-- One nav pill inside the MR_NavPills grouplist: the label centred in a pill of one shared width
 	     (dl_nav_pill_w), so the row always shows exactly four whole pills and scrolls by whole pills. Left / Right
@@ -920,8 +900,8 @@
 				<aligny>center</aligny>
 				<textoffsetx>dl_nav_pad</textoffsetx>
 				<textcolor>$PARAM[ink]</textcolor>
-				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_52.png</texturefocus>
+				<focusedcolor>$VAR[MR_Ink]</focusedcolor>
+				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 				<texturenofocus border="26,0,26,0" colordiffuse="$PARAM[bg]">moonrise/pill_52.png</texturenofocus>
 				<onclick>$PARAM[onclick]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -941,8 +921,8 @@
 				<aligny>center</aligny>
 				<textoffsetx>dl_nav_pad</textoffsetx>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_52.png</texturefocus>
+				<focusedcolor>$VAR[MR_Ink]</focusedcolor>
+				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 				<texturenofocus/>
 				<onclick>SetProperty(moonrise.custommenu,$PARAM[item],home)</onclick>
 				<include content="CustomMenu_OnClick">
@@ -962,16 +942,6 @@
 		<param name="options">false</param>
 		<definition>
 			<include>MR_MoodLine</include>
-			<control type="label">
-				<left>1600</left>
-				<top>topbar_item_top</top>
-				<width>200</width>
-				<height>topbar_item_h</height>
-				<align>right</align>
-				<font>clock_30</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$VAR[ClockLabel]</label>
-			</control>
 			<include content="MR_NavPills">
 				<param name="gid" value="$PARAM[gid]"/>
 				<param name="p" value="$PARAM[p]"/>
