@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- On-screen keyboard. Id contract copied from Estuary Omega. -->
+<!-- On-screen keyboard. Id contract copied from Estuary Omega.
+	2026-12: the keys fill the card up to the side buttons. Each row is a justified grouplist 1340 px wide
+	(x 120-1460, side buttons from 1480): Kodi spreads the visible keys evenly (CGUIControlGroupList::
+	CalculateItemGap), so a 12-key row and a 13-key row (German, English, Hungarian ... use 13 in some modes)
+	both span the full width; keys 95 x 78, rows every 86 px from y 588. 313 / 314 (Chinese input helper
+	lines, empty otherwise) share one line under the field. -->
 <window>
 	<defaultcontrol always="true">300</defaultcontrol>
 	<include>Anim_DialogOpenClose</include>
@@ -50,29 +55,30 @@
 			</control>
 			<control type="label" id="313">
 				<left>page_margin</left>
-				<top>554</top>
-				<width>page_width</width>
+				<top>552</top>
+				<width>400</width>
 				<height>28</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 			</control>
 			<control type="label" id="314">
-				<left>page_margin</left>
-				<top>584</top>
-				<width>page_width</width>
+				<left>540</left>
+				<top>552</top>
+				<width>1240</width>
 				<height>28</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 			</control>
 			<control type="group" id="78500">
 				<left>page_margin</left>
-				<top>620</top>
+				<top>588</top>
 				<control type="grouplist">
 					<left>0</left>
 					<top>0</top>
-					<width>1300</width>
+					<width>1340</width>
 					<height>kb_key_h</height>
 					<orientation>horizontal</orientation>
+					<align>justify</align>
 					<itemgap>8</itemgap>
 					<onleft>95200</onleft>
 					<onright>95200</onright>
@@ -170,10 +176,11 @@
 				</control>
 				<control type="grouplist">
 					<left>0</left>
-					<top>80</top>
-					<width>1300</width>
+					<top>86</top>
+					<width>1340</width>
 					<height>kb_key_h</height>
 					<orientation>horizontal</orientation>
+					<align>justify</align>
 					<itemgap>8</itemgap>
 					<onleft>95200</onleft>
 					<onright>95200</onright>
@@ -271,10 +278,11 @@
 				</control>
 				<control type="grouplist">
 					<left>0</left>
-					<top>160</top>
-					<width>1300</width>
+					<top>172</top>
+					<width>1340</width>
 					<height>kb_key_h</height>
 					<orientation>horizontal</orientation>
+					<align>justify</align>
 					<itemgap>8</itemgap>
 					<onleft>95200</onleft>
 					<onright>95200</onright>
@@ -372,10 +380,11 @@
 				</control>
 				<control type="grouplist">
 					<left>0</left>
-					<top>240</top>
-					<width>1300</width>
+					<top>258</top>
+					<width>1340</width>
 					<height>kb_key_h</height>
 					<orientation>horizontal</orientation>
+					<align>justify</align>
 					<itemgap>8</itemgap>
 					<onleft>95200</onleft>
 					<onright>95200</onright>
@@ -473,48 +482,49 @@
 				</control>
 				<control type="grouplist">
 					<left>0</left>
-					<top>320</top>
-					<width>1300</width>
+					<top>344</top>
+					<width>1340</width>
 					<height>kb_key_h</height>
 					<orientation>horizontal</orientation>
+					<align>justify</align>
 					<itemgap>8</itemgap>
 					<onleft>95200</onleft>
 					<onright>95200</onright>
 					<control type="radiobutton" id="304">
-						<width>176</width>
+						<width>197</width>
 						<height>kb_key_h</height>
 						<label>$LOCALIZE[31040]</label>
 						<include>MR_KeyboardFunc</include>
 						<radiowidth>14</radiowidth>
 						<radioheight>14</radioheight>
-						<radioposx>154</radioposx>
+						<radioposx>175</radioposx>
 						<onup>160</onup>
 						<ondown>100</ondown>
 					</control>
 					<control type="radiobutton" id="303">
-						<width>152</width>
+						<width>170</width>
 						<height>kb_key_h</height>
 						<label>$LOCALIZE[31041]</label>
 						<include>MR_KeyboardFunc</include>
 						<radiowidth>14</radiowidth>
 						<radioheight>14</radioheight>
-						<radioposx>130</radioposx>
+						<radioposx>148</radioposx>
 						<onup>162</onup>
 						<ondown>102</ondown>
 					</control>
 					<control type="radiobutton" id="302">
-						<width>152</width>
+						<width>170</width>
 						<height>kb_key_h</height>
 						<label>$LOCALIZE[31042]</label>
 						<include>MR_KeyboardFunc</include>
 						<radiowidth>14</radiowidth>
 						<radioheight>14</radioheight>
-						<radioposx>130</radioposx>
+						<radioposx>148</radioposx>
 						<onup>164</onup>
 						<ondown>104</ondown>
 					</control>
 					<control type="button" id="32">
-						<width>224</width>
+						<width>251</width>
 						<height>kb_key_h</height>
 						<label>$LOCALIZE[31043]</label>
 						<include>MR_KeyboardFunc</include>
@@ -522,7 +532,7 @@
 						<ondown>105</ondown>
 					</control>
 					<control type="button" id="305">
-						<width>84</width>
+						<width>94</width>
 						<height>kb_key_h</height>
 						<label>←</label>
 						<include>MR_KeyboardFunc</include>
@@ -530,7 +540,7 @@
 						<ondown>108</ondown>
 					</control>
 					<control type="button" id="306">
-						<width>84</width>
+						<width>94</width>
 						<height>kb_key_h</height>
 						<label>→</label>
 						<include>MR_KeyboardFunc</include>
@@ -538,7 +548,7 @@
 						<ondown>109</ondown>
 					</control>
 					<control type="button" id="8">
-						<width>268</width>
+						<width>300</width>
 						<height>kb_key_h</height>
 						<label>$LOCALIZE[31044]</label>
 						<include>MR_KeyboardFunc</include>
@@ -549,9 +559,9 @@
 			</control>
 			<control type="grouplist" id="95200">
 				<left>1480</left>
-				<top>620</top>
+				<top>588</top>
 				<width>320</width>
-				<height>408</height>
+				<height>440</height>
 				<orientation>vertical</orientation>
 				<itemgap>12</itemgap>
 				<onleft>100</onleft>

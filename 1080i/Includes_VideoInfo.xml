@@ -1108,9 +1108,14 @@
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
 			</include>
+			<!-- More from this director: TMDb Helper's person page (all their films), not Kodi's id 13, which only
+			     searched the library. add_query (window/manager.py QueryConstructor) splits "A / B" and asks which
+			     director, then looks the name up on TMDb. -->
 			<include content="VidInfo_MoreButton">
-				<param name="id" value="13"/>
+				<param name="id" value="9015"/>
 				<param name="label" value="$LOCALIZE[31672]"/>
+				<param name="onclick" value="Skin.SetBool(TMDbHelper.DirectCallAuto)"/>
+				<param name="onclick2" value="RunScript(plugin.video.themoviedb.helper,add_query=$ESCINFO[ListItem.Director],tmdb_type=person,$VAR[VidInfo_Origin])"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
 			</include>
 			<include content="VidInfo_MoreButton">
