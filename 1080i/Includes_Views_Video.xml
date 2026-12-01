@@ -131,10 +131,18 @@
 	</variable>
 	<!-- meta line before the rating star: 2026 · PG-13 · 2 Std. 25 Min. · -->
 	<variable name="VidView_MetaLeft">
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$VAR[VidView_PersonCounts]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]$VAR[VidView_RuntimeMeta]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Year]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Year]$VAR[VidView_MPAAMeta]$VAR[VidView_RuntimeMeta]</value>
+	</variable>
+	<!-- a person (TMDb Helper): "57 films  ·  12 TV shows" -->
+	<variable name="VidView_PersonCounts">
+		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)">$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]  ·  $INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]</value>
+		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0)">$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]</value>
+		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)">$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]</value>
+		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)">$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]</value>
 	</variable>
 	<variable name="VidView_RuntimeMeta">
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[MR_DurItem]</value>
@@ -832,19 +840,25 @@
 		</control>
 	</include>
 	<variable name="VidView_WhenIcon">
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">moonrise/icons/person.png</value>
 		<value condition="$EXP[VidView_IsPlayable] + [$EXP[MR_IsNight] | $EXP[MR_IsEvening]]">moonrise/icons/moon.png</value>
 		<value condition="$EXP[VidView_IsPlayable]">moonrise/icons/sun.png</value>
 		<value>moonrise/icons/nextup.png</value>
 	</variable>
 	<variable name="VidView_WhenHeading">
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$LOCALIZE[31844]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31715]</value>
 		<value>$LOCALIZE[31716]</value>
 	</variable>
 	<variable name="VidView_WhenBig">
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person) + !String.IsEmpty(ListItem.Property(deathday))">$LOCALIZE[31853] $INFO[ListItem.Property(deathday)]</value>
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$INFO[ListItem.Property(age),, $LOCALIZE[31845]]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_WhenTitle]</value>
 		<value>$VAR[VidView_ProgressTitle]</value>
 	</variable>
 	<variable name="VidView_WhenSmall">
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person) + !String.IsEmpty(ListItem.Property(deathday))">$INFO[ListItem.Property(birthday),$LOCALIZE[31846] ,]$INFO[ListItem.Property(born), $LOCALIZE[31847] ,]$INFO[ListItem.Property(age),  ·  , $LOCALIZE[31845]]</value>
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$INFO[ListItem.Property(birthday),$LOCALIZE[31846] ,]$INFO[ListItem.Property(born), $LOCALIZE[31847] ,]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_WhenLine]</value>
 		<value condition="$EXP[VidView_IsTVType]"/>
 		<value>$VAR[VidView_ProgressLine]</value>

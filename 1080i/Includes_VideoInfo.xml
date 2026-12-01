@@ -14,6 +14,7 @@
 	</variable>
 	<!-- ================================================================== variables -->
 	<variable name="VidInfo_Kicker">
+		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonDept]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$INFO[ListItem.Studio,  ·  ,]</value>
@@ -53,7 +54,7 @@
 	<variable name="VidInfo_Hint">
 		<value condition="Control.HasFocus(9001)">$LOCALIZE[31661]</value>
 		<value condition="ControlGroup(9100).HasFocus()">$LOCALIZE[31662]</value>
-		<value condition="Integer.IsGreater(Container(50).NumItems,0)">$LOCALIZE[31663] $VAR[VidInfo_CastHeaderLower]</value>
+		<value condition="$EXP[VidInfo_Row_tcast] | Integer.IsGreater(Container(50).NumItems,0)">$LOCALIZE[31663] $VAR[VidInfo_CastHeaderLower]</value>
 		<value condition="$EXP[VidInfo_AnyTmdbRow]">$LOCALIZE[31663] $LOCALIZE[31827]</value>
 	</variable>
 	<variable name="VidInfo_CastHeaderLower">
@@ -69,13 +70,19 @@
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<!-- ================================================================== TMDb Helper rows
-	     Under the cast, in this order: crew, the film series, recommendations, similar titles, videos,
-	     images, reviews. Each can be hidden in Skin settings > Info page (Skin.HasSetting(moonrise.info.hide.<key>));
-	     a hidden row gets an empty path, so it loads nothing. Paths per TMDb Helper 6.22.7 (ROUTE_TMDBID in
-	     resources/tmdbhelper/lib/addon/consts.py): info=crew|collection|recommendations|similar|videos|fanart|reviews
-	     with tmdb_type + tmdb_id, or query (+ year) when the item has no TMDb id. Inside this dialog ListItem.* is
-	     always the dialog's own item (CGUIDialogVideoInfo::GetCurrentListItem), so the paths never follow the focus;
-	     the rows' click actions read their own item with Container(id).ListItem.*. -->
+	     Under the hero: the cast (TMDb Helper's; Kodi's own list 50 only when TMDb has none, e.g. for a
+	     collection, which lists its films there), crew, the film series, recommendations, similar titles, videos,
+	     images, reviews. On a person's page (TMDb Helper person item: ListItem.Property(tmdb_type) = person):
+	     films, TV shows, behind the camera. All but the cast can be hidden in Skin settings > Info page
+	     (Skin.HasSetting(moonrise.info.hide.<key>)); a hidden row gets an empty path, so it loads nothing.
+	     Paths per TMDb Helper 6.22.7 (ROUTE_TMDBID in resources/tmdbhelper/lib/addon/consts.py) with tmdb_type +
+	     tmdb_id, or query (+ year) when the item has no TMDb id; nextpage=false drops the "next page" tile.
+	     Inside this dialog ListItem.* is always the dialog's own item (CGUIDialogVideoInfo::GetCurrentListItem),
+	     so the paths never follow the focus; click actions read their own item with Container(id).ListItem.*.
+	     Loading: Kodi skips hidden groups, but every row's list starts its job when the dialog opens
+	     (CGUIBaseContainer::AllocResources) and Container.IsUpdating stays true until the result is taken, so
+	     "shown = has items or still loading" lets each row load once per opening. -->
+	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="VidInfo_TmdbIdent">
 		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
@@ -85,36 +92,54 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tmdb_type=tv&amp;query=$ESCINFO[ListItem.Title]&amp;year=$INFO[ListItem.Year]</value>
 		<value>tmdb_type=tv&amp;query=$ESCINFO[ListItem.TVShowTitle]</value>
 	</variable>
+	<expression name="VidInfo_On_tcast">$EXP[VidInfo_HasTmdb]</expression>
+	<variable name="VidInfo_Path_tcast">
+		<value condition="$EXP[VidInfo_On_tcast]">plugin://plugin.video.themoviedb.helper/?info=cast&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
+	</variable>
 	<expression name="VidInfo_On_crew">!Skin.HasSetting(moonrise.info.hide.crew) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_crew">
-		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + String.IsEqual(ListItem.DBType,movie)</expression>
 	<variable name="VidInfo_Path_set">
-		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?info=collection&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_recs">!Skin.HasSetting(moonrise.info.hide.recs) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_recs">
-		<value condition="$EXP[VidInfo_On_recs]">plugin://plugin.video.themoviedb.helper/?info=recommendations&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_recs]">plugin://plugin.video.themoviedb.helper/?info=recommendations&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_similar">!Skin.HasSetting(moonrise.info.hide.similar) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_similar">
-		<value condition="$EXP[VidInfo_On_similar]">plugin://plugin.video.themoviedb.helper/?info=similar&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_similar]">plugin://plugin.video.themoviedb.helper/?info=similar&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_videos">!Skin.HasSetting(moonrise.info.hide.videos) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_videos">
-		<value condition="$EXP[VidInfo_On_videos]">plugin://plugin.video.themoviedb.helper/?info=videos&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_videos]">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_images">!Skin.HasSetting(moonrise.info.hide.images) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_images">
-		<value condition="$EXP[VidInfo_On_images]">plugin://plugin.video.themoviedb.helper/?info=fanart&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_images]">plugin://plugin.video.themoviedb.helper/?info=fanart&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_reviews">!Skin.HasSetting(moonrise.info.hide.reviews) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_reviews">
-		<value condition="$EXP[VidInfo_On_reviews]">plugin://plugin.video.themoviedb.helper/?info=reviews&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_reviews]">plugin://plugin.video.themoviedb.helper/?info=reviews&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<!-- navigable (has items) / shown (has items or still loading) -->
-	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0)</expression>
+	<expression name="VidInfo_On_pmovies">!Skin.HasSetting(moonrise.info.hide.pmovies) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<variable name="VidInfo_Path_pmovies">
+		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	</variable>
+	<expression name="VidInfo_On_ptv">!Skin.HasSetting(moonrise.info.hide.ptv) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<variable name="VidInfo_Path_ptv">
+		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	</variable>
+	<expression name="VidInfo_On_pcrew">!Skin.HasSetting(moonrise.info.hide.pcrew) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<variable name="VidInfo_Path_pcrew">
+		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	</variable>
+	<!-- navigable (has items) / shown (has items or still loading); Kodi's cast only without TMDb's -->
+	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</expression>
+	<expression name="VidInfo_Row_tcast">$EXP[VidInfo_On_tcast] + Integer.IsGreater(Container(9405).NumItems,0)</expression>
+	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
 	<expression name="VidInfo_Row_crew">$EXP[VidInfo_On_crew] + Integer.IsGreater(Container(9410).NumItems,0)</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
 	<expression name="VidInfo_Row_set">$EXP[VidInfo_On_set] + Integer.IsGreater(Container(9420).NumItems,0)</expression>
@@ -129,17 +154,41 @@
 	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
 	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Container(9470).NumItems,0)</expression>
 	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Container(9470).NumItems,0) | Container(9470).IsUpdating]</expression>
-	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews]</expression>
-	<!-- deeper than the cast: the page slides further up and the hero + lower cards fade -->
-	<expression name="VidInfo_RowsDeep">ControlGroup(9400).HasFocus() + !Control.HasFocus(50)</expression>
+	<expression name="VidInfo_Row_pmovies">$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,0)</expression>
+	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
+	<expression name="VidInfo_Row_ptv">$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,0)</expression>
+	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
+	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
+	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
+	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews] | $EXP[VidInfo_Row_pmovies] | $EXP[VidInfo_Row_ptv] | $EXP[VidInfo_Row_pcrew]</expression>
+	<!-- deeper than the first row: the page slides further up and the hero + lower cards fade -->
+	<expression name="VidInfo_RowsDeep">ControlGroup(9400).HasFocus() + !Control.HasFocus(9405) + !Control.HasFocus(50) + ![$EXP[VidInfo_IsPerson] + Control.HasFocus(9480)]</expression>
 	<!-- Window manager (resources/tmdbhelper/lib/window/manager.py): add_tmdb opens TMDb Helper's info for any
-	     film / show, in the library or not, over the base window Custom_1170_InfoBase.xml. TMDbHelper.DirectCallAuto
-	     makes it open the dialog directly (no container 9999 needed). Back walks the history; origin_* puts the
-	     page we came from first, so Back returns to it. -->
+	     film, show or person, in the library or not, over the base window Custom_1170_InfoBase.xml.
+	     TMDbHelper.DirectCallAuto makes it open the dialog directly (no container 9999 needed). Back walks the
+	     history; origin_* puts the page we came from first, so Back returns to it. -->
 	<variable name="VidInfo_OriginType">
+		<value condition="$EXP[VidInfo_IsPerson]">person</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tv</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">collection</value>
 		<value>$INFO[ListItem.DBType]</value>
+	</variable>
+	<variable name="VidInfo_Origin">
+		<value>call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode]</value>
+	</variable>
+	<!-- ================================================================== person page (TMDb Helper person item)
+	     Properties per TMDb Helper 6.22.7 itemmeta_factories/concrete_classes/person.py: department, birthday,
+	     deathday, born (place), age, numitems.tmdb.movies.cast / tvshows.cast; Plot = biography. -->
+	<variable name="VidInfo_PersonDept">
+		<value condition="String.IsEqual(ListItem.Property(department),Acting)">$LOCALIZE[31840]</value>
+		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31841]</value>
+		<value condition="String.IsEqual(ListItem.Property(department),Writing)">$LOCALIZE[31842]</value>
+		<value condition="String.IsEqual(ListItem.Property(department),Production)">$LOCALIZE[31843]</value>
+		<value>$INFO[ListItem.Property(department)]</value>
+	</variable>
+	<variable name="VidInfo_TCastCount">
+		<value condition="Integer.IsEqual(Container(9405).NumItems,1)">$LOCALIZE[31626]</value>
+		<value>$INFO[Container(9405).NumItems,, $LOCALIZE[31627]]</value>
 	</variable>
 	<!-- media flags (values checked against reference skins) -->
 	<variable name="VidInfo_FlagRes">
@@ -243,8 +292,8 @@
 		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels, , ch]</value>
 	</variable>
 	<!-- ==================================================================== buttons -->
-	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType]</expression>
-	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType]</expression>
+	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
+	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowTrailer">$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)</expression>
 	<!-- shared nav for buttons in the row. params: left1..left4 (+ _if), right1..right2 (+ _if) -->
 	<include name="VidInfo_ButtonNav">
@@ -261,7 +310,7 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">50</param>
+		<param name="down2">9400</param>
 		<definition>
 			<onleft condition="$PARAM[left1_if]">$PARAM[left1]</onleft>
 			<onleft condition="$PARAM[left2_if]">$PARAM[left2]</onleft>
@@ -295,7 +344,7 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">50</param>
+		<param name="down2">9400</param>
 		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
@@ -618,16 +667,29 @@
 			<itemgap>-4</itemgap>
 			<onup>noop</onup>
 			<ondown condition="Control.IsVisible(9001)">9001</ondown>
-			<ondown condition="!Control.IsVisible(9001) + $EXP[VidInfo_Row_cast]">50</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
+			<ondown condition="!Control.IsVisible(9001) + $EXP[VidInfo_Row_tcast]">9405</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + $EXP[VidInfo_Row_cast]">50</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
+			<!-- a person's page: one button, OK goes to the filmography rows -->
+			<include content="VidInfo_Button">
+				<param name="id" value="9014"/>
+				<param name="width" value="250"/>
+				<param name="label" value="$LOCALIZE[31852]"/>
+				<param name="icon" value="moonrise/icons/film.png"/>
+				<param name="onclick" value="SetFocus(9400)"/>
+				<param name="visible" value="$EXP[VidInfo_IsPerson]"/>
+			</include>
 			<include content="VidInfo_Button">
 				<param name="id" value="9"/>
 				<param name="width" value="194"/>
@@ -698,6 +760,7 @@
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="onclick" value="SetFocus(9100)"/>
+				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
 				<param name="left1" value="11"/>
 				<param name="left1_if" value="$EXP[VidInfo_ShowTrailer]"/>
 				<param name="left2" value="9013"/>
@@ -765,14 +828,18 @@
 					<texturefocus/>
 					<texturenofocus/>
 					<onup>9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_cast]">50</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
+					<ondown condition="$EXP[VidInfo_Row_tcast]">9405</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + $EXP[VidInfo_Row_cast]">50</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(61)</onclick>
@@ -859,6 +926,7 @@
 		</control>
 	</include>
 	<variable name="VidInfo_StoryTitle">
+		<value condition="$EXP[VidInfo_IsPerson]">$LOCALIZE[31848]</value>
 		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
 		<value>$LOCALIZE[31666]</value>
 	</variable>
@@ -943,9 +1011,8 @@
 			</include>
 		</control>
 	</include>
-	<!-- Rows under the lower cards: the cast (Kodi fills container 50; for a collection its films), then the
-	     TMDb Helper rows. A vertical grouplist stacks the rows that are shown (hidden ones take no space) and
-	     scrolls to the focused one; the page slides up 440 px while a row has focus, 900 px below the cast. -->
+	<!-- Rows under the lower cards, stacked by a vertical grouplist (hidden rows take no space; it scrolls to the
+	     focused one). The page slides up 440 px while a row has focus, 900 px below the first row. -->
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
 			<left>page_margin</left>
@@ -955,10 +1022,74 @@
 			<orientation>vertical</orientation>
 			<itemgap>40</itemgap>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<control type="group" id="9406">
+				<width>page_width</width>
+				<height>396</height>
+				<visible>$EXP[VidInfo_Show_tcast]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>40</left>
+					<top>26</top>
+					<width>900</width>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$LOCALIZE[31372]</label>
+				</control>
+				<control type="label">
+					<left>900</left>
+					<top>28</top>
+					<width>740</width>
+					<height>32</height>
+					<align>right</align>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidInfo_TCastCount]</label>
+				</control>
+				<control type="list" id="9405">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<preloaditems>1</preloaditems>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<onup condition="Control.IsVisible(9001)">9001</onup>
+					<onup condition="!Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Row_cast]">50</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
+					<itemlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9405"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9405"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content target="videos">$VAR[VidInfo_Path_tcast]</content>
+				</control>
+			</control>
 			<control type="group" id="9401">
 				<width>page_width</width>
 				<height>396</height>
-				<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
+				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</visible>
 				<include>MR_Card</include>
 				<control type="label">
 					<left>40</left>
@@ -987,8 +1118,9 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="Control.IsVisible(9001)">9001</onup>
-					<onup condition="!Control.IsVisible(9001)">9000</onup>
+					<onup condition="$EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_crew]">9410</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
@@ -996,7 +1128,10 @@
 					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<itemlayout width="182" height="320">
@@ -1035,17 +1170,23 @@
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
 					<onup condition="$EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_set]">9420</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9410).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
 					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
@@ -1057,7 +1198,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="40">$VAR[VidInfo_Path_crew]</content>
+					<content target="videos">$VAR[VidInfo_Path_crew]</content>
 				</control>
 			</control>
 			<control type="group" id="9421">
@@ -1084,19 +1225,23 @@
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
 					<onup condition="$EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_recs]">9430</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
-					<onclick condition="String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
-					<onclick condition="!String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
+					<onclick condition="String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
 					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
@@ -1144,18 +1289,22 @@
 					<onup condition="$EXP[VidInfo_Row_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_similar]">9440</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
-					<onclick condition="String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
-					<onclick condition="!String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
+					<onclick condition="String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
 					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
@@ -1204,17 +1353,21 @@
 					<onup condition="!$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_videos]">9450</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
-					<onclick condition="String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
-					<onclick condition="!String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode])</onclick>
+					<onclick condition="String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
 					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
@@ -1264,11 +1417,15 @@
 					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_images]">9460</ondown>
 					<ondown condition="!$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9450).ListItem.FileNameAndPath])</onclick>
@@ -1314,10 +1471,14 @@
 					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !Control.IsVisible(9001)">9000</onup>
 					<ondown condition="$EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_reviews]">noop</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(9301)</onclick>
@@ -1364,9 +1525,13 @@
 					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !Control.IsVisible(9001)">9000</onup>
-					<ondown>noop</ondown>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Row_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(62)</onclick>
@@ -1382,6 +1547,195 @@
 						</include>
 					</focusedlayout>
 					<content target="videos">$VAR[VidInfo_Path_reviews]</content>
+				</control>
+			</control>
+			<control type="group" id="9481">
+				<width>page_width</width>
+				<height>396</height>
+				<visible>$EXP[VidInfo_Show_pmovies]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>40</left>
+					<top>26</top>
+					<width>900</width>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$LOCALIZE[31849]</label>
+				</control>
+				<control type="list" id="9480">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<preloaditems>1</preloaditems>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<onup condition="$EXP[VidInfo_Row_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Row_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick condition="String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
+					<itemlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9480"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9480"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content target="videos" limit="40">$VAR[VidInfo_Path_pmovies]</content>
+				</control>
+			</control>
+			<control type="group" id="9486">
+				<width>page_width</width>
+				<height>396</height>
+				<visible>$EXP[VidInfo_Show_ptv]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>40</left>
+					<top>26</top>
+					<width>900</width>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$LOCALIZE[31850]</label>
+				</control>
+				<control type="list" id="9485">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<preloaditems>1</preloaditems>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<onup condition="$EXP[VidInfo_Row_pmovies]">9480</onup>
+					<onup condition="!$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick condition="String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
+					<itemlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9485"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9485"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content target="videos" limit="40">$VAR[VidInfo_Path_ptv]</content>
+				</control>
+			</control>
+			<control type="group" id="9491">
+				<width>page_width</width>
+				<height>396</height>
+				<visible>$EXP[VidInfo_Show_pcrew]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>40</left>
+					<top>26</top>
+					<width>900</width>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$LOCALIZE[31851]</label>
+				</control>
+				<control type="list" id="9490">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<preloaditems>1</preloaditems>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<onup condition="$EXP[VidInfo_Row_ptv]">9485</onup>
+					<onup condition="!$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pmovies]">9480</onup>
+					<onup condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !Control.IsVisible(9001)">9000</onup>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick condition="String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
+					<onclick condition="!String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
+					<itemlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9490"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="182" height="320">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="9490"/>
+							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
+							<param name="line2" value="$INFO[ListItem.Year]"/>
+							<param name="placeholder" value="false"/>
+							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content target="videos" limit="40">$VAR[VidInfo_Path_pcrew]</content>
 				</control>
 			</control>
 		</control>

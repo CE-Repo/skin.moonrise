@@ -25,6 +25,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 ### Info page
 - Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each row can be hidden under *Skin settings → Info page*.
 - Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
+- **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
+- **Search** also finds films, TV shows and people on TMDb, below the library results.
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.

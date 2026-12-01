@@ -1634,6 +1634,11 @@
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
+				<!-- OK: the person's page (TMDb Helper window manager over the empty dialog Custom_1171_InfoBaseOSD,
+				     so the video stays underneath and Back from the last page returns here). Playback pauses. -->
+				<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
+				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+				<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7100).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
 				<itemlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="listid" value="7100"/>

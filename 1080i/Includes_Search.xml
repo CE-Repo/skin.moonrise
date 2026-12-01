@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Moonrise Search (Custom_1150_Search.xml, SPEC 5 / T16). Owner: Builder A.
-	Library-only: four result rows fed by library paths filtered with ?xsp= JSON (title / album / artist
-	"contains" the query). No online search, no helper add-on.
+	Four library rows fed by library paths filtered with ?xsp= JSON (title / album / artist "contains" the
+	query), then three TMDb Helper rows (films, TV shows, people: info=search, TMDb Helper 6.22.7
+	lists_search.ListSearch) that also find what is not in the library. OK on a TMDb result opens its info
+	page (a person's: their films) through TMDb Helper's window manager over Custom_1170_InfoBase.xml; Back
+	returns here. The page slides up while a TMDb row has focus.
 	The query is the text of edit control 9001: $INFO[Control.GetLabel(9001).index(1)]. Paths are empty
 	until something is typed, so opening the window costs nothing.
 	Rows never hide (a hidden container is not processed, so it could never load the next query's
 	results); an empty row shows "No matches" and focus skips it (empty containers can't take focus).
-	Ids: 9001 edit, 9101 movies, 9102 TV shows, 9103 albums, 9104 artists.
+	Ids: 9001 edit, 9101 movies, 9102 TV shows, 9103 albums, 9104 artists, 9105 TMDb films, 9106 TMDb TV shows,
+	9107 TMDb people.
 -->
 <includes>
 	<!-- ================================================================ constants -->
@@ -57,6 +61,17 @@
 		<value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value>
 		<value>$INFO[Container(9104).NumItems]</value>
 	</variable>
+	<!-- TMDb rows: one page of 20 (nextpage=false), no "More..." item -->
+	<variable name="Search_N9105">
+		<value>$INFO[Container(9105).NumItems]</value>
+	</variable>
+	<variable name="Search_N9106">
+		<value>$INFO[Container(9106).NumItems]</value>
+	</variable>
+	<variable name="Search_N9107">
+		<value>$INFO[Container(9107).NumItems]</value>
+	</variable>
+	<expression name="Search_InTmdb">Control.HasFocus(9105) | Control.HasFocus(9106) | Control.HasFocus(9107)</expression>
 	<variable name="Search_EncoderPath">
 		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Moonrise.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
 	</variable>
@@ -75,6 +90,24 @@
 	<variable name="Search_PathArtists">
 		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
 	</variable>
+	<!-- TMDb Helper search. The encoded query is a JSON string literal for the xsp ("..." with \ escapes, URL-encoded);
+	     TMDb Helper URL-decodes it and strips the quote marks (jurialmunkey parser.parse_paramstring). -->
+	<variable name="Search_PathTmdbMovies">
+		<value condition="$EXP[Search_HasEncoded]">plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=movie&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<variable name="Search_PathTmdbTV">
+		<value condition="$EXP[Search_HasEncoded]">plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=tv&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<variable name="Search_PathTmdbPeople">
+		<value condition="$EXP[Search_HasEncoded]">plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=person&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<!-- OK on a TMDb result: its info page through TMDb Helper's window manager (params: id, type) -->
+	<include name="Search_TmdbClick">
+		<definition>
+			<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+			<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container($PARAM[id]).ListItem.UniqueID(tmdb)],tmdb_type=$PARAM[type],call_auto=1170)</onclick>
+		</definition>
+	</include>
 	<!-- ================================================================ pieces -->
 	<!-- Row header: rule, title 24/700, mono count + focused item on the right.
 	     params: id, top, title, detail (focused item line) -->
@@ -147,6 +180,8 @@
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="mask_square">masks/poster_square.png</param>
 		<param name="target">videos</param>
+		<param name="tmdb">false</param>
+		<param name="type">movie</param>
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<left>search_list_x</left>
@@ -159,6 +194,10 @@
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<onback>9001</onback>
+				<include content="Search_TmdbClick" condition="$PARAM[tmdb]">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="type" value="$PARAM[type]"/>
+				</include>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<itemlayout width="$PARAM[pitch]" height="$PARAM[list_h]">
@@ -210,7 +249,7 @@
 				<height>100</height>
 				<orientation>horizontal</orientation>
 				<onup>$PARAM[onup]</onup>
-				<ondown>noop</ondown>
+				<ondown>9105</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<onback>9001</onback>
@@ -276,9 +315,23 @@
 			</control>
 		</definition>
 	</include>
+	<!-- While a TMDb row has focus the query and results slide up 790 px (TMDb rows at 314-970) -->
+	<include name="Search_TmdbSlide">
+		<animation type="Conditional" condition="$EXP[Search_InTmdb] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-790" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="$EXP[Search_InTmdb] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-790" time="0"/>
+		</animation>
+	</include>
 	<!-- ================================================================ layout -->
 	<!-- Query block: mono kicker, big edit field (opens DialogKeyboard on OK), hairline (accent when focused) -->
 	<include name="Search_Query">
+		<control type="group">
+		<description>query block (fades while a TMDb row has focus)</description>
+		<animation type="Conditional" condition="$EXP[Search_InTmdb]" reversible="true">
+			<effect type="fade" start="100" end="0" time="160"/>
+		</animation>
 		<control type="group">
 			<left>page_margin</left>
 			<top>160</top>
@@ -328,6 +381,7 @@
 			<label>$LOCALIZE[31241]</label>
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
+		</control>
 	</include>
 	<!-- Results: Movies 100x150 · TV shows 100x150 · Albums 120x120 · Artists name tiles.
 	     Fixed slots from y 316; items start 48 px under each header rule (fits 1080 without scrolling) -->
@@ -335,6 +389,11 @@
 		<control type="group">
 			<visible>$EXP[Search_HasQuery]</visible>
 			<include>Anim_FadeVisible</include>
+			<control type="group">
+				<description>library rows (fade while a TMDb row has focus)</description>
+				<animation type="Conditional" condition="$EXP[Search_InTmdb]" reversible="true">
+					<effect type="fade" start="100" end="0" time="160"/>
+				</animation>
 			<include content="Search_RowHeader">
 				<param name="id" value="9101"/>
 				<param name="top" value="316"/>
@@ -401,6 +460,66 @@
 				<param name="top" value="966"/>
 				<param name="path" value="$VAR[Search_PathArtists]"/>
 				<param name="onup" value="9103"/>
+			</include>
+			</control>
+			<!-- TMDb Helper (below the screen until one of these rows has focus) -->
+			<include content="Search_RowHeader">
+				<param name="id" value="9105"/>
+				<param name="top" value="1104"/>
+				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9105"/>
+				<param name="top" value="1130"/>
+				<param name="list_h" value="194"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbMovies]"/>
+				<param name="tmdb" value="true"/>
+				<param name="type" value="movie"/>
+				<param name="onup" value="9104"/>
+				<param name="ondown" value="9106"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9106"/>
+				<param name="top" value="1322"/>
+				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9106"/>
+				<param name="top" value="1348"/>
+				<param name="list_h" value="194"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbTV]"/>
+				<param name="tmdb" value="true"/>
+				<param name="type" value="tv"/>
+				<param name="onup" value="9105"/>
+				<param name="ondown" value="9107"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9107"/>
+				<param name="top" value="1540"/>
+				<param name="title" value="$LOCALIZE[31857]"/>
+				<param name="detail" value="$INFO[Container(9107).ListItem.Label]$INFO[Container(9107).ListItem.Property(department),  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9107"/>
+				<param name="top" value="1566"/>
+				<param name="list_h" value="194"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
+				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+				<param name="tmdb" value="true"/>
+				<param name="type" value="person"/>
+				<param name="onup" value="9106"/>
+				<param name="ondown" value="noop"/>
 			</include>
 		</control>
 		<!-- empty state -->
