@@ -524,11 +524,11 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<!-- meta line of a film: year · runtime; director and genres live on the fanart chip -->
+	<!-- meta line of a film: year · age rating · runtime; director and genres live on the fanart chip -->
 	<variable name="VidInfo_MetaLeft">
-		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Year) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Year]  ·  $VAR[MR_DurItem]</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
-		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]$VAR[VidInfo_Age,  ·  ,]$VAR[MR_DurItem,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Mpaa)">$VAR[VidInfo_Age]$VAR[MR_DurItem,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$VAR[MR_DurItem]</value>
 		<value>$VAR[VidView_MetaLeft]</value>
 	</variable>
 	<!-- caption on the hero art: director · genres (the year sits in the meta line) -->
@@ -536,10 +536,11 @@
 		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
-	<variable name="VidInfo_AgeMeta">
-		<value condition="$EXP[VidInfo_IsFSK]">  ·  FSK $VAR[VidInfo_FSKLevel]</value>
-		<value condition="$EXP[VidInfo_IsMPA]">  ·  $VAR[VidInfo_MPALevel]</value>
-		<value>$VAR[VidView_MPAAMeta]</value>
+	<!-- age rating: "FSK 12" / "PG-13", else Kodi's MPAA text (VidView_MPAA) -->
+	<variable name="VidInfo_Age">
+		<value condition="$EXP[VidInfo_IsFSK]">FSK $VAR[VidInfo_FSKLevel]</value>
+		<value condition="$EXP[VidInfo_IsMPA]">$VAR[VidInfo_MPALevel]</value>
+		<value condition="!String.IsEmpty(ListItem.MPAA)">$VAR[VidView_MPAA]</value>
 	</variable>
 	<!-- award totals as text, translated: TVDb awards database (total_awards_*), else the counts TMDb Helper parses
 	     from OMDb's English awards line (award_wins / award_nominations), else its Oscar / Emmy counts -->
