@@ -281,18 +281,7 @@
 				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 		</control>
-		<!-- right: clock -->
-		<control type="label">
-			<left>1600</left>
-			<top>topbar_item_top</top>
-			<width>200</width>
-			<height>topbar_item_h</height>
-			<align>right</align>
-			<font>clock_30</font>
-			<textcolor>$VAR[MR_Ink]</textcolor>
-			<label>$VAR[ClockLabel]</label>
-		</control>
-		<!-- nav pills -->
+		<!-- nav capsule: pills, gear and clock -->
 		<include content="MR_NavPills">
 			<param name="gid" value="9000"/>
 			<param name="p" value="900"/>
@@ -402,11 +391,16 @@
 				</control>
 			</focusedlayout>
 			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
-			<!-- at night (MR_HeroNight; the day path is empty then): started film, started episode, short films, a tip -->
+			<!-- the chain (MR_HeroChain: at night, or when the main list above is empty; the main path is empty then):
+			     started film, started episode, an episode that fits, the shortest films, a tip, and without any unwatched
+			     film something to watch again -->
 			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Resume]</content>
 			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Episode]</content>
-			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_Short]</content>
-			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_Top]</content>
+			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_EpisodeFit]</content>
+			<content target="videos" limit="2" sortby="time" sortorder="ascending" browse="never">$VAR[MR_HeroNight_Short]</content>
+			<content target="videos" limit="1" sortby="rating" sortorder="descending" browse="never">$VAR[MR_HeroNight_Top]</content>
+			<content target="videos" limit="3" sortby="random" browse="never">$VAR[MR_HeroNight_Again]</content>
+			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_AgainEp]</content>
 			<!-- 0.9.3: the xsp "order" in URL options is ignored (alphabetical); sortby on the content shuffles, browse never drops "More..." -->
 		</control>
 	</include>
@@ -1035,6 +1029,8 @@
 	     params: id, g (grid slot), title, icon, content, caption, has (the card has items), empty (hint while it has none), land (landscape tiles), hide (HideMenu.* setting) -->
 	<include name="Home_PosterCard">
 		<param name="sortby">none</param>
+		<param name="sortorder">descending</param>
+		<param name="content2"></param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -1102,7 +1098,8 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="descending">$PARAM[content]</content>
+					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
+					<content target="videos" limit="20" sortby="random">$PARAM[content2]</content>
 				</control>
 			</control>
 		</definition>
@@ -1175,10 +1172,12 @@
 			<include>Home_FirstCellA</include>
 			<include content="Home_PosterCard">
 				<param name="id" value="9120"/>
-				<param name="title" value="$VAR[MR_RowA_Title]"/>
-				<param name="icon" value="$VAR[MR_RowA_Icon]"/>
+				<param name="title" value="$VAR[MR_RowA_TitleHome]"/>
+				<param name="icon" value="$VAR[MR_RowA_IconHome]"/>
 				<param name="content" value="$VAR[MR_RowA_Path]"/>
+				<param name="content2" value="$VAR[MR_RowA_Path2]"/>
 				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
+				<param name="sortorder" value="$VAR[MR_RowA_Order]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>

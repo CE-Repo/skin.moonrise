@@ -8,9 +8,25 @@
 	for the moment between two info pages.
 -->
 <window type="window" id="1170">
+	<defaultcontrol always="true">10</defaultcontrol>
 	<controls>
 		<include>MR_Background</include>
 		<include>MR_MoodLine</include>
 		<include>MR_ClockOnly</include>
+		<!-- Back guard (2026-12): between two info pages (the previous one is being loaded again after Back) only this
+		     window shows. A second Back in that moment used to close it, so the manager gave up and Kodi fell back to
+		     the library list instead of the page before. While the manager still holds a history position, Back
+		     here does nothing; the manager clears TMDbHelper.Position first when it leaves and then closes this
+		     window itself with Action(Back), which then passes. -->
+		<control type="button" id="10">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<label/>
+			<texturefocus/>
+			<texturenofocus/>
+			<onback condition="!String.IsEmpty(Window(Home).Property(TMDbHelper.Instance)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.Position))">noop</onback>
+		</control>
 	</controls>
 </window>
