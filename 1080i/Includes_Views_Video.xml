@@ -92,7 +92,7 @@
 		<value>$INFO[ListItem.MPAA]</value>
 	</variable>
 	<variable name="VidView_MPAAMeta">
-		<value condition="!String.IsEmpty(ListItem.MPAA)">  ·  $VAR[VidView_MPAA]</value>
+		<value condition="!String.IsEmpty(ListItem.MPAA)">  ·  $VAR[VidInfo_Age]</value>
 	</variable>
 	<variable name="VidView_Status">
 		<value condition="String.IsEqual(ListItem.DBType,set) + $EXP[VidView_SetDone]">$LOCALIZE[31301]</value>
@@ -723,6 +723,15 @@
 					<height>18</height>
 					<texture/>
 				</control>
+				<!-- media line above the meta, as on the info page: "4K  ·  HDR10  ·  Dolby TrueHD 5.1" (VidInfo_MediaLine) -->
+				<control type="label">
+					<width>vv_panel_w</width>
+					<height>18</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[VidInfo_MediaLine]</label>
+					<visible>!ListItem.IsParentFolder + $EXP[VidInfo_HasMedia]</visible>
+				</control>
 				<!-- meta: year · rating code · runtime -->
 				<control type="grouplist">
 					<width>vv_panel_w</width>
@@ -1305,6 +1314,15 @@
 					<width>10</width>
 					<height>12</height>
 					<texture/>
+				</control>
+				<!-- media line above the meta, as on the info page: "4K  ·  HDR10  ·  Dolby TrueHD 5.1" (VidInfo_MediaLine) -->
+				<control type="label">
+					<width>760</width>
+					<height>18</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[VidInfo_MediaLine]</label>
+					<visible>!ListItem.IsParentFolder + $EXP[VidInfo_HasMedia]</visible>
 				</control>
 				<control type="grouplist">
 					<width>760</width>
