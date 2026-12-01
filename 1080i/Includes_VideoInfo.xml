@@ -17,10 +17,16 @@
 		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonDept]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$VAR[VidInfo_Studio,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]$VAR[PL_Total_Film]</value>
 		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
-		<value>$VAR[VidView_Status]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value>$VAR[VidView_Status]$VAR[VidInfo_Studio,  ·  ,]</value>
+	</variable>
+	<!-- only the first studio: scripts/moonrise_studio.py (DialogVideoInfo.xml onload) splits ListItem.Studio while
+	     the page is open; until it caught up with this item, the full list -->
+	<variable name="VidInfo_Studio">
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.studio.src),ListItem.Studio) + !String.IsEmpty(Window(Home).Property(moonrise.studio.first))">$INFO[Window(Home).Property(moonrise.studio.first)]</value>
+		<value>$INFO[ListItem.Studio]</value>
 	</variable>
 	<variable name="VidInfo_Title">
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
