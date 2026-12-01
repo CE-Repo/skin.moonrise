@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Moonrise skin settings. Nine groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home, Info page); each row is one
+	Moonrise skin settings. Ten groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home, Info page, Ratings); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9558, list 9570 (poster / landscape per Home row), list 9575 (info page rows), rows 9510-9541, list 9560 (main menu order),
+	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9559, list 9570 (poster / landscape per Home row), list 9575 (info page rows), list 9576 (ratings), rows 9510-9541, list 9560 (main menu order),
 	9580-9585 (custom rows, 6 slots), 9590-9597 (custom menu items), favourites data list 9889.
 -->
 <window>
@@ -24,7 +24,7 @@
 				<param name="label" value="$LOCALIZE[31753]"/>
 				<param name="key" value="time"/>
 				<param name="onright" value="9510"/>
-				<param name="onup" value="9558"/>
+				<param name="onup" value="9559"/>
 				<param name="ondown" value="9551"/>
 			</include>
 			<include content="Dlg_SkinCategory">
@@ -97,6 +97,15 @@
 				<param name="key" value="inforows"/>
 				<param name="onright" value="9575"/>
 				<param name="onup" value="9557"/>
+				<param name="ondown" value="9559"/>
+			</include>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9559"/>
+				<param name="top" value="932"/>
+				<param name="label" value="$LOCALIZE[31886]"/>
+				<param name="key" value="ratings"/>
+				<param name="onright" value="9576"/>
+				<param name="onup" value="9558"/>
 				<param name="ondown" value="9550"/>
 			</include>
 		</control>
@@ -1540,10 +1549,142 @@
 						<label2>$VAR[Dlg_InfoRow_pcrew]</label2>
 						<onclick>Skin.ToggleSetting(moonrise.info.hide.pcrew)</onclick>
 					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),ratings)</visible>
+			<include>Anim_FadeVisible</include>
+			<!-- Ratings on the info page: all on / off, icon set, on the home hero, then the sources in row order (OK: move up / down, show /
+			     hide; scripts/moonrise_slots.py rating:<n>), the IMDb Top 250 rank; the sources only while ratings are on -->
+			<control type="list" id="9576">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9559)</onleft>
+				<onright>noop</onright>
+				<onback>9559</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9576"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9576"/>
+					</include>
+				</focusedlayout>
+				<content>
 					<item>
 						<label>$LOCALIZE[31879]</label>
 						<label2>$VAR[Dlg_InfoRow_ratings]</label2>
 						<onclick>Skin.ToggleSetting(moonrise.info.hide.ratings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31880]</label>
+						<label2>$VAR[Dlg_InfoRatingIcons]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.ratings.color)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31889]</label>
+						<label2>$VAR[Dlg_HomeRatings]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.home.hideratings)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName1]</label>
+						<label2>$VAR[Dlg_RState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:1)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName2]</label>
+						<label2>$VAR[Dlg_RState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:2)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName3]</label>
+						<label2>$VAR[Dlg_RState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:3)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName4]</label>
+						<label2>$VAR[Dlg_RState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:4)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName5]</label>
+						<label2>$VAR[Dlg_RState5]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:5)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName6]</label>
+						<label2>$VAR[Dlg_RState6]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:6)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName7]</label>
+						<label2>$VAR[Dlg_RState7]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:7)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName8]</label>
+						<label2>$VAR[Dlg_RState8]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:8)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName9]</label>
+						<label2>$VAR[Dlg_RState9]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:9)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName10]</label>
+						<label2>$VAR[Dlg_RState10]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:10)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName11]</label>
+						<label2>$VAR[Dlg_RState11]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:11)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName12]</label>
+						<label2>$VAR[Dlg_RState12]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:12)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName13]</label>
+						<label2>$VAR[Dlg_RState13]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:13)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$VAR[Dlg_RName14]</label>
+						<label2>$VAR[Dlg_RState14]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:14)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31884]</label>
+						<label2>$VAR[Dlg_Rating_top250]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.rating.hide.top250)</onclick>
+						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
 					</item>
 				</content>
 			</control>

@@ -4,10 +4,14 @@
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                 Skin settings > Main menu, OK on position n: move up / move down / show or hide
   move:<kind>:<n>:<up|down>  swap custom slot n with its neighbour; kind = CustomRow | CustomMenu
+  rating:<n>               Skin settings > Ratings, OK on position n: move up / move down / show or hide
 
 Main menu order: Skin.String(moonrise.nav.1 .. moonrise.nav.9) = item keys (all nine written at once;
 moonrise.nav.1 empty = the default order). Show / hide: the skin bools the rest of the skin already reads
 (HideMenu.* = hidden when set, ShowMenu.* = shown when set). Custom slots: Skin.String(<kind>.<n>.<field>).
+Ratings row on the info page: Skin.String(moonrise.rating.1 .. 14) = source keys (all written at once;
+moonrise.rating.1 empty = the default order); moonrise.rating.hide.<key> hides a source, except the ones off by
+default (RATING_OFF), which moonrise.rating.show.<key> shows.
 """
 import sys
 
@@ -27,6 +31,11 @@ SLOTS = 8
 # 0.9.23: six custom rows, eight custom menu items
 KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
+RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'trakt', 'letterboxd', 'metacriticuser',
+                  'rogerebert', 'myanimelist', 'oscar', 'globe', 'bafta', 'emmy']
+RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+RATING_LIST = 9576
+RATING_LIST_FIRST = 3  # list index of position 1 (after Online ratings, Rating icons, On the home screen)
 
 
 def builtin(cmd):
@@ -118,12 +127,61 @@ def move(kind, num, direction):
         set_string('%s.%d.%s' % (kind, other, f), a[f])
 
 
+# ------------------------------------------------------------------ ratings row
+def rating_order():
+    order = [skin_string('moonrise.rating.%d' % i) for i in range(1, len(RATING_DEFAULT) + 1)]
+    if sorted(order) != sorted(RATING_DEFAULT):
+        return list(RATING_DEFAULT)
+    return order
+
+
+def rating_bool(key):
+    """(skin bool, True = the bool hides the source)"""
+    if key in RATING_OFF:
+        return 'moonrise.rating.show.%s' % key, False
+    return 'moonrise.rating.hide.%s' % key, True
+
+
+def rating(pos):
+    order = rating_order()
+    if not 1 <= pos <= len(order):
+        return
+    key = order[pos - 1]
+    name, hides = rating_bool(key)
+    on = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
+    shown = not on if hides else on
+    options, actions = [], []
+    if pos > 1:
+        options.append(loc(31001))
+        actions.append('up')
+    if pos < len(order):
+        options.append(loc(31002))
+        actions.append('down')
+    options.append(loc(31341) if shown else loc(31340))
+    actions.append('toggle')
+    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % RATING_LIST) or loc(31886)
+    choice = xbmcgui.Dialog().select(heading, options)
+    if choice < 0:
+        return
+    action = actions[choice]
+    if action == 'toggle':
+        builtin(('Skin.Reset(%s)' if on else 'Skin.SetBool(%s)') % name)
+        return
+    other = pos - 1 if action == 'up' else pos + 1
+    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
+    for i, k in enumerate(order, 1):
+        builtin('Skin.SetString(moonrise.rating.%d,%s)' % (i, k))
+    builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
+
+
 def main(args):
     if not args:
         return
     parts = args[0].split(':')
     if parts[0] == 'menu' and len(parts) == 2:
         menu(int(parts[1]))
+    elif parts[0] == 'rating' and len(parts) == 2:
+        rating(int(parts[1]))
     elif parts[0] == 'move' and len(parts) == 4:
         move(parts[1], int(parts[2]), parts[3])
 

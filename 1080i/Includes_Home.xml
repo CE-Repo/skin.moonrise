@@ -10,7 +10,7 @@
 
 	0.9.18 (layout): the hero (spotlight) fills the first page; the second page holds A / B / C, ahead of
 	the custom rows (Home_GridCell<n> / Home_CustomRowsPageAnim place and scroll them; A / C: Home_FirstCell*).
-	0.9.23: the hero is back to 352 px; cards A and C sit side by side below it on the first page (always
+	0.9.23: the hero is 432 px under the greeting (2026-12: title, meta, plot, ratings, buttons at the bottom); cards A and C sit side by side below it on the first page (always
 	shown, an empty one with a hint; they stay with Films hidden from the menu). The
 	second page is a grid of two half-wide cards per line: B, then custom rows 1-6 (slots 8 / 9 unused). Cards without items are
 	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
@@ -31,11 +31,12 @@
 -->
 <includes>
 	<!-- ================================================================ constants -->
-	<constant name="home_hero_y">280</constant>
-	<!-- 0.9.23: the hero is 352 high again; cards A / C sit below it on the first page (668 + 348 = 1016) -->
-	<constant name="home_hero_h">352</constant>
+	<constant name="home_hero_y">228</constant>
+	<!-- the hero is 432 high and starts under the greeting (2026-12: its subline moved into the top line); cards
+	     A / C sit below it on the first page (228 + 432 + 36 = 696; 696 + 348 = 1044) -->
+	<constant name="home_hero_h">432</constant>
 	<constant name="home_hero_text_y">0</constant>
-	<constant name="home_cards_y">668</constant>
+	<constant name="home_cards_y">696</constant>
 	<!-- second page: one screen below the first + 60 -->
 	<constant name="home_rows_y">1140</constant>
 	<constant name="home_card_h">348</constant>
@@ -133,9 +134,13 @@
 	<variable name="Home_HeroRuntime">
 		<value>$VAR[MR_DurHero]</value>
 	</variable>
+	<variable name="Home_HeroRatingsPath">
+		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,movie) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
+		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
+	</variable>
 	<variable name="Home_HeroMeta">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]  ·  $LOCALIZE[31540] $INFO[Container(9101).ListItem.EndTime]  ·</value>
-		<value>$INFO[Container(9101).ListItem.Year]  ·</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
+		<value>$INFO[Container(9101).ListItem.Year]</value>
 	</variable>
 	<variable name="Home_HeroChip">
 		<value>$INFO[Container(9101).ListItem.Director,,  ·  ]$INFO[Container(9101).ListItem.Year]$INFO[Container(9101).ListItem.Genre,  ·  ,]</value>
@@ -188,11 +193,12 @@
 	</variable>
 	<!-- ============================================================ top line -->
 	<include name="Home_TopLine">
-		<!-- left: mood icon, day part, weather -->
+		<!-- left: mood icon, day part, the greeting's subline (countdown to bedtime), weather (2026-12: replaces the
+		     big greeting, so the hero starts right under the top line) -->
 		<control type="grouplist">
 			<left>page_margin</left>
 			<top>topbar_item_top</top>
-			<width>820</width>
+			<width>940</width>
 			<height>topbar_item_h</height>
 			<orientation>horizontal</orientation>
 			<itemgap>14</itemgap>
@@ -216,6 +222,20 @@
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>·</label>
+			</control>
+			<control type="label">
+				<width max="520">auto</width>
+				<height>topbar_item_h</height>
+				<font>ui_22</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$VAR[MR_Subline]</label>
+			</control>
+			<control type="label">
+				<width>auto</width>
+				<height>topbar_item_h</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>·</label>
 				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 			<control type="image">
@@ -230,7 +250,7 @@
 				<height>topbar_item_h</height>
 				<font>ui_22</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$VAR[MR_WeatherShort]</label>
+				<label>$VAR[MR_WeatherLong]</label>
 				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 		</control>
@@ -256,6 +276,7 @@
 		</include>
 	</include>
 	<!-- ============================================================ greeting -->
+	<!-- the big greeting; its subline (countdown, weather) sits in the top line since 2026-12 -->
 	<include name="Home_Greeting">
 		<control type="label">
 			<left>116</left>
@@ -266,51 +287,12 @@
 			<textcolor>$VAR[MR_Ink]</textcolor>
 			<label>$VAR[MR_Greeting]</label>
 		</control>
-		<control type="grouplist">
-			<left>page_margin</left>
-			<top>206</top>
-			<width>1180</width>
-			<height>40</height>
-			<orientation>horizontal</orientation>
-			<itemgap>14</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<control type="label">
-				<width max="760">auto</width>
-				<height>40</height>
-				<font>ui_28</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$VAR[MR_Subline]</label>
-			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>40</height>
-				<font>ui_28</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>·</label>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-			<control type="image">
-				<top>6</top>
-				<width>28</width>
-				<height>28</height>
-				<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-			<control type="label">
-				<width max="420">auto</width>
-				<height>40</height>
-				<font>ui_28</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$VAR[MR_WeatherLong]</label>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-		</control>
 	</include>
 	<!-- Music playing: a quiet pill at the right of the greeting -->
 	<include name="Home_NowPlaying">
 		<control type="group">
 			<left>1180</left>
-			<top>186</top>
+			<top>124</top>
 			<width>620</width>
 			<height>64</height>
 			<visible>$EXP[Home_MusicBar]</visible>
@@ -428,7 +410,7 @@
 			<!-- caption chip on the art: Director · year · genres (auto-width disabled button) -->
 			<control type="grouplist">
 				<left>700</left>
-				<top>282</top>
+				<top>362</top>
 				<width>940</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>
@@ -453,11 +435,13 @@
 				<width>620</width>
 				<height>352</height>
 				<visible>$EXP[Home_HasHero]</visible>
+				<!-- kicker with the badge ("Heute Abend  ·  passt vor Mitternacht"), title (measured), meta line, then
+				     the plot in what is left above the ratings row (30-296) -->
 				<control type="grouplist">
 					<left>0</left>
-					<top>40</top>
+					<top>30</top>
 					<width>620</width>
-					<height>200</height>
+					<height>266</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -470,18 +454,46 @@
 							<height>10</height>
 							<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 						</control>
-						<control type="label">
+						<!-- "Heute Abend  ·  ✓ passt vor Mitternacht" (the badge with its icon) -->
+						<control type="grouplist">
 							<left>20</left>
 							<top>0</top>
-							<width>560</width>
+							<width>580</width>
 							<height>28</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_AccentText]</textcolor>
-							<label>$VAR[MR_Hero_Kicker]</label>
+							<orientation>horizontal</orientation>
+							<itemgap>8</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<control type="label">
+								<width max="260">auto</width>
+								<height>28</height>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_AccentText]</textcolor>
+								<label>$VAR[MR_Hero_Kicker]</label>
+							</control>
+							<control type="label">
+								<width>auto</width>
+								<height>28</height>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_AccentText]</textcolor>
+								<label>·</label>
+							</control>
+							<control type="image">
+								<top>4</top>
+								<width>20</width>
+								<height>20</height>
+								<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_Hero_BadgeIcon]</texture>
+							</control>
+							<control type="label">
+								<width max="300">auto</width>
+								<height>28</height>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_AccentText]</textcolor>
+								<label>$VAR[MR_Hero_Badge]</label>
+							</control>
 						</control>
 					</control>
 					<control type="image">
-						<height>10</height>
+						<height>6</height>
 						<width>10</width>
 						<texture/>
 					</control>
@@ -490,7 +502,7 @@
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
 					</include>
 					<control type="image">
-						<height>12</height>
+						<height>10</height>
 						<width>10</width>
 						<texture/>
 					</control>
@@ -507,25 +519,37 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$VAR[Home_HeroMeta]</label>
 						</control>
-						<control type="image">
-							<top>4</top>
-							<width>22</width>
-							<height>22</height>
-							<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_Hero_BadgeIcon]</texture>
-						</control>
-						<control type="label">
-							<width max="340">auto</width>
-							<height>30</height>
-							<font>ui_24_semibold</font>
-							<textcolor>$VAR[MR_AccentText]</textcolor>
-							<label>$VAR[MR_Hero_Badge]</label>
-						</control>
+					</control>
+					<control type="image">
+						<height>12</height>
+						<width>10</width>
+						<texture/>
+					</control>
+					<!-- the plot fills the room left between the meta line and the ratings and scrolls: 4 lines under a
+					     one-line title, 2 under two -->
+					<control type="textbox">
+						<width>620</width>
+						<height>104</height>
+						<font>ui_22_reg</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[Container(9101).ListItem.Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<visible>!Integer.IsGreater(Container(7733).NumPages,1)</visible>
+					</control>
+					<control type="textbox">
+						<width>620</width>
+						<height>52</height>
+						<font>ui_22_reg</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[Container(9101).ListItem.Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<visible>Integer.IsGreater(Container(7733).NumPages,1)</visible>
 					</control>
 				</control>
 				<!-- visible title, unclipped (taller than 2 lines of 58 so descenders survive), clamps at 2 -->
 				<control type="group">
 					<left>0</left>
-					<top>78</top>
+					<top>64</top>
 					<width>620</width>
 					<include content="T_HomeHero_Title">
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
@@ -536,7 +560,7 @@
 			<!-- buttons -->
 			<control type="group">
 				<left>56</left>
-				<top>252</top>
+				<top>352</top>
 				<width>620</width>
 				<height>56</height>
 				<include content="MR_ButtonPrimary">
@@ -618,6 +642,61 @@
 						<param name="n" value="5"/>
 					</include>
 				</control>
+			</control>
+			<!-- ratings above the buttons: the info page's row (same slots, order and switches) for the hero's film,
+			     from TMDb Helper's service (Home.xml switches it on while this shows); off in Skin settings > Ratings -->
+			<control type="grouplist">
+				<left>56</left>
+				<top>304</top>
+				<width>1560</width>
+				<height>32</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="1"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="2"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="3"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="4"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="5"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="6"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="7"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="8"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="9"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="10"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="11"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="12"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="13"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="14"/>
+				</include>
 			</control>
 			<!-- empty state -->
 			<control type="group">
@@ -864,7 +943,7 @@
 					<visible>![$PARAM[ismore]]</visible>
 					<include content="MR_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="moonrise/mask_thumb.png"/>
+						<param name="mask_round" value="moonrise/mask_land_368x207.png"/>
 					</include>
 					<include>MR_WatchedMarkers</include>
 				</control>
@@ -994,7 +1073,7 @@
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 				<include content="MR_Artwork">
 					<param name="art" value="$VAR[Home_EpArt]"/>
-					<param name="mask_round" value="moonrise/mask_thumb.png"/>
+					<param name="mask_round" value="moonrise/mask_land_226x127.png"/>
 					<param name="title" value="$VAR[Home_EpShow]"/>
 				</include>
 				<control type="progress">
