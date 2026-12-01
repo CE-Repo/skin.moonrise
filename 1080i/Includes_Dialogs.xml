@@ -1110,4 +1110,59 @@
 		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
+	<!-- ============================================================ keyboard suggestions
+	     (DialogKeyboard.xml list 9850). On: add-on installed, setting not off, not a password field (Kodi shows
+	     the reveal button 310 only for hidden input). Suggest: on and there are suggestions to show. -->
+	<expression name="MR_KbAutoOn">System.AddonIsEnabled(plugin.program.autocompletion) + !Skin.HasSetting(moonrise.kb.nosuggest) + !Control.IsVisible(310)</expression>
+	<expression name="MR_KbSuggest">$EXP[MR_KbAutoOn] + Integer.IsGreater(Container(9850).NumItems,0)</expression>
+	<variable name="MR_KbAutoPath">
+		<value condition="$EXP[MR_KbAutoOn] + !String.IsEmpty(Control.GetLabel(312).index(1))">plugin://plugin.program.autocompletion/?info=autocomplete&amp;limit=10&amp;id=$INFO[Control.GetLabel(312).index(1)]</value>
+	</variable>
+	<!-- one suggestion pill (264 x 48 in a 272 slot) -->
+	<include name="MR_KbSuggestion">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>4</left>
+				<top>4</top>
+				<width>264</width>
+				<height>48</height>
+				<texture border="24,0,24,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_44.png</texture>
+				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
+			</control>
+			<control type="image">
+				<left>4</left>
+				<top>4</top>
+				<width>264</width>
+				<height>48</height>
+				<texture border="24,0,24,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_44.png</texture>
+				<visible>$PARAM[focused] + Control.HasFocus(9850)</visible>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>4</top>
+				<width>224</width>
+				<height>48</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>4</top>
+				<width>224</width>
+				<height>48</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
+				<scroll>true</scroll>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>$PARAM[focused] + Control.HasFocus(9850)</visible>
+			</control>
+		</definition>
+	</include>
 </includes>

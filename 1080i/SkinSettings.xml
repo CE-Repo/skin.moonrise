@@ -462,7 +462,8 @@
 				</include>
 				<control type="button" id="9530">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9532</onup>
+					<onup condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</onup>
+					<onup condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9532</onup>
 					<ondown>9531</ondown>
 					<onback>9552</onback>
 					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onclick>
@@ -558,7 +559,8 @@
 				<control type="button" id="9532">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9531</onup>
-					<ondown>9530</ondown>
+					<ondown condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</ondown>
+					<ondown condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9530</ondown>
 					<onback>9552</onback>
 					<onclick condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onclick>
 					<onright condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onright>
@@ -579,6 +581,46 @@
 					<param name="label" value="$LOCALIZE[31072]"/>
 					<param name="selected" value="Skin.HasSetting(moonrise.search.nokeyboard)"/>
 					<param name="row" value="9532"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="730"/>
+					<param name="width" value="130"/>
+				</include>
+			</control>
+			<!-- Keyboard suggestions (plugin.program.autocompletion, optional; DialogKeyboard.xml list 9850). Skin.HasSetting(moonrise.kb.nosuggest) = off -->
+			<control type="group">
+				<top>540</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9533"/>
+					<param name="label" value="$LOCALIZE[31862]"/>
+					<param name="hint" value="$LOCALIZE[31863]"/>
+					<param name="enable" value="System.AddonIsEnabled(plugin.program.autocompletion)"/>
+				</include>
+				<control type="button" id="9533">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9532</onup>
+					<ondown>9530</ondown>
+					<onback>9552</onback>
+					<onclick condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.kb.nosuggest)">SetFocus(9552)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onleft>
+					<enable>System.AddonIsEnabled(plugin.program.autocompletion)</enable>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="730"/>
+					<param name="width" value="62"/>
+					<param name="label" value="$LOCALIZE[31548]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.kb.nosuggest) + System.AddonIsEnabled(plugin.program.autocompletion)"/>
+					<param name="row" value="9533"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="792"/>
+					<param name="width" value="68"/>
+					<param name="label" value="$LOCALIZE[31072]"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.kb.nosuggest) | !System.AddonIsEnabled(plugin.program.autocompletion)"/>
+					<param name="row" value="9533"/>
 				</include>
 				<include content="Dlg_SegFrame">
 					<param name="left" value="730"/>

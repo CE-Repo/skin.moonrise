@@ -27,6 +27,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
 - **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
 - **Search** also finds films, TV shows and people on TMDb, below the library results.
+- **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
@@ -42,6 +43,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 | [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | required |
 | [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | required |
 | [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
+| [plugin.program.autocompletion](https://github.com/phil65/plugin.program.autocompletion) | ≥ 2.0.0 | optional – keyboard suggestions |
 
 The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
 
