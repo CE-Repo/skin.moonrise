@@ -20,7 +20,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
 - **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
 - **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
-- **Borrowed colour:** with TMDb Helper, the colour of the focused poster glows softly behind the page.
+- **Borrowed colour:** the colour of the focused poster (read by TMDb Helper) glows softly behind the page.
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
@@ -34,7 +34,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 |---|---|---|
 | Kodi | 22 "Piers" or later | required |
 | [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | required |
-| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 4.0.0 | optional |
+| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | required |
 | [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
 
 The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
