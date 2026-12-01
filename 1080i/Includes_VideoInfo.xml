@@ -105,10 +105,16 @@
 	     (CGUIBaseContainer::AllocResources) and Container.IsUpdating stays true until the result is taken, so
 	     "shown = has items or still loading" lets each row load once per opening. -->
 	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
-	<!-- quiet fallback icon for title rows without a poster -->
+	<!-- quiet fallback icon for title rows without a poster (film or TV icon on the raised tile, like the person icon
+	     in the cast rows; the title stays in the label under the tile) -->
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">moonrise/icons/tv.png</value>
 		<value>moonrise/icons/film.png</value>
+	</variable>
+	<variable name="VidInfo_PosterPlaceholderIcon">
+		<value condition="$EXP[VidInfo_IsPerson]">moonrise/icons/person.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
+		<value>$VAR[VidInfo_TitlePlaceholderIcon]</value>
 	</variable>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="VidInfo_TmdbIdent">
@@ -1034,9 +1040,16 @@
 				</control>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_poster_info.png"/>
-					<param name="label" value="$VAR[VidInfo_Title]"/>
-					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
+					<param name="label_visible" value="false"/>
 				</include>
+				<!-- no cover: the quiet film / TV / person icon on the raised tile (behind the art, so a poster covers it) -->
+				<control type="image">
+					<left>78</left>
+					<top>147</top>
+					<width>120</width>
+					<height>120</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
+				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidInfo_Poster]"/>
 					<param name="mask" value="moonrise/mask_poster_info.png"/>
@@ -1960,7 +1973,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -1969,7 +1982,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2025,7 +2038,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2034,7 +2047,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2090,7 +2103,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2099,7 +2112,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2320,7 +2333,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2329,7 +2342,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2399,7 +2412,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2408,7 +2421,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -2478,7 +2491,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="182" height="320">
@@ -2487,7 +2500,7 @@
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
 							<param name="line2" value="$INFO[ListItem.Year]"/>
 							<param name="placeholder" value="false"/>
-							<param name="fallback_label" value="String.IsEmpty(ListItem.Art(poster))"/>
+							<param name="fallback_label" value="false"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
