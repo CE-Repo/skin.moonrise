@@ -333,6 +333,60 @@
 		<value condition="Integer.IsEqual(Container(9405).NumItems,1)">$LOCALIZE[31626]</value>
 		<value>$INFO[Container(9405).NumItems,, $LOCALIZE[31627]]</value>
 	</variable>
+	<!-- ================================================================== online ratings + awards
+	     TMDb Helper's service (Skin.HasSetting(TMDbHelper.Service), switched on by DialogVideoInfo.xml only while
+	     the page is open) writes the info item's ratings to Window(Home).Property(TMDbHelper.ListItem.<key>)
+	     (monitor/common.py; TMDb Helper 6.22.7): imdb_rating "7.1", rottentomatoes_rating "81",
+	     metacritic_rating "68" (OMDb, needs TMDb Helper's "Use online ratings" and an OMDb key), and the
+	     awards from its awards database: academy_awards_won / _nominated, total_awards_won / _nominated;
+	     OMDb's English "awards" text only as the fallback. The properties stay set after the service stops,
+	     so they only count while they belong to this item (tmdb_id or title). -->
+	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [$EXP[VidInfo_HasTmdb]]</expression>
+	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
+	<expression name="VidInfo_HasIMDb">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))</expression>
+	<expression name="VidInfo_HasRT">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating))</expression>
+	<expression name="VidInfo_HasMC">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))</expression>
+	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsOn] + [$EXP[VidView_HasRating] | $EXP[VidInfo_HasIMDb] | $EXP[VidInfo_HasRT] | $EXP[VidInfo_HasMC]]</expression>
+	<variable name="VidInfo_RatingPill">
+		<value>26FFFFFF</value>
+	</variable>
+	<!-- Rotten Tomatoes: fresh from 60 %, else the splat -->
+	<variable name="VidInfo_RTIcon">
+		<value condition="Integer.IsGreaterOrEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),60)">moonrise/ratings/rt_fresh.png</value>
+		<value>moonrise/ratings/rt_rotten.png</value>
+	</variable>
+	<!-- Metacritic's own bands: 61-100 green, 40-60 yellow, 0-39 red -->
+	<variable name="VidInfo_MCColour">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),60)">FF66CC33</value>
+		<value condition="Integer.IsGreaterOrEqual(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),40)">FFFFCC33</value>
+		<value>FFFF3333</value>
+	</variable>
+	<!-- awards line (When-to-watch card): "2 Oscars won  ·  5 awards  ·  28 nominations" -->
+	<expression name="VidInfo_HasAwards">$EXP[VidInfo_RatingsCurrent] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.awards))]</expression>
+	<variable name="VidInfo_AwOscar">
+		<value condition="Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),1)">1 $LOCALIZE[31870]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_won)] $LOCALIZE[31871]</value>
+		<value condition="Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),1)">$LOCALIZE[31872] 1 $LOCALIZE[31873]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),1)">$LOCALIZE[31872] $INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated)] $LOCALIZE[31874]</value>
+	</variable>
+	<variable name="VidInfo_AwWins">
+		<value condition="Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">1 $LOCALIZE[31875]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.total_awards_won)] $LOCALIZE[31876]</value>
+	</variable>
+	<variable name="VidInfo_AwNoms">
+		<value condition="Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),1)">1 $LOCALIZE[31877]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated)] $LOCALIZE[31878]</value>
+	</variable>
+	<variable name="VidInfo_Awards">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)">$VAR[VidInfo_AwOscar]$VAR[VidInfo_AwSep1]$VAR[VidInfo_AwWins]$VAR[VidInfo_AwSep2]$VAR[VidInfo_AwNoms]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.awards)]</value>
+	</variable>
+	<variable name="VidInfo_AwSep1">
+		<value condition="[Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),0)] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0)">  ·  </value>
+	</variable>
+	<variable name="VidInfo_AwSep2">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0) + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0)]">  ·  </value>
+	</variable>
 	<!-- media flags (values checked against reference skins) -->
 	<variable name="VidInfo_FlagRes">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
@@ -731,14 +785,14 @@
 							<font>ui_24_semibold</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>·</label>
-							<visible>$EXP[VidView_HasRating]</visible>
+							<visible>$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]</visible>
 						</control>
 						<control type="image">
 							<top>6</top>
 							<width>22</width>
 							<height>22</height>
 							<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-							<visible>$EXP[VidView_HasRating]</visible>
+							<visible>$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]</visible>
 						</control>
 						<control type="label">
 							<width>auto</width>
@@ -746,7 +800,136 @@
 							<font>ui_24_semibold</font>
 							<textcolor>$VAR[MR_Ink]</textcolor>
 							<label>$INFO[ListItem.Rating]</label>
+							<visible>$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]</visible>
+						</control>
+					</control>
+					<!-- online ratings (TMDb Helper, see VidInfo_Ratings*): Kodi's rating, IMDb, Rotten Tomatoes, Metacritic -->
+					<control type="grouplist">
+						<top>8</top>
+						<width>700</width>
+						<height>40</height>
+						<orientation>horizontal</orientation>
+						<itemgap>10</itemgap>
+						<visible>$EXP[VidInfo_RatingsRow]</visible>
+						<control type="group">
+							<width>96</width>
+							<height>40</height>
 							<visible>$EXP[VidView_HasRating]</visible>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>96</width>
+								<height>40</height>
+								<texture border="20,0,20,0" colordiffuse="$VAR[VidInfo_RatingPill]">moonrise/pill_44.png</texture>
+							</control>
+							<control type="image">
+								<left>14</left>
+								<top>9</top>
+								<width>22</width>
+								<height>22</height>
+								<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
+							</control>
+							<control type="label">
+								<left>44</left>
+								<top>0</top>
+								<width>46</width>
+								<height>40</height>
+								<align>left</align>
+								<aligny>center</aligny>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_Ink]</textcolor>
+								<label>$INFO[ListItem.Rating]</label>
+							</control>
+						</control>
+						<control type="group">
+							<width>116</width>
+							<height>40</height>
+							<visible>$EXP[VidInfo_HasIMDb]</visible>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>116</width>
+								<height>40</height>
+								<texture border="20,0,20,0" colordiffuse="$VAR[VidInfo_RatingPill]">moonrise/pill_44.png</texture>
+							</control>
+							<control type="image">
+								<left>12</left>
+								<top>8</top>
+								<width>48</width>
+								<height>24</height>
+								<texture>moonrise/ratings/imdb.png</texture>
+							</control>
+							<control type="label">
+								<left>68</left>
+								<top>0</top>
+								<width>52</width>
+								<height>40</height>
+								<align>left</align>
+								<aligny>center</aligny>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_Ink]</textcolor>
+								<label>$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]</label>
+							</control>
+						</control>
+						<control type="group">
+							<width>112</width>
+							<height>40</height>
+							<visible>$EXP[VidInfo_HasRT]</visible>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>112</width>
+								<height>40</height>
+								<texture border="20,0,20,0" colordiffuse="$VAR[VidInfo_RatingPill]">moonrise/pill_44.png</texture>
+							</control>
+							<control type="image">
+								<left>12</left>
+								<top>7</top>
+								<width>26</width>
+								<height>26</height>
+								<texture>$VAR[VidInfo_RTIcon]</texture>
+							</control>
+							<control type="label">
+								<left>46</left>
+								<top>0</top>
+								<width>72</width>
+								<height>40</height>
+								<align>left</align>
+								<aligny>center</aligny>
+								<font>ui_22_semibold</font>
+								<textcolor>$VAR[MR_Ink]</textcolor>
+								<label>$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),, %]</label>
+							</control>
+						</control>
+						<control type="group">
+							<width>60</width>
+							<height>40</height>
+							<visible>$EXP[VidInfo_HasMC]</visible>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>60</width>
+								<height>40</height>
+								<texture border="20,0,20,0" colordiffuse="$VAR[VidInfo_RatingPill]">moonrise/pill_44.png</texture>
+							</control>
+							<control type="image">
+								<left>8</left>
+								<top>5</top>
+								<width>44</width>
+								<height>30</height>
+								<texture colordiffuse="$VAR[VidInfo_MCColour]">moonrise/card16.png</texture>
+							</control>
+							<control type="label">
+								<left>8</left>
+								<top>0</top>
+								<width>44</width>
+								<height>40</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>ui_22_semibold</font>
+								<textcolor>FF1A1A1A</textcolor>
+								<label>$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating)]</label>
+							</control>
 						</control>
 					</control>
 					<control type="label">
@@ -1070,6 +1253,25 @@
 					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
+				</control>
+				<!-- awards (online ratings on, TMDb Helper) -->
+				<control type="image">
+					<left>36</left>
+					<top>187</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/star.png</texture>
+					<visible>$EXP[VidInfo_HasAwards]</visible>
+				</control>
+				<control type="label">
+					<left>64</left>
+					<top>180</top>
+					<width>512</width>
+					<height>34</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidInfo_Awards]</label>
+					<visible>$EXP[VidInfo_HasAwards]</visible>
 				</control>
 				<!-- flags: one row (HDR as "DV" keeps it inside 540 px) -->
 				<control type="grouplist">
