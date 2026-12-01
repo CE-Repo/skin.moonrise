@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Moonrise skin settings. Eight groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home); each row is one
+	Moonrise skin settings. Nine groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home, Info page); each row is one
 	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9557, list 9570 (poster / landscape per Home row), rows 9510-9541, list 9560 (main menu order),
+	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9558, list 9570 (poster / landscape per Home row), list 9575 (info page rows), rows 9510-9541, list 9560 (main menu order),
 	9580-9585 (custom rows, 6 slots), 9590-9597 (custom menu items), favourites data list 9889.
 -->
 <window>
@@ -24,7 +24,7 @@
 				<param name="label" value="$LOCALIZE[31753]"/>
 				<param name="key" value="time"/>
 				<param name="onright" value="9510"/>
-				<param name="onup" value="9557"/>
+				<param name="onup" value="9558"/>
 				<param name="ondown" value="9551"/>
 			</include>
 			<include content="Dlg_SkinCategory">
@@ -35,8 +35,6 @@
 				<param name="onright" value="9520"/>
 				<param name="onup" value="9550"/>
 				<param name="ondown" value="9552"/>
-				<param name="onright_skip" value="!System.AddonIsEnabled(plugin.video.themoviedb.helper)"/>
-				<param name="onright_skipto" value="9521"/>
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9552"/>
@@ -90,6 +88,15 @@
 				<param name="key" value="rowart"/>
 				<param name="onright" value="9570"/>
 				<param name="onup" value="9556"/>
+				<param name="ondown" value="9558"/>
+			</include>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9558"/>
+				<param name="top" value="848"/>
+				<param name="label" value="$LOCALIZE[31828]"/>
+				<param name="key" value="inforows"/>
+				<param name="onright" value="9575"/>
+				<param name="onup" value="9557"/>
 				<param name="ondown" value="9550"/>
 			</include>
 		</control>
@@ -246,7 +253,6 @@
 					<param name="id" value="9520"/>
 					<param name="label" value="$LOCALIZE[31760]"/>
 					<param name="hint" value="$LOCALIZE[31761]"/>
-					<param name="enable" value="System.AddonIsEnabled(plugin.video.themoviedb.helper)"/>
 				</include>
 				<control type="button" id="9520">
 					<include>Dlg_SkinRowButton</include>
@@ -260,7 +266,6 @@
 					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
 					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
 					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-					<enable>System.AddonIsEnabled(plugin.video.themoviedb.helper)</enable>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="730"/>
@@ -457,7 +462,8 @@
 				</include>
 				<control type="button" id="9530">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9532</onup>
+					<onup condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</onup>
+					<onup condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9532</onup>
 					<ondown>9531</ondown>
 					<onback>9552</onback>
 					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onclick>
@@ -553,7 +559,8 @@
 				<control type="button" id="9532">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9531</onup>
-					<ondown>9530</ondown>
+					<ondown condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</ondown>
+					<ondown condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9530</ondown>
 					<onback>9552</onback>
 					<onclick condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onclick>
 					<onright condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onright>
@@ -574,6 +581,46 @@
 					<param name="label" value="$LOCALIZE[31072]"/>
 					<param name="selected" value="Skin.HasSetting(moonrise.search.nokeyboard)"/>
 					<param name="row" value="9532"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="730"/>
+					<param name="width" value="130"/>
+				</include>
+			</control>
+			<!-- Keyboard suggestions (plugin.program.autocompletion, optional; DialogKeyboard.xml list 9850). Skin.HasSetting(moonrise.kb.nosuggest) = off -->
+			<control type="group">
+				<top>540</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9533"/>
+					<param name="label" value="$LOCALIZE[31862]"/>
+					<param name="hint" value="$LOCALIZE[31863]"/>
+					<param name="enable" value="System.AddonIsEnabled(plugin.program.autocompletion)"/>
+				</include>
+				<control type="button" id="9533">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9532</onup>
+					<ondown>9530</ondown>
+					<onback>9552</onback>
+					<onclick condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.kb.nosuggest)">SetFocus(9552)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onleft>
+					<enable>System.AddonIsEnabled(plugin.program.autocompletion)</enable>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="730"/>
+					<param name="width" value="62"/>
+					<param name="label" value="$LOCALIZE[31548]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.kb.nosuggest) + System.AddonIsEnabled(plugin.program.autocompletion)"/>
+					<param name="row" value="9533"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="792"/>
+					<param name="width" value="68"/>
+					<param name="label" value="$LOCALIZE[31072]"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.kb.nosuggest) | !System.AddonIsEnabled(plugin.program.autocompletion)"/>
+					<param name="row" value="9533"/>
 				</include>
 				<include content="Dlg_SegFrame">
 					<param name="left" value="730"/>
@@ -1411,6 +1458,92 @@
 						<onclick condition="$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,poster)</onclick>
 						<onclick condition="!$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,landscape)</onclick>
 						<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),inforows)</visible>
+			<include>Anim_FadeVisible</include>
+			<!-- Info page: the TMDb Helper rows under the cast, in page order, then a person's rows. OK shows / hides a row
+			     (Skin.HasSetting(moonrise.info.hide.<key>); unset = shown). -->
+			<control type="list" id="9575">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9558)</onleft>
+				<onright>noop</onright>
+				<onback>9558</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9575"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9575"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[31820]</label>
+						<label2>$VAR[Dlg_InfoRow_crew]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.crew)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31821]</label>
+						<label2>$VAR[Dlg_InfoRow_set]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.set)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31822]</label>
+						<label2>$VAR[Dlg_InfoRow_recs]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.recs)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31823]</label>
+						<label2>$VAR[Dlg_InfoRow_similar]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.similar)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31824]</label>
+						<label2>$VAR[Dlg_InfoRow_videos]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.videos)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31825]</label>
+						<label2>$VAR[Dlg_InfoRow_images]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.images)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31826]</label>
+						<label2>$VAR[Dlg_InfoRow_reviews]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.reviews)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31859]</label>
+						<label2>$VAR[Dlg_InfoRow_pmovies]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.pmovies)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31860]</label>
+						<label2>$VAR[Dlg_InfoRow_ptv]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.ptv)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31861]</label>
+						<label2>$VAR[Dlg_InfoRow_pcrew]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.pcrew)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31879]</label>
+						<label2>$VAR[Dlg_InfoRow_ratings]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.info.hide.ratings)</onclick>
 					</item>
 				</content>
 			</control>

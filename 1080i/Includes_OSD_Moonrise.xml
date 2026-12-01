@@ -1575,28 +1575,23 @@
 	<!-- ============================================================ cast row (Video OSD)
 	     Down from the controls row focuses list 7100; the OSD chrome slides up 420 px (VideoOSD.xml)
 	     and this card fades in where the panel was. Items reuse the info dialog's cast look. -->
-	<!-- Two sources, directors first (two <content> tags = one list). With TMDb Helper: its crew
-	     (role = Director exactly) and cast lists by tmdb id, else title + year / show title. Without it:
-	     Kodi's library nodes filtered to the playing film / show (library items only, no roles,
-	     library order). -->
+	<!-- Two sources, directors first (two <content> tags = one list): TMDb Helper's crew
+	     (role = Director exactly) and cast lists by tmdb id, else title + year / show title. -->
 	<variable name="MROSD_DirectorsPath">
-		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
-		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
-		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/directors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 	</variable>
 	<!-- no cast for Live TV, radio or PVR recordings: an empty list hides the card and Down never reaches it -->
 	<expression name="MROSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
 	<variable name="MROSD_CastPath">
 		<value condition="$EXP[MROSD_IsPVR]"></value>
-		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
-		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
-		<value condition="$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
-		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(movies)">videodb://movies/actors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.Title]"},{"field":"year","operator":"is","value":"$INFO[VideoPlayer.Year]"}]},"type":"movies"}</value>
-		<value condition="!$EXP[HasTMDbHelper] + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">videodb://tvshows/actors/?xsp={"rules":{"and":[{"field":"title","operator":"is","value":"$ESCINFO[VideoPlayer.TvShowTitle]"}]},"type":"tvshows"}</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
+		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
+		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
-	<!-- second line: "Director" for the directors (TMDb department / library directors node), else the role -->
+	<!-- second line: "Director" for the directors (TMDb department), else the role -->
 	<variable name="MROSD_CastLine2">
-		<value condition="String.IsEqual(ListItem.Property(department),Directing) | String.Contains(ListItem.FolderPath,/directors/)">$LOCALIZE[31371]</value>
+		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31371]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<include name="MROSD_CastRow">
@@ -1639,6 +1634,11 @@
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
+				<!-- OK: the person's page (TMDb Helper window manager over the empty dialog Custom_1171_InfoBaseOSD,
+				     so the video stays underneath and Back from the last page returns here). Playback pauses. -->
+				<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
+				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+				<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7100).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
 				<itemlayout width="182" height="320">
 					<include content="VidInfo_CastItem">
 						<param name="listid" value="7100"/>

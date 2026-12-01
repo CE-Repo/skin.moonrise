@@ -20,7 +20,15 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
 - **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
 - **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
-- **Borrowed colour:** with TMDb Helper, the colour of the focused poster glows softly behind the page.
+- **Borrowed colour:** the colour of the focused poster (read by TMDb Helper) glows softly behind the page.
+
+### Info page
+- Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each row can be hidden under *Skin settings → Info page*.
+- Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
+- **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources).
+- **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
+- **Search** also finds films, TV shows and people on TMDb, below the library results.
+- **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
@@ -34,8 +42,9 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 |---|---|---|
 | Kodi | 22 "Piers" or later | required |
 | [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.1.21 | required |
-| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 4.0.0 | optional |
+| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | required |
 | [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
+| [plugin.program.autocompletion](https://github.com/phil65/plugin.program.autocompletion) | ≥ 2.0.0 | optional – keyboard suggestions |
 
 The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
 
@@ -77,3 +86,6 @@ shortcuts/   Configuration for script.skinvariables
 
 Moonrise is licensed under **GPL-2.0-or-later** – see [LICENSE.txt](LICENSE.txt).
 The Fraunces and Figtree fonts are licensed under the SIL Open Font License (see `fonts/OFL-*.txt`).
+
+The rating marks in `media/moonrise/ratings/` come from [TinyPPI](https://github.com/CE-Repo/script.tinyppi) (`resources/web/ratings`, converted to one-colour PNGs that the skin tints in its accent).
+IMDb, TMDB, Trakt, Letterboxd, Metacritic, Rotten Tomatoes (and its Popcornmeter) and MyAnimeList wear **those services' own logos**; no licence to them is held or granted, and their copyright and trademarks stay with their owners. The age ratings (FSK, MPA), Metacritic's users, Roger Ebert, the IMDb Top 250 and the awards (Academy Awards, Golden Globes, BAFTAs, Primetime Emmys) are simplified marks drawn for TinyPPI. All of them are used only to name the source of a rating or an age rating (nominative use); no affiliation with or endorsement by their owners is claimed.
