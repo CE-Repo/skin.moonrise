@@ -22,6 +22,10 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
 - **Borrowed colour:** the colour of the focused poster (read by TMDb Helper) glows softly behind the page.
 
+### Info page
+- Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each row can be hidden under *Skin settings → Info page*.
+- Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
+
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
 - "Reduce motion": replaces zooms, slides and the rain with short fades.
