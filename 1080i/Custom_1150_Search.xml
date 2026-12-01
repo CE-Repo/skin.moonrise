@@ -7,7 +7,7 @@
 	Flow: the window opens on the edit field and, when it is empty, opens the keyboard straight away
 	(unless Skin.HasSetting(moonrise.search.nokeyboard); then OK on the field opens it).
 	Done -> results load. Down walks Movies -> TV shows -> Albums -> Artists (library), then TMDb Helper's
-	Films -> TV shows -> People (empty rows are skipped). OK on a library result does Kodi's normal action
+	Films -> TV shows -> People; only rows with matches show, the others close up (Includes_Search.xml). OK on a library result does Kodi's normal action
 	(play/info per select action, open show / album / artist); OK on a TMDb result opens its info page.
 	Back from a row -> edit field; Back from the edit field -> Home.
 -->
@@ -49,11 +49,7 @@
 			<param name="p" value="940"/>
 			<param name="ondown" value="9001"/>
 		</include>
-		<control type="group">
-			<description>query + results (slide up while a TMDb row has focus)</description>
-			<include>Search_TmdbSlide</include>
-			<include>Search_Query</include>
-			<include>Search_Results</include>
-		</control>
+		<include>Search_Query</include>
+		<include>Search_Results</include>
 	</controls>
 </window>

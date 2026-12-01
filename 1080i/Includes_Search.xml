@@ -5,13 +5,17 @@
 	query), then three TMDb Helper rows (films, TV shows, people: info=search, TMDb Helper 6.22.7
 	lists_search.ListSearch) that also find what is not in the library. OK on a TMDb result opens its info
 	page (a person's: their films) through TMDb Helper's window manager over Custom_1170_InfoBase.xml; Back
-	returns here. The page slides up while a TMDb row has focus.
+	returns here.
+	Only rows with matches show: the rows sit in grouplist 9150, which closes up around hidden ones and
+	scrolls to the focused one. A row shows while it has items or is still searching. The lists hide with
+	allowhiddenfocus, because Kodi only updates a hidden container that can take focus
+	(CGUIBaseContainer::UpdateVisibility), so a hidden row still picks up the next query. An empty list can't
+	take focus, and the grouplist's own Up / Down chain (CGUIControlGroupList::AddControl) runs through the
+	hidden headers, so focus skips rows without matches.
 	The query is the text of edit control 9001: $INFO[Control.GetLabel(9001).index(1)]. Paths are empty
 	until something is typed, so opening the window costs nothing.
-	Rows never hide (a hidden container is not processed, so it could never load the next query's
-	results); an empty row shows "No matches" and focus skips it (empty containers can't take focus).
-	Ids: 9001 edit, 9101 movies, 9102 TV shows, 9103 albums, 9104 artists, 9105 TMDb films, 9106 TMDb TV shows,
-	9107 TMDb people.
+	Ids: 9001 edit, 9150 results grouplist, 9101 movies, 9102 TV shows, 9103 albums, 9104 artists, 9105 TMDb
+	films, 9106 TMDb TV shows, 9107 TMDb people; their headers 9111-9117.
 -->
 <includes>
 	<!-- ================================================================ constants -->
@@ -71,7 +75,15 @@
 	<variable name="Search_N9107">
 		<value>$INFO[Container(9107).NumItems]</value>
 	</variable>
-	<expression name="Search_InTmdb">Control.HasFocus(9105) | Control.HasFocus(9106) | Control.HasFocus(9107)</expression>
+	<!-- a row shows while it has matches or is still searching -->
+	<expression name="Search_Row9101">Integer.IsGreater(Container(9101).NumItems,0) | Container(9101).IsUpdating</expression>
+	<expression name="Search_Row9102">Integer.IsGreater(Container(9102).NumItems,0) | Container(9102).IsUpdating</expression>
+	<expression name="Search_Row9103">Integer.IsGreater(Container(9103).NumItems,0) | Container(9103).IsUpdating</expression>
+	<expression name="Search_Row9104">Integer.IsGreater(Container(9104).NumItems,0) | Container(9104).IsUpdating</expression>
+	<expression name="Search_Row9105">Integer.IsGreater(Container(9105).NumItems,0) | Container(9105).IsUpdating</expression>
+	<expression name="Search_Row9106">Integer.IsGreater(Container(9106).NumItems,0) | Container(9106).IsUpdating</expression>
+	<expression name="Search_Row9107">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
+	<expression name="Search_NothingFound">$EXP[Search_HasEncoded] + !$EXP[Search_Row9101] + !$EXP[Search_Row9102] + !$EXP[Search_Row9103] + !$EXP[Search_Row9104] + !$EXP[Search_Row9105] + !$EXP[Search_Row9106] + !$EXP[Search_Row9107]</expression>
 	<variable name="Search_EncoderPath">
 		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Moonrise.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
 	</variable>
@@ -109,12 +121,16 @@
 		</definition>
 	</include>
 	<!-- ================================================================ pieces -->
-	<!-- Row header: rule, title 24/700, mono count + focused item on the right.
-	     params: id, top, title, detail (focused item line) -->
+	<!-- Row header inside grouplist 9150: placed AFTER its list with top = -(slot) and height = slot, so it
+	     draws over the list's top 26 px and adds nothing to the stack (grouplist size = top + height = 0);
+	     scrolling up to a list then shows its header too. Rule, title 24/700, mono count + focused item
+	     on the right. params: id (list), hid (header id), slot (26 + list height), title, detail -->
 	<include name="Search_RowHeader">
 		<definition>
-			<control type="group">
-				<top>$PARAM[top]</top>
+			<control type="group" id="$PARAM[hid]">
+				<top>-$PARAM[slot]</top>
+				<height>$PARAM[slot]</height>
+				<visible>$EXP[Search_Row$PARAM[id]]</visible>
 				<control type="grouplist">
 					<left>page_margin</left>
 					<top>0</top>
@@ -145,17 +161,8 @@
 						<height>26</height>
 						<font>small_20</font>
 						<textcolor>$VAR[MR_Ink3]</textcolor>
-						<label>$LOCALIZE[31238]</label>
-						<visible>!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating + $EXP[Search_HasEncoded]</visible>
-					</control>
-					<control type="label">
-						<top>6</top>
-						<width>auto</width>
-						<height>26</height>
-						<font>small_20</font>
-						<textcolor>$VAR[MR_Ink3]</textcolor>
 						<label>$LOCALIZE[31239]</label>
-						<visible>Container($PARAM[id]).IsUpdating | !$EXP[Search_HasEncoded]</visible>
+						<visible>Container($PARAM[id]).IsUpdating</visible>
 					</control>
 				</control>
 				<!-- focused item detail, right-aligned (only while the row has focus) -->
@@ -173,8 +180,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- One results row. params: id, top (list top = header top + 40 - pad), w, h, pitch, path, target,
-	     art, mask_round, mask_square, onup, ondown -->
+	<!-- One results row (a list in grouplist 9150: top 26 leaves room for its header; Up / Down come from the
+	     grouplist). params: id, list_h, w, h, pitch, path, target, art, mask_round, mask_square, tmdb, type -->
 	<include name="Search_Row">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
@@ -185,12 +192,11 @@
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<left>search_list_x</left>
-				<top>$PARAM[top]</top>
+				<top>26</top>
 				<width>1836</width>
 				<height>$PARAM[list_h]</height>
+				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
 				<orientation>horizontal</orientation>
-				<onup>$PARAM[onup]</onup>
-				<ondown>$PARAM[ondown]</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<onback>9001</onback>
@@ -244,12 +250,11 @@
 			<control type="list" id="$PARAM[id]">
 				<left>104</left>
 				<!-- 0.9.3: tiles at 120 like the poster rows (was 96); zoom 6 + frame 7 needs 13px+ of clip room (items at 16) -->
-				<top>$PARAM[top]</top>
+				<top>26</top>
 				<width>1816</width>
 				<height>100</height>
+				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
 				<orientation>horizontal</orientation>
-				<onup>$PARAM[onup]</onup>
-				<ondown>9105</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<onback>9001</onback>
@@ -315,23 +320,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- While a TMDb row has focus the query and results slide up 790 px (TMDb rows at 314-970) -->
-	<include name="Search_TmdbSlide">
-		<animation type="Conditional" condition="$EXP[Search_InTmdb] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-			<effect type="slide" start="0,0" end="0,-790" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[Search_InTmdb] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-			<effect type="slide" start="0,0" end="0,-790" time="0"/>
-		</animation>
-	</include>
 	<!-- ================================================================ layout -->
 	<!-- Query block: mono kicker, big edit field (opens DialogKeyboard on OK), hairline (accent when focused) -->
 	<include name="Search_Query">
-		<control type="group">
-		<description>query block (fades while a TMDb row has focus)</description>
-		<animation type="Conditional" condition="$EXP[Search_InTmdb]" reversible="true">
-			<effect type="fade" start="100" end="0" time="160"/>
-		</animation>
 		<control type="group">
 			<left>page_margin</left>
 			<top>160</top>
@@ -369,6 +360,7 @@
 			<onup>9400</onup>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
+			<!-- 9101 may be empty: Kodi then follows its Down chain (grouplist) to the first row with matches -->
 			<ondown>9101</ondown>
 		</control>
 		<control type="label">
@@ -381,62 +373,55 @@
 			<label>$LOCALIZE[31241]</label>
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
-		</control>
 	</include>
-	<!-- Results: Movies 100x150 · TV shows 100x150 · Albums 120x120 · Artists name tiles.
-	     Fixed slots from y 316; items start 48 px under each header rule (fits 1080 without scrolling) -->
+	<!-- Results: library Movies · TV shows (100x150) · Albums (120x120) · Artists (name tiles), then TMDb Helper
+	     Films · TV shows · People (100x150). Each row = its list (slot 26 + list height) followed by its header. -->
 	<include name="Search_Results">
-		<control type="group">
+		<control type="grouplist" id="9150">
+			<left>0</left>
+			<top>316</top>
+			<width>1920</width>
+			<height>764</height>
+			<orientation>vertical</orientation>
+			<itemgap>0</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<scrolltime tween="cubic" easing="out">220</scrolltime>
+			<onup>9001</onup>
+			<ondown>noop</ondown>
 			<visible>$EXP[Search_HasQuery]</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<description>library rows (fade while a TMDb row has focus)</description>
-				<animation type="Conditional" condition="$EXP[Search_InTmdb]" reversible="true">
-					<effect type="fade" start="100" end="0" time="160"/>
-				</animation>
-			<include content="Search_RowHeader">
-				<param name="id" value="9101"/>
-				<param name="top" value="316"/>
-				<param name="title" value="$LOCALIZE[342]"/>
-				<param name="detail" value="$INFO[Container(9101).ListItem.Label]$INFO[Container(9101).ListItem.Year,  ·  ,]"/>
-			</include>
 			<include content="Search_Row">
 				<param name="id" value="9101"/>
-				<param name="top" value="342"/>
 				<param name="list_h" value="194"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathMovies]"/>
-				<param name="onup" value="9001"/>
-				<param name="ondown" value="9102"/>
 			</include>
 			<include content="Search_RowHeader">
-				<param name="id" value="9102"/>
-				<param name="top" value="534"/>
-				<param name="title" value="$LOCALIZE[20343]"/>
-				<param name="detail" value="$INFO[Container(9102).ListItem.Label]$INFO[Container(9102).ListItem.Year,  ·  ,]"/>
+				<param name="id" value="9101"/>
+				<param name="hid" value="9111"/>
+				<param name="slot" value="220"/>
+				<param name="title" value="$LOCALIZE[342]"/>
+				<param name="detail" value="$INFO[Container(9101).ListItem.Label]$INFO[Container(9101).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9102"/>
-				<param name="top" value="560"/>
 				<param name="list_h" value="194"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTV]"/>
-				<param name="onup" value="9101"/>
-				<param name="ondown" value="9103"/>
 			</include>
 			<include content="Search_RowHeader">
-				<param name="id" value="9103"/>
-				<param name="top" value="752"/>
-				<param name="title" value="$LOCALIZE[132]"/>
-				<param name="detail" value="$INFO[Container(9103).ListItem.Label]$INFO[Container(9103).ListItem.Artist,  ·  ,]"/>
+				<param name="id" value="9102"/>
+				<param name="hid" value="9112"/>
+				<param name="slot" value="220"/>
+				<param name="title" value="$LOCALIZE[20343]"/>
+				<param name="detail" value="$INFO[Container(9102).ListItem.Label]$INFO[Container(9102).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9103"/>
-				<param name="top" value="778"/>
 				<param name="list_h" value="164"/>
 				<param name="w" value="search_cover_w"/>
 				<param name="h" value="search_cover_w"/>
@@ -446,32 +431,27 @@
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
 				<param name="mask_round" value="masks/square_round8.png"/>
 				<param name="mask_square" value="masks/square_square.png"/>
-				<param name="onup" value="9102"/>
-				<param name="ondown" value="9104"/>
 			</include>
 			<include content="Search_RowHeader">
-				<param name="id" value="9104"/>
-				<param name="top" value="940"/>
-				<param name="title" value="$LOCALIZE[133]"/>
-				<param name="detail" value=""/>
+				<param name="id" value="9103"/>
+				<param name="hid" value="9113"/>
+				<param name="slot" value="190"/>
+				<param name="title" value="$LOCALIZE[132]"/>
+				<param name="detail" value="$INFO[Container(9103).ListItem.Label]$INFO[Container(9103).ListItem.Artist,  ·  ,]"/>
 			</include>
 			<include content="Search_ArtistRow">
 				<param name="id" value="9104"/>
-				<param name="top" value="966"/>
 				<param name="path" value="$VAR[Search_PathArtists]"/>
-				<param name="onup" value="9103"/>
 			</include>
-			</control>
-			<!-- TMDb Helper (below the screen until one of these rows has focus) -->
 			<include content="Search_RowHeader">
-				<param name="id" value="9105"/>
-				<param name="top" value="1104"/>
-				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
-				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
+				<param name="id" value="9104"/>
+				<param name="hid" value="9114"/>
+				<param name="slot" value="126"/>
+				<param name="title" value="$LOCALIZE[133]"/>
+				<param name="detail" value=""/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9105"/>
-				<param name="top" value="1130"/>
 				<param name="list_h" value="194"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
@@ -479,18 +459,16 @@
 				<param name="path" value="$VAR[Search_PathTmdbMovies]"/>
 				<param name="tmdb" value="true"/>
 				<param name="type" value="movie"/>
-				<param name="onup" value="9104"/>
-				<param name="ondown" value="9106"/>
 			</include>
 			<include content="Search_RowHeader">
-				<param name="id" value="9106"/>
-				<param name="top" value="1322"/>
-				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
-				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
+				<param name="id" value="9105"/>
+				<param name="hid" value="9115"/>
+				<param name="slot" value="220"/>
+				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9106"/>
-				<param name="top" value="1348"/>
 				<param name="list_h" value="194"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
@@ -498,18 +476,16 @@
 				<param name="path" value="$VAR[Search_PathTmdbTV]"/>
 				<param name="tmdb" value="true"/>
 				<param name="type" value="tv"/>
-				<param name="onup" value="9105"/>
-				<param name="ondown" value="9107"/>
 			</include>
 			<include content="Search_RowHeader">
-				<param name="id" value="9107"/>
-				<param name="top" value="1540"/>
-				<param name="title" value="$LOCALIZE[31857]"/>
-				<param name="detail" value="$INFO[Container(9107).ListItem.Label]$INFO[Container(9107).ListItem.Property(department),  ·  ,]"/>
+				<param name="id" value="9106"/>
+				<param name="hid" value="9116"/>
+				<param name="slot" value="220"/>
+				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9107"/>
-				<param name="top" value="1566"/>
 				<param name="list_h" value="194"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
@@ -518,9 +494,25 @@
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
 				<param name="tmdb" value="true"/>
 				<param name="type" value="person"/>
-				<param name="onup" value="9106"/>
-				<param name="ondown" value="noop"/>
 			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9107"/>
+				<param name="hid" value="9117"/>
+				<param name="slot" value="220"/>
+				<param name="title" value="$LOCALIZE[31857]"/>
+				<param name="detail" value="$INFO[Container(9107).ListItem.Label]$INFO[Container(9107).ListItem.Property(department),  ·  ,]"/>
+			</include>
+		</control>
+		<!-- nothing found anywhere -->
+		<control type="label">
+			<left>page_margin</left>
+			<top>330</top>
+			<width>page_width</width>
+			<height>30</height>
+			<font>ui_22_reg</font>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
+			<label>$LOCALIZE[31238]</label>
+			<visible>$EXP[Search_NothingFound]</visible>
 		</control>
 		<!-- empty state -->
 		<control type="label">
