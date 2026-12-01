@@ -151,6 +151,34 @@
 		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
 		<value condition="!String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]</value>
 	</variable>
+	<!-- Same configured rating sources and order as Home / VideoInfo; used by the grid, list detail panel and Spotlight. -->
+	<include name="VidView_RatingsBar">
+		<param name="width">500</param>
+		<definition>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>32</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$EXP[VidInfo_RatingsRow]</visible>
+				<include content="VidInfo_RatingSlot"><param name="n" value="1"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="2"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="3"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="4"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="5"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="6"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="7"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="8"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="9"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="10"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="11"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="12"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="13"/></include>
+				<include content="VidInfo_RatingSlot"><param name="n" value="14"/></include>
+			</control>
+		</definition>
+	</include>
 	<!-- When to watch (movies, episodes) -->
 	<!-- 0.9.23: the big line is only the verdict (the "116 min · ..." line got cut off in the card); the minutes
 	     open the small line below -->
@@ -686,7 +714,7 @@
 					<height>18</height>
 					<texture/>
 				</control>
-				<!-- meta: year · rating code · runtime · ★ 8.2 -->
+				<!-- meta: year · rating code · runtime -->
 				<control type="grouplist">
 					<width>vv_panel_w</width>
 					<height>32</height>
@@ -700,29 +728,6 @@
 						<font>ui_24_semibold</font>
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidView_MetaLeft]</label>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[VidView_HasRating]</visible>
-					</control>
-					<control type="image">
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-						<visible>$EXP[VidView_HasRating]</visible>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$INFO[ListItem.Rating]</label>
-						<visible>$EXP[VidView_HasRating]</visible>
 					</control>
 				</control>
 				<control type="image">
@@ -752,6 +757,9 @@
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
+				<include content="VidView_RatingsBar">
+					<param name="width" value="500"/>
+				</include>
 				<control type="image">
 					<width>10</width>
 					<height>18</height>
@@ -1285,29 +1293,6 @@
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidView_MetaLeft]</label>
 					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[VidView_HasRating]</visible>
-					</control>
-					<control type="image">
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-						<visible>$EXP[VidView_HasRating]</visible>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$INFO[ListItem.Rating]</label>
-						<visible>$EXP[VidView_HasRating]</visible>
-					</control>
 				</control>
 				<control type="image">
 					<width>10</width>
@@ -1336,6 +1321,9 @@
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
+				<include content="VidView_RatingsBar">
+					<param name="width" value="760"/>
+				</include>
 			</control>
 			<control type="group">
 				<left>40</left>
