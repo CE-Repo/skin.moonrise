@@ -284,11 +284,21 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Placeholder under the art (and the ".." tile). params: mask, label, label_visible -->
+	<!-- Placeholder under the art (and the ".." tile). params: mask, label, label_visible,
+	     icon_visible + icon_size (films, shows, seasons, episodes, collections and music videos: a quiet type icon
+	     in the middle of the raised tile instead of the title, like the person icon; the art covers it) -->
+	<expression name="VidView_HasTypeIcon">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
+	<variable name="VidView_TypeIcon">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
+		<value>moonrise/icons/film.png</value>
+	</variable>
 	<include name="VidView_ArtFallback">
 		<param name="mask">masks/poster_round8.png</param>
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label_visible">String.IsEmpty(ListItem.Art(poster))</param>
+		<param name="icon_visible">false</param>
+		<param name="icon_size">64</param>
 		<param name="parent_icon">40</param>
 		<param name="parent_caption">true</param>
 		<definition>
@@ -317,7 +327,15 @@
 					<font>small_20_semibold</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
-					<visible>$PARAM[label_visible]</visible>
+					<visible>$PARAM[label_visible] + ![$PARAM[icon_visible] + $EXP[VidView_HasTypeIcon]]</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_TypeIcon]</texture>
+					<visible>$PARAM[icon_visible] + $EXP[VidView_HasTypeIcon]</visible>
 				</control>
 			</control>
 		</definition>
@@ -419,6 +437,7 @@
 				</animation>
 				<include content="VidView_ArtFallback">
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_GenreCard]"/>
+					<param name="icon_visible" value="true"/>
 				</include>
 				<!-- 0.9.18: a genre without a picture (Kodi's icon DefaultGenre.png, not shipped): its name centred on the card -->
 				<control type="textbox">
@@ -1023,6 +1042,8 @@
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="label_visible" value="false"/>
+					<param name="icon_visible" value="!$PARAM[wide]"/>
+					<param name="icon_size" value="44"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage" condition="!$PARAM[wide]">
@@ -1395,6 +1416,8 @@
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_poster_s.png"/>
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
+					<param name="icon_visible" value="true"/>
+					<param name="icon_size" value="56"/>
 					<param name="parent_icon" value="36"/>
 					<param name="parent_caption" value="false"/>
 				</include>
@@ -1694,6 +1717,8 @@
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_thumb.png"/>
 					<param name="label_visible" value="false"/>
+					<param name="icon_visible" value="true"/>
+					<param name="icon_size" value="28"/>
 					<param name="parent_icon" value="28"/>
 					<param name="parent_caption" value="false"/>
 				</include>
