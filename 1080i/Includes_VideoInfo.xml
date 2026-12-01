@@ -80,8 +80,11 @@
 	     A person's films / TV shows / behind-the-camera rows are sorted by release, newest first
 	     (sort_by=premiered, sort_how=desc). These lists hand out 20 titles a page (ListConfigureOffset:
 	     20 x pagemulti_sync unless cacheonly, which would skip artwork for titles not cached yet), so each row
-	     joins pages 1-4 (films) or 1-3 (TV shows, behind the camera) of the same sorted list as separate
-	     <content> sources; Kodi shows them one after the other.
+	     joins pages 1-15 (up to 300 titles) of the same sorted list as separate <content> sources, shown one
+	     after the other. Page n only gets its path once the row holds 20 x (n-1) titles, i.e. once every page
+	     before it came back full: the pages load one after another and stop at the first one that is not
+	     full, so a short filmography costs one call. (A page past the end returns no directory; Kodi just
+	     adds nothing.)
 	     Inside this dialog ListItem.* is always the dialog's own item (CGUIDialogVideoInfo::GetCurrentListItem),
 	     so the paths never follow the focus; click actions read their own item with Container(id).ListItem.*.
 	     Loading: Kodi skips hidden groups, but every row's list starts its job when the dialog opens
@@ -134,33 +137,138 @@
 		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
 	<variable name="VidInfo_Path_pmovies_2">
-		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,19)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
 	</variable>
 	<variable name="VidInfo_Path_pmovies_3">
-		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,39)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
 	</variable>
 	<variable name="VidInfo_Path_pmovies_4">
-		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=4</value>
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,59)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=4</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_5">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,79)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=5</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_6">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,99)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=6</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_7">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,119)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=7</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_8">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,139)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=8</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_9">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,159)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=9</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_10">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,179)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=10</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_11">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,199)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=11</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_12">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,219)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=12</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_13">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,239)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=13</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_14">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,259)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=14</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_15">
+		<value condition="$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,279)">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
 	<expression name="VidInfo_On_ptv">!Skin.HasSetting(moonrise.info.hide.ptv) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
 	<variable name="VidInfo_Path_ptv_1">
 		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
 	<variable name="VidInfo_Path_ptv_2">
-		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,19)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
 	</variable>
 	<variable name="VidInfo_Path_ptv_3">
-		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,39)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_4">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,59)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=4</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_5">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,79)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=5</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_6">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,99)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=6</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_7">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,119)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=7</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_8">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,139)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=8</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_9">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,159)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=9</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_10">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,179)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=10</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_11">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,199)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=11</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_12">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,219)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=12</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_13">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,239)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=13</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_14">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,259)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=14</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_15">
+		<value condition="$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,279)">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
 	<expression name="VidInfo_On_pcrew">!Skin.HasSetting(moonrise.info.hide.pcrew) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
 	<variable name="VidInfo_Path_pcrew_1">
 		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
 	<variable name="VidInfo_Path_pcrew_2">
-		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,19)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
 	</variable>
 	<variable name="VidInfo_Path_pcrew_3">
-		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,39)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_4">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,59)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=4</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_5">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,79)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=5</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_6">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,99)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=6</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_7">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,119)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=7</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_8">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,139)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=8</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_9">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,159)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=9</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_10">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,179)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=10</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_11">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,199)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=11</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_12">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,219)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=12</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_13">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,239)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=13</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_14">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,259)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=14</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_15">
+		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,279)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
 	<!-- navigable (has items) / shown (has items or still loading); Kodi's cast only without TMDb's -->
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</expression>
@@ -1639,6 +1747,17 @@
 					<content target="videos">$VAR[VidInfo_Path_pmovies_2]</content>
 					<content target="videos">$VAR[VidInfo_Path_pmovies_3]</content>
 					<content target="videos">$VAR[VidInfo_Path_pmovies_4]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_5]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_6]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_7]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_8]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_9]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_10]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_11]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_12]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_13]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_14]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_15]</content>
 				</control>
 			</control>
 			<control type="group" id="9486">
@@ -1704,6 +1823,18 @@
 					<content target="videos">$VAR[VidInfo_Path_ptv_1]</content>
 					<content target="videos">$VAR[VidInfo_Path_ptv_2]</content>
 					<content target="videos">$VAR[VidInfo_Path_ptv_3]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_4]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_5]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_6]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_7]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_8]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_9]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_10]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_11]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_12]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_13]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_14]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_15]</content>
 				</control>
 			</control>
 			<control type="group" id="9491">
@@ -1769,6 +1900,18 @@
 					<content target="videos">$VAR[VidInfo_Path_pcrew_1]</content>
 					<content target="videos">$VAR[VidInfo_Path_pcrew_2]</content>
 					<content target="videos">$VAR[VidInfo_Path_pcrew_3]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_4]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_5]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_6]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_7]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_8]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_9]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_10]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_11]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_12]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_13]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_14]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_15]</content>
 				</control>
 			</control>
 		</control>
