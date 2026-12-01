@@ -93,6 +93,8 @@
 	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="VidInfo_TmdbIdent">
+		<value condition="String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(Container(50).ListItemAbsolute(0).UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[Container(50).ListItemAbsolute(0).UniqueID(tmdb)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">tmdb_type=collection&amp;query=$ESCINFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + String.StartsWith(ListItem.IMDBNumber,tt)">tmdb_type=movie&amp;imdb_id=$INFO[ListItem.IMDBNumber]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">tmdb_type=movie&amp;query=$ESCINFO[ListItem.Title]&amp;year=$INFO[ListItem.Year]</value>
@@ -108,7 +110,9 @@
 	<variable name="VidInfo_Path_crew">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + String.IsEqual(ListItem.DBType,movie)</expression>
+	<!-- the film series: on a film's page, and on a collection's page (then instead of Kodi's list 50, which only
+	     holds the films in the library; list 50 stays as the fallback) -->
+	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
@@ -271,13 +275,18 @@
 		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,279)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
 	<!-- navigable (has items) / shown (has items or still loading); Kodi's cast only without TMDb's -->
-	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</expression>
+	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Row_tcast">$EXP[VidInfo_On_tcast] + Integer.IsGreater(Container(9405).NumItems,0)</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
 	<expression name="VidInfo_Row_crew">$EXP[VidInfo_On_crew] + Integer.IsGreater(Container(9410).NumItems,0)</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
 	<expression name="VidInfo_Row_set">$EXP[VidInfo_On_set] + Integer.IsGreater(Container(9420).NumItems,0)</expression>
-	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating]</expression>
+	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
+	<expression name="VidInfo_SetFromTmdb">String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_Show_set]</expression>
+	<variable name="VidInfo_SetRowHeader">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
+		<value>$LOCALIZE[31821]</value>
+	</variable>
 	<expression name="VidInfo_Row_recs">$EXP[VidInfo_On_recs] + Integer.IsGreater(Container(9430).NumItems,0)</expression>
 	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
 	<expression name="VidInfo_Row_similar">$EXP[VidInfo_On_similar] + Integer.IsGreater(Container(9440).NumItems,0)</expression>
@@ -429,6 +438,16 @@
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowTrailer">$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)</expression>
+	<!-- No trailer in the library: TMDb Helper's first video instead (its list puts trailers first,
+	     baseview_factories/concrete_classes/videos.py), loaded by the 1 px list 9455 (DialogVideoInfo.xml) and
+	     played by button 9016 through the YouTube add-on. Kodi disables its own trailer button 11 without a
+	     trailer, so 9016 takes its place; Left / Right reach it through the hidden 11 (Kodi follows a hidden
+	     control's navigation), and the buttons around treat "any trailer" alike. -->
+	<expression name="VidInfo_ShowTmdbTrailer">$EXP[ShowTrailerButton] + String.IsEmpty(ListItem.Trailer) + Integer.IsGreater(Container(9455).NumItems,0)</expression>
+	<expression name="VidInfo_AnyTrailer">$EXP[VidInfo_ShowTrailer] | $EXP[VidInfo_ShowTmdbTrailer]</expression>
+	<variable name="VidInfo_Path_trailer">
+		<value condition="$EXP[ShowTrailerButton] + String.IsEmpty(ListItem.Trailer) + [$EXP[VidInfo_HasTmdb]]">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+	</variable>
 	<!-- shared nav for buttons in the row. params: left1..left4 (+ _if), right1..right2 (+ _if) -->
 	<include name="VidInfo_ButtonNav">
 		<param name="left1">noop</param>
@@ -840,9 +859,9 @@
 				<param name="icon" value="moonrise/icons/play.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right1" value="11"/>
-				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
-				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
 			<include content="VidInfo_Button">
 				<param name="id" value="9013"/>
@@ -855,9 +874,9 @@
 				<param name="left1" value="9"/>
 				<param name="left1_if" value="true"/>
 				<param name="right1" value="11"/>
-				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
-				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
 			<include content="VidInfo_Button">
 				<param name="id" value="9012"/>
@@ -867,9 +886,9 @@
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidView_IsFolderType]"/>
 				<param name="right1" value="11"/>
-				<param name="right1_if" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
-				<param name="right2_if" value="!$EXP[VidInfo_ShowTrailer]"/>
+				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
 			<include content="VidInfo_Button">
 				<param name="id" value="11"/>
@@ -878,6 +897,27 @@
 				<param name="text_x" value="20"/>
 				<param name="align" value="center"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="left1" value="9013"/>
+				<param name="left1_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidInfo_ShowResume]"/>
+				<param name="left2" value="8"/>
+				<param name="left2_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidInfo_ShowPlay]"/>
+				<param name="left3" value="9012"/>
+				<param name="left3_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidView_IsFolderType]"/>
+				<param name="left4" value="9016"/>
+				<param name="left4_if" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
+				<param name="right1" value="9010"/>
+				<param name="right1_if" value="!$EXP[VidInfo_ShowTmdbTrailer]"/>
+				<param name="right2" value="9016"/>
+				<param name="right2_if" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
+			</include>
+			<include content="VidInfo_Button">
+				<param name="id" value="9016"/>
+				<param name="width" value="123"/>
+				<param name="label" value="$LOCALIZE[31671]"/>
+				<param name="text_x" value="20"/>
+				<param name="align" value="center"/>
+				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
+				<param name="visible" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
 				<param name="left1" value="9013"/>
 				<param name="left1_if" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="left2" value="8"/>
@@ -896,13 +936,13 @@
 				<param name="onclick" value="SetFocus(9100)"/>
 				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
 				<param name="left1" value="11"/>
-				<param name="left1_if" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="left1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="left2" value="9013"/>
-				<param name="left2_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidInfo_ShowResume]"/>
+				<param name="left2_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidInfo_ShowResume]"/>
 				<param name="left3" value="8"/>
-				<param name="left3_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidInfo_ShowPlay]"/>
+				<param name="left3_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidInfo_ShowPlay]"/>
 				<param name="left4" value="9012"/>
-				<param name="left4_if" value="!$EXP[VidInfo_ShowTrailer] + $EXP[VidView_IsFolderType]"/>
+				<param name="left4_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidView_IsFolderType]"/>
 			</include>
 		</control>
 	</include>
@@ -1228,7 +1268,7 @@
 			<control type="group" id="9401">
 				<width>page_width</width>
 				<height>396</height>
-				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</visible>
+				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
 				<include>MR_Card</include>
 				<control type="label">
 					<left>40</left>
@@ -1352,7 +1392,7 @@
 					<height>36</height>
 					<font>serif_28</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$LOCALIZE[31821]</label>
+					<label>$VAR[VidInfo_SetRowHeader]</label>
 				</control>
 				<control type="list" id="9420">
 					<left>22</left>

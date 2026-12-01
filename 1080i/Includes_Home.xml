@@ -53,7 +53,17 @@
 	<!-- 0.9.23: spotlight auto-advance on (Skin.String(moonrise.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(moonrise.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
-	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + !String.IsEmpty(Container(9101).ListItem.Trailer)</expression>
+	<!-- Trailer: the library's, else TMDb Helper's first video for the pick (1 px list 9157, Home.xml; trailers
+	     come first in that list) -->
+	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | Integer.IsGreater(Container(9157).NumItems,0)]</expression>
+	<variable name="Home_TrailerPath">
+		<value condition="$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + String.IsEmpty(Container(9101).ListItem.Trailer) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Container(9101).ListItem.DBType,tvshow)">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]</value>
+		<value condition="$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + String.IsEmpty(Container(9101).ListItem.Trailer) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Container(9101).ListItem.DBType,movie)">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]</value>
+	</variable>
+	<variable name="Home_TrailerAction">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Trailer)">PlayMedia($ESCINFO[Container(9101).ListItem.Trailer],playlist_type_hint=1)</value>
+		<value>PlayMedia($ESCINFO[Container(9157).ListItemAbsolute(0).FileNameAndPath],playlist_type_hint=1)</value>
+	</variable>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
 	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0)</expression>
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
@@ -571,7 +581,7 @@
 					<param name="left" value="372"/>
 					<param name="width" value="123"/>
 					<param name="label" value="$LOCALIZE[20410]"/>
-					<param name="onclick" value="PlayMedia($ESCINFO[Container(9101).ListItem.Trailer],playlist_type_hint=1)"/>
+					<param name="onclick" value="$VAR[Home_TrailerAction]"/>
 					<param name="visible" value="$EXP[Home_TrailerOn]"/>
 					<param name="onup" value="9000"/>
 					<param name="ondown" value="$VAR[Home_DownFromHero]"/>
