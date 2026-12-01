@@ -2,7 +2,8 @@
 <!--
 	File browser (paths for settings / sources) - M4, Builder E: centred Index dialog, hairline
 	list with the check column, buttons on the right, mono path line at the bottom.
-	Id contract (Estuary Omega): heading 411, list 450 (451 = thumbs variant, not used), path
+	Id contract (Estuary Omega): heading 411, list 450, thumbs panel 451 (Kodi shows it instead of the list when it
+	browses for images, e.g. Choose art: a preview of each image), path
 	label 412, buttons 413 OK / 414 cancel / 415 new folder / 416 mirror image in grouplist 9000,
 	scrollbar 60.
 -->
@@ -19,7 +20,7 @@
 				<param name="width" value="1400"/>
 				<param name="height" value="860"/>
 				<param name="header_id" value="411"/>
-				<param name="kicker" value="$INFO[Container(450).CurrentItem]$INFO[Container(450).NumItems, / ,]"/>
+				<param name="kicker" value="$VAR[Dlg_FileBrowserPos]"/>
 			</include>
 			<control type="list" id="450">
 				<left>dialog_inset</left>
@@ -38,6 +39,108 @@
 					<param name="list_id" value="450"/>
 				</include>
 			</control>
+			<!-- thumbs (images: Choose art and the like): 4 x 2 previews, each image fitted into its tile -->
+			<control type="panel" id="451">
+				<left>dialog_inset</left>
+				<top>dialog_content_top</top>
+				<width>1000</width>
+				<height>640</height>
+				<onup>451</onup>
+				<ondown>451</ondown>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<pagecontrol>60</pagecontrol>
+				<orientation>vertical</orientation>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="250" height="320">
+					<control type="image">
+						<left>6</left>
+						<top>6</top>
+						<width>238</width>
+						<height>308</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>214</width>
+						<height>240</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true">$INFO[ListItem.Icon]</texture>
+					</control>
+					<control type="label">
+						<left>18</left>
+						<top>264</top>
+						<width>214</width>
+						<height>40</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="250" height="320">
+					<control type="group">
+						<visible>!Control.HasFocus(451)</visible>
+						<control type="image">
+							<left>6</left>
+							<top>6</top>
+							<width>238</width>
+							<height>308</height>
+							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+						</control>
+						<control type="image">
+							<left>18</left>
+							<top>18</top>
+							<width>214</width>
+							<height>240</height>
+							<aspectratio>keep</aspectratio>
+							<texture background="true">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<top>264</top>
+							<width>214</width>
+							<height>40</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+					</control>
+					<control type="group">
+						<visible>Control.HasFocus(451)</visible>
+						<control type="image">
+							<left>6</left>
+							<top>6</top>
+							<width>238</width>
+							<height>308</height>
+							<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+						</control>
+						<control type="image">
+							<left>18</left>
+							<top>18</top>
+							<width>214</width>
+							<height>240</height>
+							<aspectratio>keep</aspectratio>
+							<texture background="true">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<top>264</top>
+							<width>214</width>
+							<height>40</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_OnAccent]</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+					</control>
+				</focusedlayout>
+			</control>
 			<include content="MR_Scrollbar">
 				<param name="id" value="60"/>
 				<param name="left" value="1032"/>
@@ -53,8 +156,10 @@
 				<height>400</height>
 				<orientation>vertical</orientation>
 				<itemgap>12</itemgap>
-				<onleft>450</onleft>
-				<onright>450</onright>
+				<onleft condition="Control.IsVisible(451)">451</onleft>
+				<onleft condition="!Control.IsVisible(451)">450</onleft>
+				<onright condition="Control.IsVisible(451)">451</onright>
+				<onright condition="!Control.IsVisible(451)">450</onright>
 				<onup>9000</onup>
 				<ondown>9000</ondown>
 				<include content="MR_DialogButton">
