@@ -5,6 +5,8 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                 Skin settings > Main menu, OK on position n: move up / move down / show or hide
   move:<kind>:<n>:<up|down>  swap custom slot n with its neighbour; kind = CustomRow | CustomMenu
   rating:<n>               Skin settings > Ratings, OK on position n: move up / move down / show or hide
+  probe                    Home onload: which plugin custom rows have their add-on installed and enabled
+                           (Window(Home).Property(moonrise.customrow.<n>.addon / .probed), Includes_CustomRows.xml)
 
 Main menu order: Skin.String(moonrise.nav.1 .. moonrise.nav.9) = item keys (all nine written at once;
 moonrise.nav.1 empty = the default order). Show / hide: the skin bools the rest of the skin already reads
@@ -127,6 +129,16 @@ def move(kind, num, direction):
         set_string('%s.%d.%s' % (kind, other, f), a[f])
 
 
+def probe():
+    home = xbmcgui.Window(10000)
+    for n in range(1, KIND_SLOTS['CustomRow'] + 1):
+        addon = skin_string('CustomRow.%d.Addon' % n)
+        ok = bool(addon) and xbmc.getCondVisibility('System.HasAddon(%s) + System.AddonIsEnabled(%s)' % (addon, addon))
+        # .addon first: the row path follows it, .probed only ends the onload re-check
+        home.setProperty('moonrise.customrow.%d.addon' % n, addon if ok else '')
+        home.setProperty('moonrise.customrow.%d.probed' % n, addon)
+
+
 # ------------------------------------------------------------------ ratings row
 def rating_order():
     order = [skin_string('moonrise.rating.%d' % i) for i in range(1, len(RATING_DEFAULT) + 1)]
@@ -182,6 +194,8 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
+    elif parts[0] == 'probe':
+        probe()
     elif parts[0] == 'move' and len(parts) == 4:
         move(parts[1], int(parts[2]), parts[3])
 
