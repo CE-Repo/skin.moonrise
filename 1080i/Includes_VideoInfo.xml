@@ -39,9 +39,17 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<variable name="VidInfo_EndLine">
-		<value condition="ListItem.IsResumable">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
+	<!-- the play block's second line: progress + end of what is left for a started film, else the end time -->
+	<!-- When-to-watch card: the sentence under the runtime (its own label, centred above the award totals) -->
+	<variable name="VidInfo_WhenSentence">
+		<value condition="ListItem.IsResumable">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
+		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
+		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
+		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
+	</variable>
+	<variable name="VidInfo_PlayLine2">
+		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
+		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="VidInfo_CastHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
@@ -348,8 +356,11 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">collection</value>
 		<value>$INFO[ListItem.DBType]</value>
 	</variable>
+	<!-- the page TMDb Helper's window manager returns to on Back (its first history entry). Read from properties
+	     DialogVideoInfo.xml sets when it opens: in a click, ListItem.* is the focused tile of the row (the actor),
+	     not this page's item, so Back from the actor went nowhere and closed to the list. -->
 	<variable name="VidInfo_Origin">
-		<value>call_auto=1170,origin_dbid=$INFO[ListItem.DBID],origin_tmdb_type=$VAR[VidInfo_OriginType],origin_tmdb_id=$INFO[ListItem.UniqueID(tmdb)],origin_season=$INFO[ListItem.Season],origin_episode=$INFO[ListItem.Episode]</value>
+		<value>call_auto=1170,origin_dbid=$INFO[Window(Home).Property(moonrise.origin.dbid)],origin_tmdb_type=$INFO[Window(Home).Property(moonrise.origin.type)],origin_tmdb_id=$INFO[Window(Home).Property(moonrise.origin.tmdb_id)],origin_season=$INFO[Window(Home).Property(moonrise.origin.season)],origin_episode=$INFO[Window(Home).Property(moonrise.origin.episode)]</value>
 	</variable>
 	<!-- ================================================================== person page (TMDb Helper person item)
 	     Properties per TMDb Helper 6.22.7 itemmeta_factories/concrete_classes/person.py: department, birthday,
@@ -502,10 +513,14 @@
 		<value>$VAR[VidView_MPAAMeta]</value>
 	</variable>
 	<!-- award totals as text, translated: TVDb awards database (total_awards_*), else the counts TMDb Helper parses
-	     from OMDb's English awards line (award_wins / award_nominations), else that line as it is -->
+	     from OMDb's English awards line (award_wins / award_nominations), else its Oscar / Emmy counts -->
 	<expression name="VidInfo_AwTotals">Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)</expression>
 	<expression name="VidInfo_AwOmdb">!$EXP[VidInfo_AwTotals] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)]</expression>
-	<expression name="VidInfo_HasAwards">$EXP[VidInfo_RatingsCurrent] + [$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb] | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.awards))]</expression>
+	<!-- OMDb's awards line can't be parsed into totals (e.g. "Nominated for 1 Oscar. 1 nomination total"): then its
+	     Oscar or Emmy counts, translated; the raw English line never shows -->
+	<expression name="VidInfo_AwOscar">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)]</expression>
+	<expression name="VidInfo_AwEmmy">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + !$EXP[VidInfo_AwOscar] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_nominations),0)]</expression>
+	<expression name="VidInfo_HasAwards">$EXP[VidInfo_RatingsCurrent] + [$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb] | $EXP[VidInfo_AwOscar] | $EXP[VidInfo_AwEmmy]]</expression>
 	<variable name="VidInfo_AwWins">
 		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">1 $LOCALIZE[31875]</value>
 		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.total_awards_won)] $LOCALIZE[31876]</value>
@@ -520,7 +535,12 @@
 	</variable>
 	<variable name="VidInfo_Awards">
 		<value condition="$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb]">$VAR[VidInfo_AwWins]$VAR[VidInfo_AwSep]$VAR[VidInfo_AwNoms]</value>
-		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.awards)]</value>
+		<value condition="$EXP[VidInfo_AwOscar] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_wins)] $LOCALIZE[31893]  ·  $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_nominations)] $LOCALIZE[31894]</value>
+		<value condition="$EXP[VidInfo_AwOscar] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0)">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_wins)] $LOCALIZE[31893]</value>
+		<value condition="$EXP[VidInfo_AwOscar]">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_nominations)] $LOCALIZE[31894]</value>
+		<value condition="$EXP[VidInfo_AwEmmy] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_nominations),0)">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_wins)] $LOCALIZE[31893]  ·  $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_nominations)] $LOCALIZE[31894]</value>
+		<value condition="$EXP[VidInfo_AwEmmy] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0)">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_wins)] $LOCALIZE[31893]</value>
+		<value condition="$EXP[VidInfo_AwEmmy]">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_nominations)] $LOCALIZE[31894]</value>
 	</variable>
 	<variable name="VidInfo_AwSep">
 		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)">  ·  </value>
@@ -535,44 +555,31 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,576) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,480)">SD</value>
 		<value>$INFO[ListItem.VideoResolution]</value>
 	</variable>
-	<!-- Atmos goes after the channels: "Dolby TrueHD 7.1 (Atmos)" -->
-	<variable name="VidInfo_AudioAtmos">
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)"> (Atmos)</value>
-	</variable>
-	<!-- short "DV" here so the info card's flags fit one row -->
-	<variable name="VidInfo_FlagHDR">
+	<!-- the media line under the title (plain text, parts joined by middle dots) -->
+	<expression name="VidInfo_HasRes">!String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType)</expression>
+	<expression name="VidInfo_HasAud">!String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud]</expression>
+	<variable name="VidInfo_HDRName">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
 		<value>$INFO[ListItem.HdrType]</value>
 	</variable>
-	<!-- video codec names after script.tinyppi VIDEO_CODEC_MAP -->
-	<variable name="VidInfo_FlagVideo">
-		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc)">H.264</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,div2) | String.IsEqual(ListItem.VideoCodec,div3) | String.IsEqual(ListItem.VideoCodec,divx) | String.IsEqual(ListItem.VideoCodec,divx 4) | String.IsEqual(ListItem.VideoCodec,dx50)">DivX</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,flv)">FLV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,hev1) | String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,hvc1) | String.IsEqual(ListItem.VideoCodec,h265)">H.265</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,microsoft)">Microsoft Video</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp42)">MS MPEG-4 v2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp43)">MS MPEG-4 v3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp4v) | String.IsEqual(ListItem.VideoCodec,mpeg4) | String.IsEqual(ListItem.VideoCodec,mpg4)">MPEG-4</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg1) | String.IsEqual(ListItem.VideoCodec,mpeg1video)">MPEG-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2) | String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,rv40)">RealVideo 9/10</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq1)">Sorenson Video 1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq3)">Sorenson Video 3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,theora)">Theora</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vc-1) | String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp6f)">On2 VP6</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp8)">VP8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv)">WMV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv2)">WMV 8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv3)">WMV 9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
-		<value>$INFO[ListItem.VideoCodec]</value>
+	<variable name="VidInfo_AtmosWord">
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">  ·  Atmos</value>
+	</variable>
+	<variable name="VidInfo_ML_Hdr">
+		<value condition="$EXP[VidInfo_HasHdr] + $EXP[VidInfo_HasRes]">  ·  $VAR[VidInfo_HDRName]</value>
+		<value condition="$EXP[VidInfo_HasHdr]">$VAR[VidInfo_HDRName]</value>
+	</variable>
+	<variable name="VidInfo_ML_Aud">
+		<value condition="$EXP[VidInfo_HasAud] + [$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]]">  ·  $VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AtmosWord]</value>
+		<value condition="$EXP[VidInfo_HasAud]">$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AtmosWord]</value>
+	</variable>
+	<variable name="VidInfo_MediaLine">
+		<value condition="$EXP[VidInfo_HasRes]">$VAR[VidInfo_FlagRes]$VAR[VidInfo_ML_Hdr]$VAR[VidInfo_ML_Aud]</value>
+		<value>$VAR[VidInfo_ML_Hdr]$VAR[VidInfo_ML_Aud]</value>
 	</variable>
 	<!-- audio codec names after script.tinyppi AUDIO_CODEC_MAP (Atmos in brackets), as in the stream pop-ups -->
 	<variable name="VidInfo_AudioCodec">
@@ -669,7 +676,8 @@
 			<ondown condition="!Control.IsVisible($PARAM[down1]) + Control.IsVisible($PARAM[down2])">$PARAM[down2]</ondown>
 		</definition>
 	</include>
-	<!-- Pill button in the row (group padded 24 px for the halo). params: id, width, label, icon
+	<!-- Pill button in the row (group padded 24 px for the halo; the music info page, the video info page uses
+	     VidInfo_PlayBlock / VidInfo_IconButton since 2026-12). params: id, width, label, icon
 	     (empty = centred text), onclick, visible + nav -->
 	<include name="VidInfo_Button">
 		<param name="icon"/>
@@ -776,6 +784,152 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Play block in the row (2026-12, see MR_PlayBlockFace; group padded 24 px for the glow).
+	     params: id, width, label, icon, line2 + line2_visible, progress + progress_visible, onclick, visible + nav -->
+	<include name="VidInfo_PlayBlock">
+		<param name="width">300</param>
+		<param name="line2"/>
+		<param name="line2_visible">false</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="progress_visible">false</param>
+		<param name="onclick">noop</param>
+		<param name="onclick2">noop</param>
+		<param name="visible">true</param>
+		<param name="left1">noop</param>
+		<param name="left1_if">false</param>
+		<param name="left2">noop</param>
+		<param name="left2_if">false</param>
+		<param name="left3">noop</param>
+		<param name="left3_if">false</param>
+		<param name="left4">noop</param>
+		<param name="left4_if">false</param>
+		<param name="right1">noop</param>
+		<param name="right1_if">false</param>
+		<param name="right2">noop</param>
+		<param name="right2_if">false</param>
+		<param name="down1">9001</param>
+		<param name="down2">9400</param>
+		<param name="onclick2">noop</param>
+		<definition>
+			<control type="group">
+				<left>24</left>
+				<top>24</top>
+				<width>$PARAM[width]</width>
+				<height>64</height>
+				<visible>$PARAM[visible]</visible>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
+					<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+				</animation>
+				<include content="MR_PlayBlockGlow">
+					<param name="id" value="$PARAM[id]"/>
+				</include>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<label/>
+					<include>MR_Tex_PlayBlock</include>
+					<onclick>$PARAM[onclick]</onclick>
+					<onclick>$PARAM[onclick2]</onclick>
+					<include content="VidInfo_ButtonNav">
+						<param name="left1" value="$PARAM[left1]"/>
+						<param name="left1_if" value="$PARAM[left1_if]"/>
+						<param name="left2" value="$PARAM[left2]"/>
+						<param name="left2_if" value="$PARAM[left2_if]"/>
+						<param name="left3" value="$PARAM[left3]"/>
+						<param name="left3_if" value="$PARAM[left3_if]"/>
+						<param name="left4" value="$PARAM[left4]"/>
+						<param name="left4_if" value="$PARAM[left4_if]"/>
+						<param name="right1" value="$PARAM[right1]"/>
+						<param name="right1_if" value="$PARAM[right1_if]"/>
+						<param name="right2" value="$PARAM[right2]"/>
+						<param name="right2_if" value="$PARAM[right2_if]"/>
+						<param name="down1" value="$PARAM[down1]"/>
+						<param name="down2" value="$PARAM[down2]"/>
+					</include>
+				</control>
+				<include content="MR_PlayBlockFace">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="icon" value="$PARAM[icon]"/>
+					<param name="label" value="$PARAM[label]"/>
+					<param name="line2" value="$PARAM[line2]"/>
+					<param name="line2_visible" value="$PARAM[line2_visible]"/>
+					<param name="progress" value="$PARAM[progress]"/>
+					<param name="progress_visible" value="$PARAM[progress_visible]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- Icon pill in the row (64 high: icon, its name to the right; width = 56 + text + 28).
+	     params: id, width, icon, label, onclick, visible + nav -->
+	<include name="VidInfo_IconButton">
+		<param name="width">140</param>
+		<param name="onclick">noop</param>
+		<param name="onclick2">noop</param>
+		<param name="visible">true</param>
+		<param name="left1">noop</param>
+		<param name="left1_if">false</param>
+		<param name="left2">noop</param>
+		<param name="left2_if">false</param>
+		<param name="left3">noop</param>
+		<param name="left3_if">false</param>
+		<param name="left4">noop</param>
+		<param name="left4_if">false</param>
+		<param name="right1">noop</param>
+		<param name="right1_if">false</param>
+		<param name="right2">noop</param>
+		<param name="right2_if">false</param>
+		<param name="down1">9001</param>
+		<param name="down2">9400</param>
+		<param name="onclick2">noop</param>
+		<definition>
+			<control type="group">
+				<left>24</left>
+				<top>24</top>
+				<width>$PARAM[width]</width>
+				<height>64</height>
+				<visible>$PARAM[visible]</visible>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
+					<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+				</animation>
+				<include content="MR_PlayBlockGlow">
+					<param name="id" value="$PARAM[id]"/>
+				</include>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<label/>
+					<include>MR_Tex_IconCircle</include>
+					<onclick>$PARAM[onclick]</onclick>
+					<onclick>$PARAM[onclick2]</onclick>
+					<include content="VidInfo_ButtonNav">
+						<param name="left1" value="$PARAM[left1]"/>
+						<param name="left1_if" value="$PARAM[left1_if]"/>
+						<param name="left2" value="$PARAM[left2]"/>
+						<param name="left2_if" value="$PARAM[left2_if]"/>
+						<param name="left3" value="$PARAM[left3]"/>
+						<param name="left3_if" value="$PARAM[left3_if]"/>
+						<param name="left4" value="$PARAM[left4]"/>
+						<param name="left4_if" value="$PARAM[left4_if]"/>
+						<param name="right1" value="$PARAM[right1]"/>
+						<param name="right1_if" value="$PARAM[right1_if]"/>
+						<param name="right2" value="$PARAM[right2]"/>
+						<param name="right2_if" value="$PARAM[right2_if]"/>
+						<param name="down1" value="$PARAM[down1]"/>
+						<param name="down2" value="$PARAM[down2]"/>
+					</include>
+				</control>
+				<include content="MR_IconPillFace">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="icon" value="$PARAM[icon]"/>
+					<param name="label" value="$PARAM[label]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
 	<!-- "More" row pill. params: id, label, onclick, onclick2, visible -->
 	<include name="VidInfo_MoreButton">
 		<param name="onclick">noop</param>
@@ -792,28 +946,6 @@
 				<label>$PARAM[label]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
-	<!-- media flag pill (enabled, never navigated to). params: label, visible -->
-	<include name="VidInfo_Flag">
-		<param name="visible">true</param>
-		<definition>
-			<control type="button">
-				<width>auto</width>
-				<height>40</height>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<focusedcolor>$VAR[MR_Ink2]</focusedcolor>
-				<textoffsetx>16</textoffsetx>
-				<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texturefocus>
-				<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texturenofocus>
-				<label>$PARAM[label]</label>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<onleft>9000</onleft>
-				<onright>9000</onright>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
@@ -906,6 +1038,22 @@
 						<height>12</height>
 						<texture/>
 					</control>
+					<!-- media line under the title: "4K  ·  DV  ·  Dolby TrueHD 7.1  ·  Atmos" (2026-12, plain text,
+					     styled like the year line under it) -->
+					<control type="label">
+						<width>700</width>
+						<height>34</height>
+						<font>ui_24_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidInfo_MediaLine]</label>
+						<visible>$EXP[VidInfo_HasMedia]</visible>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>6</height>
+						<texture/>
+						<visible>$EXP[VidInfo_HasMedia]</visible>
+					</control>
 					<control type="grouplist">
 						<width>700</width>
 						<height>34</height>
@@ -955,22 +1103,7 @@
 						<height>8</height>
 						<texture/>
 					</control>
-					<control type="grouplist">
-						<width>700</width>
-						<height>30</height>
-						<orientation>horizontal</orientation>
-						<itemgap>10</itemgap>
-						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(ListItem.Duration)</visible>
-						<control type="label">
-							<width max="420">auto</width>
-							<height>30</height>
-							<font>ui_22</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_EndLine]</label>
-						</control>
-					</control>
-					<!-- the verdict on its own line under the end time -->
+					<!-- the end time sits in the play block (2026-12); the verdict stays -->
 					<control type="grouplist">
 						<width>700</width>
 						<height>30</height>
@@ -1095,40 +1228,41 @@
 			<onleft>noop</onleft>
 			<onright>noop</onright>
 			<!-- a person's page: one button, OK goes to the filmography rows -->
-			<include content="VidInfo_Button">
+			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9014"/>
-				<param name="width" value="250"/>
 				<param name="label" value="$LOCALIZE[31852]"/>
 				<param name="icon" value="moonrise/icons/film.png"/>
 				<param name="onclick" value="SetFocus(9400)"/>
 				<param name="visible" value="$EXP[VidInfo_IsPerson]"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9"/>
-				<param name="width" value="194"/>
 				<param name="label" value="$LOCALIZE[31668]"/>
 				<param name="icon" value="moonrise/icons/play.png"/>
+				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
+				<param name="line2_visible" value="true"/>
+				<param name="progress_visible" value="true"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right1" value="9013"/>
 				<param name="right1_if" value="true"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
-				<param name="width" value="185"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="moonrise/icons/play.png"/>
+				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
+				<param name="line2_visible" value="!String.IsEmpty(ListItem.Duration)"/>
 				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right1" value="11"/>
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
-				<param name="width" value="199"/>
+				<param name="width" value="236"/>
 				<param name="label" value="$LOCALIZE[31669]"/>
-				<param name="text_x" value="20"/>
-				<param name="align" value="center"/>
+				<param name="icon" value="moonrise/icons/prev.png"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="left1" value="9"/>
@@ -1138,9 +1272,8 @@
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
-				<param name="width" value="218"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="icon" value="moonrise/icons/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>
@@ -1150,12 +1283,11 @@
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
-				<param name="width" value="123"/>
+				<param name="width" value="160"/>
 				<param name="label" value="$LOCALIZE[31671]"/>
-				<param name="text_x" value="20"/>
-				<param name="align" value="center"/>
+				<param name="icon" value="moonrise/icons/film.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
 				<param name="left1" value="9013"/>
 				<param name="left1_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidInfo_ShowResume]"/>
@@ -1170,12 +1302,11 @@
 				<param name="right2" value="9016"/>
 				<param name="right2_if" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
-				<param name="width" value="123"/>
+				<param name="width" value="160"/>
 				<param name="label" value="$LOCALIZE[31671]"/>
-				<param name="text_x" value="20"/>
-				<param name="align" value="center"/>
+				<param name="icon" value="moonrise/icons/film.png"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
 				<param name="left1" value="9013"/>
@@ -1187,12 +1318,11 @@
 				<param name="right1" value="9010"/>
 				<param name="right1_if" value="true"/>
 			</include>
-			<include content="VidInfo_Button">
+			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
-				<param name="width" value="111"/>
+				<param name="width" value="140"/>
 				<param name="label" value="$LOCALIZE[31206]"/>
-				<param name="text_x" value="20"/>
-				<param name="align" value="center"/>
+				<param name="icon" value="moonrise/icons/dots.png"/>
 				<param name="onclick" value="SetFocus(9100)"/>
 				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
 				<param name="left1" value="11"/>
@@ -1280,7 +1410,7 @@
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 			</control>
-			<!-- when to watch / progress + flags -->
+			<!-- when to watch / progress + award totals (the media flags sit under the title since 2026-12) -->
 			<control type="group">
 				<left>1196</left>
 				<top>724</top>
@@ -1312,14 +1442,38 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenBig]</label>
 				</control>
+				<!-- playable: runtime, then the sentence centred in the room down to the award totals -->
+				<control type="label">
+					<left>36</left>
+					<top>118</top>
+					<width>540</width>
+					<height>30</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[MR_DurItem]</label>
+					<visible>$EXP[VidView_IsPlayable]</visible>
+				</control>
+				<control type="label">
+					<left>36</left>
+					<top>150</top>
+					<width>540</width>
+					<height>68</height>
+					<aligny>center</aligny>
+					<wrapmultiline>true</wrapmultiline>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidInfo_WhenSentence]</label>
+					<visible>$EXP[VidView_IsPlayable]</visible>
+				</control>
 				<control type="textbox">
 					<left>36</left>
 					<top>118</top>
 					<width>540</width>
-					<height>62</height>
+					<height>90</height>
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_WhenSmall]</label>
+					<visible>!$EXP[VidView_IsPlayable]</visible>
 				</control>
 				<control type="progress">
 					<left>36</left>
@@ -1332,48 +1486,15 @@
 					<visible>$EXP[VidView_IsTVType]</visible>
 				</control>
 				<!-- award totals as text (online ratings on, TMDb Helper) -->
-				<control type="image">
-					<left>36</left>
-					<top>187</top>
-					<width>20</width>
-					<height>20</height>
-					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/star.png</texture>
-					<visible>$EXP[VidInfo_HasAwards]</visible>
-				</control>
 				<control type="label">
-					<left>64</left>
-					<top>180</top>
-					<width>512</width>
+					<left>36</left>
+					<top>220</top>
+					<width>540</width>
 					<height>34</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidInfo_Awards]</label>
 					<visible>$EXP[VidInfo_HasAwards]</visible>
-				</control>
-				<!-- flags: one row (HDR as "DV" keeps it inside 540 px) -->
-				<control type="grouplist">
-					<left>36</left>
-					<top>220</top>
-					<width>540</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<itemgap>8</itemgap>
-					<include content="VidInfo_Flag">
-						<param name="label" value="$VAR[VidInfo_FlagRes]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
-					</include>
-					<include content="VidInfo_Flag">
-						<param name="label" value="$VAR[VidInfo_FlagHDR]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.HdrType)"/>
-					</include>
-					<include content="VidInfo_Flag">
-						<param name="label" value="$VAR[VidInfo_FlagVideo]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.VideoCodec)"/>
-					</include>
-					<include content="VidInfo_Flag">
-						<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)"/>
-					</include>
 				</control>
 			</control>
 		</control>

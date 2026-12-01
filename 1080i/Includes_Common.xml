@@ -1153,6 +1153,189 @@
 	     button is the accent pill (scaled 1.05 with a halo), the rest are quiet line pills.
 	     params: id, left, top, width, label, onclick, visible, onleft, onright, onup, ondown, icon;
 	     onleft_if / onright_if gate the move, onleft_pre / onright_pre (+ _if) run first (0.9.3, hero browse) -->
+	<!-- ============================================================ action buttons (2026-12 redesign)
+	     Play block (the main action, 64 high, rounded 16): icon + label, a second line (end time / progress) and a
+	     progress bar for a started film. Icon pills (64 high: icon + name) for the other actions. Each look sits on top of its own button (texture: MR_Tex_PlayBlock /
+	     MR_Tex_IconCircle), so every place keeps its own navigation. -->
+	<include name="MR_Tex_PlayBlock">
+		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
+	</include>
+	<!-- the icon pills: the play block's shape (rounded 16) and surface, so the row reads as one set -->
+	<include name="MR_Tex_IconCircle">
+		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
+	</include>
+	<!-- glow behind the focused play block (drawn before its button). params: id -->
+	<include name="MR_PlayBlockGlow">
+		<definition>
+			<control type="image">
+				<left>-44</left>
+				<top>-44</top>
+				<right>-44</right>
+				<bottom>-44</bottom>
+				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
+				<texture border="60" colordiffuse="$VAR[MR_Halo]">moonrise/ring_glow_16.png</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- the play block's face (after its button). params: id, icon, label, line2, line2_visible, progress (an
+	     infolabel 0-100), progress_visible -->
+	<include name="MR_PlayBlockFace">
+		<param name="line2"/>
+		<param name="line2_visible">false</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="progress_visible">false</param>
+		<definition>
+			<control type="image">
+				<left>22</left>
+				<top>21</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="image">
+				<left>22</left>
+				<top>21</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
+				<visible>!Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<!-- one line: label centred -->
+			<control type="group">
+				<visible>!$PARAM[line2_visible]</visible>
+				<control type="label">
+					<left>58</left>
+					<top>0</top>
+					<right>20</right>
+					<height>64</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>$PARAM[label]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>58</left>
+					<top>0</top>
+					<right>20</right>
+					<height>64</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$PARAM[label]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+			<!-- two lines (+ bar) -->
+			<control type="group">
+				<visible>$PARAM[line2_visible]</visible>
+				<control type="label">
+					<left>58</left>
+					<top>7</top>
+					<right>20</right>
+					<height>28</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>$PARAM[label]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>58</left>
+					<top>7</top>
+					<right>20</right>
+					<height>28</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$PARAM[label]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>58</left>
+					<top>32</top>
+					<right>20</right>
+					<height>22</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>$PARAM[line2]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>58</left>
+					<top>32</top>
+					<right>20</right>
+					<height>22</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[line2]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="progress">
+					<left>58</left>
+					<top>54</top>
+					<right>20</right>
+					<height>4</height>
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_8.png</midtexture>
+					<info>$PARAM[progress]</info>
+					<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="progress">
+					<left>58</left>
+					<top>54</top>
+					<right>20</right>
+					<height>4</height>
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
+					<info>$PARAM[progress]</info>
+					<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- an icon pill's face (after its button, MR_Tex_IconCircle stretched): icon, its name to the right.
+	     Widths: 56 + text (button_22) + 28. params: id, icon, label -->
+	<include name="MR_IconPillFace">
+		<definition>
+			<control type="image">
+				<left>22</left>
+				<top>21</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="image">
+				<left>22</left>
+				<top>21</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
+				<visible>!Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>0</top>
+				<right>20</right>
+				<height>64</height>
+				<font>button_22</font>
+				<textcolor>$VAR[MR_OnAccent]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>0</top>
+				<right>20</right>
+				<height>64</height>
+				<font>button_22</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>!Control.HasFocus($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="MR_ButtonPrimary">
 		<param name="visible">true</param>
 		<param name="top">0</param>

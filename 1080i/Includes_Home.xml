@@ -142,8 +142,14 @@
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,movie) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
 	</variable>
+	<!-- the play block's second line: progress + end of what is left for a started film, else the end time -->
+	<variable name="Home_PlayLine2">
+		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
+		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
+	</variable>
+	<!-- meta line: runtime (the end time sits in the play block since 2026-12) -->
 	<variable name="Home_HeroMeta">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]</value>
 		<value>$INFO[Container(9101).ListItem.Year]</value>
 	</variable>
 	<variable name="Home_HeroChip">
@@ -379,6 +385,11 @@
 				</control>
 			</focusedlayout>
 			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
+			<!-- at night (MR_HeroNight; the day path is empty then): started film, started episode, short films, a tip -->
+			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Resume]</content>
+			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Episode]</content>
+			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_Short]</content>
+			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_Top]</content>
 			<!-- 0.9.3: the xsp "order" in URL options is ignored (alphabetical); sortby on the content shuffles, browse never drops "More..." -->
 		</control>
 	</include>
@@ -440,12 +451,12 @@
 				<height>352</height>
 				<visible>$EXP[Home_HasHero]</visible>
 				<!-- kicker with the badge ("Heute Abend  ·  passt vor Mitternacht"), title (measured), meta line, then
-				     the plot in what is left above the ratings row (30-296) -->
+				     the plot in what is left above the ratings row (30-292) -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>30</top>
 					<width>620</width>
-					<height>266</height>
+					<height>262</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -561,89 +572,119 @@
 					</include>
 				</control>
 			</control>
-			<!-- buttons -->
+			<!-- buttons (2026-12): play block (play / resume with progress and end time) + icon pills More and
+			     Trailer (icon, name to the right); no pick dots (2026-12) -->
 			<control type="group">
 				<left>56</left>
-				<top>352</top>
-				<width>620</width>
-				<height>56</height>
-				<include content="MR_ButtonPrimary">
-					<!-- 221 = 56 (icon) + "Wiedergeben" (137, button_22) + 28; Mehr / Trailer / dots follow 20 px apart -->
-					<param name="id" value="9110"/>
-					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
-					<param name="left" value="0"/>
-					<param name="width" value="221"/>
-					<param name="label" value="$VAR[Home_PlayLabel]"/>
-					<param name="icon" value="$VAR[Home_PlayIcon]"/>
-					<param name="onclick" value="$VAR[Home_PlayAction]"/>
-					<param name="onup" value="9000"/>
-					<param name="ondown" value="$VAR[Home_DownFromHero]"/>
-					<param name="onback" value="9000"/>
-					<param name="onright" value="9111"/>
-					<param name="onleft_pre" value="Control.Move(9101,-1)"/>
-					<param name="onleft_pre_if" value="$EXP[Home_HeroMany]"/>
-				</include>
-				<include content="MR_ButtonSecondary">
-					<param name="id" value="9111"/>
-					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
-					<param name="left" value="241"/>
-					<param name="width" value="111"/>
-					<param name="label" value="$LOCALIZE[31206]"/>
-					<param name="onclick" value="SetFocus(9101)"/>
-					<param name="onclick2" value="Action(Info)"/>
-					<param name="onclick3" value="SetFocus(9111)"/>
-					<param name="focus_also" value="Control.HasFocus(9101)"/>
-					<param name="visible" value="$EXP[Home_HasHero]"/>
-					<param name="onup" value="9000"/>
-					<param name="ondown" value="$VAR[Home_DownFromHero]"/>
-					<param name="onback" value="9000"/>
-					<param name="onleft" value="9110"/>
-					<param name="onright" value="9112"/>
-					<param name="onright_if" value="$EXP[Home_TrailerOn]"/>
-					<param name="onright_pre" value="Control.Move(9101,1)"/>
-					<param name="onright_pre_if" value="!$EXP[Home_TrailerOn] + $EXP[Home_HeroMany]"/>
-				</include>
-				<include content="MR_ButtonSecondary">
-					<param name="id" value="9112"/>
-					<param name="onfocus" value="SetProperty(TMDbHelper.WidgetContainer,9101,home)"/>
-					<param name="left" value="372"/>
-					<param name="width" value="123"/>
-					<param name="label" value="$LOCALIZE[20410]"/>
-					<param name="onclick" value="$VAR[Home_TrailerAction]"/>
-					<param name="visible" value="$EXP[Home_TrailerOn]"/>
-					<param name="onup" value="9000"/>
-					<param name="ondown" value="$VAR[Home_DownFromHero]"/>
-					<param name="onback" value="9000"/>
-					<param name="onleft" value="9111"/>
-					<param name="onright_pre" value="SetFocus(9111)"/>
-					<param name="onright_pre_if" value="$EXP[Home_HeroMany] + String.IsEmpty(Container(9101).ListItem(1).Trailer)"/>
-					<param name="onright" value="Control.Move(9101,1)"/>
-					<param name="onright_if" value="$EXP[Home_HeroMany]"/>
-				</include>
-				<!-- pick dots (one per pick, the current one accent), after the last visible button -->
-				<control type="grouplist">
-					<left>527</left>
-					<top>24</top>
-					<width>120</width>
-					<height>8</height>
-					<orientation>horizontal</orientation>
-					<itemgap>8</itemgap>
-					<visible>$EXP[Home_HeroMany]</visible>
-					<animation effect="slide" end="-143,0" time="0" condition="!$EXP[Home_TrailerOn]">Conditional</animation>
-					<include content="Home_HeroDot">
-						<param name="n" value="1"/>
+				<top>344</top>
+				<width>1000</width>
+				<height>64</height>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>300</width>
+					<height>64</height>
+					<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
+						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+					</animation>
+					<include content="MR_PlayBlockGlow">
+						<param name="id" value="9110"/>
 					</include>
-					<include content="Home_HeroDot">
-						<param name="n" value="2"/>
+					<control type="button" id="9110">
+						<left>0</left>
+						<top>0</top>
+						<width>300</width>
+						<height>64</height>
+						<label/>
+						<include>MR_Tex_PlayBlock</include>
+						<onclick>$VAR[Home_PlayAction]</onclick>
+						<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onup>9000</onup>
+					<ondown>$VAR[Home_DownFromHero]</ondown>
+					<onback>9000</onback>
+						<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
+						<onright>9111</onright>
+					</control>
+					<include content="MR_PlayBlockFace">
+						<param name="id" value="9110"/>
+						<param name="icon" value="$VAR[Home_PlayIcon]"/>
+						<param name="label" value="$VAR[Home_PlayLabel]"/>
+						<param name="line2" value="$VAR[Home_PlayLine2]"/>
+						<param name="line2_visible" value="$EXP[Home_HasHero] + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+						<param name="progress" value="Container(9101).ListItem.PercentPlayed"/>
+						<param name="progress_visible" value="Container(9101).ListItem.IsResumable"/>
 					</include>
-					<include content="Home_HeroDot">
-						<param name="n" value="3"/>
+				</control>
+				<!-- More -->
+				<control type="group">
+					<left>320</left>
+					<top>0</top>
+					<width>140</width>
+					<height>64</height>
+					<visible>$EXP[Home_HasHero]</visible>
+					<animation type="Conditional" condition="Control.HasFocus(9111) + !$EXP[ReduceMotion]" reversible="true">
+						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+					</animation>
+					<include content="MR_PlayBlockGlow">
+						<param name="id" value="9111"/>
 					</include>
-					<include content="Home_HeroDot">
-						<param name="n" value="4"/>
+					<control type="button" id="9111">
+						<left>0</left>
+						<top>0</top>
+						<width>140</width>
+						<height>64</height>
+						<label/>
+						<include>MR_Tex_IconCircle</include>
+						<onclick>SetFocus(9101)</onclick>
+						<onclick>Action(Info)</onclick>
+						<onclick>SetFocus(9111)</onclick>
+						<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onup>9000</onup>
+					<ondown>$VAR[Home_DownFromHero]</ondown>
+					<onback>9000</onback>
+						<onleft>9110</onleft>
+						<onright condition="!$EXP[Home_TrailerOn] + $EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
+						<onright condition="$EXP[Home_TrailerOn]">9112</onright>
+					</control>
+					<include content="MR_IconPillFace">
+						<param name="id" value="9111"/>
+						<param name="icon" value="moonrise/icons/dots.png"/>
+						<param name="label" value="$LOCALIZE[31206]"/>
 					</include>
-					<include content="Home_HeroDot">
-						<param name="n" value="5"/>
+				</control>
+				<!-- Trailer -->
+				<control type="group">
+					<left>480</left>
+					<top>0</top>
+					<width>160</width>
+					<height>64</height>
+					<visible>$EXP[Home_TrailerOn]</visible>
+					<animation type="Conditional" condition="Control.HasFocus(9112) + !$EXP[ReduceMotion]" reversible="true">
+						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+					</animation>
+					<include content="MR_PlayBlockGlow">
+						<param name="id" value="9112"/>
+					</include>
+					<control type="button" id="9112">
+						<left>0</left>
+						<top>0</top>
+						<width>160</width>
+						<height>64</height>
+						<label/>
+						<include>MR_Tex_IconCircle</include>
+						<onclick>$VAR[Home_TrailerAction]</onclick>
+						<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onup>9000</onup>
+					<ondown>$VAR[Home_DownFromHero]</ondown>
+					<onback>9000</onback>
+						<onleft>9111</onleft>
+						<onright condition="$EXP[Home_HeroMany] + String.IsEmpty(Container(9101).ListItem(1).Trailer)">SetFocus(9111)</onright>
+						<onright condition="$EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
+					</control>
+					<include content="MR_IconPillFace">
+						<param name="id" value="9112"/>
+						<param name="icon" value="moonrise/icons/film.png"/>
+						<param name="label" value="$LOCALIZE[20410]"/>
 					</include>
 				</control>
 			</control>
@@ -651,7 +692,7 @@
 			     from the details list 9102 (the next pick preloaded in 9103) and TMDb Helper's service; off in Skin settings > Ratings -->
 			<control type="grouplist">
 				<left>56</left>
-				<top>304</top>
+				<top>296</top>
 				<width>1560</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -730,22 +771,6 @@
 			</control>
 		</control>
 	</include>
-	<include name="Home_HeroDot">
-		<definition>
-			<control type="image">
-				<width>8</width>
-				<height>8</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
-				<visible>String.IsEqual(Container(9101).CurrentItem,$PARAM[n])</visible>
-			</control>
-			<control type="image">
-				<width>8</width>
-				<height>8</height>
-				<texture colordiffuse="$VAR[MR_Line2]">moonrise/circle_12.png</texture>
-				<visible>!String.IsEqual(Container(9101).CurrentItem,$PARAM[n]) + Integer.IsGreaterOrEqual(Container(9101).NumItems,$PARAM[n])</visible>
-			</control>
-		</definition>
-	</include>
 	<!-- 0.9.18 / 0.9.23: the top edges of the first grid cards peek in at the bottom of the first page (like the cast card on
 	     the info page) as a hint that rows follow below. Only while a second-page row has items and the first
 	     page shows; the real rows slide in on Down. -->
@@ -816,6 +841,7 @@
 		<value>noop</value>
 	</variable>
 	<variable name="Home_PlayLabel">
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
 		<value>$LOCALIZE[31331]</value>
 	</variable>
@@ -824,6 +850,7 @@
 		<value>moonrise/icons/film.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath],resume)</value>
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
