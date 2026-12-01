@@ -518,14 +518,17 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<!-- meta line of a film: runtime only; year and genres live on the fanart chip -->
+	<!-- meta line of a film: year · runtime; director and genres live on the fanart chip -->
 	<variable name="VidInfo_MetaLeft">
-		<value condition="String.IsEqual(ListItem.DBType,movie)">$VAR[MR_DurItem]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Year) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Year]  ·  $VAR[MR_DurItem]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]</value>
 		<value>$VAR[VidView_MetaLeft]</value>
 	</variable>
-	<!-- caption on the hero art: director · year · genres -->
+	<!-- caption on the hero art: director · genres (the year sits in the meta line) -->
 	<variable name="VidInfo_HeroChip">
-		<value>$INFO[ListItem.Director,,  ·  ]$INFO[ListItem.Year]$INFO[ListItem.Genre,  ·  ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
+		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
 	<variable name="VidInfo_AgeMeta">
 		<value condition="$EXP[VidInfo_IsFSK]">  ·  FSK $VAR[VidInfo_FSKLevel]</value>
@@ -995,7 +998,7 @@
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption on the fanart: Director · year · genres -->
+			<!-- caption on the fanart: Director · genres -->
 			<control type="grouplist">
 				<left>715</left>
 				<top>455</top>
@@ -1003,7 +1006,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Genre)</visible>
+				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Genre)</visible>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>

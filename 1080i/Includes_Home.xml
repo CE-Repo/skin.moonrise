@@ -147,13 +147,16 @@
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 	</variable>
-	<!-- meta line: runtime (the end time sits in the play block since 2026-12) -->
+	<!-- meta line: year · runtime (the end time sits in the play block since 2026-12) -->
 	<variable name="Home_HeroMeta">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration) + !String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]  ·  $VAR[Home_HeroRuntime]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]</value>
 		<value>$INFO[Container(9101).ListItem.Year]</value>
 	</variable>
+	<!-- caption chip on the art: director · genres (the year sits in the meta line) -->
 	<variable name="Home_HeroChip">
-		<value>$INFO[Container(9101).ListItem.Director,,  ·  ]$INFO[Container(9101).ListItem.Year]$INFO[Container(9101).ListItem.Genre,  ·  ,]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
+		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
 	</variable>
 	<variable name="Home_EmptyHero">
 		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
@@ -422,7 +425,7 @@
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption chip on the art: Director · year · genres (auto-width disabled button) -->
+			<!-- caption chip on the art: Director · genres (auto-width disabled button) -->
 			<control type="grouplist">
 				<left>700</left>
 				<top>362</top>
@@ -430,7 +433,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>$EXP[Home_HasHero]</visible>
+				<visible>$EXP[Home_HasHero] + [!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre)]</visible>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
