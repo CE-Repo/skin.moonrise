@@ -99,6 +99,11 @@
 	     (CGUIBaseContainer::AllocResources) and Container.IsUpdating stays true until the result is taken, so
 	     "shown = has items or still loading" lets each row load once per opening. -->
 	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
+	<!-- quiet fallback icon for title rows without a poster -->
+	<variable name="VidInfo_TitlePlaceholderIcon">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">moonrise/icons/tv.png</value>
+		<value>moonrise/icons/film.png</value>
+	</variable>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="VidInfo_TmdbIdent">
 		<value condition="String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(Container(50).ListItemAbsolute(0).UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[Container(50).ListItemAbsolute(0).UniqueID(tmdb)]</value>
@@ -3987,6 +3992,15 @@
 					<param name="label_visible" value="$PARAM[fallback_label]"/>
 					<param name="mask" value="moonrise/mask_poster_s.png"/>
 				</include>
+				<!-- Title rows keep this behind their artwork: it is exposed only when the poster cannot render. -->
+				<control type="image">
+					<left>37</left>
+					<top>74</top>
+					<width>72</width>
+					<height>72</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_TitlePlaceholderIcon]</texture>
+					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.Property(tmdb_type),person)</visible>
+				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="moonrise/mask_poster_s.png"/>
