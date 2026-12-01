@@ -77,6 +77,11 @@
 	     (Skin.HasSetting(moonrise.info.hide.<key>)); a hidden row gets an empty path, so it loads nothing.
 	     Paths per TMDb Helper 6.22.7 (ROUTE_TMDBID in resources/tmdbhelper/lib/addon/consts.py) with tmdb_type +
 	     tmdb_id, or query (+ year) when the item has no TMDb id; nextpage=false drops the "next page" tile.
+	     A person's films / TV shows / behind-the-camera rows are sorted by release, newest first
+	     (sort_by=premiered, sort_how=desc). These lists hand out 20 titles a page (ListConfigureOffset:
+	     20 x pagemulti_sync unless cacheonly, which would skip artwork for titles not cached yet), so each row
+	     joins pages 1-4 (films) or 1-3 (TV shows, behind the camera) of the same sorted list as separate
+	     <content> sources; Kodi shows them one after the other.
 	     Inside this dialog ListItem.* is always the dialog's own item (CGUIDialogVideoInfo::GetCurrentListItem),
 	     so the paths never follow the focus; click actions read their own item with Container(id).ListItem.*.
 	     Loading: Kodi skips hidden groups, but every row's list starts its job when the dialog opens
@@ -125,16 +130,37 @@
 		<value condition="$EXP[VidInfo_On_reviews]">plugin://plugin.video.themoviedb.helper/?info=reviews&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_pmovies">!Skin.HasSetting(moonrise.info.hide.pmovies) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
-	<variable name="VidInfo_Path_pmovies">
-		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	<variable name="VidInfo_Path_pmovies_1">
+		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_2">
+		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_3">
+		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
+	</variable>
+	<variable name="VidInfo_Path_pmovies_4">
+		<value condition="$EXP[VidInfo_On_pmovies]">plugin://plugin.video.themoviedb.helper/?info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=4</value>
 	</variable>
 	<expression name="VidInfo_On_ptv">!Skin.HasSetting(moonrise.info.hide.ptv) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
-	<variable name="VidInfo_Path_ptv">
-		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	<variable name="VidInfo_Path_ptv_1">
+		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_2">
+		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+	</variable>
+	<variable name="VidInfo_Path_ptv_3">
+		<value condition="$EXP[VidInfo_On_ptv]">plugin://plugin.video.themoviedb.helper/?info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
 	</variable>
 	<expression name="VidInfo_On_pcrew">!Skin.HasSetting(moonrise.info.hide.pcrew) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
-	<variable name="VidInfo_Path_pcrew">
-		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
+	<variable name="VidInfo_Path_pcrew_1">
+		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_2">
+		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=2</value>
+	</variable>
+	<variable name="VidInfo_Path_pcrew_3">
+		<value condition="$EXP[VidInfo_On_pcrew]">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=3</value>
 	</variable>
 	<!-- navigable (has items) / shown (has items or still loading); Kodi's cast only without TMDb's -->
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast]</expression>
@@ -1609,7 +1635,10 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="40">$VAR[VidInfo_Path_pmovies]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_1]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_2]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_3]</content>
+					<content target="videos">$VAR[VidInfo_Path_pmovies_4]</content>
 				</control>
 			</control>
 			<control type="group" id="9486">
@@ -1672,7 +1701,9 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="40">$VAR[VidInfo_Path_ptv]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_1]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_2]</content>
+					<content target="videos">$VAR[VidInfo_Path_ptv_3]</content>
 				</control>
 			</control>
 			<control type="group" id="9491">
@@ -1735,7 +1766,9 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="40">$VAR[VidInfo_Path_pcrew]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_1]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_2]</content>
+					<content target="videos">$VAR[VidInfo_Path_pcrew_3]</content>
 				</control>
 			</control>
 		</control>
