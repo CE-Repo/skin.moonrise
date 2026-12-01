@@ -1441,7 +1441,8 @@
 		<value condition="$EXP[MR_TimeAfternoon]">moonrise/icons/star.png</value>
 		<value>moonrise/icons/star.png</value>
 	</variable>
-	<variable name="MR_RowA_Path">
+	<!-- card A's normal list (also loaded by probe 9105) -->
+	<variable name="MR_RowA_PathMain">
 		<value condition="$EXP[MR_FitsOn]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%22Documentary%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
@@ -1450,7 +1451,7 @@
 		<value condition="$EXP[MR_TimeAfternoon]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 	</variable>
-	<variable name="MR_RowA_Sort">
+	<variable name="MR_RowA_SortMain">
 		<value condition="$EXP[MR_FitsOn]">rating</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">rating</value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">random</value>
@@ -1459,41 +1460,124 @@
 		<value condition="$EXP[MR_TimeAfternoon]">rating</value>
 		<value>rating</value>
 	</variable>
-	<!-- ============ hero at night (2026-12): after bedtime the hero never runs empty. Instead of one random list it
-	     joins four sources in order (Home.xml list 9101): 1 a started film, 2 a started episode, 3 short unwatched
-	     films (under 100 min), 4 a highly rated unwatched film as a tip for tomorrow. The kicker and badge then follow
-	     the pick: "Spät noch · Ende um 01:42" / "Spät noch · eine Folge · Ende um …" / "Für morgen · hoch bewertet". -->
-	<expression name="MR_HeroNight">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]</expression>
+	<!-- card A never runs empty either (2026-12): when its normal list has nothing (probe 9105) it shows, in order,
+	     unwatched episodes that still fit (next-up first, while "fits" counts down), else the shortest unwatched films,
+	     else (no unwatched film at all) films to watch again. MR_RowA_Title stays the setting's name (Skin settings). -->
+	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
+	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
+	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
+	<expression name="MR_RowA_NextUp">$EXP[MR_RowA_FbEp] + System.AddonIsEnabled(script.embuary.helper)</expression>
+	<variable name="MR_RowA_Path">
+		<value condition="$EXP[MR_RowA_NextUp]">plugin://script.embuary.helper/?info=getnextup</value>
+		<value condition="$EXP[MR_RowA_FbEp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[MR_RowA_FbAgain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value>$VAR[MR_RowA_PathMain]</value>
+	</variable>
+	<!-- second source of card A: the fitting episodes after the next-up ones -->
+	<variable name="MR_RowA_Path2">
+		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+	</variable>
+	<variable name="MR_RowA_Sort">
+		<value condition="$EXP[MR_RowA_NextUp]">none</value>
+		<value condition="$EXP[MR_RowA_FbEp] | $EXP[MR_RowA_FbAgain]">random</value>
+		<value condition="$EXP[MR_RowA_FbShort]">time</value>
+		<value>$VAR[MR_RowA_SortMain]</value>
+	</variable>
+	<variable name="MR_RowA_Order">
+		<value condition="$EXP[MR_RowA_FbShort]">ascending</value>
+		<value>descending</value>
+	</variable>
+	<variable name="MR_RowA_TitleHome">
+		<value condition="$EXP[MR_RowA_FbEp]">$LOCALIZE[31895]</value>
+		<value condition="$EXP[MR_RowA_FbShort] + $EXP[MR_FitsOn]">$LOCALIZE[31896]</value>
+		<value condition="$EXP[MR_RowA_FbShort]">$LOCALIZE[31897]</value>
+		<value condition="$EXP[MR_RowA_FbAgain]">$LOCALIZE[31898]</value>
+		<value>$VAR[MR_RowA_Title]</value>
+	</variable>
+	<variable name="MR_RowA_IconHome">
+		<value condition="$EXP[MR_RowA_FbEp]">moonrise/icons/tv.png</value>
+		<value condition="$EXP[MR_RowA_FbShort] | $EXP[MR_RowA_FbAgain]">moonrise/icons/clock.png</value>
+		<value>$VAR[MR_RowA_Icon]</value>
+	</variable>
+	<!-- ============ hero chain (2026-12): the hero never runs empty. After bedtime, and whenever its normal list
+	     (MR_Hero_PathMain, probed by Home.xml list 9104) has nothing, it joins these sources in order (Home.xml list
+	     9101): 1 a started film, 2 a started episode, then (while "fits" counts down) one unwatched episode that fits,
+	     3 the two shortest unwatched films, 4 the best-rated unwatched film as a tip for tomorrow, and only when no
+	     unwatched film exists at all 5 a few films / episodes to watch again. The kicker and badge then follow the
+	     pick: "Spät noch · Ende um 00:14" / "Spät noch · eine Folge · Ende um …" / "Für morgen · hoch bewertet" /
+	     "Wiedersehen". During the day an empty main list uses the same chain under the day's kicker.
+	     Probes (Home.xml, 1 px, never shown): 9104 hero main list, 9105 card A main list, 9106 unwatched episodes
+	     that fit, 9107 any unwatched film, 9108 next-up episodes (embuary helper). -->
+	<expression name="MR_HeroMainEmpty">Integer.IsEqual(Container(9104).NumItems,0) + !Container(9104).IsUpdating</expression>
+	<expression name="MR_RowAMainEmpty">Integer.IsEqual(Container(9105).NumItems,0) + !Container(9105).IsUpdating</expression>
+	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0) | Integer.IsGreater(Container(9108).NumItems,0)</expression>
+	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
+	<expression name="MR_HeroNightTime">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]</expression>
+	<!-- night wording: after bedtime, or while "fits" counts down but nothing fits any more -->
+	<expression name="MR_HeroNight">$EXP[MR_HeroNightTime] | [$EXP[MR_FitsOn] + $EXP[MR_HeroMainEmpty]]</expression>
+	<!-- the chain feeds the hero: at night, or whenever the main list is empty -->
+	<expression name="MR_HeroChain">$EXP[MR_HeroNightTime] | $EXP[MR_HeroMainEmpty]</expression>
+	<expression name="MR_HeroFallbackDay">$EXP[MR_HeroChain] + !$EXP[MR_HeroNight]</expression>
+	<expression name="MR_HeroRewatch">$EXP[MR_HeroChain] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !Container(9101).ListItem.IsResumable</expression>
+	<!-- probe sources (Home.xml 9106-9108) -->
+	<variable name="MR_Probe_EpisodesFit">
+		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+	</variable>
+	<variable name="MR_Probe_Unwatched">
+		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+	</variable>
+	<variable name="MR_Probe_NextUp">
+		<value condition="$EXP[MR_FitsOn] + System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
+	</variable>
 	<variable name="MR_HeroNight_Resume">
-		<value condition="$EXP[MR_HeroNight]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
 	<variable name="MR_HeroNight_Episode">
-		<value condition="$EXP[MR_HeroNight]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+		<value condition="$EXP[MR_HeroChain]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
+	<!-- one unwatched episode that fits (only while "fits" counts down) -->
+	<variable name="MR_HeroNight_EpisodeFit">
+		<value condition="$EXP[MR_HeroChain] + $EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+	</variable>
+	<!-- the shortest unwatched films (sorted by runtime on the content) -->
 	<variable name="MR_HeroNight_Short">
-		<value condition="$EXP[MR_HeroNight]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
+	<!-- the best-rated unwatched film (sorted by rating on the content), a tip for tomorrow -->
 	<variable name="MR_HeroNight_Top">
-		<value condition="$EXP[MR_HeroNight]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227.5%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+	</variable>
+	<!-- last resort, only without any unwatched film: films and episodes to watch again -->
+	<variable name="MR_HeroNight_Again">
+		<value condition="$EXP[MR_HeroChain] + !$EXP[MR_HasUnwatchedFilm]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+	</variable>
+	<variable name="MR_HeroNight_AgainEp">
+		<value condition="$EXP[MR_HeroChain] + !$EXP[MR_HasUnwatchedFilm]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
 	<!-- the night pick's kind -->
 	<expression name="MR_HeroNightResume">$EXP[MR_HeroNight] + Container(9101).ListItem.IsResumable</expression>
 	<expression name="MR_HeroNightEpisode">$EXP[MR_HeroNight] + String.IsEqual(Container(9101).ListItem.DBType,episode)</expression>
-	<expression name="MR_HeroNightShort">$EXP[MR_HeroNight] + Integer.IsGreater(Container(9101).ListItem.Duration(mins),0) + Integer.IsLess(Container(9101).ListItem.Duration(mins),100)</expression>
-	<expression name="MR_HeroNightTomorrow">$EXP[MR_HeroNight] + !$EXP[MR_HeroNightResume] + !$EXP[MR_HeroNightEpisode] + !$EXP[MR_HeroNightShort]</expression>
-	<variable name="MR_Hero_Path">
+	<expression name="MR_HeroNightShort">$EXP[MR_HeroNight] + Integer.IsGreater(Container(9101).ListItem.Duration(mins),0) + Integer.IsLess(Container(9101).ListItem.Duration(mins),150)</expression>
+	<expression name="MR_HeroNightTomorrow">$EXP[MR_HeroNight] + !$EXP[MR_HeroNightResume] + !$EXP[MR_HeroNightEpisode] + !$EXP[MR_HeroNightShort] + !$EXP[MR_HeroRewatch]</expression>
+	<!-- the hero's normal list (also loaded by probe 9104); empty at night -->
+	<variable name="MR_Hero_PathMain">
 		<value condition="$EXP[MR_FitsOn]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%226%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
-		<value condition="$EXP[MR_HeroNight]"></value>
+		<value condition="$EXP[MR_HeroNightTime]"></value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A00%3A00%22%7D%2C%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22Comedy%22%2C%22Animation%22%2C%22Family%22%2C%22Documentary%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_TimeMorning]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A00%3A00%22%7D%2C%7B%22field%22%3A%22genre%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22Comedy%22%2C%22Animation%22%2C%22Family%22%2C%22Documentary%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_TimeAfternoon] + $EXP[MR_LongDay]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2202%3A20%3A00%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%226.5%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_TimeAfternoon]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 	</variable>
+	<variable name="MR_Hero_Path">
+		<value condition="!$EXP[MR_HeroChain]">$VAR[MR_Hero_PathMain]</value>
+	</variable>
 	<variable name="MR_Hero_Kicker">
-		<value condition="$EXP[MR_FitsOn]">$VAR[MR_HeroKickerTime]</value>
+		<value condition="$EXP[MR_HeroRewatch]">$LOCALIZE[31898]</value>
 		<value condition="$EXP[MR_HeroNightTomorrow]">$LOCALIZE[31891]</value>
 		<value condition="$EXP[MR_HeroNight]">$LOCALIZE[31890]</value>
+		<value condition="$EXP[MR_FitsOn]">$VAR[MR_HeroKickerTime]</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31517]</value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">$LOCALIZE[31518]</value>
 		<value condition="$EXP[MR_TimeMorning]">$LOCALIZE[31518]</value>
@@ -1502,9 +1586,11 @@
 		<value>$LOCALIZE[31520]</value>
 	</variable>
 	<variable name="MR_Hero_BadgeIcon">
-		<value condition="$EXP[MR_FitsOn]">moonrise/icons/check.png</value>
+		<value condition="$EXP[MR_HeroRewatch]">moonrise/icons/clock.png</value>
 		<value condition="$EXP[MR_HeroNightTomorrow]">moonrise/icons/star.png</value>
 		<value condition="$EXP[MR_HeroNight]">moonrise/icons/clock.png</value>
+		<value condition="$EXP[MR_HeroFallbackDay]">moonrise/icons/clock.png</value>
+		<value condition="$EXP[MR_FitsOn]">moonrise/icons/check.png</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">moonrise/icons/moon.png</value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">moonrise/icons/sun.png</value>
 		<value condition="$EXP[MR_TimeMorning]">moonrise/icons/sun.png</value>
@@ -1513,12 +1599,12 @@
 		<value>moonrise/icons/star.png</value>
 	</variable>
 	<variable name="MR_Hero_Badge">
-		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31521] $VAR[MR_BedWord]</value>
-		<value condition="$EXP[MR_HeroNightEpisode] + Container(9101).ListItem.IsResumable">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
-		<value condition="$EXP[MR_HeroNightEpisode]">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
-		<value condition="$EXP[MR_HeroNightResume]">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
-		<value condition="$EXP[MR_HeroNightShort]">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
+		<value condition="$EXP[MR_HeroChain] + Container(9101).ListItem.IsResumable + String.IsEqual(Container(9101).ListItem.DBType,episode)">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
+		<value condition="$EXP[MR_HeroChain] + String.IsEqual(Container(9101).ListItem.DBType,episode)">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
+		<value condition="$EXP[MR_HeroChain] + Container(9101).ListItem.IsResumable">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
+		<value condition="$EXP[MR_HeroRewatch] | $EXP[MR_HeroNightShort] | $EXP[MR_HeroFallbackDay]">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 		<value condition="$EXP[MR_HeroNight]">$LOCALIZE[31525]</value>
+		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31521] $VAR[MR_BedWord]</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31522]</value>
 		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">$LOCALIZE[31523]</value>
 		<value condition="$EXP[MR_TimeMorning]">$LOCALIZE[31523]</value>
