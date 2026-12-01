@@ -26,11 +26,10 @@
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload>SetProperty(moonrise.leftmins,$VAR[MR_LeftMinsQ],home)</onload>
-	<!-- online ratings: TMDb Helper's service runs only while this page is open (when we switched it on) -->
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">SetProperty(moonrise.ratingsservice,1,home)</onload>
+	<!-- online ratings: TMDb Helper's service normally runs already (Home.xml keeps it on while ratings are on); this
+	     only switches it on if the page opens before Home ever loaded with ratings on -->
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
-	<onunload condition="!String.IsEmpty(Window(Home).Property(moonrise.ratingsservice))">Skin.Reset(TMDbHelper.Service)</onunload>
-	<onunload condition="!String.IsEmpty(Window(Home).Property(moonrise.ratingsservice))">ClearProperty(moonrise.ratingsservice,home)</onunload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
 		<!-- trailer fallback source (TMDb Helper videos, first = a trailer when there is one); 1 px, never shown,

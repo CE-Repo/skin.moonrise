@@ -138,6 +138,10 @@
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,movie) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
 	</variable>
+	<variable name="Home_HeroRatingsPathNext">
+		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,movie) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
+		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
+	</variable>
 	<variable name="Home_HeroMeta">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 		<value>$INFO[Container(9101).ListItem.Year]</value>
@@ -644,7 +648,7 @@
 				</control>
 			</control>
 			<!-- ratings above the buttons: the info page's row (same slots, order and switches) for the hero's film,
-			     from TMDb Helper's service (Home.xml switches it on while this shows); off in Skin settings > Ratings -->
+			     from the details list 9102 (the next pick preloaded in 9103) and TMDb Helper's service; off in Skin settings > Ratings -->
 			<control type="grouplist">
 				<left>56</left>
 				<top>304</top>

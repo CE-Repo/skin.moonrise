@@ -371,15 +371,15 @@
 	     Arctic Fuse 3's monochrome and colour rating sets (media/moonrise/ratings/mono + color), switched in Skin
 	     settings > Info page; marks it has none of (Golden Globe, BAFTA, Emmy, Metacritic users, Roger
 	     Ebert) stay Moonrise's white *_m.png silhouettes in the ink colour.
-	     Data: TMDb Helper's service (Skin.HasSetting(TMDbHelper.Service), switched on by DialogVideoInfo.xml only
-	     while the page is open) writes the info item's ratings to Window(Home).Property(TMDbHelper.ListItem.<key>)
+	     Data: TMDb Helper's service (Skin.HasSetting(TMDbHelper.Service), kept on by Home.xml while
+	     ratings are on) writes the info item's ratings to Window(Home).Property(TMDbHelper.ListItem.<key>)
 	     (TMDb Helper 6.22.7 monitor/common.py): tmdb_rating always; with "Use online ratings" + an OMDb key
 	     imdb_rating, metacritic_rating, rottentomatoes_rating / _usermeter (0-100); with
 	     MDbList also trakt / letterboxd / metacriticuser / rogerebert / myanimelist_rating and top250 (TMDb Helper's
 	     own scales). Awards from its awards database: <academy|goldenglobe|bafta|emmy>_awards_won / _nominated.
 	     The properties stay set after the service stops, so they only count while they belong to this item. -->
 	<!-- The same ratings (and rating slots) serve the info page and the home hero: on Home without the info dialog
-	     they belong to the hero's film (Container(9101); TMDb Helper's service runs there while the hero shows ratings,
+	     they belong to the hero's film (Container(9101); TMDb Helper's service stays on while ratings are on,
 	     Home.xml), else to the dialog's item (ListItem). -->
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation)</expression>
 	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [!$EXP[VidInfo_RHero] + $EXP[VidInfo_HasTmdb]]]</expression>

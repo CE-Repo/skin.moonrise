@@ -17,13 +17,15 @@
 	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(thumb)||Art(fanart),home)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<!-- ratings in the hero: TMDb Helper's service runs while Home is open (only when we switched it on; the info
-	     dialog does the same for itself), reading the hero (TMDbHelper.WidgetContainer 9101) -->
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + !Skin.HasSetting(TMDbHelper.Service)">SetProperty(moonrise.homeratingsservice,1,home)</onload>
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<!-- online ratings: TMDb Helper's service stays on while ratings are on (2026-12; as Arctic Fuse does). Switched
+	     on only when the page opened, it took up to ~6 s to start (its poller checks a disabled service every 1 + 5 s),
+	     so the ratings came late. moonrise.ratingsservice.owned = we switched it on, so we switch it off again when
+	     ratings are turned off. The hero reads TMDbHelper.WidgetContainer 9101. -->
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<onunload condition="!String.IsEmpty(Window(Home).Property(moonrise.homeratingsservice))">Skin.Reset(TMDbHelper.Service)</onunload>
-	<onunload condition="!String.IsEmpty(Window(Home).Property(moonrise.homeratingsservice))">ClearProperty(moonrise.homeratingsservice,home)</onunload>
 	<!-- the hero's awards whatever has focus (TMDb Helper's awards database; the script ends when Home closes) -->
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">RunScript(special://skin/scripts/moonrise_heroawards.py)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
@@ -53,6 +55,16 @@
 			<itemlayout width="1" height="1"/>
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$VAR[Home_HeroRatingsPath]</content>
+		</control>
+		<!-- the next pick's details + ratings, loaded ahead so they are cached when the hero moves on -->
+		<control type="list" id="9103">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$VAR[Home_HeroRatingsPathNext]</content>
 		</control>
 		<include>MR_Background</include>
 		<include>Home_DataLists</include>
