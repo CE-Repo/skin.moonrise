@@ -201,15 +201,11 @@
 		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<!-- duration for the small line: "1 Std. 56 Min.  ·  " -->
-	<variable name="VidView_WhenDuration">
-		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]  ·  </value>
-	</variable>
 	<variable name="VidView_WhenLine">
-		<value condition="ListItem.IsResumable">$VAR[VidView_WhenDuration]$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="$EXP[MR_ItemFits]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
-		<value condition="$EXP[MR_CountdownOn]">$VAR[VidView_WhenDuration]$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
-		<value>$VAR[VidView_WhenDuration]$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
+		<value condition="ListItem.IsResumable">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
+		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
+		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
+		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
 	</variable>
 	<variable name="VidView_ProgressTitle">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
@@ -829,7 +825,17 @@
 					<left>30</left>
 					<top>112</top>
 					<width>440</width>
-					<height>60</height>
+					<height>28</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[MR_DurItem]</label>
+					<visible>$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)</visible>
+				</control>
+				<control type="textbox">
+					<left>30</left>
+					<top>140</top>
+					<width>465</width>
+					<height>32</height>
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_WhenSmall]</label>
