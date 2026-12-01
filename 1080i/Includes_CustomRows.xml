@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 	Custom rows on Home (opt-in; nothing shows until a row is set up in Skin settings > Custom rows).
-	Home lists 9881-9886 (rows 1-6; 0.9.23: 7 / 8 are off, CustomRow7On / 8On = false), drawn by this skin's own row look), add-on probes 9871-9878, settings
+	Home lists 9881-9886 (rows 1-6; 0.9.23: 7 / 8 are off, CustomRow7On / 8On = false), drawn by this skin's own row look), add-on check: moonrise_slots.py probe, settings
 	favourites list 9889.
 	Skin strings CustomRow.<n>.Path / .Label / .Target (/ .Icon) are written by script.skinvariables
 	(set_shortcut browser, run_dialog menus, run_executebuiltin rules in shortcuts/customrows-favourite.json).
@@ -22,6 +22,8 @@
 	<expression name="CustomRow8On">false</expression>
 	<expression name="CustomRowsFocus">Control.HasFocus(9881) | Control.HasFocus(9882) | Control.HasFocus(9883) | Control.HasFocus(9884) | Control.HasFocus(9885) | Control.HasFocus(9886) | Control.HasFocus(9887) | Control.HasFocus(9888)</expression>
 	<expression name="CustomRowsAnyOn">Integer.IsGreater(Container(9881).NumItems,0) | Integer.IsGreater(Container(9882).NumItems,0) | Integer.IsGreater(Container(9883).NumItems,0) | Integer.IsGreater(Container(9884).NumItems,0) | Integer.IsGreater(Container(9885).NumItems,0) | Integer.IsGreater(Container(9886).NumItems,0) | Integer.IsGreater(Container(9887).NumItems,0) | Integer.IsGreater(Container(9888).NumItems,0)</expression>
+	<!-- a plugin row whose add-on has not been checked yet this session (Home.xml onload runs moonrise_slots.py probe) -->
+	<expression name="CustomRows_ProbeStale">(String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.1.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.1.probed),$INFO[Skin.String(CustomRow.1.Addon)])) | (String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.2.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.2.probed),$INFO[Skin.String(CustomRow.2.Addon)])) | (String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.3.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.3.probed),$INFO[Skin.String(CustomRow.3.Addon)])) | (String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.4.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.4.probed),$INFO[Skin.String(CustomRow.4.Addon)])) | (String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.5.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.5.probed),$INFO[Skin.String(CustomRow.5.Addon)])) | (String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.6.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.6.probed),$INFO[Skin.String(CustomRow.6.Addon)]))</expression>
 	<!-- folder target of row n: what the picker stored, else a guess from the path -->
 	<variable name="CustomRow_Target1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Target))">$INFO[Skin.String(CustomRow.1.Target)]</value>
@@ -240,102 +242,68 @@
 	</variable>
 	<!-- row n's path: plugin:// rows only once their probe found the add-on installed (a missing add-on would make
 	     Kodi offer to download it on every Home visit); other paths as stored. Never empty: Kodi's list provider
-	     ignores a path that turns empty and keeps showing the old items, so a cleared row (or a probe with nothing
-	     to probe) points at special://skin/shortcuts/customrows-none.xsp, a smart playlist that is always empty. -->
+	     ignores a path that turns empty and keeps showing the old items, so a cleared row points at
+	     special://skin/shortcuts/customrows-none.xsp, a smart playlist that is always empty.
+	     1.10.1: the add-on check is no longer a plugin list per row (9871-9878, a script.skinvariables call each):
+	     those lists were refreshed on every playback stop together with the rows, and a probe that came back empty
+	     for a moment switched its row's path, so Kodi cancelled the row's running plugin call mid-way; with several
+	     plugin rows that froze Kodi (CoreELEC) seconds after playback ended. moonrise_slots.py probe checks the
+	     add-ons once (Home onload while CustomRows_ProbeStale) and writes Window(Home).Property(moonrise.customrow.<n>.addon)
+	     = the add-on id when it is installed and enabled; .probed = the id it checked. -->
 	<variable name="CustomRow_Path1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.1.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.1.Addon))">$INFO[Skin.String(CustomRow.1.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9871).NumItems,0)">$INFO[Skin.String(CustomRow.1.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe1">
-		<value condition="String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.1.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.1.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.1.addon),$INFO[Skin.String(CustomRow.1.Addon)])">$INFO[Skin.String(CustomRow.1.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path2">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.2.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.2.Addon))">$INFO[Skin.String(CustomRow.2.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9872).NumItems,0)">$INFO[Skin.String(CustomRow.2.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe2">
-		<value condition="String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.2.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.2.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.2.addon),$INFO[Skin.String(CustomRow.2.Addon)])">$INFO[Skin.String(CustomRow.2.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path3">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.3.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.3.Addon))">$INFO[Skin.String(CustomRow.3.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9873).NumItems,0)">$INFO[Skin.String(CustomRow.3.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe3">
-		<value condition="String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.3.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.3.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.3.addon),$INFO[Skin.String(CustomRow.3.Addon)])">$INFO[Skin.String(CustomRow.3.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path4">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.4.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.4.Addon))">$INFO[Skin.String(CustomRow.4.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9874).NumItems,0)">$INFO[Skin.String(CustomRow.4.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe4">
-		<value condition="String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.4.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.4.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.4.addon),$INFO[Skin.String(CustomRow.4.Addon)])">$INFO[Skin.String(CustomRow.4.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path5">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.5.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.5.Addon))">$INFO[Skin.String(CustomRow.5.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9875).NumItems,0)">$INFO[Skin.String(CustomRow.5.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe5">
-		<value condition="String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.5.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.5.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.5.addon),$INFO[Skin.String(CustomRow.5.Addon)])">$INFO[Skin.String(CustomRow.5.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path6">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.6.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.6.Addon))">$INFO[Skin.String(CustomRow.6.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9876).NumItems,0)">$INFO[Skin.String(CustomRow.6.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe6">
-		<value condition="String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.6.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.6.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.6.addon),$INFO[Skin.String(CustomRow.6.Addon)])">$INFO[Skin.String(CustomRow.6.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path7">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.7.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.7.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.7.Addon))">$INFO[Skin.String(CustomRow.7.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9877).NumItems,0)">$INFO[Skin.String(CustomRow.7.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe7">
-		<value condition="String.StartsWith(Skin.String(CustomRow.7.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.7.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.7.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.7.addon),$INFO[Skin.String(CustomRow.7.Addon)])">$INFO[Skin.String(CustomRow.7.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<variable name="CustomRow_Path8">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.8.Path))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.8.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.8.Addon))">$INFO[Skin.String(CustomRow.8.Path)]</value>
-		<value condition="Integer.IsGreater(Container(9878).NumItems,0)">$INFO[Skin.String(CustomRow.8.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Probe8">
-		<value condition="String.StartsWith(Skin.String(CustomRow.8.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.8.Addon))">plugin://script.skinvariables/?info=get_dbitem_addon_details&amp;dbid=$INFO[Skin.String(CustomRow.8.Addon)]</value>
-		<!-- kdk-ignore: xml-validation; an add-on id (plugin://<id>/ of the stored path, shortcuts/customrows-addon.json): never holds & or spaces -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.8.addon),$INFO[Skin.String(CustomRow.8.Addon)])">$INFO[Skin.String(CustomRow.8.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
 	<!-- <content> of row n (put inside the row's list) -->
@@ -343,81 +311,6 @@
 		<definition>
 			<content target="$VAR[CustomRow_Target$PARAM[row]]" limit="40" browse="never">$VAR[CustomRow_Path$PARAM[row]]</content>
 		</definition>
-	</include>
-	<!-- Home: the add-on probes 9871-9878 (1 px, always processed; put once in Home.xml) -->
-	<include name="CustomRows_Probes">
-		<control type="list" id="9871">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe1]</content>
-		</control>
-		<control type="list" id="9872">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe2]</content>
-		</control>
-		<control type="list" id="9873">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe3]</content>
-		</control>
-		<control type="list" id="9874">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe4]</content>
-		</control>
-		<control type="list" id="9875">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe5]</content>
-		</control>
-		<control type="list" id="9876">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe6]</content>
-		</control>
-		<control type="list" id="9877">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe7]</content>
-		</control>
-		<control type="list" id="9878">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomRow_Probe8]</content>
-		</control>
 	</include>
 	<!-- settings: hidden data list of Kodi's favourites (put once in SkinSettings.xml) -->
 	<include name="CustomRows_FavData">

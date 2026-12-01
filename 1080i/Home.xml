@@ -43,6 +43,8 @@
 	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),7) + $EXP[CustomMenu7On]">SetFocus(9017)</onload>
 	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),8) + $EXP[CustomMenu8On]">SetFocus(9018)</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
+	<!-- custom rows: check the add-ons of plugin rows once per session / after a row changed (Includes_CustomRows.xml) -->
+	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
 	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<!-- hero ratings source: TMDb Helper's details of the hero's film with its ratings merged in (ratings=true), so
@@ -127,7 +129,6 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$VAR[Home_TrailerPath]</content>
 		</control>
-		<include>CustomRows_Probes</include>
 		<!-- 0.9.23: second-page grid positions (hidden static lists, Includes_Home.xml) -->
 		<include>Home_GridCounters</include>
 		<!-- 0.9.11: the first page + the custom rows below it; slides one screen up while a custom row has focus -->
