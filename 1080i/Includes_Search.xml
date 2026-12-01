@@ -22,12 +22,13 @@
 	<constant name="search_query_y">160</constant>
 	<constant name="search_edit_y">184</constant>
 	<constant name="search_edit_h">80</constant>
-	<constant name="search_poster_w">100</constant>
-	<constant name="search_poster_h">150</constant>
-	<constant name="search_poster_pitch">120</constant>
-	<!-- gap 20 -->
-	<constant name="search_cover_w">120</constant>
-	<constant name="search_cover_pitch">140</constant>
+	<!-- 2026-12: tiles 130x195 / 150x150 with name + second line underneath (like the cast) -->
+	<constant name="search_poster_w">130</constant>
+	<constant name="search_poster_h">195</constant>
+	<constant name="search_poster_pitch">156</constant>
+	<!-- gap 26 -->
+	<constant name="search_cover_w">150</constant>
+	<constant name="search_cover_pitch">176</constant>
 	<constant name="search_artist_w">240</constant>
 	<constant name="search_artist_h">56</constant>
 	<constant name="search_artist_pitch">256</constant>
@@ -181,9 +182,17 @@
 		</definition>
 	</include>
 	<!-- One results row (a list in grouplist 9150: top 26 leaves room for its header; Up / Down come from the
-	     grouplist). params: id, list_h, w, h, pitch, path, target, art, mask_round, mask_square, tmdb, type -->
+	     grouplist). Tile + name + line2 underneath; without artwork a quiet icon on the raised tile (TMDb has no
+	     picture for many lesser-known titles and people). params: id, list_h, w, h, pitch, path, target, art,
+	     mask_round, mask_square, tmdb, type, line2, icon, markers (watched markers shown when) -->
 	<include name="Search_Row">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
+		<param name="line2">$INFO[ListItem.Year]</param>
+		<param name="icon">moonrise/icons/film.png</param>
+		<param name="markers">true</param>
+		<param name="art_info">ListItem.Art(poster)</param>
+		<param name="label_y">229</param>
+		<param name="line2_y">257</param>
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="mask_square">masks/poster_square.png</param>
 		<param name="target">videos</param>
@@ -216,8 +225,38 @@
 							<param name="art" value="$PARAM[art]"/>
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
+							<param name="title" value=""/>
 						</include>
-						<include>MR_WatchedMarkers</include>
+						<control type="image">
+							<centerleft>50%</centerleft>
+							<centertop>50%</centertop>
+							<width>48</width>
+							<height>48</height>
+							<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
+							<visible>String.IsEmpty($PARAM[art_info])</visible>
+						</control>
+						<control type="group">
+							<visible>$PARAM[markers]</visible>
+							<include>MR_WatchedMarkers</include>
+						</control>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[label_y]</top>
+						<width>$PARAM[w]</width>
+						<height>28</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[line2_y]</top>
+						<width>$PARAM[w]</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$PARAM[line2]</label>
 					</control>
 				</itemlayout>
 				<focusedlayout width="$PARAM[pitch]" height="$PARAM[list_h]">
@@ -231,13 +270,44 @@
 							<param name="art" value="$PARAM[art]"/>
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
+							<param name="title" value=""/>
 						</include>
-						<include>MR_WatchedMarkers</include>
+						<control type="image">
+							<centerleft>50%</centerleft>
+							<centertop>50%</centertop>
+							<width>48</width>
+							<height>48</height>
+							<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
+							<visible>String.IsEmpty($PARAM[art_info])</visible>
+						</control>
+						<control type="group">
+							<visible>$PARAM[markers]</visible>
+							<include>MR_WatchedMarkers</include>
+						</control>
 						<include content="MR_FocusRing">
 							<param name="r" value="14"/>
 							<param name="gap" value="$VAR[MR_Ground]"/>
 							<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 						</include>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[label_y]</top>
+						<width>$PARAM[w]</width>
+						<height>28</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[line2_y]</top>
+						<width>$PARAM[w]</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$PARAM[line2]</label>
 					</control>
 				</focusedlayout>
 				<content target="$PARAM[target]" limit="30">$PARAM[path]</content>
@@ -365,23 +435,23 @@
 		</control>
 		<control type="label">
 			<left>page_margin</left>
-			<top>282</top>
+			<top>294</top>
 			<width>page_width</width>
-			<height>22</height>
+			<height>24</height>
 			<font>small_20</font>
 			<textcolor>$VAR[MR_Ink3]</textcolor>
 			<label>$LOCALIZE[31241]</label>
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
 	</include>
-	<!-- Results: library Movies · TV shows (100x150) · Albums (120x120) · Artists (name tiles), then TMDb Helper
-	     Films · TV shows · People (100x150). Each row = its list (slot 26 + list height) followed by its header. -->
+	<!-- Results: library Movies · TV shows (130x195) · Albums (150x150) · Artists (name tiles), then TMDb Helper
+	     Films · TV shows · People (130x195), each tile with its name + a second line underneath. Each row = its list (slot 26 + list height) followed by its header. -->
 	<include name="Search_Results">
 		<control type="grouplist" id="9150">
 			<left>0</left>
-			<top>316</top>
+			<top>340</top>
 			<width>1920</width>
-			<height>764</height>
+			<height>740</height>
 			<orientation>vertical</orientation>
 			<itemgap>0</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
@@ -392,7 +462,7 @@
 			<include>Anim_FadeVisible</include>
 			<include content="Search_Row">
 				<param name="id" value="9101"/>
-				<param name="list_h" value="194"/>
+				<param name="list_h" value="296"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
@@ -401,41 +471,47 @@
 			<include content="Search_RowHeader">
 				<param name="id" value="9101"/>
 				<param name="hid" value="9111"/>
-				<param name="slot" value="220"/>
+				<param name="slot" value="322"/>
 				<param name="title" value="$LOCALIZE[342]"/>
 				<param name="detail" value="$INFO[Container(9101).ListItem.Label]$INFO[Container(9101).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9102"/>
-				<param name="list_h" value="194"/>
+				<param name="list_h" value="296"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTV]"/>
+				<param name="icon" value="moonrise/icons/tv.png"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9102"/>
 				<param name="hid" value="9112"/>
-				<param name="slot" value="220"/>
+				<param name="slot" value="322"/>
 				<param name="title" value="$LOCALIZE[20343]"/>
 				<param name="detail" value="$INFO[Container(9102).ListItem.Label]$INFO[Container(9102).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9103"/>
-				<param name="list_h" value="164"/>
+				<param name="list_h" value="250"/>
+				<param name="label_y" value="184"/>
+				<param name="line2_y" value="212"/>
 				<param name="w" value="search_cover_w"/>
 				<param name="h" value="search_cover_w"/>
 				<param name="pitch" value="search_cover_pitch"/>
 				<param name="path" value="$VAR[Search_PathAlbums]"/>
 				<param name="target" value="music"/>
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+				<param name="art_info" value="ListItem.Art(thumb)"/>
+				<param name="line2" value="$INFO[ListItem.Artist]"/>
+				<param name="icon" value="moonrise/icons/music.png"/>
 				<param name="mask_round" value="masks/square_round8.png"/>
 				<param name="mask_square" value="masks/square_square.png"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9103"/>
 				<param name="hid" value="9113"/>
-				<param name="slot" value="190"/>
+				<param name="slot" value="276"/>
 				<param name="title" value="$LOCALIZE[132]"/>
 				<param name="detail" value="$INFO[Container(9103).ListItem.Label]$INFO[Container(9103).ListItem.Artist,  ·  ,]"/>
 			</include>
@@ -452,61 +528,68 @@
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9105"/>
-				<param name="list_h" value="194"/>
+				<param name="list_h" value="296"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTmdbMovies]"/>
 				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
 				<param name="type" value="movie"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9105"/>
 				<param name="hid" value="9115"/>
-				<param name="slot" value="220"/>
+				<param name="slot" value="322"/>
 				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
 				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9106"/>
-				<param name="list_h" value="194"/>
+				<param name="list_h" value="296"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTmdbTV]"/>
+				<param name="icon" value="moonrise/icons/tv.png"/>
 				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
 				<param name="type" value="tv"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9106"/>
 				<param name="hid" value="9116"/>
-				<param name="slot" value="220"/>
+				<param name="slot" value="322"/>
 				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
 				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9107"/>
-				<param name="list_h" value="194"/>
+				<param name="list_h" value="296"/>
 				<param name="w" value="search_poster_w"/>
 				<param name="h" value="search_poster_h"/>
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+				<param name="art_info" value="ListItem.Art(thumb)"/>
+				<param name="line2" value="$VAR[VidInfo_PersonDept]"/>
+				<param name="icon" value="moonrise/icons/person.png"/>
 				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
 				<param name="type" value="person"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9107"/>
 				<param name="hid" value="9117"/>
-				<param name="slot" value="220"/>
+				<param name="slot" value="322"/>
 				<param name="title" value="$LOCALIZE[31857]"/>
-				<param name="detail" value="$INFO[Container(9107).ListItem.Label]$INFO[Container(9107).ListItem.Property(department),  ·  ,]"/>
+				<param name="detail" value=""/>
 			</include>
 		</control>
 		<!-- nothing found anywhere -->
 		<control type="label">
 			<left>page_margin</left>
-			<top>330</top>
+			<top>348</top>
 			<width>page_width</width>
 			<height>30</height>
 			<font>ui_22_reg</font>
@@ -517,7 +600,7 @@
 		<!-- empty state -->
 		<control type="label">
 			<left>page_margin</left>
-			<top>330</top>
+			<top>348</top>
 			<width>page_width</width>
 			<height>30</height>
 			<font>ui_22_reg</font>
