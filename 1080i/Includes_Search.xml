@@ -182,7 +182,7 @@
 		</definition>
 	</include>
 	<!-- One results row (a list in grouplist 9150: top 26 leaves room for its header; Up / Down come from the
-	     grouplist). Tile + name + line2 underneath; without artwork a quiet icon on the raised tile (TMDb has no
+	     grouplist). Tile + name + line2 underneath; without artwork (or when it cannot load) a quiet icon on the raised tile, under the art (TMDb has no
 	     picture for many lesser-known titles and people). params: id, list_h, w, h, pitch, path, target, art,
 	     mask_round, mask_square, tmdb, type, line2, icon, markers (watched markers shown when) -->
 	<include name="Search_Row">
@@ -190,7 +190,6 @@
 		<param name="line2">$INFO[ListItem.Year]</param>
 		<param name="icon">moonrise/icons/film.png</param>
 		<param name="markers">true</param>
-		<param name="art_info">ListItem.Art(poster)</param>
 		<param name="label_y">229</param>
 		<param name="line2_y">257</param>
 		<param name="mask_round">masks/poster_round8.png</param>
@@ -226,15 +225,8 @@
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
 							<param name="title" value=""/>
+							<param name="icon" value="$PARAM[icon]"/>
 						</include>
-						<control type="image">
-							<centerleft>50%</centerleft>
-							<centertop>50%</centertop>
-							<width>48</width>
-							<height>48</height>
-							<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
-							<visible>String.IsEmpty($PARAM[art_info])</visible>
-						</control>
 						<control type="group">
 							<visible>$PARAM[markers]</visible>
 							<include>MR_WatchedMarkers</include>
@@ -271,15 +263,8 @@
 							<param name="mask_round" value="$PARAM[mask_round]"/>
 							<param name="mask_square" value="$PARAM[mask_square]"/>
 							<param name="title" value=""/>
+							<param name="icon" value="$PARAM[icon]"/>
 						</include>
-						<control type="image">
-							<centerleft>50%</centerleft>
-							<centertop>50%</centertop>
-							<width>48</width>
-							<height>48</height>
-							<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
-							<visible>String.IsEmpty($PARAM[art_info])</visible>
-						</control>
 						<control type="group">
 							<visible>$PARAM[markers]</visible>
 							<include>MR_WatchedMarkers</include>
@@ -502,7 +487,6 @@
 				<param name="path" value="$VAR[Search_PathAlbums]"/>
 				<param name="target" value="music"/>
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
-				<param name="art_info" value="ListItem.Art(thumb)"/>
 				<param name="line2" value="$INFO[ListItem.Artist]"/>
 				<param name="icon" value="moonrise/icons/music.png"/>
 				<param name="mask_round" value="masks/square_round8.png"/>
@@ -571,7 +555,6 @@
 				<param name="pitch" value="search_poster_pitch"/>
 				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
 				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
-				<param name="art_info" value="ListItem.Art(thumb)"/>
 				<param name="line2" value="$VAR[VidInfo_PersonDept]"/>
 				<param name="icon" value="moonrise/icons/person.png"/>
 				<param name="tmdb" value="true"/>
