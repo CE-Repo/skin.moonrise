@@ -502,10 +502,14 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<!-- meta line of a film: year  ·  age rating as text ("FSK 16", or the MPA / other rating)  ·  runtime -->
+	<!-- meta line of a film: runtime only; year and genres live on the fanart chip -->
 	<variable name="VidInfo_MetaLeft">
-		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]$VAR[VidInfo_AgeMeta]$VAR[VidView_RuntimeMeta]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$VAR[MR_DurItem]</value>
 		<value>$VAR[VidView_MetaLeft]</value>
+	</variable>
+	<!-- caption on the hero art: director · year · genres -->
+	<variable name="VidInfo_HeroChip">
+		<value>$INFO[ListItem.Director,,  ·  ]$INFO[ListItem.Year]$INFO[ListItem.Genre,  ·  ,]</value>
 	</variable>
 	<variable name="VidInfo_AgeMeta">
 		<value condition="$EXP[VidInfo_IsFSK]">  ·  FSK $VAR[VidInfo_FSKLevel]</value>
@@ -975,6 +979,27 @@
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
+			<!-- caption on the fanart: Director · year · genres -->
+			<control type="grouplist">
+				<left>700</left>
+				<top>470</top>
+				<width>940</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Genre)</visible>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[VidInfo_HeroChip]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+				</control>
+			</control>
 			<!-- poster -->
 			<control type="group">
 				<left>48</left>
@@ -1042,16 +1067,10 @@
 					     styled like the year line under it) -->
 					<control type="label">
 						<width>700</width>
-						<height>34</height>
+						<height>18</height>
 						<font>ui_24_semibold</font>
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidInfo_MediaLine]</label>
-						<visible>$EXP[VidInfo_HasMedia]</visible>
-					</control>
-					<control type="image">
-						<width>10</width>
-						<height>6</height>
-						<texture/>
 						<visible>$EXP[VidInfo_HasMedia]</visible>
 					</control>
 					<control type="grouplist">
@@ -1097,6 +1116,7 @@
 						<font>ui_22</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[ListItem.Genre]</label>
+						<visible>!String.IsEqual(ListItem.DBType,movie)</visible>
 					</control>
 					<control type="image">
 						<width>10</width>
