@@ -19,13 +19,9 @@
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
 		<value>$INFO[VideoPlayer.Year]$VAR[MROSD_MPAAMeta]</value>
 	</variable>
-	<!-- films: rest of the sub line after the rating (director · genre; the Video OSD only the genre); starts with
-	     its own dot -->
+	<!-- films: rest of the sub line after the rating (genre); starts with its own dot -->
 	<variable name="MROSD_SubTail">
 		<value condition="VideoPlayer.Content(episodes) | VideoPlayer.Content(musicvideos)"></value>
-		<value condition="Window.IsActive(videoosd) + !String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
-		<value condition="Window.IsActive(videoosd)"></value>
-		<value condition="!String.IsEmpty(VideoPlayer.Director)">·  $INFO[VideoPlayer.Director]$INFO[VideoPlayer.Genre,  ·  ,]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
 	</variable>
 	<!-- film rating shown as star + number after the age rating -->
@@ -173,7 +169,7 @@
 						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
-				<!-- sub line: year · age rating [· star rating] · director · genre (ui_24, 10 px gaps ~ "  ·  ") -->
+				<!-- sub line: year · age rating [· star rating] · genre (ui_24, 10 px gaps ~ "  ·  ") -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
 					<top>68</top>
