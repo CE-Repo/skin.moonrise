@@ -80,6 +80,7 @@
 	</variable>
 	<!-- Kodi stores US certifications as "Rated PG-13": show the bare code -->
 	<variable name="VidView_MPAA">
+		<value condition="String.IsEqual(ListItem.MPAA,Rated)"></value>
 		<value condition="String.IsEqual(ListItem.MPAA,Rated R)">R</value>
 		<value condition="String.IsEqual(ListItem.MPAA,Rated PG-13)">PG-13</value>
 		<value condition="String.IsEqual(ListItem.MPAA,Rated PG)">PG</value>
@@ -90,9 +91,6 @@
 		<value condition="String.IsEqual(ListItem.MPAA,Rated TV-14)">TV-14</value>
 		<value condition="String.IsEqual(ListItem.MPAA,Rated TV-PG)">TV-PG</value>
 		<value>$INFO[ListItem.MPAA]</value>
-	</variable>
-	<variable name="VidView_MPAAMeta">
-		<value condition="!String.IsEmpty(ListItem.MPAA)">  ·  $VAR[VidInfo_Age]</value>
 	</variable>
 	<variable name="VidView_Status">
 		<value condition="String.IsEqual(ListItem.DBType,set) + $EXP[VidView_SetDone]">$LOCALIZE[31301]</value>
@@ -128,21 +126,6 @@
 	<variable name="VidView_SeasonsWord">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalSeasons),1)">  ·  $LOCALIZE[31694]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(TotalSeasons),1)">$INFO[ListItem.Property(TotalSeasons),  ·  , $LOCALIZE[31695]]</value>
-	</variable>
-	<!-- meta line before the rating star: 2026 · PG-13 · 2 Std. 25 Min. · -->
-	<variable name="VidView_MetaLeft">
-		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$VAR[VidView_PersonCounts]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]$VAR[VidView_RuntimeMeta]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Year]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
-		<value>$INFO[ListItem.Year]$VAR[VidView_MPAAMeta]$VAR[VidView_RuntimeMeta]</value>
-	</variable>
-	<!-- a person (TMDb Helper): "57 films  ·  12 TV shows" -->
-	<variable name="VidView_PersonCounts">
-		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)">$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]  ·  $INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]</value>
-		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0)">$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]</value>
-		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)">$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]</value>
-		<value condition="Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)">$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]</value>
 	</variable>
 	<variable name="VidView_RuntimeMeta">
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[MR_DurItem]</value>
@@ -1558,31 +1541,12 @@
 					<height>18</height>
 					<texture/>
 				</control>
-				<!-- media line above the meta, as on the info page: "4K  ·  HDR10  ·  Dolby TrueHD 5.1" (VidInfo_MediaLine) -->
-				<control type="label">
-					<width>vv_panel_w</width>
-					<height>18</height>
-					<font>ui_24_semibold</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidInfo_MediaLine]</label>
-					<visible>!ListItem.IsParentFolder + $EXP[VidInfo_HasMedia]</visible>
-				</control>
-				<!-- meta: year · rating code · runtime -->
-				<control type="grouplist">
-					<width>vv_panel_w</width>
-					<height>32</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>!ListItem.IsParentFolder</visible>
-					<control type="label">
-						<width max="400">auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidView_MetaLeft]</label>
-					</control>
-				</control>
+				<!-- media + meta pills (2026-12), as on the info page (VidInfo_PillRows) -->
+				<include content="VidInfo_PillRows">
+					<param name="width" value="vv_panel_w"/>
+					<param name="visible" value="!ListItem.IsParentFolder"/>
+					<param name="gap" value="8"/>
+				</include>
 				<control type="image">
 					<width>10</width>
 					<height>6</height>
@@ -2139,7 +2103,7 @@
 				<left>40</left>
 				<top>140</top>
 				<width>760</width>
-				<height>420</height>
+				<height>350</height>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
@@ -2151,38 +2115,22 @@
 					<height>12</height>
 					<texture/>
 				</control>
-				<!-- media line above the meta, as on the info page: "4K  ·  HDR10  ·  Dolby TrueHD 5.1" (VidInfo_MediaLine) -->
-				<control type="label">
-					<width>760</width>
-					<height>18</height>
-					<font>ui_24_semibold</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidInfo_MediaLine]</label>
-					<visible>!ListItem.IsParentFolder + $EXP[VidInfo_HasMedia]</visible>
-				</control>
-				<control type="grouplist">
-					<width>760</width>
-					<height>32</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>!ListItem.IsParentFolder</visible>
-					<control type="label">
-						<width max="600">auto</width>
-						<height>32</height>
-						<font>ui_24_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidView_MetaLeft]</label>
-					</control>
-				</control>
+				<!-- media + meta pills (2026-12), as on the info page (VidInfo_PillRows) -->
+				<include content="VidInfo_PillRows">
+					<param name="width" value="760"/>
+					<param name="visible" value="!ListItem.IsParentFolder"/>
+					<param name="gap" value="6"/>
+				</include>
 				<control type="image">
 					<width>10</width>
-					<height>6</height>
+					<height>10</height>
 					<texture/>
 				</control>
+				<!-- 2 lines (2026-12): the two pill rows took the room of the third; with 3 lines the genre line ran into
+				     the "when to watch" line at card y 495 -->
 				<control type="textbox">
 					<width>720</width>
-					<height>108</height>
+					<height>72</height>
 					<font>body_24</font>
 					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>

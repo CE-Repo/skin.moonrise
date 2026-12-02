@@ -1496,4 +1496,75 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
+	<!-- ============================================================ fact pills (2026-12)
+	     A row of facts (media flags, year, age rating, runtime ...) as separate filled pills (MR_Raised fill, MR_Ink text,
+	     32 high). Children of a horizontal grouplist with <itemgap>8</itemgap> and <usecontrolcoords>true</usecontrolcoords>:
+	     MR_Pill / MR_PillStar, each with its own visible condition. The grouplist needs a visible condition that is true
+	     when at least one pill shows. -->
+	<!-- one pill (display only). params: label, visible, max (widest it may get), color -->
+	<include name="MR_Pill">
+		<param name="visible">true</param>
+		<param name="max">520</param>
+		<param name="color">$VAR[MR_Ink]</param>
+		<definition>
+			<control type="button">
+				<width max="$PARAM[max]">auto</width>
+				<height>32</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<disabledcolor>$PARAM[color]</disabledcolor>
+				<textoffsetx>16</textoffsetx>
+				<aligny>center</aligny>
+				<texturefocus border="16,0,16,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_32.png</texturefocus>
+				<texturenofocus border="16,0,16,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_32.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- star rating pill: accent star + number. Four pieces that join with the row's itemgap 8 taken back by their
+	     left offsets: left half of the pill (0..16), fill under the star (16..40), the star (18..38, drawn back so it
+	     adds nothing), the number on the right half of the pill (from 40). params: label, visible -->
+	<include name="MR_PillStar">
+		<param name="visible">true</param>
+		<definition>
+			<control type="image">
+				<width>16</width>
+				<height>32</height>
+				<texture colordiffuse="$VAR[MR_Raised]">moonrise/pill_32_l.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="image">
+				<left>-8</left>
+				<width>24</width>
+				<height>32</height>
+				<texture colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="image">
+				<left>-30</left>
+				<top>6</top>
+				<width>20</width>
+				<height>20</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="button">
+				<left>-6</left>
+				<width>auto</width>
+				<height>32</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<disabledcolor>$VAR[MR_Ink]</disabledcolor>
+				<textoffsetx>12</textoffsetx>
+				<aligny>center</aligny>
+				<texturefocus border="0,0,16,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_32_r.png</texturefocus>
+				<texturenofocus border="0,0,16,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_32_r.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 </includes>

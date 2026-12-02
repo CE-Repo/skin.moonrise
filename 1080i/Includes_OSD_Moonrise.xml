@@ -14,29 +14,70 @@
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
-	<variable name="MROSD_Sub">
-		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[MR_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
-		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
-		<value>$INFO[VideoPlayer.Year]$VAR[MROSD_MPAAMeta]</value>
-	</variable>
-	<!-- media flags as text at the start of the sub line: resolution · HDR · video codec · audio -->
-	<variable name="MROSD_FlagsText">
-		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$VAR[OSD_FlagResolution]$VAR[OSD_FlagHDR,  ·  ,]$VAR[OSD_FlagVideoCodec,  ·  ,]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$VAR[OSD_FlagHDR]$VAR[OSD_FlagVideoCodec,  ·  ,]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">$VAR[OSD_FlagVideoCodec]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">$VAR[OSD_FlagAudio]</value>
-	</variable>
 	<expression name="MROSD_HasFlags">!String.IsEmpty(VideoPlayer.VideoResolution) | !String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoCodec) | !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
-	<!-- films: rest of the sub line after the rating (genre); starts with its own dot -->
-	<variable name="MROSD_SubTail">
-		<value condition="VideoPlayer.Content(episodes) | VideoPlayer.Content(musicvideos)"></value>
-		<value condition="!String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
-	</variable>
+	<!-- sub line pills (MR_Pill, Includes_Common.xml) -->
+	<expression name="MROSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
+	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
+	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
+	<expression name="MROSD_SegStar">$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</expression>
+	<expression name="MROSD_HasPills">$EXP[MROSD_HasFlags] | $EXP[MROSD_SegEpNum] | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [VideoPlayer.Content(musicvideos) + [!String.IsEmpty(VideoPlayer.Artist) | !String.IsEmpty(VideoPlayer.Album)]] | [$EXP[MROSD_SegFilm] + [!String.IsEmpty(VideoPlayer.Year) | !String.IsEmpty(VideoPlayer.mpaa) | !String.IsEmpty(VideoPlayer.Genre)]] | $EXP[MROSD_SegStar]</expression>
+	<include name="MROSD_Pills">
+		<include content="MR_Pill">
+			<param name="label" value="$VAR[OSD_FlagResolution]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$VAR[OSD_FlagHDR]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="Atmos"/>
+			<param name="visible" value="$EXP[MROSD_SegAtmos]"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
+			<param name="visible" value="$EXP[MROSD_SegEpNum]"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Title]"/>
+			<param name="visible" value="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Artist]"/>
+			<param name="visible" value="VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Album]"/>
+			<param name="visible" value="VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Year]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$VAR[OSD_MPAA]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)"/>
+		</include>
+		<include content="MR_PillStar">
+			<param name="label" value="$INFO[VideoPlayer.Rating]"/>
+			<param name="visible" value="$EXP[MROSD_SegStar]"/>
+		</include>
+		<include content="MR_Pill">
+			<param name="label" value="$INFO[VideoPlayer.Genre]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)"/>
+			<param name="max" value="420"/>
+		</include>
+	</include>
 	<!-- film rating shown as star + number after the age rating -->
 	<expression name="MROSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
-	<variable name="MROSD_MPAAMeta">
-		<value condition="!String.IsEmpty(VideoPlayer.mpaa)">  ·  $VAR[OSD_MPAA]</value>
-	</variable>
 	<variable name="MROSD_Poster">
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
@@ -177,69 +218,18 @@
 						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
-				<!-- sub line: media flags · year · age rating [· star rating] · genre (ui_24, 10 px gaps ~ "  ·  ") -->
+				<!-- sub line as filled pills (2026-12): resolution | HDR | video codec | audio | Atmos | then per content:
+				     episodes S · E | episode title, music videos artist | album, else year | age rating | star rating | genre -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
 					<top>76</top>
 					<width>$PARAM[sub_w]</width>
 					<height>32</height>
 					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
+					<itemgap>8</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_FlagsText]</label>
-						<visible>$EXP[MROSD_HasFlags]</visible>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[MROSD_HasFlags]</visible>
-					</control>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_Sub]</label>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="image">
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="label">
-						<left>-4</left>
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$INFO[VideoPlayer.Rating]</label>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_SubTail]</label>
-					</control>
+					<visible>$EXP[MROSD_HasPills]</visible>
+					<include>MROSD_Pills</include>
 				</control>
 				<!-- bedtime block -->
 				<control type="grouplist">
@@ -627,7 +617,7 @@
 	</include>
 	<!-- Row under the plot: all configured ratings on the left (no cap; a grouplist only draws what fits, so a very
 	     long row loses its last ratings), the next item on the right (at most 556 px; the ratings are then
-	     withnext_w wide, the row less 580 px). The media flags sit in the sub line (MROSD_FlagsText).
+	     withnext_w wide, the row less 580 px). The media flags sit in the sub line pills (MROSD_Pills).
 	     params: left, top, width (whole row), ratings_w, withnext_w, slide (the Video OSD's plot-open state moves the
 	     ratings 120 px right) -->
 	<include name="MROSD_InfoRow">
@@ -720,6 +710,8 @@
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
 		<param name="icon_size">28</param>
+		<!-- false: shown greyed out (icon in MR_Disabled) and not focusable -->
+		<param name="enable">true</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -738,6 +730,7 @@
 					<label/>
 					<texturefocus colordiffuse="$VAR[MR_Accent]">moonrise/circle_64.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[MR_Raised]">moonrise/circle_64.png</texturenofocus>
+					<enable>$PARAM[enable]</enable>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 					<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
@@ -762,7 +755,15 @@
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[enable]]</visible>
+				</control>
+				<control type="image">
+					<centerleft>32</centerleft>
+					<centertop>32</centertop>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
+					<visible>![$PARAM[enable]]</visible>
 				</control>
 			</control>
 		</definition>
@@ -1245,7 +1246,7 @@
 			<animation type="Conditional" condition="[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
-			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
+			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
 				<left>0</left>
 				<top>764</top>
@@ -1411,7 +1412,7 @@
 			<animation type="Conditional" condition="[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
-			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
+			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
 				<left>0</left>
 				<top>764</top>
@@ -1546,6 +1547,8 @@
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="onup2">noop</param>
 		<param name="onup2_if">false</param>
+		<!-- false: shown greyed out (icon + label in MR_Disabled) and not focusable -->
+		<param name="enable">true</param>
 		<definition>
 			<control type="group">
 				<left>8</left>
@@ -1564,6 +1567,7 @@
 					<label/>
 					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
 					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
+					<enable>$PARAM[enable]</enable>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 					<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
@@ -1604,7 +1608,14 @@
 						<width>22</width>
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
-						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]]</visible>
+						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+					</control>
+					<control type="image">
+						<top>21</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
+						<visible>![$PARAM[enable]]</visible>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1622,7 +1633,16 @@
 						<aligny>center</aligny>
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[label]</label>
-						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]]</visible>
+						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+					</control>
+					<control type="label">
+						<width max="130">auto</width>
+						<height>64</height>
+						<font>ui_22_semibold</font>
+						<aligny>center</aligny>
+						<textcolor>$VAR[MR_Disabled]</textcolor>
+						<label>$PARAM[label]</label>
+						<visible>![$PARAM[enable]]</visible>
 					</control>
 				</control>
 			</control>
@@ -1694,6 +1714,11 @@
 		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 	</variable>
 	<!-- no cast for Live TV, radio or PVR recordings: an empty list hides the card and Down never reaches it -->
+	<!-- live TV / radio: chapter and previous / next buttons only when usable (2026-12); everything else shows them
+	     always, greyed out when there is nothing to step to -->
+	<expression name="MROSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
+	<expression name="MROSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[MROSD_IsLive]</expression>
+	<expression name="MROSD_ShowChapters">$EXP[OSD_HasChapters] | !$EXP[MROSD_IsLive]</expression>
 	<expression name="MROSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
 	<variable name="MROSD_CastPath">
 		<value condition="$EXP[MROSD_IsPVR]"></value>
@@ -1814,26 +1839,28 @@
 					<control type="group">
 						<width>8</width>
 						<height>10</height>
-						<visible>$EXP[OSD_HasPrevNext]</visible>
+						<visible>$EXP[MROSD_ShowPrevNext]</visible>
 					</control>
 					<include content="MROSD_Circle">
 						<param name="id" value="600"/>
 						<param name="icon" value="moonrise/icons/prev.png"/>
 						<param name="onclick" value="PlayerControl(Previous)"/>
-						<param name="visible" value="$EXP[OSD_HasPrevNext]"/>
+						<param name="visible" value="$EXP[MROSD_ShowPrevNext]"/>
+						<param name="enable" value="$EXP[OSD_HasPrevNext]"/>
 						<param name="onleft" value="603"/>
 						<param name="onright" value="607"/>
 					</include>
 					<control type="group">
 						<width>8</width>
 						<height>10</height>
-						<visible>$EXP[OSD_HasPrevNext]</visible>
+						<visible>$EXP[MROSD_ShowPrevNext]</visible>
 					</control>
 					<include content="MROSD_Circle">
 						<param name="id" value="607"/>
 						<param name="icon" value="moonrise/icons/next.png"/>
 						<param name="onclick" value="PlayerControl(Next)"/>
-						<param name="visible" value="$EXP[OSD_HasPrevNext]"/>
+						<param name="visible" value="$EXP[MROSD_ShowPrevNext]"/>
+						<param name="enable" value="$EXP[OSD_HasPrevNext]"/>
 						<param name="onleft" value="600"/>
 						<param name="onright" value="70049"/>
 					</include>
@@ -1864,7 +1891,7 @@
 					<align>center</align>
 					<usecontrolcoords>true</usecontrolcoords>
 					<itemgap>0</itemgap>
-					<animation effect="slide" start="0,0" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 					<include content="MROSD_IconPill">
 						<param name="id" value="70049"/>
 						<param name="active" value="Control.HasFocus(7202)"/>
@@ -1918,14 +1945,15 @@
 					<control type="group">
 						<width>8</width>
 						<height>10</height>
-						<visible>$EXP[OSD_HasChapters]</visible>
+						<visible>$EXP[MROSD_ShowChapters]</visible>
 					</control>
 					<include content="MROSD_IconPill">
 						<param name="id" value="70044"/>
 						<param name="icon" value="moonrise/icons/chapters.png"/>
 						<param name="label" value="$LOCALIZE[31614]"/>
 						<param name="onclick" value="ActivateWindow(videobookmarks)"/>
-						<param name="visible" value="$EXP[OSD_HasChapters]"/>
+						<param name="visible" value="$EXP[MROSD_ShowChapters]"/>
+						<param name="enable" value="$EXP[OSD_HasChapters]"/>
 						<param name="onleft" value="70048"/>
 						<param name="onright" value="70051"/>
 					</include>
