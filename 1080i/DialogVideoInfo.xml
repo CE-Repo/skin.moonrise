@@ -16,7 +16,7 @@
 	  9300/9301 image overlay, 9310 review overlay with scrollbar 62.
 
 	Focus map: buttons 9000 -Down-> story 9001 -Down-> first shown row; Down / Up step row to row, skipping
-	hidden or empty ones. The page slides up 440 px while a row has focus, 900 px below the cast (hero and
+	hidden or empty ones. The page slides up 440 px while a row has focus, 1010 px below the cast (rows up to the screen edge) (hero and
 	lower cards fade then). More -> 9100 row (replaces the lower cards; Up / Back return to More).
 	Films and shows in the title rows and people in the cast / crew rows open TMDb Helper's info page (library
 	or not) through its window manager (base window Custom_1170_InfoBase.xml); Back returns here. A person's
@@ -63,8 +63,13 @@
 			<content target="videos" limit="1">$VAR[VidInfo_Path_set]</content>
 		</control>
 		<include>MR_Background</include>
-		<include>MR_MoodLine</include>
-		<include>MR_ClockOnly</include>
+		<control type="group">
+			<description>top line (hidden while the rows have focus: the page then runs up to the screen edge)</description>
+			<visible>!ControlGroup(9400).HasFocus()</visible>
+			<include>Anim_FadeVisible</include>
+			<include>MR_MoodLine</include>
+			<include>MR_ClockOnly</include>
+		</control>
 		<control type="group">
 			<description>page (slides up while the cast row has focus)</description>
 			<animation type="Conditional" condition="ControlGroup(9400).HasFocus() + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
@@ -74,10 +79,10 @@
 				<effect type="slide" start="0,0" end="0,-440" time="0"/>
 			</animation>
 			<animation type="Conditional" condition="$EXP[VidInfo_RowsDeep] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-460" time="240" tween="cubic" easing="out"/>
+				<effect type="slide" start="0,0" end="0,-570" time="240" tween="cubic" easing="out"/>
 			</animation>
 			<animation type="Conditional" condition="$EXP[VidInfo_RowsDeep] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-460" time="0"/>
+				<effect type="slide" start="0,0" end="0,-570" time="0"/>
 			</animation>
 			<control type="group">
 				<description>hero + lower cards (fade while a row below the cast has focus)</description>
