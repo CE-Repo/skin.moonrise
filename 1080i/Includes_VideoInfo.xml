@@ -3962,6 +3962,8 @@
 	<!-- One rating slot n (VidInfo_R*<n>): icon (46 px wide for IMDb / MyAnimeList) + value, 50 % while an award is
 	     only nominated -->
 	<include name="VidInfo_RatingSlot">
+		<!-- cap: extra visibility condition (VidView_RatingsBar shows at most 5 ratings) -->
+		<param name="cap">true</param>
 		<definition>
 			<control type="image">
 				<top>2</top>
@@ -3969,7 +3971,7 @@
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="$VAR[VidInfo_RTint$PARAM[n]]">$VAR[VidInfo_RIcon$PARAM[n]]</texture>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]] + !$EXP[VidInfo_RWide$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + !$EXP[VidInfo_RWide$PARAM[n]] + [$PARAM[cap]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
 			<control type="image">
@@ -3978,7 +3980,7 @@
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="$VAR[VidInfo_RTint$PARAM[n]]">$VAR[VidInfo_RIcon$PARAM[n]]</texture>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]] + $EXP[VidInfo_RWide$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + $EXP[VidInfo_RWide$PARAM[n]] + [$PARAM[cap]]</visible>
 			</control>
 			<control type="label">
 				<left>8</left>
@@ -3988,14 +3990,14 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<aligny>center</aligny>
 				<label>$VAR[VidInfo_RValue$PARAM[n]]</label>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + [$PARAM[cap]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
 			<control type="image">
 				<width>24</width>
 				<height>32</height>
 				<texture/>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + [$PARAM[cap]]</visible>
 			</control>
 		</definition>
 	</include>
