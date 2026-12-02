@@ -1642,86 +1642,10 @@
 	     y 110). Strips of the page background, each clipped by its own grouplist and drawn more transparent the
 	     further down it is, cover 110-182, so a row leaving at the top fades into the background instead of being
 	     cut off. The rows start 50 px down in their slots, so a focused row is never under it. -->
-	<include name="VidInfo_RowsTopFadeStrip">
-		<definition>
-			<control type="grouplist">
-				<left>0</left>
-				<top>$PARAM[y]</top>
-				<width>screen_w</width>
-				<height>6</height>
-				<animation effect="fade" start="$PARAM[alpha]" end="$PARAM[alpha]" time="0" condition="true">Conditional</animation>
-				<control type="group">
-					<width>screen_w</width>
-					<height>screen_h</height>
-					<control type="group">
-						<top>-$PARAM[y]</top>
-						<width>screen_w</width>
-						<height>screen_h</height>
-						<include>MR_Background</include>
-					</control>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<include name="VidInfo_RowsTopFade">
-		<control type="group">
-			<visible>$EXP[VidInfo_RowsDeep]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="0"/>
-				<param name="alpha" value="100"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="6"/>
-				<param name="alpha" value="92"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="12"/>
-				<param name="alpha" value="83"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="18"/>
-				<param name="alpha" value="75"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="24"/>
-				<param name="alpha" value="67"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="30"/>
-				<param name="alpha" value="58"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="36"/>
-				<param name="alpha" value="50"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="42"/>
-				<param name="alpha" value="42"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="48"/>
-				<param name="alpha" value="33"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="54"/>
-				<param name="alpha" value="25"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="60"/>
-				<param name="alpha" value="17"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="66"/>
-				<param name="alpha" value="8"/>
-			</include>
-		</control>
-	</include>
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
-			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge starts below the soft
-			     top fade (VidInfo_RowsTopFade) and the fade only ever covers the empty slot top or a row leaving</description>
+			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge keeps a gap to the screen edge</description>
 			<left>0</left>
 			<top>1010</top>
 			<width>screen_w</width>
