@@ -25,7 +25,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 ### Info page
 - Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each row can be hidden under *Skin settings → Info page*.
 - Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
-- **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources).
+- **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources). The Video OSD and the fullscreen info show the same ratings under the plot, left of the media flags (skin setting *In the player* under the ratings).
 - **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
 - **Search** also finds films, TV shows and people on TMDb, below the library results.
 - **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).

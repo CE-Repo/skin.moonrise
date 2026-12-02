@@ -192,14 +192,14 @@
 						<font>ui_24</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
-						<visible>$EXP[MROSD_HasRating]</visible>
+						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
 					</control>
 					<control type="image">
 						<top>5</top>
 						<width>22</width>
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-						<visible>$EXP[MROSD_HasRating]</visible>
+						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
 					</control>
 					<control type="label">
 						<left>-4</left>
@@ -208,7 +208,7 @@
 						<font>ui_24</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[VideoPlayer.Rating]</label>
-						<visible>$EXP[MROSD_HasRating]</visible>
+						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
 					</control>
 					<control type="label">
 						<width max="$PARAM[sub_w]">auto</width>
@@ -576,11 +576,153 @@
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,98)">Conditional</animation>
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
 	</include>
+	<!-- ============================================================ ratings + media flags row (Video OSD, fullscreen info)
+	     Ratings source: TMDb Helper's details of the playing film / show with its ratings merged in (ratings=true), read
+	     by the shared rating slots through the hidden list 9102 of the window (MROSD_RatingsList, VidInfo_ROSD).
+	     Episodes show their show's ratings. Nothing for Live TV, radio or PVR recordings. -->
+	<variable name="MROSD_RatingsPath">
+		<value condition="Skin.HasSetting(moonrise.info.hide.ratings) | Skin.HasSetting(moonrise.osd.hideratings) | $EXP[MROSD_IsPVR]"></value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;ratings=true</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.Title)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;ratings=true</value>
+		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]&amp;ratings=true</value>
+	</variable>
+	<!-- 1 px, never shown, kept "visible" so it loads; must keep id 9102 (the rating slots read Container(9102)) -->
+	<include name="MROSD_RatingsList">
+		<control type="list" id="9102">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$VAR[MROSD_RatingsPath]</content>
+		</control>
+	</include>
+	<!-- the playing film's awards (TMDb Helper's awards database), same properties as the home hero's -->
+	<include name="MROSD_AwardsOnload">
+		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">RunScript(special://skin/scripts/moonrise_heroawards.py,player,$INFO[VideoPlayer.UniqueID(tmdb)])</onload>
+	</include>
+	<include name="MROSD_Flags">
+		<param name="gap">0</param>
+		<definition>
+		<include content="MROSD_Flag">
+			<param name="gap" value="$PARAM[gap]"/>
+			<param name="label" value="$VAR[OSD_FlagResolution]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
+		</include>
+		<include content="MROSD_Flag">
+			<param name="gap" value="$PARAM[gap]"/>
+			<param name="label" value="$VAR[OSD_FlagHDR]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
+		</include>
+		<include content="MROSD_Flag">
+			<param name="gap" value="$PARAM[gap]"/>
+			<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+		</include>
+		<include content="MROSD_Flag">
+			<param name="gap" value="$PARAM[gap]"/>
+			<param name="label" value="$VAR[OSD_FlagAudio]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+		</include>
+		</definition>
+	</include>
+	<!-- Row under the plot: all configured ratings on the left (no cap; a grouplist only draws what fits, so a very
+	     long row loses its last ratings instead of running into the flags), media flags on the right. The flags stay
+	     on the left (after the ratings) with a next item, which takes the right end ("Next", at most 556 px; the left
+	     part is then withnext_w wide, the row less 580 px), and when this video gets no ratings at all
+	     (VidInfo_RatingsOn: ratings off, Live TV / PVR, not a film or episode). Ratings that are on but not loaded
+	     (yet) leave the flags on the right, so they do not jump while TMDb Helper answers.
+	     params: left, top, width (whole row), ratings_w (left part while the flags sit right), withnext_w, slide (the Video OSD's
+	     plot-open state moves the left part 120 px right) -->
+	<include name="MROSD_InfoRow">
+		<param name="slide">false</param>
+		<definition>
+			<!-- left: ratings (+ flags while "Next" holds the right end) -->
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>40</height>
+				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="120,0" time="200" tween="cubic" easing="out"/>
+				</animation>
+				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
+					<effect type="slide" start="0,0" end="120,0" time="0"/>
+				</animation>
+				<control type="group">
+					<top>4</top>
+					<visible>!$EXP[OSD_HasNext] + $EXP[VidInfo_RatingsOn]</visible>
+					<include content="VidView_RatingsBar">
+						<param name="width" value="$PARAM[ratings_w]"/>
+						<param name="limit" value="false"/>
+					</include>
+				</control>
+				<control type="grouplist">
+					<width>$PARAM[withnext_w]</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>$EXP[OSD_HasNext] | !$EXP[VidInfo_RatingsOn]</visible>
+					<!-- each slot ends with a 24 px gap, so the flags start 32 px after the last rating; with no rating
+					     before them the first flag's 8 px gap is taken back by the slide -->
+					<animation effect="slide" start="0,0" end="-8,0" time="0" condition="!$EXP[VidInfo_RatingsRow]">Conditional</animation>
+					<include content="VidView_RatingSlots">
+						<param name="limit" value="false"/>
+						<param name="img_top" value="6"/>
+						<param name="lbl_top" value="4"/>
+					</include>
+					<include content="MROSD_Flags">
+						<param name="gap" value="8"/>
+					</include>
+				</control>
+			</control>
+			<!-- right: flags, or the next item -->
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>8</itemgap>
+				<visible>!$EXP[OSD_HasNext] + $EXP[VidInfo_RatingsOn]</visible>
+				<include>MROSD_Flags</include>
+			</control>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$EXP[OSD_HasNext]</visible>
+				<control type="image">
+					<top>8</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/nextup.png</texture>
+				</control>
+				<control type="label">
+					<width max="520">auto</width>
+					<height>40</height>
+					<font>ui_22_semibold</font>
+					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<!-- media flag pill (display only). params: label, visible -->
 	<include name="MROSD_Flag">
 		<param name="visible">true</param>
+		<!-- left offset; counts as a gap in a grouplist with usecontrolcoords -->
+		<param name="gap">0</param>
 		<definition>
 			<control type="button">
+				<left>$PARAM[gap]</left>
 				<width>auto</width>
 				<height>40</height>
 				<font>small_20_semibold</font>
