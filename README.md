@@ -80,7 +80,6 @@ media/       Graphics
 playlists/   Smart playlists for Home
 scripts/     Python helpers (accent colour, spotlight, menu order)
 shortcuts/   Configuration for script.skinvariables
-tools/       generate.py: rebuilds the repetitive XML blocks (not part of the skin)
 ```
 
 ## License
