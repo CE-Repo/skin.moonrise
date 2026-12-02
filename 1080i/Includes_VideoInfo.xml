@@ -621,11 +621,11 @@
 		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
 		<value>$INFO[ListItem.VideoCodec]</value>
 	</variable>
-	<!-- ============================================================ media + meta capsules (2026-12)
+	<!-- ============================================================ media + meta pills (2026-12)
 	     Info page (VidInfo_Hero), list views' detail panel (VidView_Detail) and spotlight (VidView_SpotHero):
-	     row 1 media flags  4K | Dolby Vision | H.265 | Dolby TrueHD 7.1 | Atmos
-	     row 2 meta         2024 | FSK 12 | 2 h 18 min [| star rating]   (shows, seasons, episodes, people: their own facts)
-	     Pieces: MR_CapStart / MR_CapSeg / MR_CapStar / MR_CapEnd (Includes_Common.xml). -->
+	     row 1 media flags  (4K) (Dolby Vision) (H.265) (Dolby TrueHD 7.1) (Atmos)
+	     row 2 meta         (2024) (FSK 12) (2 h 18 min) [(star rating)]   (shows, seasons, episodes, people: their own facts)
+	     Pieces: MR_Pill / MR_PillStar (Includes_Common.xml). -->
 	<expression name="VidInfo_HasVCodec">!String.IsEmpty(ListItem.VideoCodec)</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
@@ -645,42 +645,40 @@
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
 	</variable>
-	<!-- the two capsule rows for a vertical grouplist. params: width, rating (condition for the star segment),
+	<!-- the two pill rows for a vertical grouplist. params: width, rating (condition for the star pill),
 	     visible (extra condition, e.g. !ListItem.IsParentFolder), gap (space between the rows) -->
-	<include name="VidInfo_CapsuleRows">
+	<include name="VidInfo_PillRows">
 		<param name="rating">false</param>
 		<param name="visible">true</param>
 		<param name="gap">8</param>
 		<definition>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>36</height>
+				<height>32</height>
 				<orientation>horizontal</orientation>
-				<itemgap>0</itemgap>
+				<itemgap>8</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
-				<include>MR_CapStart</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_FlagRes]"/>
 					<param name="visible" value="$EXP[VidInfo_HasRes]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_HDRName]"/>
 					<param name="visible" value="$EXP[VidInfo_HasHdr]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_VideoCodec]"/>
 					<param name="visible" value="$EXP[VidInfo_HasVCodec]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
 					<param name="visible" value="$EXP[VidInfo_HasAud]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="Atmos"/>
 					<param name="visible" value="$EXP[VidInfo_IsAtmos]"/>
 				</include>
-				<include>MR_CapEnd</include>
 			</control>
 			<control type="image">
 				<width>10</width>
@@ -690,58 +688,56 @@
 			</control>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>36</height>
+				<height>32</height>
 				<orientation>horizontal</orientation>
-				<itemgap>0</itemgap>
+				<itemgap>8</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
-				<include>MR_CapStart</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]"/>
 					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]"/>
 					<param name="visible" value="$EXP[VidMeta_PShows]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]"/>
 					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]"/>
 					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Year]"/>
 					<param name="visible" value="$EXP[VidMeta_Year]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_Age]"/>
 					<param name="visible" value="$EXP[VidMeta_Age]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[MR_DurItem]"/>
 					<param name="visible" value="$EXP[VidMeta_Runtime]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>
 					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]"/>
 					<param name="visible" value="$EXP[VidMeta_Watched]"/>
 				</include>
-				<include content="MR_CapSeg">
+				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Studio]"/>
 					<param name="visible" value="$EXP[VidMeta_Studio]"/>
 					<param name="max" value="320"/>
 				</include>
-				<include content="MR_CapStar">
+				<include content="MR_PillStar">
 					<param name="label" value="$INFO[ListItem.Rating]"/>
 					<param name="visible" value="$PARAM[rating]"/>
 				</include>
-				<include>MR_CapEnd</include>
 			</control>
 		</definition>
 	</include>
@@ -1230,9 +1226,9 @@
 						<height>12</height>
 						<texture/>
 					</control>
-					<!-- media + meta capsules under the title (2026-12): "4K | DV | H.265 | Dolby TrueHD 7.1 | Atmos",
-					     then "2024 | FSK 12 | 2 h 18 min | star 7.8" (the star only without the ratings row) -->
-					<include content="VidInfo_CapsuleRows">
+					<!-- media + meta pills under the title (2026-12): (4K) (DV) (H.265) (Dolby TrueHD 7.1) (Atmos),
+					     then (2024) (FSK 12) (2 h 18 min) (star 7.8) (the star only without the ratings row) -->
+					<include content="VidInfo_PillRows">
 						<param name="width" value="700"/>
 						<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]"/>
 					</include>
