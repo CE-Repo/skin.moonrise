@@ -361,8 +361,6 @@
 	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
 	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews] | $EXP[VidInfo_Row_pmovies] | $EXP[VidInfo_Row_ptv] | $EXP[VidInfo_Row_pcrew]</expression>
-	<!-- deeper than the first row: the page slides further up and the hero + lower cards fade -->
-	<expression name="VidInfo_RowsDeep">ControlGroup(9400).HasFocus() + !Control.HasFocus(9405) + !Control.HasFocus(50) + ![$EXP[VidInfo_IsPerson] + Control.HasFocus(9480)]</expression>
 	<!-- Window manager (resources/tmdbhelper/lib/window/manager.py): add_tmdb opens TMDb Helper's info for any
 	     film, show or person, in the library or not, over the base window Custom_1170_InfoBase.xml.
 	     TMDbHelper.DirectCallAuto makes it open the dialog directly (no container 9999 needed). Back walks the
@@ -419,7 +417,7 @@
 	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
 	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]</expression>
 	<expression name="VidInfo_Has_tmdb">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]</expression>
-	<expression name="VidInfo_Has_metacritic">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]</expression>
+	<expression name="VidInfo_Has_metacritic">Skin.HasSetting(moonrise.rating.show.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]</expression>
 	<expression name="VidInfo_Has_rottentomatoes">!Skin.HasSetting(moonrise.rating.hide.rottentomatoes) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_rating))]]</expression>
 	<expression name="VidInfo_Has_popcorn">!Skin.HasSetting(moonrise.rating.hide.popcorn) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_usermeter))]]</expression>
 	<expression name="VidInfo_Has_trakt">!Skin.HasSetting(moonrise.rating.hide.trakt) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.trakt_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(trakt_rating))]]</expression>
@@ -1026,12 +1024,12 @@
 					<enable>false</enable>
 				</control>
 			</control>
-			<!-- poster -->
+			<!-- poster (40 px from the card's top and bottom edge) -->
 			<control type="group">
 				<left>40</left>
 				<top>40</top>
 				<width>277</width>
-				<height>415</height>
+				<height>440</height>
 				<control type="image">
 					<left>-120</left>
 					<top>-90</top>
@@ -1046,7 +1044,7 @@
 				<!-- no cover: the quiet film / TV / person icon on the raised tile (behind the art, so a poster covers it) -->
 				<control type="image">
 					<left>78</left>
-					<top>147</top>
+					<top>160</top>
 					<width>120</width>
 					<height>120</height>
 					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
@@ -1192,13 +1190,13 @@
 					</include>
 				</control>
 			</control>
-			<!-- ratings: one row under the poster (Arctic Fuse 3 style), icon + value on each source's own scale, in the
+			<!-- ratings: one row above the buttons (text column, card-local y 372), icon + value on each source's own scale, in the
 			     order set in Skin settings > Ratings (default: IMDb (+ Top 250), TMDb (or Kodi's own), Metacritic, Rotten
 			     Tomatoes, Popcornmeter, Trakt, Letterboxd, Metacritic users, Roger Ebert, MyAnimeList, then the awards) -->
 			<control type="grouplist">
-				<left>40</left>
-				<top>470</top>
-				<width>1584</width>
+				<left>344</left>
+				<top>372</top>
+				<width>1300</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
@@ -1250,14 +1248,13 @@
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
-	<!-- Buttons (inside the hero card, y 372 card-local; 416 without the ratings row). Widths fit the longest de / en label in button_22
+	<!-- Buttons (inside the hero card, bottom row: buttons at card-local y 416-480, level with the poster's bottom, under the ratings row). Widths fit the longest de / en label in button_22
 	     (Figtree Bold 22): icon buttons 56 + text + 28, centred ones 20 + text + 28. Kodi ids: 8 play (from the beginning when 9
 	     exists), 9 resume, 11 trailer. Browse (tvshow/season/set) and From start re-send 8. -->
 	<include name="VidInfo_Buttons">
 		<control type="grouplist" id="9000">
 			<left>320</left>
-			<top>365</top>
-			<animation effect="slide" start="0,0" end="0,44" time="0" condition="!$EXP[VidInfo_RatingsRow]">Conditional</animation>
+			<top>392</top>
 			<width>1300</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
@@ -1637,95 +1634,97 @@
 		</control>
 	</include>
 	<!-- Rows under the lower cards, stacked by a vertical grouplist (hidden rows take no space; it scrolls to the
-	     focused one). The page slides up 440 px while a row has focus, 900 px below the first row. -->
-	<!-- Soft top edge for the rows while they scroll under the header (page slid 900 px: the rows' clip edge is at
-	     y 110). Strips of the page background, each clipped by its own grouplist and drawn more transparent the
-	     further down it is, cover 110-182, so a row leaving at the top fades into the background instead of being
-	     cut off. The rows start 50 px down in their slots, so a focused row is never under it. -->
-	<include name="VidInfo_RowsTopFadeStrip">
-		<definition>
-			<control type="grouplist">
-				<left>0</left>
-				<top>$PARAM[y]</top>
-				<width>screen_w</width>
-				<height>6</height>
-				<animation effect="fade" start="$PARAM[alpha]" end="$PARAM[alpha]" time="0" condition="true">Conditional</animation>
-				<control type="group">
-					<width>screen_w</width>
-					<height>screen_h</height>
-					<control type="group">
-						<top>-$PARAM[y]</top>
-						<width>screen_w</width>
-						<height>screen_h</height>
-						<include>MR_Background</include>
-					</control>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<include name="VidInfo_RowsTopFade">
-		<control type="group">
-			<visible>$EXP[VidInfo_RowsDeep]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="110"/>
-				<param name="alpha" value="100"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="116"/>
-				<param name="alpha" value="92"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="122"/>
-				<param name="alpha" value="83"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="128"/>
-				<param name="alpha" value="75"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="134"/>
-				<param name="alpha" value="67"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="140"/>
-				<param name="alpha" value="58"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="146"/>
-				<param name="alpha" value="50"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="152"/>
-				<param name="alpha" value="42"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="158"/>
-				<param name="alpha" value="33"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="164"/>
-				<param name="alpha" value="25"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="170"/>
-				<param name="alpha" value="17"/>
-			</include>
-			<include content="VidInfo_RowsTopFadeStrip">
-				<param name="y" value="176"/>
-				<param name="alpha" value="8"/>
-			</include>
-		</control>
+	     focused one). The page slides up 440 px while a row has focus, one slot more per row above the focused one (VidInfo_RowsScroll). -->
+	<!-- Fixed focus for the rows: the grouplist 9400 is tall enough never to scroll itself; instead the page slides up
+	     by one slot (50 px top offset + card height + item gap -10) for every shown row above the focused one, so the
+	     focused row always sits where the first row sits (card at y 620) and every step moves the page the same way. -->
+	<include name="VidInfo_RowsScroll">
+		<!-- 9406 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9401 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9411 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9421 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9431 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9441 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9451 (396 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-396" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-396" time="0"/>
+		</animation>
+		<!-- 9461 (332 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-332" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-332" time="0"/>
+		</animation>
+		<!-- 9471 (366 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-366" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-366" time="0"/>
+		</animation>
+		<!-- 9481 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9486 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
 	</include>
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
-			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge starts below the soft
-			     top fade (VidInfo_RowsTopFade) and the fade only ever covers the empty slot top or a row leaving</description>
+			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge keeps a gap to the screen edge</description>
 			<left>0</left>
 			<top>1010</top>
 			<width>screen_w</width>
-			<height>950</height>
+			<height>6000</height>
 			<orientation>vertical</orientation>
 			<itemgap>-10</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
@@ -2528,9 +2527,9 @@
 	     MR_Accent, the mark (a one-colour *_m.png, see below) in MR_OnAccent. params: visible, hue (wash + edge),
 	     ground (plate), mark, value, platew / markw / markx, markdiffuse, dim (a nomination: plate + mark at 60 %) -->
 	<!-- ================================================================== rating slots (generated)
-	     The row under the poster has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
+	     The row above the buttons has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
 	     at once by scripts/moonrise_slots.py, Skin settings > Ratings; moonrise.rating.1 empty = the default order).
-	     Each source is on by default (moonrise.rating.hide.<key> hides it) except Letterboxd, Metacritic users,
+	     Each source is on by default (moonrise.rating.hide.<key> hides it) except Metacritic, Letterboxd, Metacritic users,
 	     Roger Ebert, Golden Globe, BAFTA and Emmy (moonrise.rating.show.<key> shows them). -->
 	<expression name="VidInfo_RIs1_imdb">String.IsEqual(Skin.String(moonrise.rating.1),imdb) | String.IsEmpty(Skin.String(moonrise.rating.1))</expression>
 	<expression name="VidInfo_RIs1_tmdb">String.IsEqual(Skin.String(moonrise.rating.1),tmdb)</expression>
@@ -2620,7 +2619,7 @@
 	<variable name="Dlg_RState1">
 		<value condition="$EXP[VidInfo_RIs1_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs1_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2722,7 +2721,7 @@
 	<variable name="Dlg_RState2">
 		<value condition="$EXP[VidInfo_RIs2_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs2_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2824,7 +2823,7 @@
 	<variable name="Dlg_RState3">
 		<value condition="$EXP[VidInfo_RIs3_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs3_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2926,7 +2925,7 @@
 	<variable name="Dlg_RState4">
 		<value condition="$EXP[VidInfo_RIs4_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs4_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3028,7 +3027,7 @@
 	<variable name="Dlg_RState5">
 		<value condition="$EXP[VidInfo_RIs5_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs5_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3130,7 +3129,7 @@
 	<variable name="Dlg_RState6">
 		<value condition="$EXP[VidInfo_RIs6_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs6_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3232,7 +3231,7 @@
 	<variable name="Dlg_RState7">
 		<value condition="$EXP[VidInfo_RIs7_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs7_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3334,7 +3333,7 @@
 	<variable name="Dlg_RState8">
 		<value condition="$EXP[VidInfo_RIs8_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs8_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3436,7 +3435,7 @@
 	<variable name="Dlg_RState9">
 		<value condition="$EXP[VidInfo_RIs9_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs9_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3538,7 +3537,7 @@
 	<variable name="Dlg_RState10">
 		<value condition="$EXP[VidInfo_RIs10_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs10_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3640,7 +3639,7 @@
 	<variable name="Dlg_RState11">
 		<value condition="$EXP[VidInfo_RIs11_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs11_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3742,7 +3741,7 @@
 	<variable name="Dlg_RState12">
 		<value condition="$EXP[VidInfo_RIs12_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs12_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3844,7 +3843,7 @@
 	<variable name="Dlg_RState13">
 		<value condition="$EXP[VidInfo_RIs13_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs13_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3946,7 +3945,7 @@
 	<variable name="Dlg_RState14">
 		<value condition="$EXP[VidInfo_RIs14_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs14_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3963,6 +3962,8 @@
 	<!-- One rating slot n (VidInfo_R*<n>): icon (46 px wide for IMDb / MyAnimeList) + value, 50 % while an award is
 	     only nominated -->
 	<include name="VidInfo_RatingSlot">
+		<!-- cap: extra visibility condition (VidView_RatingsBar shows at most 5 ratings) -->
+		<param name="cap">true</param>
 		<definition>
 			<control type="image">
 				<top>2</top>
@@ -3970,7 +3971,7 @@
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="$VAR[VidInfo_RTint$PARAM[n]]">$VAR[VidInfo_RIcon$PARAM[n]]</texture>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]] + !$EXP[VidInfo_RWide$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + !$EXP[VidInfo_RWide$PARAM[n]] + [$PARAM[cap]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
 			<control type="image">
@@ -3979,7 +3980,7 @@
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="$VAR[VidInfo_RTint$PARAM[n]]">$VAR[VidInfo_RIcon$PARAM[n]]</texture>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]] + $EXP[VidInfo_RWide$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + $EXP[VidInfo_RWide$PARAM[n]] + [$PARAM[cap]]</visible>
 			</control>
 			<control type="label">
 				<left>8</left>
@@ -3989,14 +3990,14 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<aligny>center</aligny>
 				<label>$VAR[VidInfo_RValue$PARAM[n]]</label>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + [$PARAM[cap]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
 			<control type="image">
 				<width>24</width>
 				<height>32</height>
 				<texture/>
-				<visible>$EXP[VidInfo_RShow$PARAM[n]]</visible>
+				<visible>$EXP[VidInfo_RShow$PARAM[n]] + [$PARAM[cap]]</visible>
 			</control>
 		</definition>
 	</include>

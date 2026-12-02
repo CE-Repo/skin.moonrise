@@ -1129,8 +1129,9 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus -->
-			<animation type="Conditional" condition="!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)" reversible="true">
+			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus, and while the
+			     video has no subtitle streams (then there is nothing to pick: no pop-up at all) -->
+			<animation type="Conditional" condition="[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
@@ -1296,8 +1297,9 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus -->
-			<animation type="Conditional" condition="!Control.HasFocus(70049) + !Control.HasFocus(7202)" reversible="true">
+			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus, and while the
+			     video has no audio streams (then there is nothing to pick: no pop-up at all) -->
+			<animation type="Conditional" condition="[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
@@ -1758,8 +1760,9 @@
 						<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
 						<param name="onup" value="7201"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
-						<param name="onup2" value="7203"/>
-						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0)"/>
+						<!-- no subtitle streams: no pop-up, Up goes to the seek bar like the other pills -->
+						<param name="onup2" value="87"/>
+						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0) + Player.SeekEnabled"/>
 						<param name="icon" value="moonrise/icons/subtitles.png"/>
 						<param name="label" value="$LOCALIZE[31127]"/>
 						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
@@ -1778,6 +1781,9 @@
 						<param name="active" value="Control.HasFocus(7202)"/>
 						<param name="onup" value="7202"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7202).NumItems,0)"/>
+						<!-- no audio streams: no pop-up, Up goes to the seek bar like the other pills -->
+						<param name="onup2" value="87"/>
+						<param name="onup2_if" value="!Integer.IsGreater(Container(7202).NumItems,0) + Player.SeekEnabled"/>
 						<param name="icon" value="moonrise/icons/audio.png"/>
 						<param name="label" value="$LOCALIZE[31128]"/>
 						<param name="onclick" value="ActivateWindow(osdaudiosettings)"/>

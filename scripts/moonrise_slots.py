@@ -35,7 +35,7 @@ KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'trakt', 'letterboxd', 'metacriticuser',
                   'rogerebert', 'myanimelist', 'oscar', 'globe', 'bafta', 'emmy']
-RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
 RATING_LIST_FIRST = 3  # list index of position 1 (after Online ratings, Rating icons, On the home screen)
 
