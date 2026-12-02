@@ -1233,9 +1233,9 @@
 		</definition>
 	</include>
 	<include name="MROSD_StreamPopups">
-		<!-- $LOCALIZE[31127] pop-up: list 7201 above pill 70046 -->
+		<!-- $LOCALIZE[31127] pop-up: list 7201 above pill 70046 (second pill, after audio) -->
 		<control type="group">
-			<left>510</left>
+			<left>706</left>
 			<top>0</top>
 			<width>540</width>
 			<height>1080</height>
@@ -1334,9 +1334,8 @@
 					<onup>noop</onup>
 					<ondown condition="Integer.IsGreater(Container(7201).NumItems,0)">7201</ondown>
 					<ondown condition="!Integer.IsGreater(Container(7201).NumItems,0)">70046</ondown>
-					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
-					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
-					<onright>70049</onright>
+					<onleft>70049</onleft>
+					<onright>70048</onright>
 					<onback>70046</onback>
 					<itemlayout width="516" height="60">
 						<include content="MROSD_StreamItem">
@@ -1378,9 +1377,8 @@
 					<onup>7203</onup>
 					<ondown>70046</ondown>
 					<!-- Left / Right: straight to the neighbouring button -->
-					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
-					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
-					<onright>70049</onright>
+					<onleft>70049</onleft>
+					<onright>70048</onright>
 					<onback>70046</onback>
 					<onclick>RunScript(script.skinvariables,set_player_subtitle=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
@@ -1401,9 +1399,9 @@
 				</control>
 			</control>
 		</control>
-		<!-- $LOCALIZE[31128] pop-up: list 7202 above pill 70049 -->
+		<!-- $LOCALIZE[31128] pop-up: list 7202 above pill 70049 (first pill) -->
 		<control type="group">
-			<left>706</left>
+			<left>510</left>
 			<top>0</top>
 			<width>540</width>
 			<height>1080</height>
@@ -1503,8 +1501,9 @@
 					<onup>noop</onup>
 					<ondown>70049</ondown>
 					<!-- Left / Right: straight to the neighbouring button -->
-					<onleft>70046</onleft>
-					<onright>70048</onright>
+					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
+					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
+					<onright>70046</onright>
 					<onback>70049</onback>
 					<onclick>RunScript(script.skinvariables,set_player_audiostream=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
@@ -1809,7 +1808,7 @@
 						<param name="onleft" value="602"/>
 						<param name="onright" value="600"/>
 						<param name="onright_if" value="$EXP[OSD_HasPrevNext]"/>
-						<param name="onright2" value="70046"/>
+						<param name="onright2" value="70049"/>
 						<param name="onright2_if" value="!$EXP[OSD_HasPrevNext]"/>
 					</include>
 					<control type="group">
@@ -1836,7 +1835,7 @@
 						<param name="onclick" value="PlayerControl(Next)"/>
 						<param name="visible" value="$EXP[OSD_HasPrevNext]"/>
 						<param name="onleft" value="600"/>
-						<param name="onright" value="70046"/>
+						<param name="onright" value="70049"/>
 					</include>
 					<!-- divider (line at 456, or 296 without Previous / Next) -->
 					<control type="group">
@@ -1852,7 +1851,7 @@
 						</control>
 					</control>
 				</control>
-				<!-- five equal pills (icon + label, MROSD_IconPill, 180 px + 8 px margin each, 8 px spacers -> 16 px gaps like the transport circles): subtitles, audio,
+				<!-- five equal pills (icon + label, MROSD_IconPill, 180 px + 8 px margin each, 8 px spacers -> 16 px gaps like the transport circles): audio, subtitles,
 				     video, chapters, stats (info lives in the panel now), centred between the two divider lines.
 				     Box 502..1474 is exactly 5 x 188 + 4 x 8 (visual centre 992 = between lines 456 and 1526); without Previous / Next
 				     the left line sits at 296, so the box slides 80 px left (centre 912). -->
@@ -1867,27 +1866,6 @@
 					<itemgap>0</itemgap>
 					<animation effect="slide" start="0,0" end="-80,0" time="0" condition="!$EXP[OSD_HasPrevNext]">Conditional</animation>
 					<include content="MROSD_IconPill">
-						<param name="id" value="70046"/>
-						<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
-						<param name="onup" value="7201"/>
-						<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
-						<!-- no subtitle streams: no pop-up, Up goes to the seek bar like the other pills -->
-						<param name="onup2" value="87"/>
-						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0) + Player.SeekEnabled"/>
-						<param name="icon" value="moonrise/icons/subtitles.png"/>
-						<param name="label" value="$LOCALIZE[31127]"/>
-						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
-						<param name="onleft" value="607"/>
-						<param name="onleft_if" value="$EXP[OSD_HasPrevNext]"/>
-						<param name="onleft2" value="603"/>
-						<param name="onleft2_if" value="!$EXP[OSD_HasPrevNext]"/>
-						<param name="onright" value="70049"/>
-					</include>
-					<control type="group">
-						<width>8</width>
-						<height>10</height>
-					</control>
-					<include content="MROSD_IconPill">
 						<param name="id" value="70049"/>
 						<param name="active" value="Control.HasFocus(7202)"/>
 						<param name="onup" value="7202"/>
@@ -1898,7 +1876,28 @@
 						<param name="icon" value="moonrise/icons/audio.png"/>
 						<param name="label" value="$LOCALIZE[31128]"/>
 						<param name="onclick" value="ActivateWindow(osdaudiosettings)"/>
-						<param name="onleft" value="70046"/>
+						<param name="onleft" value="607"/>
+						<param name="onleft_if" value="$EXP[OSD_HasPrevNext]"/>
+						<param name="onleft2" value="603"/>
+						<param name="onleft2_if" value="!$EXP[OSD_HasPrevNext]"/>
+						<param name="onright" value="70046"/>
+					</include>
+					<control type="group">
+						<width>8</width>
+						<height>10</height>
+					</control>
+					<include content="MROSD_IconPill">
+						<param name="id" value="70046"/>
+						<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
+						<param name="onup" value="7201"/>
+						<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
+						<!-- no subtitle streams: no pop-up, Up goes to the seek bar like the other pills -->
+						<param name="onup2" value="87"/>
+						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0) + Player.SeekEnabled"/>
+						<param name="icon" value="moonrise/icons/subtitles.png"/>
+						<param name="label" value="$LOCALIZE[31127]"/>
+						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
+						<param name="onleft" value="70049"/>
 						<param name="onright" value="70048"/>
 					</include>
 					<control type="group">
@@ -1910,7 +1909,7 @@
 						<param name="icon" value="moonrise/icons/film.png"/>
 						<param name="label" value="$LOCALIZE[31398]"/>
 						<param name="onclick" value="ActivateWindow(osdvideosettings)"/>
-						<param name="onleft" value="70049"/>
+						<param name="onleft" value="70046"/>
 						<param name="onright" value="70044"/>
 						<param name="onright_if" value="$EXP[OSD_HasChapters]"/>
 						<param name="onright2" value="70051"/>
