@@ -16,8 +16,8 @@
 	  9300/9301 image overlay, 9310 review overlay with scrollbar 62.
 
 	Focus map: buttons 9000 -Down-> story 9001 -Down-> first shown row; Down / Up step row to row, skipping
-	hidden or empty ones. The page slides up 440 px while a row has focus, 1010 px below the cast (rows up to the screen edge) (hero and
-	lower cards fade then). More -> 9100 row (replaces the lower cards; Up / Back return to More).
+	hidden or empty ones. The page slides up 440 px while a row has focus, plus one row slot per shown row above
+	the focused one (VidInfo_RowsScroll), so the focused row always sits at the same place. More -> 9100 row (replaces the lower cards; Up / Back return to More).
 	Films and shows in the title rows and people in the cast / crew rows open TMDb Helper's info page (library
 	or not) through its window manager (base window Custom_1170_InfoBase.xml); Back returns here. A person's
 	page (ListItem.Property(tmdb_type) = person) shows the photo, department, age, birthday and place, the
@@ -78,17 +78,9 @@
 			<animation type="Conditional" condition="ControlGroup(9400).HasFocus() + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="0"/>
 			</animation>
-			<animation type="Conditional" condition="$EXP[VidInfo_RowsDeep] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-570" time="240" tween="cubic" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="$EXP[VidInfo_RowsDeep] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-				<effect type="slide" start="0,0" end="0,-570" time="0"/>
-			</animation>
+			<include>VidInfo_RowsScroll</include>
 			<control type="group">
-				<description>hero + lower cards (fade while a row below the cast has focus)</description>
-				<animation type="Conditional" condition="$EXP[VidInfo_RowsDeep]" reversible="true">
-					<effect type="fade" start="100" end="0" time="160"/>
-				</animation>
+				<description>hero + lower cards</description>
 				<include>VidInfo_Hero</include>
 				<include>VidInfo_LowerCards</include>
 			</control>

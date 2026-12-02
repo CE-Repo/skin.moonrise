@@ -361,8 +361,6 @@
 	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
 	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews] | $EXP[VidInfo_Row_pmovies] | $EXP[VidInfo_Row_ptv] | $EXP[VidInfo_Row_pcrew]</expression>
-	<!-- deeper than the first row: the page slides further up and the hero + lower cards fade -->
-	<expression name="VidInfo_RowsDeep">ControlGroup(9400).HasFocus() + !Control.HasFocus(9405) + !Control.HasFocus(50) + ![$EXP[VidInfo_IsPerson] + Control.HasFocus(9480)]</expression>
 	<!-- Window manager (resources/tmdbhelper/lib/window/manager.py): add_tmdb opens TMDb Helper's info for any
 	     film, show or person, in the library or not, over the base window Custom_1170_InfoBase.xml.
 	     TMDbHelper.DirectCallAuto makes it open the dialog directly (no container 9999 needed). Back walks the
@@ -1637,7 +1635,89 @@
 		</control>
 	</include>
 	<!-- Rows under the lower cards, stacked by a vertical grouplist (hidden rows take no space; it scrolls to the
-	     focused one). The page slides up 440 px while a row has focus, 1010 px below the first row. -->
+	     focused one). The page slides up 440 px while a row has focus, one slot more per row above the focused one (VidInfo_RowsScroll). -->
+	<!-- Fixed focus for the rows: the grouplist 9400 is tall enough never to scroll itself; instead the page slides up
+	     by one slot (50 px top offset + card height + item gap -10) for every shown row above the focused one, so the
+	     focused row always sits where the first row sits (card at y 620) and every step moves the page the same way. -->
+	<include name="VidInfo_RowsScroll">
+		<!-- 9406 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9401 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9411 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9421 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9431 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9441 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9451 (396 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-396" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-396" time="0"/>
+		</animation>
+		<!-- 9461 (332 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-332" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-332" time="0"/>
+		</animation>
+		<!-- 9471 (366 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-366" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-366" time="0"/>
+		</animation>
+		<!-- 9481 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+		<!-- 9486 (436 px) -->
+		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		</animation>
+	</include>
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
@@ -1645,7 +1725,7 @@
 			<left>0</left>
 			<top>1010</top>
 			<width>screen_w</width>
-			<height>1060</height>
+			<height>6000</height>
 			<orientation>vertical</orientation>
 			<itemgap>-10</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
