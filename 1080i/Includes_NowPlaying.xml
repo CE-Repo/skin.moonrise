@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Now playing (MusicVisualisation.xml) and the music OSD (MusicOSD.xml), Moonrise language.
-	Geometry: cover 120,168 600x600; text column x 784..1800; track y 690 (12 px); Up next card /
-	OSD panel 120,816 1680x200. Prefix NP_. Transport buttons reuse MROSD_Circle / MROSD_Pill.
--->
+<!-- Now playing (MusicVisualisation) and music OSD. -->
 <includes>
 	<constant name="np_col_x">784</constant>
 	<constant name="np_col_w">1016</constant>
@@ -34,7 +30,7 @@
 	<variable name="NP_QueueRight">
 		<value condition="MusicPlayer.HasNext">$INFO[MusicPlayer.offset(1).Duration]</value>
 	</variable>
-	<!-- ============================================================ cover -->
+	<!-- cover -->
 	<include name="NP_Cover">
 		<control type="group">
 			<left>page_margin</left>
@@ -74,7 +70,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ text column -->
+	<!-- text column -->
 	<include name="NP_TextColumn">
 		<control type="group">
 			<left>np_col_x</left>
@@ -105,7 +101,6 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- measuring copy (transparent): the lines below follow a 1- or 2-line title -->
 				<include content="T_NowPlaying_Measure">
 					<param name="label" value="$INFO[MusicPlayer.Title]"/>
 				</include>
@@ -167,7 +162,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ track -->
+	<!-- track -->
 	<include name="NP_Progress">
 		<control type="group">
 			<left>np_col_x</left>
@@ -191,14 +186,11 @@
 				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_12.png</midtexture>
 			</control>
 			<control type="slider">
-				<!-- track x -12 / width + 24 (np_col_w 1016 -> 1040): nib centre sits on the rounded end caps
-				     at 0 % / 100 % (see MROSD_Track in Includes_OSD_Moonrise.xml) -->
 				<left>-12</left>
 				<top>-14</top>
 				<width>1040</width>
 				<height>40</height>
 				<info>Player.Progress</info>
-				<!-- 40px bar texture keeps the 40px nib unscaled and centred on the track -->
 				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
 				<textureslidernib colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernib>
 				<textureslidernibfocus colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernibfocus>
@@ -225,7 +217,7 @@
 			<label>$VAR[NP_EndLine]</label>
 		</control>
 	</include>
-	<!-- ============================================================ up next card -->
+	<!-- up next card -->
 	<include name="NP_UpNext">
 		<control type="group">
 			<left>page_margin</left>
@@ -235,7 +227,6 @@
 			<visible>!Window.IsVisible(musicosd)</visible>
 			<include>Anim_FadeVisible</include>
 			<include>MR_Card</include>
-			<!-- next song -->
 			<control type="group">
 				<visible>MusicPlayer.HasNext</visible>
 				<control type="image">
@@ -292,7 +283,6 @@
 					<label>$VAR[NP_QueueRight]</label>
 				</control>
 			</control>
-			<!-- last song -->
 			<control type="group">
 				<visible>!MusicPlayer.HasNext</visible>
 				<control type="image">
@@ -323,7 +313,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- small card over a running visualisation (hidden on Info / OSD, where the page comes back) -->
 	<include name="NP_VisCard">
 		<control type="group">
 			<left>page_margin</left>
@@ -362,7 +351,6 @@
 				<label>$INFO[MusicPlayer.Artist]$INFO[Player.TimeRemaining,  ·  −,]</label>
 				<visible>[!Visualisation.Enabled | !Visualisation.HasPresets]</visible>
 			</control>
-			<!-- 0.9.10: with visualiser presets the line makes room for how to reach them -->
 			<control type="label">
 				<left>120</left>
 				<top>62</top>

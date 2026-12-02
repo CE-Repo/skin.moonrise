@@ -1,20 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Fullscreen info - info on demand during playback (Moonrise): the OSD's rounded panel, taller, with
-	the plot and "Next" in place of the buttons. Title row + bedtime line, 3-line plot, media flags +
-	next item, progress row. Opened by Kodi's Info action in fullscreen video and by the OSD "Info" pill;
-	Info again or Back closes it (GUIDialogFullScreenInfo.cpp).
-
-	Id contract (Estuary Omega DialogFullScreenInfo.xml): 999 = full-screen invisible focus button
-	(default, always): Left/Right step seek, Up/Down chapter or big step, OK opens the OSD.
--->
 <window>
 	<include>MROSD_BedTickOnload</include>
 	<include>MROSD_AwardsOnload</include>
 	<defaultcontrol always="true">999</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<!-- ratings source for the row under the plot (MROSD_InfoRow) -->
 		<include>MROSD_RatingsList</include>
 		<control type="button" id="999">
 			<left>0</left>
@@ -31,7 +21,6 @@
 		</control>
 		<control type="group">
 			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdvideosettings)</visible>
-			<!-- bottom scrim at 50 % like the Video OSD; top stays full behind the mood line / clock -->
 			<include content="MROSD_Scrims">
 				<param name="bottomalpha" value="50"/>
 			</include>
@@ -47,7 +36,6 @@
 				<param name="top" value="626"/>
 				<param name="sub_w" value="1420"/>
 			</include>
-			<!-- plot, 3 lines exactly -->
 			<control type="textbox">
 				<left>228</left>
 				<top>756</top>
@@ -57,7 +45,6 @@
 				<label>$INFO[VideoPlayer.Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 			</control>
-			<!-- ratings (left) + next item (right) -->
 			<include content="MROSD_InfoRow">
 				<param name="left" value="228"/>
 				<param name="top" value="880"/>

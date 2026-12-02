@@ -1,15 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Music playlist editor (SPEC 5 Minimal, M4; Builder C). Two text lists side by side:
-	library browser on the left, the playlist being built on the right.
-
-	Kodi id contract (Estuary Omega MyMusicPlaylistEditor.xml / GUIWindowMusicPlaylistEditor.cpp):
-	  menucontrol 9000 with 6 open, 7 save, 8 clear; 50 = browse list (view, <views>50</views>),
-	  100 = playlist list, 12 = file count label, 101 = playlist count label (Kodi fills both);
-	  60 / 61 scrollbars. OK on list 50 adds the item, OK on 100 offers move / remove (Kodi).
-	Navigation: sub-nav Down -> 50; 50 Right -> 100, 100 Left -> 50; Up from either -> sub-nav.
-	Back -> previous window (Kodi).
--->
 <window>
 	<defaultcontrol always="true">50</defaultcontrol>
 	<menucontrol>9000</menucontrol>
@@ -19,7 +8,6 @@
 	<controls>
 		<include>MR_Background</include>
 		<include content="MR_TopBar">
-			<param name="index" value="04"/>
 			<param name="title" value="$LOCALIZE[31720]"/>
 		</include>
 		<control type="grouplist" id="9000">
@@ -47,7 +35,7 @@
 				<param name="label" value="$LOCALIZE[192]"/>
 			</include>
 		</control>
-		<!-- ============================================================ library (left) -->
+		<!-- library (left) -->
 		<control type="label">
 			<left>page_margin</left>
 			<top>200</top>
@@ -95,7 +83,7 @@
 			<param name="onleft" value="50"/>
 			<param name="onright" value="100"/>
 		</include>
-		<!-- =========================================================== playlist (right) -->
+		<!-- playlist (right) -->
 		<control type="label">
 			<left>1004</left>
 			<top>200</top>

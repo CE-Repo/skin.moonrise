@@ -1,17 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Settings pieces (owner: Builder E). Used by Settings.xml, SettingsCategory.xml, DialogSettings.xml,
-	DialogAddonSettings.xml and SkinSettings.xml.
-
-	Kodi-cloned rows (templates 7-15, category 10): Kodi builds each setting as ONE control, so the
-	row look lives in its textures: <texturenofocus> = 1px hairline at the bottom (media/dialogs/
-	row_rule.png), <texturefocus> = 2px accent frame drawn inside the row. Kodi gives label and value
-	the same font/colour, so the value column can't be mono here (SkinSettings, which Moonrise draws
-	itself, does use mono/segmented values). Id plans copied from Estuary Omega.
--->
+<!-- Settings window pieces. -->
 <includes>
-	<!-- ============================================================ Kodi-cloned templates -->
-	<!-- Look of one setting row. params: width, height, font -->
+	<!-- Kodi-cloned templates -->
 	<include name="MR_SettingRow">
 		<param name="width">1264</param>
 		<param name="height">settings_row_h</param>
@@ -32,8 +22,6 @@
 			<include content="Dlg_Tex_RowRule"/>
 		</definition>
 	</include>
-	<!-- The full template set (ids 7 button, 8 radio, 9 spin, 11 separator, 12 edit, 13 slider,
-	     14 group heading, 15 colour). params: width, height, font -->
 	<include name="MR_SettingTemplates">
 		<param name="width">1264</param>
 		<param name="height">settings_row_h</param>
@@ -88,8 +76,6 @@
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
 				</include>
-				<!-- textwidth: Kodi draws the label unclipped under the value + bar; cap it so long
-				     labels truncate (and scroll on focus) instead of overlapping. -->
 				<textwidth>$PARAM[slidertextwidth]</textwidth>
 				<sliderwidth>$PARAM[sliderwidth]</sliderwidth>
 				<sliderheight>24</sliderheight>
@@ -113,8 +99,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Category button template (id 10): Settings.dc.html categories - hairline on top, 28px label,
-	     tertiary at rest, primary + accent frame on focus. param: width -->
 	<include name="MR_SettingCategoryTemplate">
 		<param name="width">380</param>
 		<definition>
@@ -137,8 +121,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Settings level toggle (id 20: Basic / Standard / Advanced / Expert, Kodi writes the label).
-	     params: width, onup, ondown, onleft, onright -->
 	<include name="MR_SettingLevelButton">
 		<param name="width">380</param>
 		<param name="onup">3</param>
@@ -167,10 +149,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================ DialogSettings layouts -->
-	<!-- Centred dialog (lock settings, content settings, PVR timers, profiles, sources ...).
-	     Ids (Estuary Omega): heading 2, control area 5, templates 7-15, scrollbar 60,
-	     buttons 28 / 29 / 30 in grouplist 9000 (Kodi labels/hides them). -->
+	<!-- DialogSettings layouts -->
 	<include name="Dlg_SettingsCentred">
 		<control type="group">
 			<centerleft>50%</centerleft>
@@ -234,17 +213,12 @@
 			</control>
 		</control>
 	</include>
-	<!-- OSD playback settings (osdaudiosettings / osdsubtitlesettings / osdvideosettings / osdcmssettings),
-	     mockups/AVSettings: 720px right-hand panel, AUDIO / SUBTITLES / VIDEO tabs (9101-9103) that
-	     close this dialog and open the sibling. Hidden while the offset slider is up (Decision 10). -->
 	<include name="Dlg_SettingsPanel">
 		<control type="group">
 			<visible>!Window.IsVisible(sliderdialog)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- no full-screen dim here: the picture stays bright beside the panel -->
 			<control type="group">
 				<left>dlg_panel_x</left>
-				<!-- slide in on a fresh open, appear instantly when a tab swaps the dialog -->
 				<include content="Anim_SidePanel" condition="String.IsEmpty(Window(Home).Property(moonrise.osdtab))">
 					<param name="offset" value="80"/>
 				</include>
@@ -262,7 +236,6 @@
 					<height>screen_h</height>
 					<texture colordiffuse="$VAR[MR_Line]">common/hairline_v.png</texture>
 				</control>
-				<!-- tabs -->
 				<control type="group">
 					<top>dlg_panel_top</top>
 					<include content="Dlg_OSDTab">
@@ -388,11 +361,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- One OSD tab: mono label, 2px accent underline on the current tab, accent fill + ink on focus.
-	     Clicking a non-current tab closes whichever OSD settings dialog is open (only the current one
-	     is) and opens the target; moonrise.osdtab suppresses the slide so the swap reads as a tab change.
-	     params: id, left, width, uwidth (underline = text width), label, current (condition), target,
-	     onleft, onright -->
 	<include name="Dlg_OSDTab">
 		<definition>
 			<control type="group">
@@ -425,7 +393,6 @@
 					<onclick condition="!Window.IsActive($PARAM[target])">Dialog.Close(osdcmssettings,true)</onclick>
 					<onclick condition="!Window.IsActive($PARAM[target])">ActivateWindow($PARAM[target])</onclick>
 				</control>
-				<!-- current tab: primary text over the secondary one + underline -->
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
@@ -448,12 +415,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================ SkinSettings pieces -->
-	<!-- Group entry: soft raised pill when active, accent pill on focus. Focus selects the group
-	     (Window(Home).Property(moonrise.skincat)). params: id, top, label, key, onright, onup, ondown -->
+	<!-- SkinSettings pieces -->
 	<include name="Dlg_SkinCategory">
-		<!-- onright_skip / onright_skipto (audit 2026-10-30): where Right goes while the page's first row is disabled
-		     (Look starts with Borrowed colour, which needs TMDb Helper; without it Right went nowhere) -->
 		<param name="onright_skip">false</param>
 		<param name="onright_skipto">noop</param>
 		<definition>
@@ -526,8 +489,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Row chrome (860 x 100): focused = raised rounded fill + accent ring, name + quiet hint.
-	     Place inside a group whose top is the row's y. params: id, label, hint, enable -->
 	<include name="Dlg_SkinRowChrome">
 		<param name="enable">true</param>
 		<definition>
@@ -579,7 +540,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- The invisible focus target of a SkinSettings row (actions are written per row). -->
 	<include name="Dlg_SkinRowButton">
 		<left>-20</left>
 		<top>0</top>
@@ -590,9 +550,6 @@
 		<texturenofocus/>
 		<pulseonselect>false</pulseonselect>
 	</include>
-	<!-- Segmented pills: the current option is filled (accent while the row has focus, soft line
-	     colour otherwise); the frame is a 2 px pill outline drawn after the options.
-	     Dlg_SegOption params: left, width, label, selected (condition), row (row button id) -->
 	<include name="Dlg_SegOption">
 		<definition>
 			<control type="group">
@@ -663,7 +620,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A value with left / right chevrons (bedtime). params: row, label -->
 	<include name="Dlg_StepValue">
 		<definition>
 			<control type="group">
@@ -714,7 +670,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- read-only value pill (accent while the row has focus) for rows that open a keyboard. params: row, label -->
 	<include name="Dlg_TextValue">
 		<definition>
 			<control type="group">
@@ -751,7 +706,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- colour dot left of the evening accent value: the chosen evening accent, whatever the current mood -->
 	<include name="Dlg_EveAccentSwatch">
 		<control type="image">
 			<left>490</left>
@@ -776,7 +730,6 @@
 		<value condition="$EXP[MR_BedMidnight]">$LOCALIZE[31634]</value>
 		<value>$VAR[MR_BedtimeLabel]</value>
 	</variable>
-	<!-- Skin settings > Main menu: one item of the order list (name left, Shown / Hidden right). param focused -->
 	<include name="Dlg_MenuOrderItem">
 		<param name="list">9560</param>
 		<definition>
@@ -819,7 +772,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Info page rows: shown / hidden -->
 	<variable name="Dlg_InfoRow_crew">
 		<value condition="Skin.HasSetting(moonrise.info.hide.crew)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
@@ -860,7 +812,6 @@
 		<value condition="Skin.HasSetting(moonrise.info.hide.ratings)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<!-- each online rating on the info page (Skin.HasSetting(moonrise.rating.hide.<key>)) -->
 	<variable name="Dlg_Rating_top250">
 		<value condition="Skin.HasSetting(moonrise.rating.hide.top250)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
@@ -869,7 +820,6 @@
 		<value condition="Skin.HasSetting(moonrise.home.hideratings)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<!-- ratings row in the Video OSD / fullscreen info (MROSD_InfoRow) -->
 	<variable name="Dlg_OSDRatings">
 		<value condition="Skin.HasSetting(moonrise.osd.hideratings)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
@@ -882,7 +832,6 @@
 		<value condition="Skin.HasSetting(moonrise.info.hide.pcrew)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<!-- 0.9.23: Rows on Home: the current tile style of each row -->
 	<variable name="Dlg_RowArtA">
 		<value condition="$EXP[Home_LandA]">$LOCALIZE[31782]</value>
 		<value>$LOCALIZE[31781]</value>
@@ -919,15 +868,6 @@
 		<value condition="$EXP[Home_LandCustom6]">$LOCALIZE[31782]</value>
 		<value>$LOCALIZE[31781]</value>
 	</variable>
-	<variable name="Dlg_RowArtCustom7">
-		<value condition="$EXP[Home_LandCustom7]">$LOCALIZE[31782]</value>
-		<value>$LOCALIZE[31781]</value>
-	</variable>
-	<variable name="Dlg_RowArtCustom8">
-		<value condition="$EXP[Home_LandCustom8]">$LOCALIZE[31782]</value>
-		<value>$LOCALIZE[31781]</value>
-	</variable>
-	<!-- colour picker: the selected tile's colour after its name, none for an empty (HEX) tile -->
 	<variable name="Dlg_ColourPickHex">
 		<value condition="!String.IsEqual(Container(6).ListItem.Label2,00000000)">$INFO[Container(6).ListItem.Label2,  ·  #,]</value>
 	</variable>

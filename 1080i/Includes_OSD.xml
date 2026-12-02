@@ -1,53 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Playback building blocks (Builder D, M3): VideoOSD, DialogSeekBar, DialogFullScreenInfo,
-	DialogPlayerProcessInfo, DialogSlider (offset strip), DialogSubtitles, VideoOSDBookmarks,
-	PlayerControls. Mockups: docs/skin.moonrise/mockups/OSD / Seek / Offset / SubDownload .dc.html.
-
-	Rules: no panels over the picture (one top + one bottom scrim only), mono captions, outlined
-	typographic media flags (DESIGN 7.8), accent only for "where you are" (played part, Play
-	button, kicker, focus frame). Kodi 21 Omega infolabels only (checked against Kodi Omega
-	source: PlayerGUIInfo.cpp / GUIInfoManager.cpp, and reference/ skins).
-
-	Playhead / ticks use media/osd/* (the slider-nib and ranges
-	sizing maths follow those textures).
-
-	Legacy M1 includes OSD_Gradients / OSD_Progress / OSD_Title / OSD_IconButton are kept at the
-	bottom so other builders (MusicOSD) can still use them.
--->
+<!-- Playback building blocks (seek bar, media flags, OSD dialogs). -->
 <includes>
-	<!-- ============================================================= constants -->
-	<constant name="osd_box">72</constant>
-	<constant name="osd_box_f">88</constant>
-	<!-- osd_box + 16: button row height incl. focus-frame room -->
-	<!-- transport box (OSD.dc.html) -->
-	<constant name="osd_box_gap">14</constant>
-	<constant name="osd_box_icon">28</constant>
-	<constant name="osd_box_icon_pos">22</constant>
-	<!-- (72 - 28) / 2 -->
-	<constant name="osd_title_top">652</constant>
-	<!-- OSD title block -->
-	<constant name="osd_track_top">806</constant>
-	<!-- OSD progress track -->
-	<constant name="osd_buttons_top">900</constant>
-	<!-- OSD control row -->
-	<constant name="osd_bubble_w">120</constant>
-	<constant name="osd_bubble_h">30</constant>
-	<constant name="osd_bubble_left">36</constant>
-	<!-- page margin - half the bubble -->
-	<!-- =========================================================== expressions -->
-	<!-- A playback dialog covers the OSD: hide the OSD chrome underneath (Tracks/AVSettings/
-	     SubDownload/Offset mockups all show a clean frame + their own panel). -->
+	<!-- expressions -->
+	<expression name="OSD_AutoHideIdle">[System.IdleTime(3) + String.IsEqual(Skin.String(moonrise.osdhide),3)] | [System.IdleTime(5) + !String.IsEqual(Skin.String(moonrise.osdhide),off) + !String.IsEqual(Skin.String(moonrise.osdhide),3) + !String.IsEqual(Skin.String(moonrise.osdhide),10)] | [System.IdleTime(10) + String.IsEqual(Skin.String(moonrise.osdhide),10)]</expression>
+	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide)</expression>
 	<expression name="OSD_PanelOpen">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(movieinformation) | Window.IsVisible(contextmenu)</expression>
-	<!-- The seek bar steps aside for the OSD / info (they draw their own progress) and for dialogs.
-	     Process info keeps the bar (it sits top-left, the bar bottom). -->
 	<expression name="OSD_SeekBarHidden">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
 	<expression name="OSD_HasChapters">Integer.IsGreater(Player.ChapterCount,1)</expression>
 	<expression name="OSD_HasPrevNext">Integer.IsGreater(Player.ChapterCount,1) | Integer.IsGreater(Playlist.Length(video),1) | Player.HasSceneMarkers</expression>
 	<expression name="OSD_SeekActive">Player.Seeking | Player.HasPerformedSeek(3) | !String.IsEmpty(Player.SeekNumeric)</expression>
 	<expression name="OSD_HasNext">!String.IsEmpty(VideoPlayer.offset(1).Title) + Window.IsActive(fullscreenvideo)</expression>
 	<expression name="OSD_OffsetBarBottom">String.IsEqual(Skin.String(moonrise.offsetbar),bottom)</expression>
-	<!-- ============================================================= variables -->
+	<!-- variables -->
 	<variable name="OSD_Speed">
 		<value condition="Player.Forwarding2x | Player.Rewinding2x">2x</value>
 		<value condition="Player.Forwarding4x | Player.Rewinding4x">4x</value>
@@ -69,7 +33,6 @@
 		<value condition="!String.IsEmpty(VideoPlayer.Title)">$INFO[VideoPlayer.Title]</value>
 		<value>$INFO[Player.Title]</value>
 	</variable>
-	<!-- S02E04 with zero padding (VideoPlayer.Season/Episode are bare numbers) -->
 	<variable name="OSD_EpisodeCode">
 		<value condition="String.IsEmpty(VideoPlayer.Episode)"/>
 		<value condition="Integer.IsLess(VideoPlayer.Season,10) + Integer.IsLess(VideoPlayer.Episode,10)">S0$INFO[VideoPlayer.Season]E0$INFO[VideoPlayer.Episode]</value>
@@ -77,7 +40,6 @@
 		<value condition="Integer.IsLess(VideoPlayer.Episode,10)">S$INFO[VideoPlayer.Season]E0$INFO[VideoPlayer.Episode]</value>
 		<value>S$INFO[VideoPlayer.Season]E$INFO[VideoPlayer.Episode]</value>
 	</variable>
-	<!-- Kodi stores US certifications as "Rated PG-13" (DATA.md 4.1): show the bare code -->
 	<variable name="OSD_MPAA">
 		<value condition="String.IsEqual(VideoPlayer.mpaa,Rated)"></value>
 		<value condition="String.IsEqual(VideoPlayer.mpaa,Rated R)">R</value>
@@ -88,7 +50,6 @@
 		<value condition="String.IsEqual(VideoPlayer.mpaa,Rated NC-17)">NC-17</value>
 		<value>$INFO[VideoPlayer.mpaa]</value>
 	</variable>
-	<!-- Mono meta line under the title (font is uppercase) -->
 	<variable name="OSD_Meta">
 		<value condition="VideoPlayer.Content(episodes)">$VAR[OSD_EpisodeCode]$INFO[VideoPlayer.Title,  ·  ,]$INFO[VideoPlayer.Year,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]$INFO[VideoPlayer.Year,  ·  ,]</value>
@@ -96,28 +57,22 @@
 		<value condition="!String.IsEmpty(VideoPlayer.Year)">$INFO[VideoPlayer.Year]$VAR[OSD_MPAA,  ·  ,]$INFO[VideoPlayer.Director,  ·  ,]</value>
 		<value>$VAR[OSD_MPAA]$INFO[VideoPlayer.Director,  ·  ,]</value>
 	</variable>
-	<!-- One-line title for the minimal seek bar -->
 	<variable name="OSD_ShortTitle">
 		<value condition="VideoPlayer.Content(episodes)">$VAR[OSD_Title]$VAR[OSD_EpisodeCode,  ·  ,]</value>
 		<value condition="Player.HasAudio + !Player.HasVideo">$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 		<value>$VAR[OSD_Title]</value>
 	</variable>
-	<!-- Next item (TV next episode / playlist), DialogFullScreenInfo -->
 	<variable name="OSD_NextLabel">
 		<value condition="VideoPlayer.Content(episodes) + Integer.IsLess(VideoPlayer.offset(1).Season,10) + Integer.IsLess(VideoPlayer.offset(1).Episode,10)">$INFO[VideoPlayer.offset(1).Season,S0,]$INFO[VideoPlayer.offset(1).Episode,E0,]$INFO[VideoPlayer.offset(1).Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(episodes) + Integer.IsLess(VideoPlayer.offset(1).Season,10)">$INFO[VideoPlayer.offset(1).Season,S0,]$INFO[VideoPlayer.offset(1).Episode,E,]$INFO[VideoPlayer.offset(1).Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.offset(1).Season,S,]$INFO[VideoPlayer.offset(1).Episode,E,]$INFO[VideoPlayer.offset(1).Title,  ·  ,]</value>
 		<value>$INFO[VideoPlayer.offset(1).Title]$INFO[VideoPlayer.offset(1).Year,  ·  ,]</value>
 	</variable>
-	<!-- Time shown at the playhead / as elapsed: the seek target while seeking -->
 	<variable name="OSD_SeekTimeLabel">
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$INFO[Player.SeekNumeric]</value>
 		<value condition="Player.Seeking">$INFO[Player.SeekTime]</value>
 		<value>$INFO[Player.Time]</value>
 	</variable>
-	<!-- "+30s" skip feedback (step size while stepping, offset after the seek). Under a minute the
-	     (mm) part is +00/-00, so (ss) is the whole value. -->
-	<!-- a real step: Kodi briefly reports a zero step (+00) while seeking; that is not worth a chip -->
 	<expression name="OSD_HasSkipStep">!String.IsEmpty(Player.SeekStepSize) + ![Integer.IsEqual(Player.SeekStepSize(hh),0) + Integer.IsEqual(Player.SeekStepSize(mm),0) + Integer.IsEqual(Player.SeekStepSize(ss),0)]</expression>
 	<variable name="OSD_SkipValue">
 		<value condition="!String.IsEmpty(Player.SeekStepSize) + Integer.IsEqual(Player.SeekStepSize(mm),0)">$INFO[Player.SeekStepSize(ss)]s</value>
@@ -125,12 +80,10 @@
 		<value condition="!String.IsEmpty(Player.SeekOffset) + Integer.IsEqual(Player.SeekOffset(mm),0)">$INFO[Player.SeekOffset(ss)]s</value>
 		<value condition="!String.IsEmpty(Player.SeekOffset)">$INFO[Player.SeekOffset]</value>
 	</variable>
-	<!-- Media flags (DESIGN 7.8, values per Kodi Omega VideoGUIInfo / ffmpeg codec names) -->
 	<variable name="OSD_FlagResolution">
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,SD)">$INFO[VideoPlayer.VideoResolution]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$INFO[VideoPlayer.VideoResolution]P</value>
 	</variable>
-	<!-- video codec names after script.tinyppi VIDEO_CODEC_MAP -->
 	<variable name="OSD_FlagVideoCodec">
 		<value condition="String.IsEqual(VideoPlayer.VideoCodec,3iv2)">3ivx</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoCodec,av1)">AV1</value>
@@ -165,7 +118,6 @@
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hlg)">HLG</value>
 		<value>$INFO[VideoPlayer.HdrType]</value>
 	</variable>
-	<!-- audio codec names after script.tinyppi AUDIO_CODEC_MAP (Atmos in brackets), as in the stream pop-ups -->
 	<variable name="OSD_AudioCodec">
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac) | String.IsEqual(VideoPlayer.AudioCodec,aac_latm)">AAC</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac_lc)">AAC-LC</value>
@@ -218,28 +170,24 @@
 		<value condition="String.IsEqual(VideoPlayer.AudioChannels,10)">9.1</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioChannels)">$INFO[VideoPlayer.AudioChannels,, ch]</value>
 	</variable>
-	<!-- Atmos goes after the channels: "Dolby TrueHD 7.1 (Atmos)" -->
 	<variable name="OSD_AudioAtmos">
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)"> (Atmos)</value>
 	</variable>
 	<variable name="OSD_FlagAudio">
 		<value>$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]$VAR[OSD_AudioAtmos]</value>
 	</variable>
-	<!-- OSD right-hand button values -->
 	<variable name="OSD_SubtitleValue">
 		<value condition="VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">$INFO[VideoPlayer.SubtitlesLanguage]</value>
 		<value condition="VideoPlayer.SubtitlesEnabled">$LOCALIZE[31548]</value>
 		<value condition="VideoPlayer.HasSubtitles">$LOCALIZE[31072]</value>
 		<value>$LOCALIZE[31606]</value>
 	</variable>
-	<!-- PlayerControls -->
 	<variable name="OSD_PlayerArt">
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(thumb))">$INFO[Player.Art(thumb)]</value>
 		<value>$INFO[Player.Icon]</value>
 	</variable>
-	<!-- Process info: decoder HW/SW, HDR or SDR -->
 	<variable name="OSD_DecoderType">
 		<value condition="Player.Process(videohwdecoder)">HW</value>
 		<value>SW</value>
@@ -248,15 +196,7 @@
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$VAR[OSD_FlagHDR]</value>
 		<value>SDR</value>
 	</variable>
-	<!-- ============================================================= textures -->
-	<!-- ============================================================= scrims -->
-	<!-- ============================================================= top line -->
-	<!-- ============================================================= media flags -->
-	<!-- ============================================================= title block -->
-	<!-- ============================================================= progress -->
-	<!-- ============================================================= OSD buttons -->
-	<!-- ============================================================= info rows -->
-	<!-- Key / value row for process info. params: key, value, visible -->
+	<!-- info rows -->
 	<include name="OSD_InfoRow">
 		<param name="visible">true</param>
 		<definition>
@@ -292,10 +232,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================= subtitle results -->
-	<!-- One DialogSubtitles result row (696 x 84, SubDownload.dc.html): language tag box, file name,
-	     mono meta (language + rating 0-5), HI outlined badge, SYNC accent badge.
-	     param focused: true/false (file name brighter when focused) -->
+	<!-- subtitle results -->
 	<include name="OSD_SubtitleRow">
 		<param name="focused">false</param>
 		<definition>
@@ -335,7 +272,6 @@
 				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[ListItem.Label]$INFO[ListItem.ActualIcon,  ·  $LOCALIZE[31607] , / 5]</label>
 			</control>
-			<!-- HI: next to SYNC, or at the right edge without it -->
 			<control type="group">
 				<left>568</left>
 				<top>27</top>
@@ -417,9 +353,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================= bookmarks -->
-	<!-- One VideoOSDBookmarks thumb (item 344 x 290; thumb 320 x 180 at 8,12 so the focus frame
-	     is not clipped by the panel). No art -> raised block with the time. param label_color -->
+	<!-- bookmarks -->
 	<include name="OSD_BookmarkItem">
 		<param name="label_color">$VAR[MR_Ink2]</param>
 		<definition>
@@ -471,5 +405,4 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================= legacy (M1) -->
 </includes>

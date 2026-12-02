@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	DialogVideoInfo pieces (Moonrise): a big hero card (poster, title, meta, buttons, fanart fading in
-	from the right), a Story card and a When-to-watch card underneath, the cast on a second "page".
-	Shared labels: Includes_Views_Video.xml (VidView_*). Prefix VidInfo_.
--->
+<!-- Video info dialog pieces, ratings and TMDb Helper rows. -->
 <includes>
-	<!-- Collection button (0.9.2 Back audit): inside the library the set opens in place (one Back returns
-	     to the grid); from Home it opens the library window with return (one Back returns Home). Opening it
-	     with ActivateWindow from the library left Back walking up through videodb nodes. -->
 	<variable name="VidInfo_CollectionAction">
 		<value condition="Window.IsActive(Videos)">Container.Update(videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId])</value>
 		<value>ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId],return)</value>
 	</variable>
-	<!-- ================================================================== variables -->
+	<!-- variables -->
 	<variable name="VidInfo_Kicker">
 		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonDept]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
@@ -22,8 +15,6 @@
 		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
 		<value>$VAR[VidView_Status]$VAR[VidInfo_Studio,  ·  ,]</value>
 	</variable>
-	<!-- only the first studio: scripts/moonrise_studio.py (DialogVideoInfo.xml onload) splits ListItem.Studio while
-	     the page is open; until it caught up with this item, the full list -->
 	<variable name="VidInfo_Studio">
 		<value condition="String.IsEqual(Window(Home).Property(moonrise.studio.src),ListItem.Studio) + !String.IsEmpty(Window(Home).Property(moonrise.studio.first))">$INFO[Window(Home).Property(moonrise.studio.first)]</value>
 		<value>$INFO[ListItem.Studio]</value>
@@ -45,8 +36,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- the play block's second line: progress + end of what is left for a started film, else the end time -->
-	<!-- When-to-watch card: the sentence under the runtime (its own label, centred above the award totals) -->
 	<variable name="VidInfo_WhenSentence">
 		<value condition="ListItem.IsResumable">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
 		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
@@ -65,16 +54,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Container_50_NumItems_Film]</value>
 		<value>$VAR[PL_Container_50_NumItems_Person]</value>
 	</variable>
-	<variable name="VidInfo_Hint">
-		<value condition="Control.HasFocus(9001)">$LOCALIZE[31661]</value>
-		<value condition="ControlGroup(9100).HasFocus()">$LOCALIZE[31662]</value>
-		<value condition="$EXP[VidInfo_Row_tcast] | Integer.IsGreater(Container(50).NumItems,0)">$LOCALIZE[31663] $VAR[VidInfo_CastHeaderLower]</value>
-		<value condition="$EXP[VidInfo_AnyTmdbRow]">$LOCALIZE[31663] $LOCALIZE[31827]</value>
-	</variable>
-	<variable name="VidInfo_CastHeaderLower">
-		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31664]</value>
-		<value>$LOCALIZE[31665]</value>
-	</variable>
 	<variable name="VidInfo_CastArt">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
@@ -83,30 +62,8 @@
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
-	<!-- ================================================================== TMDb Helper rows
-	     Under the hero: the cast (TMDb Helper's; Kodi's own list 50 only when TMDb has none, e.g. for a
-	     collection, which lists its films there), crew, the film series, recommendations, similar titles, videos,
-	     images, reviews. On a person's page (TMDb Helper person item: ListItem.Property(tmdb_type) = person):
-	     films, TV shows, behind the camera. All but the cast can be hidden in Skin settings > Info page
-	     (Skin.HasSetting(moonrise.info.hide.<key>)); a hidden row gets an empty path, so it loads nothing.
-	     Paths per TMDb Helper 6.22.7 (ROUTE_TMDBID in resources/tmdbhelper/lib/addon/consts.py) with tmdb_type +
-	     tmdb_id, or query (+ year) when the item has no TMDb id; nextpage=false drops the "next page" tile.
-	     A person's films / TV shows / behind-the-camera rows are sorted by release, newest first
-	     (sort_by=premiered, sort_how=desc). These lists hand out 20 titles a page (ListConfigureOffset:
-	     20 x pagemulti_sync unless cacheonly, which would skip artwork for titles not cached yet), so each row
-	     joins pages 1-15 (up to 300 titles) of the same sorted list as separate <content> sources, shown one
-	     after the other. Page n only gets its path once the row holds 20 x (n-1) titles, i.e. once every page
-	     before it came back full: the pages load one after another and stop at the first one that is not
-	     full, so a short filmography costs one call. (A page past the end returns no directory; Kodi just
-	     adds nothing.)
-	     Inside this dialog ListItem.* is always the dialog's own item (CGUIDialogVideoInfo::GetCurrentListItem),
-	     so the paths never follow the focus; click actions read their own item with Container(id).ListItem.*.
-	     Loading: Kodi skips hidden groups, but every row's list starts its job when the dialog opens
-	     (CGUIBaseContainer::AllocResources) and Container.IsUpdating stays true until the result is taken, so
-	     "shown = has items or still loading" lets each row load once per opening. -->
+	<!-- TMDb Helper rows -->
 	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
-	<!-- quiet fallback icon for title rows without a poster (film or TV icon on the raised tile, like the person icon
-	     in the cast rows; the title stays in the label under the tile) -->
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">moonrise/icons/tv.png</value>
 		<value>moonrise/icons/film.png</value>
@@ -132,8 +89,6 @@
 		<value condition="$EXP[VidInfo_On_tcast]">plugin://plugin.video.themoviedb.helper/?info=cast&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_crew">!Skin.HasSetting(moonrise.info.hide.crew) + [$EXP[VidInfo_HasTmdb]]</expression>
-	<!-- crew sorted by department, most important first: one source per TMDb department (filter on the cached
-	     credits, so only the first call fetches), joined in this order in row 9410 -->
 	<variable name="VidInfo_Path_crew_dir">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
@@ -167,8 +122,6 @@
 	<variable name="VidInfo_Path_crew_crw">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<!-- the film series: on a film's page, and on a collection's page (then instead of Kodi's list 50, which only
-	     holds the films in the library; list 50 stays as the fallback) -->
 	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
@@ -331,7 +284,6 @@
 	<variable name="VidInfo_Path_pcrew_15">
 		<value condition="$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,279)">plugin://plugin.video.themoviedb.helper/?info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
-	<!-- navigable (has items) / shown (has items or still loading); Kodi's cast only without TMDb's -->
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Row_tcast">$EXP[VidInfo_On_tcast] + Integer.IsGreater(Container(9405).NumItems,0)</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
@@ -360,26 +312,16 @@
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
-	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews] | $EXP[VidInfo_Row_pmovies] | $EXP[VidInfo_Row_ptv] | $EXP[VidInfo_Row_pcrew]</expression>
-	<!-- Window manager (resources/tmdbhelper/lib/window/manager.py): add_tmdb opens TMDb Helper's info for any
-	     film, show or person, in the library or not, over the base window Custom_1170_InfoBase.xml.
-	     TMDbHelper.DirectCallAuto makes it open the dialog directly (no container 9999 needed). Back walks the
-	     history; origin_* puts the page we came from first, so Back returns to it. -->
 	<variable name="VidInfo_OriginType">
 		<value condition="$EXP[VidInfo_IsPerson]">person</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tv</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">collection</value>
 		<value>$INFO[ListItem.DBType]</value>
 	</variable>
-	<!-- the page TMDb Helper's window manager returns to on Back (its first history entry). Read from properties
-	     DialogVideoInfo.xml sets when it opens: in a click, ListItem.* is the focused tile of the row (the actor),
-	     not this page's item, so Back from the actor went nowhere and closed to the list. -->
 	<variable name="VidInfo_Origin">
 		<value>call_auto=1170,origin_dbid=$INFO[Window(Home).Property(moonrise.origin.dbid)],origin_tmdb_type=$INFO[Window(Home).Property(moonrise.origin.type)],origin_tmdb_id=$INFO[Window(Home).Property(moonrise.origin.tmdb_id)],origin_season=$INFO[Window(Home).Property(moonrise.origin.season)],origin_episode=$INFO[Window(Home).Property(moonrise.origin.episode)]</value>
 	</variable>
-	<!-- ================================================================== person page (TMDb Helper person item)
-	     Properties per TMDb Helper 6.22.7 itemmeta_factories/concrete_classes/person.py: department, birthday,
-	     deathday, born (place), age, numitems.tmdb.movies.cast / tvshows.cast; Plot = biography. -->
+	<!-- person page (TMDb Helper person item) -->
 	<variable name="VidInfo_PersonDept">
 		<value condition="String.IsEqual(ListItem.Property(department),Acting)">$LOCALIZE[31840]</value>
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31841]</value>
@@ -391,32 +333,11 @@
 		<value condition="Integer.IsEqual(Container(9405).NumItems,1)">$LOCALIZE[31626]</value>
 		<value>$INFO[Container(9405).NumItems,, $LOCALIZE[31627]]</value>
 	</variable>
-	<!-- ================================================================== online ratings + awards (Arctic Fuse 3 style)
-	     Icon + value, no plate (VidInfo_Rating), each source on its own scale: IMDb / TMDb / Trakt / MyAnimeList / Metacritic
-	     users x.x of 10, Letterboxd of 5, Roger Ebert of 4, Metacritic / Rotten Tomatoes / Popcornmeter in %. Icons:
-	     Arctic Fuse 3's monochrome and colour rating sets (media/moonrise/ratings/mono + color), switched in Skin
-	     settings > Info page; marks it has none of (Golden Globe, BAFTA, Emmy, Metacritic users, Roger
-	     Ebert) stay Moonrise's white *_m.png silhouettes in the ink colour.
-	     Data: TMDb Helper's service (Skin.HasSetting(TMDbHelper.Service), kept on by Home.xml while
-	     ratings are on) writes the info item's ratings to Window(Home).Property(TMDbHelper.ListItem.<key>)
-	     (TMDb Helper 6.22.7 monitor/common.py): tmdb_rating always; with "Use online ratings" + an OMDb key
-	     imdb_rating, metacritic_rating, rottentomatoes_rating / _usermeter (0-100); with
-	     MDbList also trakt / letterboxd / metacriticuser / rogerebert / myanimelist_rating and top250 (TMDb Helper's
-	     own scales). Awards from its awards database: <academy|goldenglobe|bafta|emmy>_awards_won / _nominated.
-	     The properties stay set after the service stops, so they only count while they belong to this item. -->
-	<!-- The same ratings (and rating slots) serve the info page and the home hero: on Home without the info dialog
-	     they belong to the hero's film (Container(9101); TMDb Helper's service stays on while ratings are on,
-	     Home.xml), else to the dialog's item (ListItem). -->
-	<!-- the playing video in the Video OSD and the fullscreen info: its ratings come from the hidden list 9102 in those
-	     windows (MROSD_RatingsPath; Container(9102) resolves in the window that draws the bar), its awards from
-	     scripts/moonrise_heroawards.py (player mode, VideoOSD / DialogFullScreenInfo onload) -->
+	<!-- online ratings + awards -->
 	<expression name="VidInfo_ROSD">Window.IsActive(videoosd) | Window.IsActive(fullscreeninfo)</expression>
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD]</expression>
 	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
-	<!-- the hero's film from the hidden list 9102 on Home (TMDb Helper details with its ratings merged in, so they
-	     show whatever has focus); its awards come from VidInfo_RHeroAw -->
 	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + [$EXP[VidInfo_RHero] | $EXP[VidInfo_ROSD]] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
-	<!-- the hero's awards from scripts/moonrise_heroawards.py (TMDb Helper's awards database, Home.xml starts it) -->
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
 	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
 	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]</expression>
@@ -429,7 +350,6 @@
 	<expression name="VidInfo_Has_metacriticuser">Skin.HasSetting(moonrise.rating.show.metacriticuser) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacriticuser_rating))]]</expression>
 	<expression name="VidInfo_Has_rogerebert">Skin.HasSetting(moonrise.rating.show.rogerebert) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))]]</expression>
 	<expression name="VidInfo_Has_myanimelist">!Skin.HasSetting(moonrise.rating.hide.myanimelist) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))]]</expression>
-	<!-- IMDb Top 250 rank: TMDb Helper's (needs a ratings provider that supplies the list), else Kodi's own (scraper) -->
 	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
 	<variable name="VidInfo_Top250">
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))">  #$INFO[Container(9102).ListItem.Property(top250)]</value>
@@ -437,7 +357,6 @@
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_ROSD] + Integer.IsGreater(VideoPlayer.Top250,0)">  #$INFO[VideoPlayer.Top250]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
-	<!-- Kodi's own rating stands in for TMDb (same switch): the dialog's item, or on Home the hero's film (Container(9101)) -->
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
 	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
 	<variable name="VidInfo_KodiRating">
@@ -445,8 +364,6 @@
 		<value condition="$EXP[VidInfo_ROSD]">$INFO[VideoPlayer.Rating]</value>
 		<value>$INFO[ListItem.Rating]</value>
 	</variable>
-	<!-- Ratings take the title's colour (MR_Ink) on the info page and in the home hero. Rating icons: Arctic Fuse 3's sets by jurialmunkey (CC BY-NC-SA 4.0), monochrome (default, tinted with the ink
-	     colour) or colour (Skin settings > Info page > Rating icons: moonrise.ratings.color) -->
 	<variable name="VidInfo_RatingDir">
 		<value condition="Skin.HasSetting(moonrise.ratings.color)">moonrise/ratings/color/</value>
 		<value>moonrise/ratings/mono/</value>
@@ -455,8 +372,6 @@
 		<value condition="Skin.HasSetting(moonrise.ratings.color)">FFFFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<!-- Rotten Tomatoes: Certified Fresh / fresh / rotten as OMDb reports it, else fresh from 60 %; Popcornmeter:
-	     full bucket from 60 %, spilt below -->
 	<variable name="VidInfo_Mark_rottentomatoes">
 		<value condition="$EXP[VidInfo_RHeroList] + String.IsEqual(Container(9102).ListItem.Property(rottentomatoes_image),certified)">certified.png</value>
 		<value condition="$EXP[VidInfo_RHeroList] + String.IsEqual(Container(9102).ListItem.Property(rottentomatoes_image),fresh)">rtfresh.png</value>
@@ -523,28 +438,21 @@
 		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_nominated)]</value>
 	</variable>
-	<!-- awards show only when won (2026-12): a nomination alone shows nothing -->
 	<expression name="VidInfo_AwardShields">$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<!-- caption on the hero art: director · genres (the year sits in the meta line) -->
 	<variable name="VidInfo_HeroChip">
 		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
-	<!-- age rating: "FSK 12" / "PG-13", else Kodi's MPAA text (VidView_MPAA) -->
 	<variable name="VidInfo_Age">
 		<value condition="$EXP[VidInfo_IsFSK]">FSK $VAR[VidInfo_FSKLevel]</value>
 		<value condition="$EXP[VidInfo_IsMPA]">$VAR[VidInfo_MPALevel]</value>
 		<value condition="!String.IsEmpty(ListItem.MPAA)">$VAR[VidView_MPAA]</value>
 	</variable>
-	<!-- award totals as text, translated: TVDb awards database (total_awards_*), else the counts TMDb Helper parses
-	     from OMDb's English awards line (award_wins / award_nominations), else its Oscar / Emmy counts -->
 	<expression name="VidInfo_AwTotals">Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)</expression>
 	<expression name="VidInfo_AwOmdb">!$EXP[VidInfo_AwTotals] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)]</expression>
-	<!-- OMDb's awards line can't be parsed into totals (e.g. "Nominated for 1 Oscar. 1 nomination total"): then its
-	     Oscar or Emmy counts, translated; the raw English line never shows -->
 	<expression name="VidInfo_AwOscar">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)]</expression>
 	<expression name="VidInfo_AwEmmy">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + !$EXP[VidInfo_AwOscar] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_nominations),0)]</expression>
 	<expression name="VidInfo_HasAwards">$EXP[VidInfo_RatingsCurrent] + [$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb] | $EXP[VidInfo_AwOscar] | $EXP[VidInfo_AwEmmy]]</expression>
@@ -573,7 +481,6 @@
 		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)">  ·  </value>
 		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)">  ·  </value>
 	</variable>
-	<!-- media flags (values checked against reference skins) -->
 	<variable name="VidInfo_FlagRes">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
 		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
@@ -582,7 +489,6 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,576) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,480)">SD</value>
 		<value>$INFO[ListItem.VideoResolution]</value>
 	</variable>
-	<!-- the media line under the title (plain text, parts joined by middle dots) -->
 	<expression name="VidInfo_HasRes">!String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType)</expression>
 	<expression name="VidInfo_HasAud">!String.IsEmpty(ListItem.AudioCodec)</expression>
@@ -593,7 +499,6 @@
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
 		<value>$INFO[ListItem.HdrType]</value>
 	</variable>
-	<!-- video codec names for list items (same map as OSD_FlagVideoCodec) -->
 	<variable name="VidInfo_VideoCodec">
 		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
 		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
@@ -621,11 +526,7 @@
 		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
 		<value>$INFO[ListItem.VideoCodec]</value>
 	</variable>
-	<!-- ============================================================ media + meta pills (2026-12)
-	     Info page (VidInfo_Hero), list views' detail panel (VidView_Detail) and spotlight (VidView_SpotHero):
-	     row 1 media flags  (4K) (Dolby Vision) (H.265) (Dolby TrueHD 7.1) (Atmos)
-	     row 2 meta         (2024) (FSK 12) (2 h 18 min) [(star rating)]   (shows, seasons, episodes, people: their own facts)
-	     Pieces: MR_Pill / MR_PillStar (Includes_Common.xml). -->
+	<!-- media + meta pills -->
 	<expression name="VidInfo_HasVCodec">!String.IsEmpty(ListItem.VideoCodec)</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
@@ -645,8 +546,6 @@
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
 	</variable>
-	<!-- the two pill rows for a vertical grouplist. params: width, rating (condition for the star pill),
-	     visible (extra condition, e.g. !ListItem.IsParentFolder), gap (space between the rows) -->
 	<include name="VidInfo_PillRows">
 		<param name="rating">false</param>
 		<param name="visible">true</param>
@@ -741,7 +640,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- audio codec names after script.tinyppi AUDIO_CODEC_MAP (Atmos in brackets), as in the stream pop-ups -->
 	<variable name="VidInfo_AudioCodec">
 		<value condition="String.IsEqual(ListItem.AudioCodec,aac) | String.IsEqual(ListItem.AudioCodec,aac_latm)">AAC</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,aac_lc)">AAC-LC</value>
@@ -794,21 +692,15 @@
 		<value condition="String.IsEqual(ListItem.AudioChannels,10)"> 9.1</value>
 		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels, , ch]</value>
 	</variable>
-	<!-- ==================================================================== buttons -->
+	<!-- buttons -->
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowTrailer">$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)</expression>
-	<!-- No trailer in the library: TMDb Helper's first video instead (its list puts trailers first,
-	     baseview_factories/concrete_classes/videos.py), loaded by the 1 px list 9455 (DialogVideoInfo.xml) and
-	     played by button 9016 through the YouTube add-on. Kodi disables its own trailer button 11 without a
-	     trailer, so 9016 takes its place; Left / Right reach it through the hidden 11 (Kodi follows a hidden
-	     control's navigation), and the buttons around treat "any trailer" alike. -->
 	<expression name="VidInfo_ShowTmdbTrailer">$EXP[ShowTrailerButton] + String.IsEmpty(ListItem.Trailer) + Integer.IsGreater(Container(9455).NumItems,0)</expression>
 	<expression name="VidInfo_AnyTrailer">$EXP[VidInfo_ShowTrailer] | $EXP[VidInfo_ShowTmdbTrailer]</expression>
 	<variable name="VidInfo_Path_trailer">
 		<value condition="$EXP[ShowTrailerButton] + String.IsEmpty(ListItem.Trailer) + [$EXP[VidInfo_HasTmdb]]">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<!-- shared nav for buttons in the row. params: left1..left4 (+ _if), right1..right2 (+ _if) -->
 	<include name="VidInfo_ButtonNav">
 		<param name="left1">noop</param>
 		<param name="left1_if">false</param>
@@ -836,9 +728,6 @@
 			<ondown condition="!Control.IsVisible($PARAM[down1]) + Control.IsVisible($PARAM[down2])">$PARAM[down2]</ondown>
 		</definition>
 	</include>
-	<!-- Pill button in the row (group padded 24 px for the halo; the music info page, the video info page uses
-	     VidInfo_PlayBlock / VidInfo_IconButton since 2026-12). params: id, width, label, icon
-	     (empty = centred text), onclick, visible + nav -->
 	<include name="VidInfo_Button">
 		<param name="icon"/>
 		<param name="text_x">56</param>
@@ -944,8 +833,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Play block in the row (2026-12, see MR_PlayBlockFace; group padded 24 px for the glow).
-	     params: id, width, label, icon, line2 + line2_visible, progress + progress_visible, onclick, visible + nav -->
 	<include name="VidInfo_PlayBlock">
 		<param name="width">300</param>
 		<param name="line2"/>
@@ -1021,8 +908,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Icon pill in the row (64 high: icon, its name to the right; width = 56 + text + 28).
-	     params: id, width, icon, label, onclick, visible + nav -->
 	<include name="VidInfo_IconButton">
 		<param name="width">140</param>
 		<param name="onclick">noop</param>
@@ -1090,7 +975,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- "More" row pill. params: id, label, onclick, onclick2, visible -->
 	<include name="VidInfo_MoreButton">
 		<param name="onclick">noop</param>
 		<param name="onclick2">noop</param>
@@ -1110,8 +994,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ================================================================ page sections -->
-	<!-- Hero card: art, poster, kicker, title, meta, buttons -->
+	<!-- page sections -->
 	<include name="VidInfo_Hero">
 		<control type="group">
 			<left>page_margin</left>
@@ -1135,7 +1018,6 @@
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption on the fanart: Director · genres -->
 			<control type="grouplist">
 				<left>715</left>
 				<top>455</top>
@@ -1156,7 +1038,6 @@
 					<enable>false</enable>
 				</control>
 			</control>
-			<!-- poster (40 px from the card's top and bottom edge) -->
 			<control type="group">
 				<left>40</left>
 				<top>40</top>
@@ -1173,7 +1054,6 @@
 					<param name="mask" value="moonrise/mask_poster_info.png"/>
 					<param name="label_visible" value="false"/>
 				</include>
-				<!-- no cover: the quiet film / TV / person icon on the raised tile (behind the art, so a poster covers it) -->
 				<control type="image">
 					<left>78</left>
 					<top>160</top>
@@ -1187,7 +1067,6 @@
 					<param name="fade" value="160"/>
 				</include>
 			</control>
-			<!-- text column -->
 			<control type="group">
 				<left>344</left>
 				<top>40</top>
@@ -1217,7 +1096,6 @@
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<!-- measuring copy (transparent): the meta follows a 1- or 2-line title -->
 					<include content="T_VidInfo_Measure">
 						<param name="label" value="$VAR[VidInfo_Title]"/>
 					</include>
@@ -1226,8 +1104,6 @@
 						<height>12</height>
 						<texture/>
 					</control>
-					<!-- media + meta pills under the title (2026-12): (4K) (DV) (H.265) (Dolby TrueHD 7.1) (Atmos),
-					     then (2024) (FSK 12) (2 h 18 min) (star 7.8) (the star only without the ratings row) -->
 					<include content="VidInfo_PillRows">
 						<param name="width" value="700"/>
 						<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]"/>
@@ -1245,7 +1121,6 @@
 						<height>8</height>
 						<texture/>
 					</control>
-					<!-- the end time sits in the play block (2026-12); the verdict stays -->
 					<control type="grouplist">
 						<width>700</width>
 						<height>30</height>
@@ -1270,7 +1145,6 @@
 						</control>
 					</control>
 				</control>
-				<!-- visible title, unclipped -->
 				<control type="group">
 					<left>0</left>
 					<top>36</top>
@@ -1281,9 +1155,6 @@
 					</include>
 				</control>
 			</control>
-			<!-- ratings: one row above the buttons (text column, card-local y 372), icon + value on each source's own scale, in the
-			     order set in Skin settings > Ratings (default: IMDb (+ Top 250), TMDb (or Kodi's own), Metacritic, Rotten
-			     Tomatoes, Popcornmeter, Trakt, Letterboxd, Metacritic users, Roger Ebert, MyAnimeList, then the awards) -->
 			<control type="grouplist">
 				<left>344</left>
 				<top>372</top>
@@ -1339,9 +1210,6 @@
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
-	<!-- Buttons (inside the hero card, bottom row: buttons at card-local y 416-480, level with the poster's bottom, under the ratings row). Widths fit the longest de / en label in button_22
-	     (Figtree Bold 22): icon buttons 56 + text + 28, centred ones 20 + text + 28. Kodi ids: 8 play (from the beginning when 9
-	     exists), 9 resume, 11 trailer. Browse (tvshow/season/set) and From start re-send 8. -->
 	<include name="VidInfo_Buttons">
 		<control type="grouplist" id="9000">
 			<left>320</left>
@@ -1367,7 +1235,6 @@
 			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
-			<!-- a person's page: one button, OK goes to the filmography rows -->
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9014"/>
 				<param name="label" value="$LOCALIZE[31852]"/>
@@ -1476,12 +1343,10 @@
 			</include>
 		</control>
 	</include>
-	<!-- Story card (OK = full plot) + When-to-watch / progress card -->
 	<include name="VidInfo_LowerCards">
 		<control type="group">
 			<visible>!ControlGroup(9100).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- story -->
 			<control type="group">
 				<left>page_margin</left>
 				<top>724</top>
@@ -1540,7 +1405,6 @@
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 			</control>
-			<!-- when to watch / progress + award totals (the media flags sit under the title since 2026-12) -->
 			<control type="group">
 				<left>1196</left>
 				<top>724</top>
@@ -1572,7 +1436,6 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenBig]</label>
 				</control>
-				<!-- playable: runtime, then the sentence centred in the room down to the award totals -->
 				<control type="label">
 					<left>36</left>
 					<top>118</top>
@@ -1615,7 +1478,6 @@
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
 				</control>
-				<!-- award totals as text (online ratings on, TMDb Helper) -->
 				<control type="label">
 					<left>36</left>
 					<top>220</top>
@@ -1638,13 +1500,11 @@
 		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
 		<value>$LOCALIZE[31667].</value>
 	</variable>
-	<!-- More row: Kodi's own info-dialog buttons (ids per Estuary Omega / CGUIDialogVideoInfo) -->
 	<include name="VidInfo_MoreRow">
 		<control type="group">
 			<left>page_margin</left>
 			<top>724</top>
 			<width>page_width</width>
-			<!-- as tall as the story / when-to-watch cards it replaces (292) -->
 			<height>292</height>
 			<visible>ControlGroup(9100).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
@@ -1659,8 +1519,6 @@
 				<label>$LOCALIZE[31244]</label>
 			</control>
 		</control>
-		<!-- buttons 64 px, centred in the card both ways: horizontally across its width, vertically in the room below
-		     its heading (card 724-1016, heading to 788) -->
 		<control type="grouplist" id="9100">
 			<left>144</left>
 			<top>870</top>
@@ -1682,9 +1540,6 @@
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
 			</include>
-			<!-- More from this director: TMDb Helper's person page (all their films), not Kodi's id 13, which only
-			     searched the library. add_query (window/manager.py QueryConstructor) splits "A / B" and asks which
-			     director, then looks the name up on TMDb. -->
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9015"/>
 				<param name="label" value="$LOCALIZE[31672]"/>
@@ -1724,83 +1579,67 @@
 			</include>
 		</control>
 	</include>
-	<!-- Rows under the lower cards, stacked by a vertical grouplist (hidden rows take no space; it scrolls to the
-	     focused one). The page slides up 440 px while a row has focus, one slot more per row above the focused one (VidInfo_RowsScroll). -->
-	<!-- Fixed focus for the rows: the grouplist 9400 is tall enough never to scroll itself; instead the page slides up
-	     by one slot (50 px top offset + card height + item gap -10) for every shown row above the focused one, so the
-	     focused row always sits where the first row sits (card at y 620) and every step moves the page the same way. -->
 	<include name="VidInfo_RowsScroll">
-		<!-- 9406 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9401 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9411 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9421 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9431 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9441 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9451 (396 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-396" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-396" time="0"/>
 		</animation>
-		<!-- 9461 (332 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-332" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-332" time="0"/>
 		</animation>
-		<!-- 9471 (366 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-366" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-366" time="0"/>
 		</animation>
-		<!-- 9481 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
-		<!-- 9486 (436 px) -->
 		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
 		</animation>
@@ -2614,14 +2453,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- One TinyPPI shield in a horizontal grouplist, monochrome in the theme's accent: wash, edge and plate in
-	     MR_Accent, the mark (a one-colour *_m.png, see below) in MR_OnAccent. params: visible, hue (wash + edge),
-	     ground (plate), mark, value, platew / markw / markx, markdiffuse, dim (a nomination: plate + mark at 60 %) -->
-	<!-- ================================================================== rating slots (generated)
-	     The row above the buttons has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
-	     at once by scripts/moonrise_slots.py, Skin settings > Ratings; moonrise.rating.1 empty = the default order).
-	     Each source is on by default (moonrise.rating.hide.<key> hides it) except Metacritic, Letterboxd, Metacritic users,
-	     Roger Ebert, Golden Globe, BAFTA and Emmy (moonrise.rating.show.<key> shows them). -->
+	<!-- rating slots -->
 	<expression name="VidInfo_RIs1_imdb">String.IsEqual(Skin.String(moonrise.rating.1),imdb) | String.IsEmpty(Skin.String(moonrise.rating.1))</expression>
 	<expression name="VidInfo_RIs1_tmdb">String.IsEqual(Skin.String(moonrise.rating.1),tmdb)</expression>
 	<expression name="VidInfo_RIs1_metacritic">String.IsEqual(Skin.String(moonrise.rating.1),metacritic)</expression>
@@ -4050,12 +3882,8 @@
 		<value condition="$EXP[VidInfo_RIs14_emmy] + !Skin.HasSetting(moonrise.rating.show.emmy)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<!-- One rating slot n (VidInfo_R*<n>): icon (46 px wide for IMDb / MyAnimeList) + value, 50 % while an award is
-	     only nominated -->
 	<include name="VidInfo_RatingSlot">
-		<!-- cap: extra visibility condition (VidView_RatingsBar shows at most 5 ratings) -->
 		<param name="cap">true</param>
-		<!-- icon / value top inside the bar's grouplist (usecontrolcoords) -->
 		<param name="img_top">2</param>
 		<param name="lbl_top">0</param>
 		<definition>
@@ -4096,8 +3924,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- One portrait tile (cast, crew and the title rows). params: listid, focused, art, line2,
-	     placeholder (person icon when there is no photo), fallback_label (title on the raised tile) -->
 	<include name="VidInfo_CastItem">
 		<param name="focused">false</param>
 		<param name="listid">50</param>
@@ -4116,7 +3942,6 @@
 					<param name="label_visible" value="$PARAM[fallback_label]"/>
 					<param name="mask" value="moonrise/mask_poster_s.png"/>
 				</include>
-				<!-- Title rows keep this behind their artwork: it is exposed only when the poster cannot render. -->
 				<control type="image">
 					<left>37</left>
 					<top>74</top>
@@ -4129,7 +3954,6 @@
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="moonrise/mask_poster_s.png"/>
 				</include>
-				<!-- placeholder for people without a photo: quiet person icon on the raised tile -->
 				<control type="image">
 					<left>37</left>
 					<top>74</top>
@@ -4164,7 +3988,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Video tile (TMDb Helper videos: YouTube thumb 16:9 + name, two lines). params: listid, focused -->
 	<include name="VidInfo_VideoItem">
 		<param name="focused">false</param>
 		<definition>
@@ -4212,7 +4035,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Image tile (TMDb fanart 16:9; OK opens it big). params: listid, focused -->
 	<include name="VidInfo_ImageItem">
 		<param name="focused">false</param>
 		<definition>
@@ -4237,7 +4059,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Review tile: author, rating and date, the start of the text (OK opens all of it). params: listid, focused -->
 	<include name="VidInfo_ReviewItem">
 		<param name="focused">false</param>
 		<definition>
@@ -4263,7 +4084,6 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
 				</control>
-				<!-- fixed positions: list layouts drop grouplists -->
 				<control type="image">
 					<left>24</left>
 					<top>56</top>
@@ -4308,7 +4128,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Full story overlay: shown while scrollbar 61 (inside group 9200) has focus. -->
 	<include name="VidInfo_FullPlot">
 		<control type="group" id="9200">
 			<visible allowhiddenfocus="true">ControlGroup(9200).HasFocus()</visible>
@@ -4360,8 +4179,7 @@
 					<width>8</width>
 					<height>576</height>
 					<orientation>vertical</orientation>
-					<!-- must stay focusable even when the plot fits one page: the overlay only shows while
-					     this scrollbar has focus (a hidden one-page scrollbar made OK on the story do nothing) -->
+					<!-- must stay focusable even when the plot fits one page -->
 					<showonepage>true</showonepage>
 					<onleft>9001</onleft>
 					<onright>9001</onright>
@@ -4379,7 +4197,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Image overlay: shown while button 9301 has focus. Left / Right step through list 9460, OK / Back close. -->
 	<include name="VidInfo_ImageViewer">
 		<control type="group" id="9300">
 			<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus()</visible>
@@ -4427,8 +4244,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Review overlay: shown while scrollbar 62 (inside group 9310) has focus. Up / Down scroll,
-	     Left / Right step through list 9470, Back closes. -->
 	<include name="VidInfo_ReviewViewer">
 		<control type="group" id="9310">
 			<visible allowhiddenfocus="true">ControlGroup(9310).HasFocus()</visible>
@@ -4489,7 +4304,6 @@
 					<width>8</width>
 					<height>566</height>
 					<orientation>vertical</orientation>
-					<!-- stays focusable on one page: the overlay only shows while it has focus -->
 					<showonepage>true</showonepage>
 					<onleft>Control.Move(9470,-1)</onleft>
 					<onright>Control.Move(9470,1)</onright>

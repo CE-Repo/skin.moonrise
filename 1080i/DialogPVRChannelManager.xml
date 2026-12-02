@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	PVR channel manager (SPEC 5: Minimal, MR_GenericDialog). Builder F, M4.
-	Kodi id contract (Estuary Omega DialogPVRChannelManager.xml): heading 2, channel list 20 +
-	scrollbar 60; channel options in grouplist 9002: 7 active (radio), 8 name (edit), 9 logo,
-	12 EPG active (radio), 13 EPG source (spin), 14 parental lock (radio); misc in grouplist 9003:
-	35 refresh logos, 31 new channel, 30 group manager, 34 TV/radio toggle; buttons 4 OK, 5 apply,
-	6 cancel in grouplist 9000. Item properties: Number, Name, icon, ActiveChannel, Changed,
-	ParentalLocked, ClientName.
--->
 <window>
 	<defaultcontrol always="true">4</defaultcontrol>
 	<include>Anim_DialogOpenClose</include>
@@ -23,7 +14,7 @@
 				<param name="header_id" value="2"/>
 				<param name="header_label" value="$LOCALIZE[19199]$INFO[Container(20).NumItems,  ·  ,]"/>
 			</include>
-			<!-- ====== channels -->
+			<!-- channels -->
 			<control type="list" id="20">
 				<left>dialog_inset</left>
 				<top>dialog_content_top</top>
@@ -152,7 +143,7 @@
 				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<label>$INFO[Container(20).ListItem.Property(ClientName),$LOCALIZE[19210]  ,]</label>
 			</control>
-			<!-- ====== channel options -->
+			<!-- channel options -->
 			<include content="Misc_Caption">
 				<param name="left" value="720"/>
 				<param name="top" value="dialog_content_top"/>
@@ -220,7 +211,7 @@
 				<aspectratio align="left">keep</aspectratio>
 				<texture background="true">$INFO[Container(20).ListItem.Property(icon)]</texture>
 			</control>
-			<!-- ====== misc -->
+			<!-- misc -->
 			<include content="Misc_Caption">
 				<param name="left" value="720"/>
 				<param name="top" value="628"/>
@@ -268,7 +259,7 @@
 					<usealttexture>!String.IsEmpty(Window.Property(IsRadio))</usealttexture>
 				</control>
 			</control>
-			<!-- ====== buttons -->
+			<!-- buttons -->
 			<control type="grouplist" id="9000">
 				<left>1400</left>
 				<top>dialog_content_top</top>

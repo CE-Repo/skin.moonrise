@@ -1,19 +1,10 @@
-# -*- coding: utf-8 -*-
-"""Moonrise: order of the main menu, the custom rows and the custom menu items.
+"""Order of the main menu, the ratings row and the custom rows / menu items.
 
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
-  menu:<n>                 Skin settings > Main menu, OK on position n: move up / move down / show or hide
-  move:<kind>:<n>:<up|down>  swap custom slot n with its neighbour; kind = CustomRow | CustomMenu
-  rating:<n>               Skin settings > Ratings, OK on position n: move up / move down / show or hide
-  probe                    Home onload: which plugin custom rows have their add-on installed and enabled
-                           (Window(Home).Property(moonrise.customrow.<n>.addon / .probed), Includes_CustomRows.xml)
-
-Main menu order: Skin.String(moonrise.nav.1 .. moonrise.nav.9) = item keys (all nine written at once;
-moonrise.nav.1 empty = the default order). Show / hide: the skin bools the rest of the skin already reads
-(HideMenu.* = hidden when set, ShowMenu.* = shown when set). Custom slots: Skin.String(<kind>.<n>.<field>).
-Ratings row on the info page: Skin.String(moonrise.rating.1 .. 14) = source keys (all written at once;
-moonrise.rating.1 empty = the default order); moonrise.rating.hide.<key> hides a source, except the ones off by
-default (RATING_OFF), which moonrise.rating.show.<key> shows.
+  menu:<n>                    move / show / hide main menu item n
+  rating:<n>                  move / show / hide rating source n
+  move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
+  probe                       check which plugin custom rows have their add-on installed
 """
 import sys
 
@@ -21,7 +12,6 @@ import xbmc
 import xbmcgui
 
 NAV_DEFAULT = ['home', 'films', 'search', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
-# key: (skin bool, True = the bool hides the item / False = the bool shows it); home always shows
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
     'music': ('HideMenu.Music', True), 'search': ('HideMenu.Search', True),
@@ -29,15 +19,13 @@ NAV_BOOL = {
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
-SLOTS = 8
-# 0.9.23: six custom rows, eight custom menu items
 KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'trakt', 'letterboxd', 'metacriticuser',
                   'rogerebert', 'myanimelist', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
-RATING_LIST_FIRST = 4  # list index of position 1 (after Online ratings, Rating icons, On the home screen, In the player)
+RATING_LIST_FIRST = 4
 
 
 def builtin(cmd):
@@ -60,7 +48,6 @@ def loc(num):
     return xbmc.getLocalizedString(num)
 
 
-# ------------------------------------------------------------------ main menu
 def nav_order():
     order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
     if sorted(order) != sorted(NAV_DEFAULT):
@@ -116,7 +103,6 @@ def menu(pos):
     builtin('SetFocus(%d,%d,absolute)' % (MENU_LIST, other - 1))
 
 
-# ------------------------------------------------------------------ custom slots
 def move(kind, num, direction):
     other = num - 1 if direction == 'up' else num + 1
     slots = KIND_SLOTS.get(kind, 0)
@@ -134,12 +120,10 @@ def probe():
     for n in range(1, KIND_SLOTS['CustomRow'] + 1):
         addon = skin_string('CustomRow.%d.Addon' % n)
         ok = bool(addon) and xbmc.getCondVisibility('System.HasAddon(%s) + System.AddonIsEnabled(%s)' % (addon, addon))
-        # .addon first: the row path follows it, .probed only ends the onload re-check
         home.setProperty('moonrise.customrow.%d.addon' % n, addon if ok else '')
         home.setProperty('moonrise.customrow.%d.probed' % n, addon)
 
 
-# ------------------------------------------------------------------ ratings row
 def rating_order():
     order = [skin_string('moonrise.rating.%d' % i) for i in range(1, len(RATING_DEFAULT) + 1)]
     if sorted(order) != sorted(RATING_DEFAULT):

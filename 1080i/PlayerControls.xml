@@ -1,16 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Player controls (0.9.4 Moonrise card): the small panel Kodi opens with the PlayerControls builtin
-	while something plays outside fullscreen (e.g. music started from the library). Same language as
-	the music OSD: soft rounded card, rounded cover, Fraunces title, rounded track, circle transport
-	buttons (MROSD_Circle) and fixed-width pills (MROSD_Pill).
-
-	Id contract (Estuary Omega PlayerControls.xml, skin-side ids): 201 transport row, 600 previous,
-	602 play/pause, 603 stop, 605 next, 704 repeat, 607 shuffle, 87 hidden seek stepper (Up).
-	Order (OSD rule): Play/Pause, Stop, Previous, Next | Repeat, Shuffle (audio only).
-	Focus map: open -> 602; Left/Right walk the row (wraps), Up -> 87 (Left/Right step seek, the track
-	lights up), Down from 87 -> row. Back closes (Kodi).
--->
 <window>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<visible>Player.HasMedia + Window.IsActive(PlayerControls) + !Window.IsActive(FullscreenVideo) + !Window.IsActive(FullscreenGame) + !Window.IsActive(Visualisation)</visible>
@@ -21,7 +9,6 @@
 			<centertop>50%</centertop>
 			<width>1040</width>
 			<height>380</height>
-			<!-- page dim, as on every Moonrise dialog (MR_GenericDialog): the card reads over the dark night Home -->
 			<control type="image">
 				<left>-2000</left>
 				<top>-2000</top>
@@ -32,7 +19,6 @@
 				<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
 			</control>
 			<include>MR_Card</include>
-			<!-- cover: rounded, raised placeholder underneath -->
 			<control type="image">
 				<left>40</left>
 				<top>40</top>
@@ -49,7 +35,6 @@
 				<fadetime>120</fadetime>
 				<texture background="true" diffuse="moonrise/mask_cover.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[OSD_PlayerArt]</texture>
 			</control>
-			<!-- kicker, title, meta -->
 			<control type="grouplist">
 				<left>272</left>
 				<top>40</top>
@@ -89,7 +74,6 @@
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[OSD_Meta]</label>
 			</control>
-			<!-- rounded track + times -->
 			<control type="image">
 				<left>262</left>
 				<top>188</top>
@@ -135,10 +119,8 @@
 				<onright>StepForward</onright>
 				<visible>Player.SeekEnabled</visible>
 			</control>
-			<!-- transport -->
 			<control type="grouplist" id="201">
 				<left>264</left>
-				<!-- 272 - 8: MROSD_Circle / MROSD_Pill carry left/top 8 of zoom room -->
 				<top>268</top>
 				<width>760</width>
 				<height>80</height>
@@ -192,7 +174,6 @@
 					<param name="onright2" value="602"/>
 					<param name="onright2_if" value="!Player.HasAudio"/>
 				</include>
-				<!-- divider -->
 				<control type="group">
 					<left>8</left>
 					<width>34</width>

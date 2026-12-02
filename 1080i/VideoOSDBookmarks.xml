@@ -1,20 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Chapters and bookmarks (M3, Builder D, Minimal per SPEC 5). Bottom band over the picture: kicker,
-	three action buttons, then a horizontal strip of 16:9 thumbs (chapters + bookmarks; Kodi lists
-	both, label = name, label2 = time). Opened from the OSD chapters button (70044).
-
-	Id contract (Estuary Omega VideoOSDBookmarks.xml / GUIDialogVideoBookmarks.cpp): 2 add bookmark
-	(default, always), 3 clear bookmarks, 4 add episode bookmark (Kodi enables it for episodes),
-	11 thumbs panel (OK jumps to the chapter/bookmark). 9001 = button row.
-	Focus map: buttons Left/Right, Down -> thumbs, Up from thumbs -> buttons. Back closes.
--->
 <window>
 	<defaultcontrol always="true">2</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<!-- same frame as the Video OSD: bottom scrim at 50 %, no top scrim, panel x 80 / 1760 wide
-		     (490..1016, content 128..1792), 64 px pill buttons -->
 		<include content="MROSD_Scrims">
 			<param name="top" value="false"/>
 			<param name="bottomalpha" value="50"/>
@@ -43,7 +31,7 @@
 			<textcolor>$VAR[MR_Ink2]</textcolor>
 			<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
 		</control>
-		<!-- ====== buttons: OSD text pills (8 px margin each + 8 px spacers = 16 px gaps) -->
+		<!-- buttons: OSD text pills (8 px margin each + 8 px spacers = 16 px gaps) -->
 		<control type="grouplist" id="9001">
 			<left>120</left>
 			<top>576</top>
@@ -105,7 +93,7 @@
 				<param name="visible" value="Control.IsEnabled(4)"/>
 			</include>
 		</control>
-		<!-- ====== thumbs -->
+		<!-- thumbs -->
 		<control type="label">
 			<left>128</left>
 			<top>700</top>

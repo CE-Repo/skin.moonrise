@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Moonrise System menu (custom dialog 1151) - the gear pill of the top line, the escape hatch. A soft
-	card drops under the gear: Moonrise settings, Settings, File manager, System info, Add-ons, then
-	(0.9.23: Live TV / Pictures / Favourites / Files moved to optional main-menu pills, Skin settings > Main menu)
-	Power: Exit / Reboot / Power off / Power menu. 0.9.8: Update library / Clean library (Library panel
-	1160 with moonrise.libmode = update / clean: choose Films and shows or Music; Clean asks first).
-	Back closes. No Kodi-owned ids.
--->
+<!-- System menu (gear in the top bar). -->
 <window type="dialog" id="1151">
 	<defaultcontrol always="true">100</defaultcontrol>
 	<include>Anim_DialogOpenClose</include>
@@ -17,7 +10,6 @@
 			<top>0</top>
 			<width>screen_w</width>
 			<height>screen_h</height>
-			<!-- own fades: without them Kodi draws this dim over the dialog (seen on Shield 2026-10-18) -->
 			<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
 			<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
@@ -27,7 +19,6 @@
 			<top>132</top>
 			<width>600</width>
 			<height>908</height>
-			<!-- panel sized to the visible items (power entries depend on the platform) -->
 			<control type="group">
 				<left>0</left>
 				<top>0</top>
@@ -105,7 +96,6 @@
 			<control type="list" id="100">
 				<left>12</left>
 				<top>72</top>
-				<!-- 0.9.3: 16 px more room under the header (focus ring touched "System") -->
 				<width>576</width>
 				<height>824</height>
 				<onup>100</onup>
@@ -122,32 +112,27 @@
 					<item>
 						<label>$LOCALIZE[31200]</label>
 						<label2/>
-						<property name="index">[UPPERCASE]01[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(skinsettings)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[5]</label>
 						<label2>Kodi</label2>
-						<property name="index">[UPPERCASE]02[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(settings)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[10003]</label>
-						<property name="index">[UPPERCASE]03[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(filemanager)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[138]</label>
-						<property name="index">[UPPERCASE]04[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(systeminfo)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[24001]</label>
-						<property name="index">[UPPERCASE]05[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(addonbrowser)</onclick>
 					</item>
@@ -168,28 +153,24 @@
 					<item>
 						<label>$LOCALIZE[13012]</label>
 						<label2>$LOCALIZE[31022]</label2>
-						<property name="index">[UPPERCASE]06[/UPPERCASE]</property>
 						<onclick>Quit()</onclick>
 						<visible>System.ShowExitButton</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13013]</label>
 						<label2>$LOCALIZE[31022]</label2>
-						<property name="index">[UPPERCASE]07[/UPPERCASE]</property>
 						<onclick>Reset()</onclick>
 						<visible>System.CanReboot</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13016]</label>
 						<label2>$LOCALIZE[31022]</label2>
-						<property name="index">[UPPERCASE]08[/UPPERCASE]</property>
 						<onclick>Powerdown()</onclick>
 						<visible>System.CanPowerDown</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[31022]</label>
 						<label2>$LOCALIZE[31206]</label2>
-						<property name="index">[UPPERCASE]09[/UPPERCASE]</property>
 						<onclick>Dialog.Close(1151,true)</onclick>
 						<onclick>ActivateWindow(shutdownmenu)</onclick>
 					</item>

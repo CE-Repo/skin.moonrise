@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Weather (Moonrise). A "now" card (icon, temperature in Fraunces, the condition, facts), pill
-	buttons under it and a forecast card on the right. Condition words and icons come from the
-	FanartCode (MR_WeatherWordCap / MR_WeatherWordItem): weather.gismeteo writes its condition text
-	with a Cyrillic first letter on some boxes, which Figtree can't draw.
-	Kodi writes no control ids that Estuary Omega MyWeather.xml relies on: everything is Weather.* /
-	Window(Weather).Property(...) from the weather add-on (Current.*, Day0-6.*, Daily.* when filled).
-	Menu: grouplist 9000 (next location, refresh, weather settings); forecast list 15100 (Estuary's id).
-	Focus map: buttons -Right-> forecast -Left-> buttons. Back is Kodi's.
--->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<menucontrol>9000</menucontrol>
@@ -17,11 +7,10 @@
 	<controls>
 		<include>MR_Background</include>
 		<include content="MR_TopBar">
-			<param name="index" value="11"/>
 			<param name="title" value="$LOCALIZE[8]"/>
 			<param name="sub" value="$INFO[Window(Weather).Property(WeatherProvider)]"/>
 		</include>
-		<!-- ====== now card -->
+		<!-- now card -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>content_top</top>
@@ -114,7 +103,6 @@
 					</include>
 				</control>
 			</control>
-			<!-- no data / busy -->
 			<control type="group">
 				<visible>!Weather.IsFetched | String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
 				<control type="label">
@@ -146,7 +134,7 @@
 				</control>
 			</control>
 		</control>
-		<!-- ====== buttons -->
+		<!-- buttons -->
 		<control type="grouplist" id="9000">
 			<left>page_margin</left>
 			<top>840</top>
@@ -180,7 +168,7 @@
 				<param name="onclick" value="ActivateWindow(servicesettings)"/>
 			</include>
 		</control>
-		<!-- ====== forecast card -->
+		<!-- forecast card -->
 		<control type="group">
 			<left>920</left>
 			<top>content_top</top>

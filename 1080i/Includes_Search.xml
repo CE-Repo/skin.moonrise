@@ -1,55 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Moonrise Search (Custom_1150_Search.xml, SPEC 5 / T16). Owner: Builder A.
-	Four library rows fed by library paths filtered with ?xsp= JSON (title / album / artist "contains" the
-	query), then three TMDb Helper rows (films, TV shows, people: info=search, TMDb Helper 6.22.7
-	lists_search.ListSearch) that also find what is not in the library. OK on a TMDb result opens its info
-	page (a person's: their films) through TMDb Helper's window manager over Custom_1170_InfoBase.xml; Back
-	returns here.
-	Only rows with matches show: the rows sit in grouplist 9150, which closes up around hidden ones and
-	scrolls to the focused one. A row shows while it has items or is still searching. The lists hide with
-	allowhiddenfocus, because Kodi only updates a hidden container that can take focus
-	(CGUIBaseContainer::UpdateVisibility), so a hidden row still picks up the next query. An empty list can't
-	take focus, and the grouplist's own Up / Down chain (CGUIControlGroupList::AddControl) runs through the
-	hidden headers, so focus skips rows without matches.
-	The query is the text of edit control 9001: $INFO[Control.GetLabel(9001).index(1)]. Paths are empty
-	until something is typed, so opening the window costs nothing.
-	Ids: 9001 edit, 9150 results grouplist, 9101 movies, 9102 TV shows, 9103 albums, 9104 artists, 9105 TMDb
-	films, 9106 TMDb TV shows, 9107 TMDb people; their headers 9111-9117.
--->
+<!-- Search window pieces (Custom_1150_Search). -->
 <includes>
-	<!-- ================================================================ constants -->
-	<constant name="search_query_y">160</constant>
-	<constant name="search_edit_y">184</constant>
+	<!-- constants -->
 	<constant name="search_edit_h">80</constant>
-	<!-- 2026-12: tiles 130x195 / 150x150 with name + second line underneath (like the cast) -->
 	<constant name="search_poster_w">130</constant>
 	<constant name="search_poster_h">195</constant>
 	<constant name="search_poster_pitch">156</constant>
-	<!-- gap 26 -->
 	<constant name="search_cover_w">150</constant>
 	<constant name="search_cover_pitch">176</constant>
 	<constant name="search_artist_w">240</constant>
 	<constant name="search_artist_h">56</constant>
 	<constant name="search_artist_pitch">256</constant>
 	<constant name="search_pad">22</constant>
-	<!-- zoom/lift/frame room inside the list clip rect -->
 	<constant name="search_list_x">108</constant>
-	<!-- items start at 96 -->
-	<!-- ================================================================ expressions -->
+	<!-- expressions -->
 	<expression name="Search_HasQuery">!String.IsEmpty(Control.GetLabel(9001).index(1))</expression>
-	<!-- The typed query reaches the xsp paths URL-encoded: the 1 px list 9710 (Custom_1150) runs script.skinvariables'
-	     get_encoded_string whenever the text changes, which writes Window(Home).Property(Moonrise.Search.Encoded)
-	     (quote_plus; Kodi decodes + back to a space), so & | + % search fine.
-	     Custom_1150 clears the property on unload. (Groove pattern, 2026-10-21) -->
 	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(Moonrise.Search.Encoded))</expression>
-	<!-- Quote marks (2026-10-25, Greptile on repo-skins): the query goes to the encoder as $ESCINFO, a JSON string
-	     literal (Kodi escapes \ and " and adds the quotes), and the xsp holds the encoded value without %22 wrappers,
-	     so "Superman" or Waiting for "Superman" search fine. esc=%25 in the encoder URL keeps Kodi from turning those
-	     backslashes into slashes (CUtil::ValidatePath leaves a URL that holds a % alone). Majan pattern. -->
-	<!-- Result counts. A list capped at limit="30" ends with Kodi's own "More..." item (CDirectoryProvider, browse=auto),
-	     which opens every match in the library window, so NumItems reads one more than the shown matches:
-	     past the cap the count says "30+" (Greptile, repo-skins #505). -->
 	<variable name="Search_N9101">
 		<value condition="Integer.IsGreater(Container(9101).NumItems,30)">30+</value>
 		<value>$INFO[Container(9101).NumItems]</value>
@@ -66,7 +32,6 @@
 		<value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value>
 		<value>$INFO[Container(9104).NumItems]</value>
 	</variable>
-	<!-- TMDb rows: one page of 20 (nextpage=false), no "More..." item -->
 	<variable name="Search_N9105">
 		<value>$INFO[Container(9105).NumItems]</value>
 	</variable>
@@ -76,7 +41,6 @@
 	<variable name="Search_N9107">
 		<value>$INFO[Container(9107).NumItems]</value>
 	</variable>
-	<!-- a row shows while it has matches or is still searching -->
 	<expression name="Search_Row9101">Integer.IsGreater(Container(9101).NumItems,0) | Container(9101).IsUpdating</expression>
 	<expression name="Search_Row9102">Integer.IsGreater(Container(9102).NumItems,0) | Container(9102).IsUpdating</expression>
 	<expression name="Search_Row9103">Integer.IsGreater(Container(9103).NumItems,0) | Container(9103).IsUpdating</expression>
@@ -88,9 +52,7 @@
 	<variable name="Search_EncoderPath">
 		<value condition="$EXP[Search_HasQuery]">plugin://script.skinvariables/?info=get_encoded_string&amp;unencoded_paths=true&amp;esc=%25&amp;window_prop=Moonrise.Search.Encoded&amp;window_id=home&amp;&amp;$ESCINFO[Control.GetLabel(9001).index(1)]</value>
 	</variable>
-	<!-- ================================================================ paths -->
-	<!-- xsp JSON, URL-encoded except the query itself. $ESCINFO quotes the query and escapes " and \ as JSON
-	     expects (QA 2026-10-18). Kodi has no URL-encode infolabel, so & % + in a query still break the path. -->
+	<!-- paths -->
 	<variable name="Search_PathMovies">
 		<value condition="$EXP[Search_HasEncoded]">videodb://movies/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
@@ -103,8 +65,6 @@
 	<variable name="Search_PathArtists">
 		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
 	</variable>
-	<!-- TMDb Helper search. The encoded query is a JSON string literal for the xsp ("..." with \ escapes, URL-encoded);
-	     TMDb Helper URL-decodes it and strips the quote marks (jurialmunkey parser.parse_paramstring). -->
 	<variable name="Search_PathTmdbMovies">
 		<value condition="$EXP[Search_HasEncoded]">plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=movie&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
 	</variable>
@@ -114,18 +74,13 @@
 	<variable name="Search_PathTmdbPeople">
 		<value condition="$EXP[Search_HasEncoded]">plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=person&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
 	</variable>
-	<!-- OK on a TMDb result: its info page through TMDb Helper's window manager (params: id, type) -->
 	<include name="Search_TmdbClick">
 		<definition>
 			<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 			<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container($PARAM[id]).ListItem.UniqueID(tmdb)],tmdb_type=$PARAM[type],call_auto=1170)</onclick>
 		</definition>
 	</include>
-	<!-- ================================================================ pieces -->
-	<!-- Row header inside grouplist 9150: placed AFTER its list with top = -(slot) and height = slot, so it
-	     draws over the list's top 26 px and adds nothing to the stack (grouplist size = top + height = 0);
-	     scrolling up to a list then shows its header too. Rule, title 24/700, mono count + focused item
-	     on the right. params: id (list), hid (header id), slot (26 + list height), title, detail -->
+	<!-- pieces -->
 	<include name="Search_RowHeader">
 		<definition>
 			<control type="group" id="$PARAM[hid]">
@@ -166,7 +121,6 @@
 						<visible>Container($PARAM[id]).IsUpdating</visible>
 					</control>
 				</control>
-				<!-- focused item detail, right-aligned (only while the row has focus) -->
 				<control type="label">
 					<left>page_margin</left>
 					<top>12</top>
@@ -181,10 +135,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- One results row (a list in grouplist 9150: top 26 leaves room for its header; Up / Down come from the
-	     grouplist). Tile + name + line2 underneath; without artwork (or when it cannot load) a quiet icon on the raised tile, under the art (TMDb has no
-	     picture for many lesser-known titles and people). params: id, list_h, w, h, pitch, path, target, art,
-	     mask_round, mask_square, tmdb, type, line2, icon, markers (watched markers shown when) -->
 	<include name="Search_Row">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="line2">$INFO[ListItem.Year]</param>
@@ -193,7 +143,6 @@
 		<param name="label_y">229</param>
 		<param name="line2_y">257</param>
 		<param name="mask_round">masks/poster_round8.png</param>
-		<param name="mask_square">masks/poster_square.png</param>
 		<param name="target">videos</param>
 		<param name="tmdb">false</param>
 		<param name="type">movie</param>
@@ -223,7 +172,6 @@
 						<include content="Home_Art">
 							<param name="art" value="$PARAM[art]"/>
 							<param name="mask_round" value="$PARAM[mask_round]"/>
-							<param name="mask_square" value="$PARAM[mask_square]"/>
 							<param name="title" value=""/>
 							<param name="icon" value="$PARAM[icon]"/>
 						</include>
@@ -261,7 +209,6 @@
 						<include content="Home_Art">
 							<param name="art" value="$PARAM[art]"/>
 							<param name="mask_round" value="$PARAM[mask_round]"/>
-							<param name="mask_square" value="$PARAM[mask_square]"/>
 							<param name="title" value=""/>
 							<param name="icon" value="$PARAM[icon]"/>
 						</include>
@@ -299,12 +246,10 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Artists row: name tiles (0 of 155 artists have a thumb today, DATA 4.9), thumb when present -->
 	<include name="Search_ArtistRow">
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<left>104</left>
-				<!-- 0.9.3: tiles at 120 like the poster rows (was 96); zoom 6 + frame 7 needs 13px+ of clip room (items at 16) -->
 				<top>26</top>
 				<width>1816</width>
 				<height>100</height>
@@ -375,8 +320,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ================================================================ layout -->
-	<!-- Query block: mono kicker, big edit field (opens DialogKeyboard on OK), hairline (accent when focused) -->
+	<!-- layout -->
 	<include name="Search_Query">
 		<control type="group">
 			<left>page_margin</left>
@@ -415,7 +359,6 @@
 			<onup>9400</onup>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
-			<!-- 9101 may be empty: Kodi then follows its Down chain (grouplist) to the first row with matches -->
 			<ondown>9101</ondown>
 		</control>
 		<control type="label">
@@ -429,8 +372,6 @@
 			<visible>Control.HasFocus(9001)</visible>
 		</control>
 	</include>
-	<!-- Results: library Movies · TV shows (130x195) · Albums (150x150) · Artists (name tiles), then TMDb Helper
-	     Films · TV shows · People (130x195), each tile with its name + a second line underneath. Each row = its list (slot 26 + list height) followed by its header. -->
 	<include name="Search_Results">
 		<control type="grouplist" id="9150">
 			<left>0</left>
@@ -490,7 +431,6 @@
 				<param name="line2" value="$INFO[ListItem.Artist]"/>
 				<param name="icon" value="moonrise/icons/music.png"/>
 				<param name="mask_round" value="masks/square_round8.png"/>
-				<param name="mask_square" value="masks/square_square.png"/>
 			</include>
 			<include content="Search_RowHeader">
 				<param name="id" value="9103"/>
@@ -569,7 +509,6 @@
 				<param name="detail" value=""/>
 			</include>
 		</control>
-		<!-- nothing found anywhere -->
 		<control type="label">
 			<left>page_margin</left>
 			<top>348</top>
@@ -580,7 +519,6 @@
 			<label>$LOCALIZE[31238]</label>
 			<visible>$EXP[Search_NothingFound]</visible>
 		</control>
-		<!-- empty state -->
 		<control type="label">
 			<left>page_margin</left>
 			<top>348</top>

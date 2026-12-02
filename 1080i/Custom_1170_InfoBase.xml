@@ -1,23 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Base window for TMDb Helper's window manager (resources/tmdbhelper/lib/window/manager.py, 6.22.7).
-	The info page's title rows call RunScript(plugin.video.themoviedb.helper,add_tmdb=...,call_auto=1170): the
-	manager opens this window, then DialogVideoInfo for the chosen film / show on top of it (directly, because
-	Skin.HasSetting(TMDbHelper.DirectCallAuto) is set), keeps the history while further titles are opened and
-	closes this window again when Back leaves the last info page. Only the Moonrise background shows here,
-	for the moment between two info pages.
--->
+<!-- Base window for TMDb Helper's window manager. -->
 <window type="window" id="1170">
 	<defaultcontrol always="true">10</defaultcontrol>
 	<controls>
 		<include>MR_Background</include>
 		<include>MR_MoodLine</include>
 		<include>MR_ClockOnly</include>
-		<!-- Back guard (2026-12): between two info pages (the previous one is being loaded again after Back) only this
-		     window shows. A second Back in that moment used to close it, so the manager gave up and Kodi fell back to
-		     the library list instead of the page before. While the manager still holds a history position, Back
-		     here does nothing; the manager clears TMDbHelper.Position first when it leaves and then closes this
-		     window itself with Action(Back), which then passes. -->
 		<control type="button" id="10">
 			<left>-20</left>
 			<top>-20</top>

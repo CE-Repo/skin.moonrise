@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Moonrise time engine: moods + colour tokens, greeting, countdown to bedtime, contextual Home rows,
-	weather, OSD bedtime maths. Settings: moonrise.mood (empty/auto, evening, night), moonrise.eveningaccent (RRGGBB),
-	moonrise.bedtime (HH:mm from the list below, empty = 00:00 midnight), moonrise.noweather,
-	moonrise.noartcolour. Palette follows the mood setting; words and rows follow the real clock.
--->
+<!-- Time engine: moods, colour tokens, greeting, bedtime countdown, contextual rows, weather. -->
 <includes>
-	<!-- ============================================================ moods (palette) -->
-	<!-- Two palettes: Evening, shown as "Day" (warm, accent selectable), and Night (deep blue).
-	     moonrise.mood: empty/auto = Night 22-06, Evening the rest of the day; evening / night = kept all day. -->
+	<!-- moods (palette) -->
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>
@@ -29,7 +22,6 @@
 		<value condition="$EXP[MR_EveAccentCustom]">dialogs/panel_w.png</value>
 		<value>dialogs/panel_e.png</value>
 	</variable>
-	<!-- colordiffuse for MR_PanelTex: panel_w.png is neutral grey, tinted to the derived surface -->
 	<variable name="MR_PanelTint">
 		<value condition="!$EXP[MR_IsNight] + $EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eve.paneltint)]</value>
 		<value>ffffffff</value>
@@ -42,29 +34,19 @@
 		<value condition="$EXP[MR_IsNight]">moonrise/glow_art2_n.png</value>
 		<value>moonrise/glow_art2_e.png</value>
 	</variable>
-	<!-- ============================================================ evening accent
-	     scripts/moonrise_accent.py (settings: Kodi's colour picker, or a typed hex colour) stores the accent as
-	     Skin.String(moonrise.eveningaccent) = RRGGBB and the whole Evening palette derived from it as
-	     Skin.String(moonrise.eve.<token>) = AARRGGBB. All empty = the original Amber palette (e_*). -->
+	<!-- evening accent -->
 	<expression name="MR_EveAccentCustom">!String.IsEmpty(Skin.String(moonrise.eve.accent))</expression>
 	<expression name="MR_EveAccentAmber">String.IsEmpty(Skin.String(moonrise.eveningaccent)) | String.IsEqual(Skin.String(moonrise.eveningaccent),f2a65a)</expression>
-	<!-- settings label: Amber (the default), else the picked tile's name, else the typed colour as #RRGGBB -->
 	<variable name="MR_EveAccentName">
 		<value condition="$EXP[MR_EveAccentAmber]">$LOCALIZE[31998]</value>
 		<value condition="!String.IsEmpty(Skin.String(moonrise.eveningaccentname))">$INFO[Skin.String(moonrise.eveningaccentname)]</value>
 		<value>#$INFO[Skin.String(moonrise.eveningaccent)]</value>
 	</variable>
-	<!-- the evening accent as RRGGBB (for the settings label) and as a colour (swatch, shown in any mood) -->
-	<variable name="MR_EveAccentHex">
-		<value condition="$EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eveningaccent)]</value>
-		<value>f2a65a</value>
-	</variable>
 	<variable name="MR_EveAccentColour">
 		<value condition="$EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eve.accent)]</value>
 		<value>e_accent</value>
 	</variable>
-	<!-- ============================================================ colour tokens -->
-	<!-- One variable per token; values are colour names from colors/defaults.xml (e_/n_) or AARRGGBB hex. -->
+	<!-- colour tokens -->
 	<variable name="MR_Ground">
 		<value condition="$EXP[MR_IsNight]">n_ground</value>
 		<value condition="$EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eve.ground)]</value>
@@ -196,7 +178,6 @@
 		<value condition="$EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eve.panel)]</value>
 		<value>e_panel</value>
 	</variable>
-	<!-- TMDb Helper Colors.Main normalisation per mood (Skin.String(TMDbHelper.Colors.Luminance/Saturation)) -->
 	<variable name="MR_ColorLum">
 		<value condition="$EXP[MR_IsNight]">0.30</value>
 		<value>0.46</value>
@@ -206,13 +187,11 @@
 		<value>0.52</value>
 	</variable>
 	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour)</expression>
-	<!-- settings windows focus no film: the last film's colour would linger there, so the mood glows show instead -->
 	<expression name="MR_InSettings">Window.IsActive(skinsettings) | Window.IsActive(settings) | Window.IsActive(systemsettings) | Window.IsActive(interfacesettings) | Window.IsActive(playersettings) | Window.IsActive(mediasettings) | Window.IsActive(servicesettings) | Window.IsActive(pvrsettings) | Window.IsActive(gamesettings) | Window.IsActive(profiles) | Window.IsActive(systeminfo) | Window.IsActive(screencalibration)</expression>
 	<expression name="MR_HasArtColour">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !$EXP[MR_InSettings]</expression>
-	<!-- ============================================================ real clock (words, rows) -->
+	<!-- real clock (words, rows) -->
 	<expression name="MR_TimeMorning">System.Time(05:00,12:00)</expression>
 	<expression name="MR_TimeAfternoon">System.Time(12:00,17:00)</expression>
-	<!-- finer day parts for the words only (header, hero kicker); rows and greetings keep morning / afternoon -->
 	<expression name="MR_TimeLateMorning">System.Time(10:00,12:00)</expression>
 	<expression name="MR_TimeMidday">System.Time(12:00,14:00)</expression>
 	<expression name="MR_TimeEvening">System.Time(17:00,22:00)</expression>
@@ -221,8 +200,6 @@
 	<expression name="MR_Sunday">String.IsEqual(System.Date(ddd),$LOCALIZE[47])</expression>
 	<expression name="MR_LongDay">String.IsEqual(System.Date(ddd),$LOCALIZE[45]) | String.IsEqual(System.Date(ddd),$LOCALIZE[46]) | String.IsEqual(System.Date(ddd),$LOCALIZE[47])</expression>
 	<expression name="MR_Is12h">!String.IsEmpty(System.Time(xx))</expression>
-	<!-- weekday + part of day, joined without a space so German can write "Mittwochabend" (the English strings start
-	     with a space: "Wednesday evening") -->
 	<variable name="MR_DayPart">
 		<value condition="$EXP[MR_PastMidnight]">$LOCALIZE[31415]</value>
 		<value condition="$EXP[MR_TimeNight]">$INFO[System.Date(DDDD)]$LOCALIZE[31416]</value>
@@ -232,7 +209,7 @@
 		<value condition="$EXP[MR_TimeLateMorning]">$INFO[System.Date(DDDD)]$LOCALIZE[31411]</value>
 		<value>$INFO[System.Date(DDDD)]$LOCALIZE[31419]</value>
 	</variable>
-	<!-- ============================================================ bedtime -->
+	<!-- bedtime -->
 	<expression name="MR_Bed2100">String.IsEqual(Skin.String(moonrise.bedtime),21:00)</expression>
 	<expression name="MR_Bed2130">String.IsEqual(Skin.String(moonrise.bedtime),21:30)</expression>
 	<expression name="MR_Bed2200">String.IsEqual(Skin.String(moonrise.bedtime),22:00)</expression>
@@ -311,11 +288,9 @@
 		<value condition="$EXP[MR_Bed0130]">01:00</value>
 		<value condition="$EXP[MR_Bed0200]">01:30</value>
 	</variable>
-	<!-- within 8 h before bedtime / enough left for a film / bedtime passed (up to 6 h ago) -->
 	<expression name="MR_CountdownOn">[$EXP[MR_Bed2100] + System.Time(13:00,21:00)] | [$EXP[MR_Bed2130] + System.Time(13:30,21:30)] | [$EXP[MR_Bed2200] + System.Time(14:00,22:00)] | [$EXP[MR_Bed2230] + System.Time(14:30,22:30)] | [$EXP[MR_Bed2300] + System.Time(15:00,23:00)] | [$EXP[MR_Bed2330] + System.Time(15:30,23:30)] | [$EXP[MR_Bed0000] + System.Time(16:00,00:00)] | [$EXP[MR_Bed0030] + System.Time(16:30,00:30)] | [$EXP[MR_Bed0100] + System.Time(17:00,01:00)] | [$EXP[MR_Bed0130] + System.Time(17:30,01:30)] | [$EXP[MR_Bed0200] + System.Time(18:00,02:00)]</expression>
 	<expression name="MR_FitsOn">[$EXP[MR_Bed2100] + System.Time(13:00,20:16)] | [$EXP[MR_Bed2130] + System.Time(13:30,20:46)] | [$EXP[MR_Bed2200] + System.Time(14:00,21:16)] | [$EXP[MR_Bed2230] + System.Time(14:30,21:46)] | [$EXP[MR_Bed2300] + System.Time(15:00,22:16)] | [$EXP[MR_Bed2330] + System.Time(15:30,22:46)] | [$EXP[MR_Bed0000] + System.Time(16:00,23:16)] | [$EXP[MR_Bed0030] + System.Time(16:30,23:46)] | [$EXP[MR_Bed0100] + System.Time(17:00,00:16)] | [$EXP[MR_Bed0130] + System.Time(17:30,00:46)] | [$EXP[MR_Bed0200] + System.Time(18:00,01:16)]</expression>
 	<expression name="MR_PastBedtime">[$EXP[MR_Bed2100] + System.Time(21:00,03:00)] | [$EXP[MR_Bed2130] + System.Time(21:30,03:30)] | [$EXP[MR_Bed2200] + System.Time(22:00,04:00)] | [$EXP[MR_Bed2230] + System.Time(22:30,04:30)] | [$EXP[MR_Bed2300] + System.Time(23:00,05:00)] | [$EXP[MR_Bed2330] + System.Time(23:30,05:30)] | [$EXP[MR_Bed0000] + System.Time(00:00,06:00)] | [$EXP[MR_Bed0030] + System.Time(00:30,06:30)] | [$EXP[MR_Bed0100] + System.Time(01:00,07:00)] | [$EXP[MR_Bed0130] + System.Time(01:30,07:30)] | [$EXP[MR_Bed0200] + System.Time(02:00,08:00)]</expression>
-	<!-- Time left until bedtime: $VAR[MR_LeftH]$VAR[MR_LeftM] = "2 h 14 min" / "2 Std. 14 Min." -->
 	<variable name="MR_LeftH">
 		<value condition="$EXP[MR_Bed2100] + System.Time(19:01,20:01)">1 $LOCALIZE[31089] </value>
 		<value condition="$EXP[MR_Bed2100] + System.Time(18:01,19:01)">2 $LOCALIZE[31089] </value>
@@ -529,7 +504,6 @@
 	<variable name="MR_Countdown">
 		<value condition="$EXP[MR_CountdownOn]">$VAR[MR_LeftH]$VAR[MR_LeftM] $VAR[MR_BedUntil]</value>
 	</variable>
-	<!-- Fits-before-bedtime threshold, 15 min floor of the time left (xsp value hh:mm:ss) -->
 	<variable name="MR_FitsMax">
 		<value condition="$EXP[MR_Bed2100] + System.Time(20:01,20:16)">00:45:00</value>
 		<value condition="$EXP[MR_Bed2100] + System.Time(19:46,20:01)">01:00:00</value>
@@ -1229,7 +1203,7 @@
 		<value>0 min</value>
 	</variable>
 	<expression name="MR_ItemFits">$EXP[MR_CountdownOn] + Integer.IsGreater(ListItem.Duration(mins),0) + Integer.IsLessOrEqual(ListItem.Duration(mins),Window(Home).Property(moonrise.leftmins))</expression>
-	<!-- ============================================================ greeting + subline -->
+	<!-- greeting + subline -->
 	<variable name="MR_Greeting">
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_PastMidnight]">$LOCALIZE[31420]?</value>
 		<value condition="$EXP[MR_TimeNight]">$LOCALIZE[31421].</value>
@@ -1246,7 +1220,7 @@
 		<value condition="$EXP[MR_Sunday]">$LOCALIZE[31429]</value>
 		<value>$LOCALIZE[31430]</value>
 	</variable>
-	<!-- ============================================================ weather (any weather add-on set in Kodi) -->
+	<!-- weather (any weather add-on set in Kodi) -->
 	<expression name="MR_HasWeatherAddon">!String.IsEmpty(Weather.Plugin)</expression>
 	<expression name="MR_HasWeather">!String.IsEmpty(Weather.Plugin) + Weather.IsFetched + !String.IsEmpty(Weather.Conditions) + !String.IsEqual(Weather.Conditions,$LOCALIZE[503]) + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</expression>
 	<variable name="MR_WeatherHint">
@@ -1429,7 +1403,7 @@
 	<variable name="MR_WeatherLong">
 		<value condition="$EXP[MR_HasWeather]">$INFO[Weather.Temperature] $VAR[MR_WeatherWord]</value>
 	</variable>
-	<!-- ============================================================ contextual rows (Home) -->
+	<!-- contextual rows (Home) -->
 	<variable name="MR_RowA_Title">
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31510] $VAR[MR_BedWord]</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31511]</value>
@@ -1448,7 +1422,6 @@
 		<value condition="$EXP[MR_TimeAfternoon]">moonrise/icons/star.png</value>
 		<value>moonrise/icons/star.png</value>
 	</variable>
-	<!-- card A's normal list (also loaded by probe 9105) -->
 	<variable name="MR_RowA_PathMain">
 		<value condition="$EXP[MR_FitsOn]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
@@ -1467,9 +1440,6 @@
 		<value condition="$EXP[MR_TimeAfternoon]">rating</value>
 		<value>rating</value>
 	</variable>
-	<!-- card A never runs empty either (2026-12): when its normal list has nothing (probe 9105) it shows, in order,
-	     unwatched episodes that still fit (next-up first, while "fits" counts down), else the shortest unwatched films,
-	     else (no unwatched film at all) films to watch again. MR_RowA_Title stays the setting's name (Skin settings). -->
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
 	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
@@ -1481,7 +1451,6 @@
 		<value condition="$EXP[MR_RowA_FbAgain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 		<value>$VAR[MR_RowA_PathMain]</value>
 	</variable>
-	<!-- second source of card A: the fitting episodes after the next-up ones -->
 	<variable name="MR_RowA_Path2">
 		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
@@ -1507,27 +1476,16 @@
 		<value condition="$EXP[MR_RowA_FbShort] | $EXP[MR_RowA_FbAgain]">moonrise/icons/clock.png</value>
 		<value>$VAR[MR_RowA_Icon]</value>
 	</variable>
-	<!-- ============ hero chain (2026-12): the hero never runs empty. After bedtime, and whenever its normal list
-	     (MR_Hero_PathMain, probed by Home.xml list 9104) has nothing, it joins these sources in order (Home.xml list
-	     9101): 1 a started film, 2 a started episode, then (while "fits" counts down) one unwatched episode that fits,
-	     3 the two shortest unwatched films, 4 the best-rated unwatched film as a tip for tomorrow, and only when no
-	     unwatched film exists at all 5 a few films / episodes to watch again. The kicker and badge then follow the
-	     pick: "Spät noch · Ende um 00:14" / "Spät noch · eine Folge · Ende um …" / "Für morgen · hoch bewertet" /
-	     "Wiedersehen". During the day an empty main list uses the same chain under the day's kicker.
-	     Probes (Home.xml, 1 px, never shown): 9104 hero main list, 9105 card A main list, 9106 unwatched episodes
-	     that fit, 9107 any unwatched film, 9108 next-up episodes (embuary helper). -->
+	<!-- hero chain -->
 	<expression name="MR_HeroMainEmpty">Integer.IsEqual(Container(9104).NumItems,0) + !Container(9104).IsUpdating</expression>
 	<expression name="MR_RowAMainEmpty">Integer.IsEqual(Container(9105).NumItems,0) + !Container(9105).IsUpdating</expression>
 	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0) | Integer.IsGreater(Container(9108).NumItems,0)</expression>
 	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
 	<expression name="MR_HeroNightTime">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]</expression>
-	<!-- night wording: after bedtime, or while "fits" counts down but nothing fits any more -->
 	<expression name="MR_HeroNight">$EXP[MR_HeroNightTime] | [$EXP[MR_FitsOn] + $EXP[MR_HeroMainEmpty]]</expression>
-	<!-- the chain feeds the hero: at night, or whenever the main list is empty -->
 	<expression name="MR_HeroChain">$EXP[MR_HeroNightTime] | $EXP[MR_HeroMainEmpty]</expression>
 	<expression name="MR_HeroFallbackDay">$EXP[MR_HeroChain] + !$EXP[MR_HeroNight]</expression>
 	<expression name="MR_HeroRewatch">$EXP[MR_HeroChain] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !Container(9101).ListItem.IsResumable</expression>
-	<!-- probe sources (Home.xml 9106-9108) -->
 	<variable name="MR_Probe_EpisodesFit">
 		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
@@ -1543,31 +1501,25 @@
 	<variable name="MR_HeroNight_Episode">
 		<value condition="$EXP[MR_HeroChain]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
-	<!-- one unwatched episode that fits (only while "fits" counts down) -->
 	<variable name="MR_HeroNight_EpisodeFit">
 		<value condition="$EXP[MR_HeroChain] + $EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
-	<!-- the shortest unwatched films (sorted by runtime on the content) -->
 	<variable name="MR_HeroNight_Short">
 		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
-	<!-- the best-rated unwatched film (sorted by rating on the content), a tip for tomorrow -->
 	<variable name="MR_HeroNight_Top">
 		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
-	<!-- last resort, only without any unwatched film: films and episodes to watch again -->
 	<variable name="MR_HeroNight_Again">
 		<value condition="$EXP[MR_HeroChain] + !$EXP[MR_HasUnwatchedFilm]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
 	<variable name="MR_HeroNight_AgainEp">
 		<value condition="$EXP[MR_HeroChain] + !$EXP[MR_HasUnwatchedFilm]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
-	<!-- the night pick's kind -->
 	<expression name="MR_HeroNightResume">$EXP[MR_HeroNight] + Container(9101).ListItem.IsResumable</expression>
 	<expression name="MR_HeroNightEpisode">$EXP[MR_HeroNight] + String.IsEqual(Container(9101).ListItem.DBType,episode)</expression>
 	<expression name="MR_HeroNightShort">$EXP[MR_HeroNight] + Integer.IsGreater(Container(9101).ListItem.Duration(mins),0) + Integer.IsLess(Container(9101).ListItem.Duration(mins),150)</expression>
 	<expression name="MR_HeroNightTomorrow">$EXP[MR_HeroNight] + !$EXP[MR_HeroNightResume] + !$EXP[MR_HeroNightEpisode] + !$EXP[MR_HeroNightShort] + !$EXP[MR_HeroRewatch]</expression>
-	<!-- the hero's normal list (also loaded by probe 9104); empty at night -->
 	<variable name="MR_Hero_PathMain">
 		<value condition="$EXP[MR_FitsOn]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%226%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_HeroNightTime]"></value>
@@ -1656,9 +1608,8 @@
 		<value condition="$EXP[MR_WeatherRow]">rating</value>
 		<value>none</value>
 	</variable>
-	<!-- ============================================================ OSD: ends ... past your bedtime -->
-	<!-- delta = finish - bedtime (mod 12 h, so 12 h and 24 h region clocks both work). Shown only in the
-	     evening/night (17:00-05:00) where the 12 h ambiguity can't bite. -->
+	<!-- OSD: ends ... past your bedtime -->
+	<!-- delta = finish - bedtime, mod 12 h so 12 h and 24 h clocks both work -->
 	<variable name="MR_BedPastM">
 		<value condition="[$EXP[MR_Bed2100] | $EXP[MR_Bed2200] | $EXP[MR_Bed2300] | $EXP[MR_Bed0000] | $EXP[MR_Bed0100] | $EXP[MR_Bed0200]] + Integer.IsEqual(Player.FinishTime(mm),1)">1 $LOCALIZE[31090]</value>
 		<value condition="[$EXP[MR_Bed2100] | $EXP[MR_Bed2200] | $EXP[MR_Bed2300] | $EXP[MR_Bed0000] | $EXP[MR_Bed0100] | $EXP[MR_Bed0200]] + Integer.IsEqual(Player.FinishTime(mm),2)">2 $LOCALIZE[31090]</value>
@@ -1921,7 +1872,7 @@
 		<value condition="$EXP[MR_Bed0200] + [Integer.IsEqual(Player.FinishTime(hh),10) | Integer.IsEqual(Player.FinishTime(hh),22)]">  ·  $LOCALIZE[31534] $VAR[MR_BedWordYour]</value>
 		<value condition="$EXP[MR_Bed0200] + [Integer.IsEqual(Player.FinishTime(hh),11) | Integer.IsEqual(Player.FinishTime(hh),23)]">  ·  $LOCALIZE[31534] $VAR[MR_BedWordYour]</value>
 	</variable>
-	<!-- ============================================================ OSD: bedtime tick on the track -->
+	<!-- OSD: bedtime tick on the track -->
 	<variable name="MR_BedPastMins">
 		<value condition="!System.Time(17:00,05:00) | String.IsEmpty(Player.FinishTime)"/>
 		<value condition="$EXP[MR_Bed2100] + [Integer.IsEqual(Player.FinishTime(hh),0) | Integer.IsEqual(Player.FinishTime(hh),12)] + Integer.IsEqual(Player.FinishTime(mm),0)">180</value>

@@ -1,47 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Video information (Moonrise). Movie, episode, TV show, season and collection share one page;
-	texts switch on ListItem.DBType (Includes_VideoInfo.xml, VidView_* in Includes_Views_Video.xml).
-
-	Kodi id contract (Estuary Omega DialogVideoInfo.xml + CGUIDialogVideoInfo, Omega source):
-	  8 play (plays from the beginning when 9 exists; browses for tvshow/season/set)
-	  9 resume (enabled by Kodi only with a resume point) | 11 play trailer | 50 cast list
-	  (collections: the films of the set) | 6 refresh | 7 user rating | 10 choose art | 12 choose
-	  fanart | 13 director search (not used: More from this director = 9015, TMDb Helper) | 14 manage versions | 15 manage extras | 443 go to collection.
-	Moonrise ids: 9000 button row (default focus), 9001 story card (OK = full story), 9010 More,
-	  9012 Browse / 9013 From start (both re-send 8), 9016 Trailer from TMDb Helper (no library trailer; source list 9455), 9100 More row, 9200 full story overlay, 61 its scrollbar,
-	  9014 Filmography (a person's page), 9400 rows grouplist: 9405 TMDb cast (50 Kodi's cast only without it),
-	  then TMDb Helper 9410 crew, 9420 film series (on a collection's page instead of 50; probe 9456), 9430 recommendations, 9440 similar, 9450 videos, 9460 images,
-	  9470 reviews; on a person's page 9480 films, 9485 TV shows, 9490 behind the camera (groups = list id + 1),
-	  9300/9301 image overlay, 9310 review overlay with scrollbar 62.
-
-	Focus map: buttons 9000 -Down-> story 9001 -Down-> first shown row; Down / Up step row to row, skipping
-	hidden or empty ones. The page slides up 440 px while a row has focus, plus one row slot per shown row above
-	the focused one (VidInfo_RowsScroll), so the focused row always sits at the same place. More -> 9100 row (replaces the lower cards; Up / Back return to More).
-	Films and shows in the title rows and people in the cast / crew rows open TMDb Helper's info page (library
-	or not) through its window manager (base window Custom_1170_InfoBase.xml); Back returns here. A person's
-	page (ListItem.Property(tmdb_type) = person) shows the photo, department, age, birthday and place, the
-	biography and their films.
--->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload>SetProperty(moonrise.leftmins,$VAR[MR_LeftMinsQ],home)</onload>
-	<!-- this page's item, for Back from a title / person opened from its rows (VidInfo_Origin) -->
 	<onload>SetProperty(moonrise.origin.dbid,$INFO[ListItem.DBID],home)</onload>
 	<onload>SetProperty(moonrise.origin.type,$VAR[VidInfo_OriginType],home)</onload>
 	<onload>SetProperty(moonrise.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
 	<onload>SetProperty(moonrise.origin.season,$INFO[ListItem.Season],home)</onload>
 	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
-	<!-- the kicker's first studio (VidInfo_Studio) -->
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
-	<!-- online ratings: TMDb Helper's service normally runs already (Home.xml keeps it on while ratings are on); this
-	     only switches it on if the page opens before Home ever loaded with ratings on -->
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
-		<!-- trailer fallback source (TMDb Helper videos, first = a trailer when there is one); 1 px, never shown,
-		     kept "visible" so it loads (Kodi skips hidden containers) -->
+		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 		<control type="list" id="9455">
 			<left>-20</left>
 			<top>-20</top>
@@ -51,8 +22,6 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$VAR[VidInfo_Path_trailer]</content>
 		</control>
-		<!-- film series probe: same path as row 9420, always processed, so a collection's row still appears when
-		     its path only becomes known after Kodi has filled list 50 -->
 		<control type="list" id="9456">
 			<left>-20</left>
 			<top>-20</top>

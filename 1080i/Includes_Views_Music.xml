@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Music library (Moonrise): same composition as Films - detail panel on the left (square cover,
-	title, artist, meta, description), a soft card on the right with the cover grid or the list.
-	Views: 504 Grid (albums, artists, genres with art; 0.9.18 also songs), 508 Wall (albums, artists, genres, full
-	page), 507 Spotlight (artists, albums; 0.9.18 also songs: the artist's fanart, the song, its album notes), 50 List
-	(songs, everything else).
-	Header (inside the card): tabs Albums · Artists · Songs · Genres (grouplist 9001) on the left,
-	Sort / order / View pills (9002) on the right, both inside group 9000 (menucontrol).
-	Kodi ids (Estuary Omega MyMusicNav.xml): 3 sort by, 4 sort order (hidden, clicked by the pills).
--->
+<!-- Music library views. -->
 <includes>
 	<variable name="MusicView_Title">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
@@ -40,13 +31,12 @@
 		<value condition="!String.IsEmpty(ListItem.Art(album.thumb))">$INFO[ListItem.Art(album.thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- tile captions: the songs node's Label is Kodi's "01. Artist - Title", so songs print the title -->
 	<variable name="MusicView_TileLabel">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<!-- ============================================================ grid item -->
+	<!-- grid item -->
 	<include name="MusicView_GridItem">
 		<param name="focused">false</param>
 		<definition>
@@ -106,7 +96,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -123,7 +112,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ list rows (songs and the rest) -->
+	<!-- list rows (songs and the rest) -->
 	<include name="MusicView_SongRow">
 		<param name="focused">false</param>
 		<param name="ink">$VAR[MR_Ink]</param>
@@ -198,7 +187,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<viewtype label="535">list</viewtype>
@@ -223,15 +211,9 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ 0.9.15 views
-	     508 Wall       the whole page of covers, 8 across (artists as round portraits); no detail panel.
-	     507 Spotlight  the focused artist or album large (fanart melting into the card, or the portrait /
-	                    cover standing on it when there is no fanart; biography / album notes) over a
-	                    strip of portraits or covers (list 507).
-	     Both span the page in the wide card (MusicView_Wide); tabs slide to the card's left edge. -->
+	<!-- wide views -->
 	<expression name="MusicView_Wide">Control.IsVisible(507) | Control.IsVisible(508)</expression>
 	<expression name="MusicView_IsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
-	<!-- one wall cover (508) -->
 	<include name="MusicView_WallItem">
 		<param name="focused">false</param>
 		<definition>
@@ -243,7 +225,6 @@
 				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
 					<effect type="zoom" start="100" end="106" center="auto" time="160" tween="cubic" easing="out"/>
 				</animation>
-				<!-- square card / round portrait placeholder -->
 				<include content="VidView_ParentTile">
 					<param name="icon" value="36"/>
 					<param name="caption_visible" value="false"/>
@@ -358,7 +339,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -375,7 +355,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ Spotlight (507) -->
+	<!-- Spotlight (507) -->
 	<expression name="MusicView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart)) | !String.IsEmpty(ListItem.Art(albumartist.fanart))]</expression>
 	<variable name="MusicView_SpotFanart">
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
@@ -423,7 +403,6 @@
 				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_SpotFanart]</texture>
 				<visible>$EXP[MusicView_SpotHasFanart]</visible>
 			</control>
-			<!-- no fanart: the portrait (round) or the cover (rounded square) stands on the card -->
 			<control type="group">
 				<left>1250</left>
 				<top>90</top>
@@ -459,7 +438,6 @@
 					<visible>!String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
 			</control>
-			<!-- no picture at all (many artists): a raised disc / card with the music glyph keeps the place -->
 			<control type="group">
 				<left>1250</left>
 				<top>90</top>
@@ -564,7 +542,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- one strip item (507): portrait or cover, name under it -->
 	<include name="MusicView_StripItem">
 		<param name="focused">false</param>
 		<definition>
@@ -690,7 +667,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- past the first / last item = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -707,7 +683,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ detail panel -->
+	<!-- detail panel -->
 	<include name="MusicView_Detail">
 		<control type="group">
 			<left>page_margin</left>
@@ -808,7 +784,6 @@
 				</include>
 			</control>
 		</control>
-		<!-- music playing: a pill at the bottom of the panel -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>952</top>
@@ -851,7 +826,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ header (tabs + pills) -->
+	<!-- header (tabs + pills) -->
 	<include name="MusicView_Tab">
 		<param name="visible">true</param>
 		<definition>
@@ -884,7 +859,6 @@
 				<onup>9400</onup>
 				<ondown>50</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: Left past the first tab = Library panel -->
 				<animation effect="slide" start="0,0" end="-560,0" time="0" condition="$EXP[MusicView_Wide]">Conditional</animation>
 				<onright>9002</onright>
 				<onback>50</onback>
@@ -925,7 +899,6 @@
 				<ondown>50</ondown>
 				<onleft>9001</onleft>
 				<onright>ActivateWindow(1160)</onright>
-				<!-- 0.9.8: Right past the last pill = Library panel -->
 				<onback>50</onback>
 				<control type="button" id="9324">
 					<include content="VidView_PillFixed">
@@ -947,7 +920,6 @@
 					<include content="VidView_PillFixed">
 						<param name="w" value="172"/>
 					</include>
-					<!-- 0.9.15: "View: Spotlight" -->
 					<label>$LOCALIZE[31011]: $INFO[Container.Viewmode]</label>
 					<onclick>ActivateWindow(1161)</onclick>
 					<visible>Integer.IsGreater(Container.ViewCount,1)</visible>

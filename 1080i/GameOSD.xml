@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	In-game OSD (SPEC 5: Minimal, "must close on Back"). Builder F, M4.
-	Kodi id contract (Estuary Omega GameOSD.xml / DialogGameOSDHelp): group 1 (hidden while a game
-	sub-dialog is open), help group 10 with help textbox 1101 (Kodi writes the text and treats the
-	help as shown while 1101 is visible), menu group 20 with list 1103 + scrollbar 2200, headings 2 / 3.
-	Moonrise differences: the menu list stays focusable underneath the help (it is only faded out), so
-	when the first Back hides the help (Kodi consumes that press) focus is already on the menu; the
-	next Back closes the OSD. Estuary's Settings item opened its own Custom_1101 list, which Moonrise
-	omits, so the game settings windows are listed directly.
--->
 <window>
 	<defaultcontrol always="true">1103</defaultcontrol>
 	<include>Anim_DialogOpenClose</include>
@@ -16,7 +6,7 @@
 		<control type="group" id="1">
 			<visible>!Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GameVideoRotation) + !Window.IsActive(InGameSaves) + !Window.IsActive(GameAgents) + !Window.IsActive(GameVolume) + !Window.IsActive(GamePorts) + !Window.IsActive(GameAdvancedSettings)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- ====== menu -->
+			<!-- menu -->
 			<control type="group" id="20">
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
@@ -108,7 +98,7 @@
 					</include>
 				</control>
 			</control>
-			<!-- ====== help overlay (first Back hides it) -->
+			<!-- help overlay (first Back hides it) -->
 			<control type="group" id="10">
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
@@ -144,7 +134,6 @@
 							<top>790</top>
 							<width>680</width>
 							<height>89</height>
-							<!-- 3 lines exactly: no half-clipped line at the bottom -->
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$LOCALIZE[35236]</label>

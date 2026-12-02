@@ -1,24 +1,14 @@
-# -*- coding: utf-8 -*-
-"""Moonrise: the home hero's awards, whatever has focus.
+"""Write the award counts of the Home hero's film (or the playing film) to Window(Home).Property(moonrise.heroaw.*),
+read from TMDb Helper's awards database.
 
-RunScript(special://skin/scripts/moonrise_heroawards.py)   (Home.xml onload, while the hero shows ratings)
-RunScript(special://skin/scripts/moonrise_heroawards.py,player,<tmdb id>)
-                                                          (VideoOSD / DialogFullScreenInfo onload, a film playing)
-
-TMDb Helper only writes award counts for the item its service follows (the focused one), and its details lists
-carry ratings but no awards. So while Home is open this reads the hero's film (Container(9101)) from TMDb
-Helper's own awards database (resources/databases/awards.db, read-only) whenever the pick changes, counting
-like TMDb Helper does (one per category entry, nominations without the wins), and writes
-Window(Home).Property(moonrise.heroaw.<academy|goldenglobe|bafta|emmy>_awards_<won|nominated>) plus
-moonrise.heroaw.tmdb_id (the film they belong to). The loop ends when Home closes or a newer run took over.
-Player mode writes the same properties once for the playing film (the OSD's ratings row compares tmdb_id with
-VideoPlayer.UniqueID(tmdb)) and ends a running hero loop; Home's onload starts that again.
+RunScript(special://skin/scripts/moonrise_heroawards.py[,player,<tmdb id>])
 """
 import os
 import sqlite3
 import sys
 import time
 from contextlib import closing
+from pathlib import Path
 
 import xbmc
 import xbmcgui
@@ -47,7 +37,7 @@ QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
 def get_awards(path, tmdb_type, tmdb_id):
     counts = {}
     try:
-        uri = 'file:%s?mode=ro' % path.replace('\\', '/')
+        uri = Path(path).as_uri() + '?mode=ro'
         with closing(sqlite3.connect(uri, uri=True)) as connection:
             rows = connection.execute(QUERY, (tmdb_type, tmdb_type, int(tmdb_id))).fetchall()
     except (sqlite3.Error, ValueError) as exc:

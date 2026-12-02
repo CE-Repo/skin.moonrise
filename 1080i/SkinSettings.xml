@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Moonrise skin settings. Ten groups (Time & mood, Look, Playback, Motion & reset, Main menu, Custom rows, Custom menu items, Rows on Home, Info page, Ratings); each row is one
-	focus target, Left / Right apply at once, Back returns to the groups.
-	Group = Window(Home).Property(moonrise.skincat). Ids: groups 9550-9559, list 9570 (poster / landscape per Home row), list 9575 (info page rows), list 9576 (ratings), rows 9510-9541, list 9560 (main menu order),
-	9580-9585 (custom rows, 6 slots), 9590-9597 (custom menu items), favourites data list 9889.
--->
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
@@ -132,7 +126,6 @@
 					<onup>9513</onup>
 					<ondown>9511</ondown>
 					<onback>9550</onback>
-					<!-- Auto -> Evening -> Night (older saved morning / afternoon values count as Auto) -->
 					<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
 					<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
 					<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
@@ -149,7 +142,6 @@
 					<param name="selected" value="$EXP[MR_MoodAuto]"/>
 					<param name="row" value="9510"/>
 				</include>
-				<!-- 0.9.23: "Evening" is called Day (Tag) now; the stored value stays "evening" -->
 				<include content="Dlg_SegOption">
 					<param name="left" value="695"/>
 					<param name="width" value="76"/>
@@ -227,8 +219,6 @@
 					<param name="width" value="130"/>
 				</include>
 			</control>
-			<!-- Evening accent: OK opens Kodi's colour picker (scripts/moonrise_accent.py,pick: a HEX tile, Amber = the
-			     default, then the palette); the script derives the whole Evening palette from the chosen colour -->
 			<control type="group">
 				<top>556</top>
 				<include content="Dlg_SkinRowChrome">
@@ -389,7 +379,6 @@
 					<param name="width" value="268"/>
 				</include>
 			</control>
-			<!-- 0.9.23: spotlight auto-advance (Skin.String(moonrise.herorotate): 0 = off, empty = 10 s) -->
 			<control type="group">
 				<top>556</top>
 				<include content="Dlg_SkinRowChrome">
@@ -557,7 +546,6 @@
 					<param name="width" value="189"/>
 				</include>
 			</control>
-			<!-- Search: open the keyboard by itself when the search window opens (default) or wait for OK on the field -->
 			<control type="group">
 				<top>440</top>
 				<include content="Dlg_SkinRowChrome">
@@ -596,7 +584,6 @@
 					<param name="width" value="130"/>
 				</include>
 			</control>
-			<!-- Keyboard suggestions (plugin.program.autocompletion, optional; DialogKeyboard.xml list 9850). Skin.HasSetting(moonrise.kb.nosuggest) = off -->
 			<control type="group">
 				<top>540</top>
 				<include content="Dlg_SkinRowChrome">
@@ -724,10 +711,7 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menu)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 0.9.23: the nine main-menu items in their top-line order (Skin.String(moonrise.nav.1-9)); OK = move up /
-			     move down / show or hide (scripts/moonrise_slots.py) -->
 			<control type="list" id="9560">
-				<!-- 4 px wider / the items inset, so the focus outline is not clipped by the list -->
 				<left>-24</left>
 				<top>192</top>
 				<width>908</width>
@@ -1383,9 +1367,6 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rowart)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 0.9.23: poster or landscape tiles per Home row, in Home order (page 1: A, C; page 2: B, custom rows
-			     that are set up). A / C: Skin.String(moonrise.rowart.A / C), B: moonrise.rowart.B (default landscape),
-			     custom rows: CustomRow.<n>.Art (moves with the row). OK toggles. -->
 			<control type="list" id="9570">
 				<left>-24</left>
 				<top>192</top>
@@ -1475,8 +1456,6 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),inforows)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- Info page: the TMDb Helper rows under the cast, in page order, then a person's rows. OK shows / hides a row
-			     (Skin.HasSetting(moonrise.info.hide.<key>); unset = shown). -->
 			<control type="list" id="9575">
 				<left>-24</left>
 				<top>192</top>
@@ -1556,8 +1535,6 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),ratings)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- Ratings on the info page: all on / off, icon set, on the home hero, then the sources in row order (OK: move up / down, show /
-			     hide; scripts/moonrise_slots.py rating:<n>), the IMDb Top 250 rank; the sources only while ratings are on -->
 			<control type="list" id="9576">
 				<left>-24</left>
 				<top>192</top>

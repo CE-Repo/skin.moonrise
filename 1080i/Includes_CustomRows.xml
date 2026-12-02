@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Custom rows on Home (opt-in; nothing shows until a row is set up in Skin settings > Custom rows).
-	Home lists 9881-9886 (rows 1-6; 0.9.23: 7 / 8 are off, CustomRow7On / 8On = false), drawn by this skin's own row look), add-on check: moonrise_slots.py probe, settings
-	favourites list 9889.
-	Skin strings CustomRow.<n>.Path / .Label / .Target (/ .Icon) are written by script.skinvariables
-	(set_shortcut browser, run_dialog menus, run_executebuiltin rules in shortcuts/customrows-favourite.json).
-	The row lists have NO onclick: Kodi's list provider opens folders in the <content target> window and plays
-	files (with the user's video select action), favourites included (CDirectoryProvider::OnClick, Omega).
-	0.9.23: Skin.String(CustomRow.<n>.Hidden) set = the row is hidden on Home (its path resolves to nothing) but
-	keeps its settings; Hide / Show in its options.
-	Keep the lists always visible (a hidden container never loads); gate their decorations on CustomRow<n>On.
--->
+<!-- Custom rows on Home (Skin settings > Custom rows). -->
 <includes>
 	<expression name="CustomRow1On">Integer.IsGreater(Container(9881).NumItems,0)</expression>
 	<expression name="CustomRow2On">Integer.IsGreater(Container(9882).NumItems,0)</expression>
@@ -18,62 +7,62 @@
 	<expression name="CustomRow4On">Integer.IsGreater(Container(9884).NumItems,0)</expression>
 	<expression name="CustomRow5On">Integer.IsGreater(Container(9885).NumItems,0)</expression>
 	<expression name="CustomRow6On">Integer.IsGreater(Container(9886).NumItems,0)</expression>
-	<expression name="CustomRow7On">false</expression>
-	<expression name="CustomRow8On">false</expression>
-	<expression name="CustomRowsFocus">Control.HasFocus(9881) | Control.HasFocus(9882) | Control.HasFocus(9883) | Control.HasFocus(9884) | Control.HasFocus(9885) | Control.HasFocus(9886) | Control.HasFocus(9887) | Control.HasFocus(9888)</expression>
-	<expression name="CustomRowsAnyOn">Integer.IsGreater(Container(9881).NumItems,0) | Integer.IsGreater(Container(9882).NumItems,0) | Integer.IsGreater(Container(9883).NumItems,0) | Integer.IsGreater(Container(9884).NumItems,0) | Integer.IsGreater(Container(9885).NumItems,0) | Integer.IsGreater(Container(9886).NumItems,0) | Integer.IsGreater(Container(9887).NumItems,0) | Integer.IsGreater(Container(9888).NumItems,0)</expression>
-	<!-- a plugin row whose add-on has not been checked yet this session (Home.xml onload runs moonrise_slots.py probe) -->
-	<expression name="CustomRows_ProbeStale">(String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.1.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.1.probed),$INFO[Skin.String(CustomRow.1.Addon)])) | (String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.2.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.2.probed),$INFO[Skin.String(CustomRow.2.Addon)])) | (String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.3.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.3.probed),$INFO[Skin.String(CustomRow.3.Addon)])) | (String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.4.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.4.probed),$INFO[Skin.String(CustomRow.4.Addon)])) | (String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.5.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.5.probed),$INFO[Skin.String(CustomRow.5.Addon)])) | (String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.6.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.6.probed),$INFO[Skin.String(CustomRow.6.Addon)]))</expression>
-	<!-- folder target of row n: what the picker stored, else a guess from the path -->
+	<expression name="CustomRowsFocus">Control.HasFocus(9881) | Control.HasFocus(9882) | Control.HasFocus(9883) | Control.HasFocus(9884) | Control.HasFocus(9885) | Control.HasFocus(9886)</expression>
+	<expression name="CustomRow1_ProbeStale">String.StartsWith(Skin.String(CustomRow.1.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.1.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.1.probed),$INFO[Skin.String(CustomRow.1.Addon)])</expression>
+	<expression name="CustomRow2_ProbeStale">String.StartsWith(Skin.String(CustomRow.2.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.2.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.2.probed),$INFO[Skin.String(CustomRow.2.Addon)])</expression>
+	<expression name="CustomRow3_ProbeStale">String.StartsWith(Skin.String(CustomRow.3.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.3.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.3.probed),$INFO[Skin.String(CustomRow.3.Addon)])</expression>
+	<expression name="CustomRow4_ProbeStale">String.StartsWith(Skin.String(CustomRow.4.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.4.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.4.probed),$INFO[Skin.String(CustomRow.4.Addon)])</expression>
+	<expression name="CustomRow5_ProbeStale">String.StartsWith(Skin.String(CustomRow.5.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.5.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.5.probed),$INFO[Skin.String(CustomRow.5.Addon)])</expression>
+	<expression name="CustomRow6_ProbeStale">String.StartsWith(Skin.String(CustomRow.6.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.6.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.6.probed),$INFO[Skin.String(CustomRow.6.Addon)])</expression>
+	<expression name="CustomRows_ProbeStale">$EXP[CustomRow1_ProbeStale] | $EXP[CustomRow2_ProbeStale] | $EXP[CustomRow3_ProbeStale] | $EXP[CustomRow4_ProbeStale] | $EXP[CustomRow5_ProbeStale] | $EXP[CustomRow6_ProbeStale]</expression>
+	<expression name="CustomRow1_IsMusic">String.StartsWith(Skin.String(CustomRow.1.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.1.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.1.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.1.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.1.Path),/playlists/music/)</expression>
+	<expression name="CustomRow1_IsProgram">String.StartsWith(Skin.String(CustomRow.1.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.1.Path),plugin://script.)</expression>
+	<expression name="CustomRow2_IsMusic">String.StartsWith(Skin.String(CustomRow.2.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.2.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.2.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.2.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.2.Path),/playlists/music/)</expression>
+	<expression name="CustomRow2_IsProgram">String.StartsWith(Skin.String(CustomRow.2.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.2.Path),plugin://script.)</expression>
+	<expression name="CustomRow3_IsMusic">String.StartsWith(Skin.String(CustomRow.3.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.3.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.3.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.3.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.3.Path),/playlists/music/)</expression>
+	<expression name="CustomRow3_IsProgram">String.StartsWith(Skin.String(CustomRow.3.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.3.Path),plugin://script.)</expression>
+	<expression name="CustomRow4_IsMusic">String.StartsWith(Skin.String(CustomRow.4.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.4.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.4.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.4.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.4.Path),/playlists/music/)</expression>
+	<expression name="CustomRow4_IsProgram">String.StartsWith(Skin.String(CustomRow.4.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.4.Path),plugin://script.)</expression>
+	<expression name="CustomRow5_IsMusic">String.StartsWith(Skin.String(CustomRow.5.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.5.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.5.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.5.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.5.Path),/playlists/music/)</expression>
+	<expression name="CustomRow5_IsProgram">String.StartsWith(Skin.String(CustomRow.5.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.5.Path),plugin://script.)</expression>
+	<expression name="CustomRow6_IsMusic">String.StartsWith(Skin.String(CustomRow.6.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.6.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.6.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.6.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.6.Path),/playlists/music/)</expression>
+	<expression name="CustomRow6_IsProgram">String.StartsWith(Skin.String(CustomRow.6.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.6.Path),plugin://script.)</expression>
 	<variable name="CustomRow_Target1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Target))">$INFO[Skin.String(CustomRow.1.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.1.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.1.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.1.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.1.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.1.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.1.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.1.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow1_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow1_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
 	<variable name="CustomRow_Target2">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.2.Target))">$INFO[Skin.String(CustomRow.2.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.2.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.2.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.2.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.2.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.2.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.2.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.2.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow2_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow2_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
 	<variable name="CustomRow_Target3">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.3.Target))">$INFO[Skin.String(CustomRow.3.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.3.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.3.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.3.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.3.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.3.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.3.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.3.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow3_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow3_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
 	<variable name="CustomRow_Target4">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.4.Target))">$INFO[Skin.String(CustomRow.4.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.4.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.4.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.4.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.4.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.4.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.4.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.4.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow4_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow4_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
 	<variable name="CustomRow_Target5">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.5.Target))">$INFO[Skin.String(CustomRow.5.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.5.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.5.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.5.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.5.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.5.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.5.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.5.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow5_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow5_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
 	<variable name="CustomRow_Target6">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Target))">$INFO[Skin.String(CustomRow.6.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.6.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.6.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.6.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.6.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.6.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.6.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.6.Path),plugin://script.)">programs</value>
+		<value condition="$EXP[CustomRow6_IsMusic]">music</value>
+		<value condition="$EXP[CustomRow6_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
-	<variable name="CustomRow_Target7">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Target))">$INFO[Skin.String(CustomRow.7.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.7.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.7.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.7.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.7.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.7.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.7.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.7.Path),plugin://script.)">programs</value>
-		<value>videos</value>
-	</variable>
-	<variable name="CustomRow_Target8">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Target))">$INFO[Skin.String(CustomRow.8.Target)]</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.8.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.8.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.8.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.8.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.8.Path),/playlists/music/)">music</value>
-		<value condition="String.StartsWith(Skin.String(CustomRow.8.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.8.Path),plugin://script.)">programs</value>
-		<value>videos</value>
-	</variable>
-	<!-- row title on Home: the stored name, else a generic one -->
 	<variable name="CustomRow_Title1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Label))">$INFO[Skin.String(CustomRow.1.Label)]</value>
 		<value>$LOCALIZE[31951]</value>
@@ -98,15 +87,6 @@
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Label))">$INFO[Skin.String(CustomRow.6.Label)]</value>
 		<value>$LOCALIZE[31951]</value>
 	</variable>
-	<variable name="CustomRow_Title7">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Label))">$INFO[Skin.String(CustomRow.7.Label)]</value>
-		<value>$LOCALIZE[31951]</value>
-	</variable>
-	<variable name="CustomRow_Title8">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Label))">$INFO[Skin.String(CustomRow.8.Label)]</value>
-		<value>$LOCALIZE[31951]</value>
-	</variable>
-	<!-- item count caption (singular for one) -->
 	<variable name="CustomRow_Count1">
 		<value condition="Container(9881).IsUpdating + !Integer.IsGreater(Container(9881).NumItems,0)">$LOCALIZE[31952]</value>
 		<value condition="Integer.IsEqual(Container(9881).NumItems,1)">$LOCALIZE[31953]</value>
@@ -137,17 +117,6 @@
 		<value condition="Integer.IsEqual(Container(9886).NumItems,1)">$LOCALIZE[31953]</value>
 		<value>$INFO[Container(9886).NumItems] $LOCALIZE[31954]</value>
 	</variable>
-	<variable name="CustomRow_Count7">
-		<value condition="Container(9887).IsUpdating + !Integer.IsGreater(Container(9887).NumItems,0)">$LOCALIZE[31952]</value>
-		<value condition="Integer.IsEqual(Container(9887).NumItems,1)">$LOCALIZE[31953]</value>
-		<value>$INFO[Container(9887).NumItems] $LOCALIZE[31954]</value>
-	</variable>
-	<variable name="CustomRow_Count8">
-		<value condition="Container(9888).IsUpdating + !Integer.IsGreater(Container(9888).NumItems,0)">$LOCALIZE[31952]</value>
-		<value condition="Integer.IsEqual(Container(9888).NumItems,1)">$LOCALIZE[31953]</value>
-		<value>$INFO[Container(9888).NumItems] $LOCALIZE[31954]</value>
-	</variable>
-	<!-- settings: the row's current value -->
 	<variable name="CustomRow_Value1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Path)) + !String.IsEmpty(Skin.String(CustomRow.1.Hidden))">$INFO[Skin.String(CustomRow.1.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Path)) + !String.IsEmpty(Skin.String(CustomRow.1.Label))">$INFO[Skin.String(CustomRow.1.Label)]</value>
@@ -184,19 +153,6 @@
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.6.Path))">$INFO[Skin.String(CustomRow.6.Path)]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
-	<variable name="CustomRow_Value7">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path)) + !String.IsEmpty(Skin.String(CustomRow.7.Hidden))">$INFO[Skin.String(CustomRow.7.Label),,  ·  ]$LOCALIZE[31786]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path)) + !String.IsEmpty(Skin.String(CustomRow.7.Label))">$INFO[Skin.String(CustomRow.7.Label)]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Path))">$INFO[Skin.String(CustomRow.7.Path)]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomRow_Value8">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path)) + !String.IsEmpty(Skin.String(CustomRow.8.Hidden))">$INFO[Skin.String(CustomRow.8.Label),,  ·  ]$LOCALIZE[31786]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path)) + !String.IsEmpty(Skin.String(CustomRow.8.Label))">$INFO[Skin.String(CustomRow.8.Label)]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Path))">$INFO[Skin.String(CustomRow.8.Path)]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<!-- item art for a poster card (item-layout context); empty = the skin shows the label (menu folders) -->
 	<variable name="CustomRow_PosterArt">
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
@@ -205,9 +161,6 @@
 		<value condition="!String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 	</variable>
-	<!-- item is a menu folder (no media type): skins print its label on the card -->
-	<expression name="CustomRow_ItemIsMenu">String.IsEmpty(ListItem.DBType)</expression>
-	<!-- favourites offered in the picker: Kodi's own list, labels joined with | (up to 30) -->
 	<variable name="CustomRows_FavList">
 		<value condition="Integer.IsGreater(Container(9889).NumItems,29)">$INFO[Container(9889).ListItemAbsolute(0).Label]|$INFO[Container(9889).ListItemAbsolute(1).Label]|$INFO[Container(9889).ListItemAbsolute(2).Label]|$INFO[Container(9889).ListItemAbsolute(3).Label]|$INFO[Container(9889).ListItemAbsolute(4).Label]|$INFO[Container(9889).ListItemAbsolute(5).Label]|$INFO[Container(9889).ListItemAbsolute(6).Label]|$INFO[Container(9889).ListItemAbsolute(7).Label]|$INFO[Container(9889).ListItemAbsolute(8).Label]|$INFO[Container(9889).ListItemAbsolute(9).Label]|$INFO[Container(9889).ListItemAbsolute(10).Label]|$INFO[Container(9889).ListItemAbsolute(11).Label]|$INFO[Container(9889).ListItemAbsolute(12).Label]|$INFO[Container(9889).ListItemAbsolute(13).Label]|$INFO[Container(9889).ListItemAbsolute(14).Label]|$INFO[Container(9889).ListItemAbsolute(15).Label]|$INFO[Container(9889).ListItemAbsolute(16).Label]|$INFO[Container(9889).ListItemAbsolute(17).Label]|$INFO[Container(9889).ListItemAbsolute(18).Label]|$INFO[Container(9889).ListItemAbsolute(19).Label]|$INFO[Container(9889).ListItemAbsolute(20).Label]|$INFO[Container(9889).ListItemAbsolute(21).Label]|$INFO[Container(9889).ListItemAbsolute(22).Label]|$INFO[Container(9889).ListItemAbsolute(23).Label]|$INFO[Container(9889).ListItemAbsolute(24).Label]|$INFO[Container(9889).ListItemAbsolute(25).Label]|$INFO[Container(9889).ListItemAbsolute(26).Label]|$INFO[Container(9889).ListItemAbsolute(27).Label]|$INFO[Container(9889).ListItemAbsolute(28).Label]|$INFO[Container(9889).ListItemAbsolute(29).Label]</value>
 		<value condition="Integer.IsGreater(Container(9889).NumItems,28)">$INFO[Container(9889).ListItemAbsolute(0).Label]|$INFO[Container(9889).ListItemAbsolute(1).Label]|$INFO[Container(9889).ListItemAbsolute(2).Label]|$INFO[Container(9889).ListItemAbsolute(3).Label]|$INFO[Container(9889).ListItemAbsolute(4).Label]|$INFO[Container(9889).ListItemAbsolute(5).Label]|$INFO[Container(9889).ListItemAbsolute(6).Label]|$INFO[Container(9889).ListItemAbsolute(7).Label]|$INFO[Container(9889).ListItemAbsolute(8).Label]|$INFO[Container(9889).ListItemAbsolute(9).Label]|$INFO[Container(9889).ListItemAbsolute(10).Label]|$INFO[Container(9889).ListItemAbsolute(11).Label]|$INFO[Container(9889).ListItemAbsolute(12).Label]|$INFO[Container(9889).ListItemAbsolute(13).Label]|$INFO[Container(9889).ListItemAbsolute(14).Label]|$INFO[Container(9889).ListItemAbsolute(15).Label]|$INFO[Container(9889).ListItemAbsolute(16).Label]|$INFO[Container(9889).ListItemAbsolute(17).Label]|$INFO[Container(9889).ListItemAbsolute(18).Label]|$INFO[Container(9889).ListItemAbsolute(19).Label]|$INFO[Container(9889).ListItemAbsolute(20).Label]|$INFO[Container(9889).ListItemAbsolute(21).Label]|$INFO[Container(9889).ListItemAbsolute(22).Label]|$INFO[Container(9889).ListItemAbsolute(23).Label]|$INFO[Container(9889).ListItemAbsolute(24).Label]|$INFO[Container(9889).ListItemAbsolute(25).Label]|$INFO[Container(9889).ListItemAbsolute(26).Label]|$INFO[Container(9889).ListItemAbsolute(27).Label]|$INFO[Container(9889).ListItemAbsolute(28).Label]</value>
@@ -240,16 +193,6 @@
 		<value condition="Integer.IsGreater(Container(9889).NumItems,1)">$INFO[Container(9889).ListItemAbsolute(0).Label]|$INFO[Container(9889).ListItemAbsolute(1).Label]</value>
 		<value condition="Integer.IsGreater(Container(9889).NumItems,0)">$INFO[Container(9889).ListItemAbsolute(0).Label]</value>
 	</variable>
-	<!-- row n's path: plugin:// rows only once their probe found the add-on installed (a missing add-on would make
-	     Kodi offer to download it on every Home visit); other paths as stored. Never empty: Kodi's list provider
-	     ignores a path that turns empty and keeps showing the old items, so a cleared row points at
-	     special://skin/shortcuts/customrows-none.xsp, a smart playlist that is always empty.
-	     1.10.1: the add-on check is no longer a plugin list per row (9871-9878, a script.skinvariables call each):
-	     those lists were refreshed on every playback stop together with the rows, and a probe that came back empty
-	     for a moment switched its row's path, so Kodi cancelled the row's running plugin call mid-way; with several
-	     plugin rows that froze Kodi (CoreELEC) seconds after playback ended. moonrise_slots.py probe checks the
-	     add-ons once (Home onload while CustomRows_ProbeStale) and writes Window(Home).Property(moonrise.customrow.<n>.addon)
-	     = the add-on id when it is installed and enabled; .probed = the id it checked. -->
 	<variable name="CustomRow_Path1">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.1.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.1.Path))">special://skin/shortcuts/customrows-none.xsp</value>
@@ -292,27 +235,11 @@
 		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.6.addon),$INFO[Skin.String(CustomRow.6.Addon)])">$INFO[Skin.String(CustomRow.6.Path)]</value>
 		<value>special://skin/shortcuts/customrows-none.xsp</value>
 	</variable>
-	<variable name="CustomRow_Path7">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.7.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
-		<value condition="String.IsEmpty(Skin.String(CustomRow.7.Path))">special://skin/shortcuts/customrows-none.xsp</value>
-		<value condition="!String.StartsWith(Skin.String(CustomRow.7.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.7.Addon))">$INFO[Skin.String(CustomRow.7.Path)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.7.addon),$INFO[Skin.String(CustomRow.7.Addon)])">$INFO[Skin.String(CustomRow.7.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<variable name="CustomRow_Path8">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.8.Hidden))">special://skin/shortcuts/customrows-none.xsp</value>
-		<value condition="String.IsEmpty(Skin.String(CustomRow.8.Path))">special://skin/shortcuts/customrows-none.xsp</value>
-		<value condition="!String.StartsWith(Skin.String(CustomRow.8.Path),plugin://) | String.IsEmpty(Skin.String(CustomRow.8.Addon))">$INFO[Skin.String(CustomRow.8.Path)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(moonrise.customrow.8.addon),$INFO[Skin.String(CustomRow.8.Addon)])">$INFO[Skin.String(CustomRow.8.Path)]</value>
-		<value>special://skin/shortcuts/customrows-none.xsp</value>
-	</variable>
-	<!-- <content> of row n (put inside the row's list) -->
 	<include name="CustomRow_Content">
 		<definition>
 			<content target="$VAR[CustomRow_Target$PARAM[row]]" limit="40" browse="never">$VAR[CustomRow_Path$PARAM[row]]</content>
 		</definition>
 	</include>
-	<!-- settings: hidden data list of Kodi's favourites (put once in SkinSettings.xml) -->
 	<include name="CustomRows_FavData">
 		<control type="list" id="9889">
 			<left>0</left>
@@ -324,9 +251,6 @@
 			<content>favourites://</content>
 		</control>
 	</include>
-	<!-- settings: the onclick of row n's button (param row = 1 .. 8): Kodi's select dialog with
-	     Add-on, playlist or library... / A favourite... (when there are favourites) / Rename... / Clear (when set) /
-	     Move up / Move down (swap with the neighbouring slot, scripts/moonrise_slots.py) -->
 	<include name="CustomRows_SettingsClick">
 		<definition>
 			<onclick condition="String.IsEmpty(Skin.String(CustomRow.$PARAM[row].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomRow.$PARAM[row]&amp;use_rawpath=True||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/customrows-addon.json&amp;use_rules=True&amp;row=$PARAM[row],executebuiltin_1=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomRow:$PARAM[row]:up),executebuiltin_2=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomRow:$PARAM[row]:down))</onclick>

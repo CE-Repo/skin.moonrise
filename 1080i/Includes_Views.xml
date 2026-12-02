@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Generic list window + view 50 for every media window that is not the video/music library
-	(programs, pictures, add-ons, files, PVR lists...). Same Moonrise layout as Films: a detail panel
-	on the left, a soft card with the list on the right, header pills (9000) in the card.
-	Kodi media-window ids: 3 sort by, 4 sort order, 10 watched toggle (video windows), views in <views>.
--->
+<!-- Generic list window and view 50. -->
 <includes>
-	<!-- One list row inside a card (1076 wide, 76 high). params: focused, id -->
 	<include name="MR_LibListRow">
 		<param name="focused">false</param>
 		<param name="id">50</param>
@@ -90,11 +84,11 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- ============================================================ View 50 (generic) -->
+	<!-- View 50 (generic) -->
 	<include name="View_50_List">
 		<control type="group">
 			<visible>Control.IsVisible(50)</visible>
-			<include>Anim_VisibleFade</include>
+			<include>Anim_FadeVisible</include>
 			<control type="list" id="50">
 				<left>702</left>
 				<top>262</top>
@@ -117,7 +111,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Detail panel for generic windows: rounded art, title, label2, plot -->
 	<include name="MR_GenericDetail">
 		<control type="group">
 			<left>page_margin</left>
@@ -172,6 +165,4 @@
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- ===================================================== header pills (generic) -->
-	<!-- ========================================== generic list window -->
 </includes>
