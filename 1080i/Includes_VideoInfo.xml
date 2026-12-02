@@ -635,7 +635,7 @@
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
 	<expression name="VidMeta_Year">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
-	<expression name="VidMeta_Age">$EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA)</expression>
+	<expression name="VidMeta_Age">$EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
 	<expression name="VidMeta_Runtime">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>

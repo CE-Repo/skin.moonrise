@@ -149,6 +149,8 @@
 	</variable>
 	<!-- the hero's age rating (as VidInfo_Age: "FSK 12" / "PG-13", else Kodi's MPAA text) -->
 	<variable name="Home_HeroAge">
+		<!-- "Rated" alone: the scraper found no certification -->
+		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"></value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,18)] | String.IsEqual(Container(9101).ListItem.Mpaa,18)">FSK 18</value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,16)] | String.IsEqual(Container(9101).ListItem.Mpaa,16)">FSK 16</value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,12)] | String.IsEqual(Container(9101).ListItem.Mpaa,12)">FSK 12</value>
@@ -164,7 +166,7 @@
 	<!-- meta line: year · age rating · runtime (the end time sits in the play block since 2026-12) -->
 	<variable name="Home_HeroMeta">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]$VAR[Home_HeroAge,  ·  ,]$VAR[Home_HeroRuntime,  ·  ,]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa)">$VAR[Home_HeroAge]$VAR[Home_HeroRuntime,  ·  ,]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)">$VAR[Home_HeroAge]$VAR[Home_HeroRuntime,  ·  ,]</value>
 		<value>$VAR[Home_HeroRuntime]</value>
 	</variable>
 	<!-- caption chip on the art: director · genres (the year sits in the meta line) -->
