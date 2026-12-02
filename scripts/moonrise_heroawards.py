@@ -2,6 +2,8 @@
 """Moonrise: the home hero's awards, whatever has focus.
 
 RunScript(special://skin/scripts/moonrise_heroawards.py)   (Home.xml onload, while the hero shows ratings)
+RunScript(special://skin/scripts/moonrise_heroawards.py,player,<tmdb id>)
+                                                          (VideoOSD / DialogFullScreenInfo onload, a film playing)
 
 TMDb Helper only writes award counts for the item its service follows (the focused one), and its details lists
 carry ratings but no awards. So while Home is open this reads the hero's film (Container(9101)) from TMDb
@@ -9,9 +11,12 @@ Helper's own awards database (resources/databases/awards.db, read-only) whenever
 like TMDb Helper does (one per category entry, nominations without the wins), and writes
 Window(Home).Property(moonrise.heroaw.<academy|goldenglobe|bafta|emmy>_awards_<won|nominated>) plus
 moonrise.heroaw.tmdb_id (the film they belong to). The loop ends when Home closes or a newer run took over.
+Player mode writes the same properties once for the playing film (the OSD's ratings row compares tmdb_id with
+VideoPlayer.UniqueID(tmdb)) and ends a running hero loop; Home's onload starts that again.
 """
 import os
 import sqlite3
+import sys
 import time
 from contextlib import closing
 
@@ -67,6 +72,17 @@ def write(home, tmdb_id, counts):
         home.clearProperty(PREFIX + 'tmdb_id')
 
 
+def player(tmdb_id):
+    home = xbmcgui.Window(HOME)
+    home.setProperty(TOKEN, '%.6f' % time.time())
+    if home.getProperty(PREFIX + 'tmdb_id') == tmdb_id:
+        return
+    path = xbmcvfs.translatePath(DATABASE)
+    if not os.path.exists(path):
+        return
+    write(home, tmdb_id, get_awards(path, 'movie', tmdb_id))
+
+
 def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
@@ -102,4 +118,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == 'player':
+        if sys.argv[2].isdigit():
+            player(sys.argv[2])
+    else:
+        main()

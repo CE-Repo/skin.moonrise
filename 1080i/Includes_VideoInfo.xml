@@ -407,14 +407,18 @@
 	<!-- The same ratings (and rating slots) serve the info page and the home hero: on Home without the info dialog
 	     they belong to the hero's film (Container(9101); TMDb Helper's service stays on while ratings are on,
 	     Home.xml), else to the dialog's item (ListItem). -->
-	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation)</expression>
-	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [!$EXP[VidInfo_RHero] + $EXP[VidInfo_HasTmdb]]]</expression>
+	<!-- the playing video in the Video OSD and the fullscreen info: its ratings come from the hidden list 9102 in those
+	     windows (MROSD_RatingsPath; Container(9102) resolves in the window that draws the bar), its awards from
+	     scripts/moonrise_heroawards.py (player mode, VideoOSD / DialogFullScreenInfo onload) -->
+	<expression name="VidInfo_ROSD">Window.IsActive(videoosd) | Window.IsActive(fullscreeninfo)</expression>
+	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD]</expression>
+	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<!-- the hero's film from the hidden list 9102 on Home (TMDb Helper details with its ratings merged in, so they
 	     show whatever has focus); its awards come from VidInfo_RHeroAw -->
-	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_RHero] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
+	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + [$EXP[VidInfo_RHero] | $EXP[VidInfo_ROSD]] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
 	<!-- the hero's awards from scripts/moonrise_heroawards.py (TMDb Helper's awards database, Home.xml starts it) -->
-	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))</expression>
-	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
+	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
+	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
 	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]</expression>
 	<expression name="VidInfo_Has_tmdb">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]</expression>
 	<expression name="VidInfo_Has_metacritic">Skin.HasSetting(moonrise.rating.show.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]</expression>
@@ -426,17 +430,19 @@
 	<expression name="VidInfo_Has_rogerebert">Skin.HasSetting(moonrise.rating.show.rogerebert) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))]]</expression>
 	<expression name="VidInfo_Has_myanimelist">!Skin.HasSetting(moonrise.rating.hide.myanimelist) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))]]</expression>
 	<!-- IMDb Top 250 rank: TMDb Helper's (needs a ratings provider that supplies the list), else Kodi's own (scraper) -->
-	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))] | [!$EXP[VidInfo_RHero] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)]]</expression>
+	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
 	<variable name="VidInfo_Top250">
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))">  #$INFO[Container(9102).ListItem.Property(top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
-		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
+		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_ROSD] + Integer.IsGreater(VideoPlayer.Top250,0)">  #$INFO[VideoPlayer.Top250]</value>
+		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
 	<!-- Kodi's own rating stands in for TMDb (same switch): the dialog's item, or on Home the hero's film (Container(9101)) -->
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
-	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + [[!$EXP[VidInfo_RHero] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]]]</expression>
+	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_ROSD]">$INFO[VideoPlayer.Rating]</value>
 		<value>$INFO[ListItem.Rating]</value>
 	</variable>
 	<!-- Ratings take the title's colour (MR_Ink) on the info page and in the home hero. Rating icons: Arctic Fuse 3's sets by jurialmunkey (CC BY-NC-SA 4.0), monochrome (default, tinted with the ink
@@ -3964,9 +3970,12 @@
 	<include name="VidInfo_RatingSlot">
 		<!-- cap: extra visibility condition (VidView_RatingsBar shows at most 5 ratings) -->
 		<param name="cap">true</param>
+		<!-- icon / value top inside the bar's grouplist (usecontrolcoords) -->
+		<param name="img_top">2</param>
+		<param name="lbl_top">0</param>
 		<definition>
 			<control type="image">
-				<top>2</top>
+				<top>$PARAM[img_top]</top>
 				<width>28</width>
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
@@ -3975,7 +3984,7 @@
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
 			<control type="image">
-				<top>2</top>
+				<top>$PARAM[img_top]</top>
 				<width>46</width>
 				<height>28</height>
 				<aspectratio>keep</aspectratio>
@@ -3984,6 +3993,7 @@
 			</control>
 			<control type="label">
 				<left>8</left>
+				<top>$PARAM[lbl_top]</top>
 				<width>auto</width>
 				<height>32</height>
 				<font>ui_22_semibold</font>

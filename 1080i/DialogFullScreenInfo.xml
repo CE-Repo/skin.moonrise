@@ -10,9 +10,12 @@
 -->
 <window>
 	<include>MROSD_BedTickOnload</include>
+	<include>MROSD_AwardsOnload</include>
 	<defaultcontrol always="true">999</defaultcontrol>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
+		<!-- ratings source for the row under the plot (MROSD_InfoRow) -->
+		<include>MROSD_RatingsList</include>
 		<control type="button" id="999">
 			<left>0</left>
 			<top>0</top>
@@ -42,6 +45,7 @@
 			</include>
 			<include content="MROSD_TitleRow">
 				<param name="top" value="626"/>
+				<param name="sub_w" value="1420"/>
 			</include>
 			<!-- plot, 3 lines exactly -->
 			<control type="textbox">
@@ -53,54 +57,15 @@
 				<label>$INFO[VideoPlayer.Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 			</control>
-			<!-- flags (left) + next item (right) -->
-			<control type="grouplist">
-				<left>228</left>
-				<top>880</top>
-				<width>900</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
-				<include content="MROSD_Flag">
-					<param name="label" value="$VAR[OSD_FlagResolution]"/>
-					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
-				</include>
-				<include content="MROSD_Flag">
-					<param name="label" value="$VAR[OSD_FlagHDR]"/>
-					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
-				</include>
-				<include content="MROSD_Flag">
-					<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
-					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
-				</include>
-				<include content="MROSD_Flag">
-					<param name="label" value="$VAR[OSD_FlagAudio]"/>
-					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
-				</include>
-			</control>
-			<control type="grouplist">
-				<left>1040</left>
-				<top>880</top>
-				<width>752</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>12</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$EXP[OSD_HasNext]</visible>
-				<control type="image">
-					<top>8</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/nextup.png</texture>
-				</control>
-				<control type="label">
-					<width max="700">auto</width>
-					<height>40</height>
-					<font>ui_22_semibold</font>
-					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
-				</control>
-			</control>
+			<!-- ratings (left) + next item (right) -->
+			<include content="MROSD_InfoRow">
+				<param name="left" value="228"/>
+				<param name="top" value="880"/>
+				<param name="width" value="1564"/>
+				<param name="ratings_w" value="1564"/>
+				<param name="withnext_w" value="984"/>
+				<param name="slide" value="false"/>
+			</include>
 			<include content="MROSD_ProgressRow">
 				<param name="top" value="950"/>
 			</include>

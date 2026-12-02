@@ -37,7 +37,7 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'tr
                   'rogerebert', 'myanimelist', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
-RATING_LIST_FIRST = 3  # list index of position 1 (after Online ratings, Rating icons, On the home screen)
+RATING_LIST_FIRST = 4  # list index of position 1 (after Online ratings, Rating icons, On the home screen, In the player)
 
 
 def builtin(cmd):
