@@ -1496,4 +1496,90 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
+	<!-- ============================================================ capsule (2026-12)
+	     A row of facts (media flags, year, age rating, runtime ...) drawn as ONE pill split by thin gaps. Children of a
+	     horizontal grouplist with <itemgap>0</itemgap> and <usecontrolcoords>true</usecontrolcoords>, height 36:
+	       MR_CapStart, then MR_CapSeg / MR_CapStar segments (each with its own visible condition), then MR_CapEnd.
+	     The grouplist needs a visible condition that is true when at least one segment shows (else only the caps draw).
+	     How it joins: every segment's texture ends in a 2 px transparent column (the divider); MR_CapEnd sits 2 px to
+	     the left (left -2, usecontrolcoords) and covers the last segment's divider with its own fill. -->
+	<include name="MR_CapStart">
+		<control type="image">
+			<width>18</width>
+			<height>36</height>
+			<texture colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_l.png</texture>
+		</control>
+	</include>
+	<include name="MR_CapEnd">
+		<control type="image">
+			<left>-2</left>
+			<width>20</width>
+			<height>36</height>
+			<texture colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_r.png</texture>
+		</control>
+	</include>
+	<!-- one segment (display only). params: label, visible, max (widest it may get), color -->
+	<include name="MR_CapSeg">
+		<param name="visible">true</param>
+		<param name="max">520</param>
+		<param name="color">$VAR[MR_Ink]</param>
+		<definition>
+			<control type="button">
+				<width max="$PARAM[max]">auto</width>
+				<height>36</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<disabledcolor>$PARAM[color]</disabledcolor>
+				<textoffsetx>15</textoffsetx>
+				<aligny>center</aligny>
+				<texturefocus border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturefocus>
+				<texturenofocus border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- star rating segment: accent star + number. Built from a fill (36), the star drawn back onto it (left -22, so it
+	     adds nothing to the row), the number on plain fill and a 12 px end piece that carries the divider.
+	     params: label, visible -->
+	<include name="MR_CapStar">
+		<param name="visible">true</param>
+		<definition>
+			<control type="image">
+				<width>36</width>
+				<height>36</height>
+				<texture colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="image">
+				<left>-22</left>
+				<top>7</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="button">
+				<width>auto</width>
+				<height>36</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<disabledcolor>$VAR[MR_Ink]</disabledcolor>
+				<textoffsetx>6</textoffsetx>
+				<aligny>center</aligny>
+				<texturefocus colordiffuse="$VAR[MR_Raised]">common/white.png</texturefocus>
+				<texturenofocus colordiffuse="$VAR[MR_Raised]">common/white.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="image">
+				<width>12</width>
+				<height>36</height>
+				<texture border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 </includes>

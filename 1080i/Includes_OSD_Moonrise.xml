@@ -14,29 +14,72 @@
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
-	<variable name="MROSD_Sub">
-		<value condition="VideoPlayer.Content(episodes)">[COLOR $VAR[MR_Ink]][B]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/B][/COLOR]$INFO[VideoPlayer.Title,  ·  ,]</value>
-		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album,  ·  ,]</value>
-		<value>$INFO[VideoPlayer.Year]$VAR[MROSD_MPAAMeta]</value>
-	</variable>
-	<!-- media flags as text at the start of the sub line: resolution · HDR · video codec · audio -->
-	<variable name="MROSD_FlagsText">
-		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$VAR[OSD_FlagResolution]$VAR[OSD_FlagHDR,  ·  ,]$VAR[OSD_FlagVideoCodec,  ·  ,]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$VAR[OSD_FlagHDR]$VAR[OSD_FlagVideoCodec,  ·  ,]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.VideoCodec)">$VAR[OSD_FlagVideoCodec]$VAR[OSD_FlagAudio,  ·  ,]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">$VAR[OSD_FlagAudio]</value>
-	</variable>
 	<expression name="MROSD_HasFlags">!String.IsEmpty(VideoPlayer.VideoResolution) | !String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoCodec) | !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
-	<!-- films: rest of the sub line after the rating (genre); starts with its own dot -->
-	<variable name="MROSD_SubTail">
-		<value condition="VideoPlayer.Content(episodes) | VideoPlayer.Content(musicvideos)"></value>
-		<value condition="!String.IsEmpty(VideoPlayer.Genre)">·  $INFO[VideoPlayer.Genre]</value>
-	</variable>
+	<!-- sub line capsule segments (MR_CapSeg, Includes_Common.xml) -->
+	<expression name="MROSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
+	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
+	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
+	<expression name="MROSD_SegStar">$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</expression>
+	<expression name="MROSD_HasCapsule">$EXP[MROSD_HasFlags] | $EXP[MROSD_SegEpNum] | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [VideoPlayer.Content(musicvideos) + [!String.IsEmpty(VideoPlayer.Artist) | !String.IsEmpty(VideoPlayer.Album)]] | [$EXP[MROSD_SegFilm] + [!String.IsEmpty(VideoPlayer.Year) | !String.IsEmpty(VideoPlayer.mpaa) | !String.IsEmpty(VideoPlayer.Genre)]] | $EXP[MROSD_SegStar]</expression>
+	<include name="MROSD_CapsuleSegs">
+		<include>MR_CapStart</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$VAR[OSD_FlagResolution]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$VAR[OSD_FlagHDR]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
+			<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="Atmos"/>
+			<param name="visible" value="$EXP[MROSD_SegAtmos]"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
+			<param name="visible" value="$EXP[MROSD_SegEpNum]"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Title]"/>
+			<param name="visible" value="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Artist]"/>
+			<param name="visible" value="VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Album]"/>
+			<param name="visible" value="VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Year]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$VAR[OSD_MPAA]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa)"/>
+		</include>
+		<include content="MR_CapStar">
+			<param name="label" value="$INFO[VideoPlayer.Rating]"/>
+			<param name="visible" value="$EXP[MROSD_SegStar]"/>
+		</include>
+		<include content="MR_CapSeg">
+			<param name="label" value="$INFO[VideoPlayer.Genre]"/>
+			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)"/>
+			<param name="max" value="420"/>
+		</include>
+		<include>MR_CapEnd</include>
+	</include>
 	<!-- film rating shown as star + number after the age rating -->
 	<expression name="MROSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
-	<variable name="MROSD_MPAAMeta">
-		<value condition="!String.IsEmpty(VideoPlayer.mpaa)">  ·  $VAR[OSD_MPAA]</value>
-	</variable>
 	<variable name="MROSD_Poster">
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
@@ -177,69 +220,18 @@
 						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
-				<!-- sub line: media flags · year · age rating [· star rating] · genre (ui_24, 10 px gaps ~ "  ·  ") -->
+				<!-- sub line as one capsule (2026-12): resolution | HDR | video codec | audio | Atmos | then per content:
+				     episodes S · E | episode title, music videos artist | album, else year | age rating | star rating | genre -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
-					<top>76</top>
+					<top>74</top>
 					<width>$PARAM[sub_w]</width>
-					<height>32</height>
+					<height>36</height>
 					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
+					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_FlagsText]</label>
-						<visible>$EXP[MROSD_HasFlags]</visible>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[MROSD_HasFlags]</visible>
-					</control>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_Sub]</label>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>·</label>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="image">
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/star.png</texture>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="label">
-						<left>-4</left>
-						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$INFO[VideoPlayer.Rating]</label>
-						<visible>$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</visible>
-					</control>
-					<control type="label">
-						<width max="$PARAM[sub_w]">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MROSD_SubTail]</label>
-					</control>
+					<visible>$EXP[MROSD_HasCapsule]</visible>
+					<include>MROSD_CapsuleSegs</include>
 				</control>
 				<!-- bedtime block -->
 				<control type="grouplist">
@@ -627,7 +619,7 @@
 	</include>
 	<!-- Row under the plot: all configured ratings on the left (no cap; a grouplist only draws what fits, so a very
 	     long row loses its last ratings), the next item on the right (at most 556 px; the ratings are then
-	     withnext_w wide, the row less 580 px). The media flags sit in the sub line (MROSD_FlagsText).
+	     withnext_w wide, the row less 580 px). The media flags sit in the sub line capsule (MROSD_CapsuleSegs).
 	     params: left, top, width (whole row), ratings_w, withnext_w, slide (the Video OSD's plot-open state moves the
 	     ratings 120 px right) -->
 	<include name="MROSD_InfoRow">
