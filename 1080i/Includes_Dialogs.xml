@@ -64,41 +64,16 @@
 		<value>$LOCALIZE[31538]</value>
 	</variable>
 	<!-- ============================================================ texture switches -->
-	<!-- (button textures can't take $VAR, so corners / outline weight are picked at window load) -->
 	<include name="Dlg_Tex_DialogButton">
-		<include condition="true">Dlg_Tex_DialogButton_Round</include>
-		<include condition="false">Dlg_Tex_DialogButton_Square</include>
-	</include>
-	<include name="Dlg_Tex_DialogButton_Square">
-		<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
-		<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
-	</include>
-	<include name="Dlg_Tex_DialogButton_Round">
 		<texturefocus border="24" colordiffuse="$VAR[MR_Accent]">moonrise/card20.png</texturefocus>
 		<texturenofocus border="24" colordiffuse="$VAR[MR_Raised]">moonrise/card20.png</texturenofocus>
 	</include>
 	<!-- Accent frame drawn AT the control rect (stroke sits 1-3px inside), for Kodi-cloned rows -->
 	<include name="Dlg_Tex_RowFocus">
-		<include condition="false + !String.IsEqual(Skin.String(moonrise.focusoutline),medium)">Dlg_Tex_RowFocus_S2</include>
-		<include condition="false + String.IsEqual(Skin.String(moonrise.focusoutline),medium)">Dlg_Tex_RowFocus_S3</include>
-		<include condition="true + !String.IsEqual(Skin.String(moonrise.focusoutline),medium)">Dlg_Tex_RowFocus_R2</include>
-		<include condition="true + String.IsEqual(Skin.String(moonrise.focusoutline),medium)">Dlg_Tex_RowFocus_R3</include>
-	</include>
-	<include name="Dlg_Tex_RowFocus_S2">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
-	</include>
-	<include name="Dlg_Tex_RowFocus_S3">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
-	</include>
-	<include name="Dlg_Tex_RowFocus_R2">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
-	</include>
-	<include name="Dlg_Tex_RowFocus_R3">
 		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 	</include>
 	<!-- Hairline under a row (texturenofocus of Kodi-cloned rows). flip = true gives a top rule. -->
 	<include name="Dlg_Tex_RowRule">
-		<param name="color">$VAR[MR_Line]</param>
 		<param name="flip">false</param>
 		<definition>
 			<texturenofocus border="0,0,0,2" flipy="$PARAM[flip]" colordiffuse="00ffffff">dialogs/row_rule.png</texturenofocus>
@@ -570,8 +545,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Thin scroll-position line paired with a list (2px; thumb brightens to accent when focused).
-	     params: id, left, top, height, onleft, onright -->
 	<!-- Caption / value row for detail lists (picture EXIF, system info...): caption left in Ink2,
 	     value right in Ink; focused row = accent card. Width 560 by default. params: id, focused, width -->
 	<include name="MR_DetailRow">
@@ -639,6 +612,8 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Thin scroll-position line paired with a list (2px; thumb brightens to accent when focused).
+	     params: id, left, top, height, onleft, onright -->
 	<include name="MR_Scrollbar">
 		<param name="onleft">noop</param>
 		<param name="onright">noop</param>
@@ -688,13 +663,13 @@
 		</control>
 	</include>
 	<!-- ============================================================ DialogSelect -->
-	<!-- Centred select (id contract from Estuary Omega Includes_DialogSelect.xml: heading 1,
-	     list 3 simple / 6 detailed, scrollbar 61, buttons 5 / 8 / 7 (cancel) in grouplist 9001). -->
 	<!-- FileBrowser.xml: position in whichever view shows (list 450 or thumbs 451) -->
 	<variable name="Dlg_FileBrowserPos">
 		<value condition="Control.IsVisible(451)">$INFO[Container(451).CurrentItem]$INFO[Container(451).NumItems, / ,]</value>
 		<value>$INFO[Container(450).CurrentItem]$INFO[Container(450).NumItems, / ,]</value>
 	</variable>
+	<!-- Centred select (id contract from Estuary Omega Includes_DialogSelect.xml: heading 1,
+	     list 3 simple / 6 detailed, scrollbar 61, buttons 5 / 8 / 7 (cancel) in grouplist 9001). -->
 	<include name="Dlg_SelectCentred">
 		<control type="group">
 			<centerleft>50%</centerleft>
@@ -1092,8 +1067,7 @@
 		<aligny>center</aligny>
 		<textoffsetx>0</textoffsetx>
 		<pulseonselect>false</pulseonselect>
-		<include condition="true">Dlg_Tex_Key_Round</include>
-		<include condition="false">Dlg_Tex_Key_Square</include>
+		<include>Dlg_Tex_Key_Round</include>
 	</include>
 	<include name="MR_KeyboardFunc">
 		<font>cap_20</font>
@@ -1104,12 +1078,7 @@
 		<aligny>center</aligny>
 		<textoffsetx>0</textoffsetx>
 		<pulseonselect>false</pulseonselect>
-		<include condition="true">Dlg_Tex_Key_Round</include>
-		<include condition="false">Dlg_Tex_Key_Square</include>
-	</include>
-	<include name="Dlg_Tex_Key_Square">
-		<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
-		<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
+		<include>Dlg_Tex_Key_Round</include>
 	</include>
 	<include name="Dlg_Tex_Key_Round">
 		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>

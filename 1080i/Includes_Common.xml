@@ -217,7 +217,6 @@
 	<!-- Page header for library / settings windows: serif page name + optional quiet caption.
 	     params: index (ignored, kept for engine callers), title, sub -->
 	<include name="MR_PageHeader">
-		<param name="index"/>
 		<param name="title"/>
 		<param name="sub"/>
 		<definition>
@@ -254,7 +253,6 @@
 	</include>
 	<!-- Full top line for non-Home windows: header + weather/clock -->
 	<include name="MR_TopBar">
-		<param name="index"/>
 		<param name="title"/>
 		<param name="sub"/>
 		<definition>
@@ -274,7 +272,7 @@
 	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
 	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
 	     0.9.23: the nine main items sit in slots p31..p39 whose content follows Skin settings > Main menu.
-	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System zone, p7 Options), ondown, active1..active4 (unused, the page
+	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System zone, p7 Options), ondown (the page
 	     highlight comes from MR_NavActive<k>), click1 (Home action), open, options, custom -->
 	<expression name="MR_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
 	<expression name="MR_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
@@ -569,10 +567,6 @@
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<include name="MR_NavPills">
-		<param name="active1">false</param>
-		<param name="active2">false</param>
-		<param name="active3">false</param>
-		<param name="active4">false</param>
 		<param name="click1">ActivateWindow(Home)</param>
 		<param name="ondown">noop</param>
 		<param name="open">ActivateWindow</param>
@@ -936,9 +930,6 @@
 	</include>
 	<!-- Library top line: mood line left, nav pills, clock. params: gid, p, ondown, active2..4 -->
 	<include name="MR_LibraryTopLine">
-		<param name="active2">false</param>
-		<param name="active3">false</param>
-		<param name="active4">false</param>
 		<param name="ondown">noop</param>
 		<param name="options">false</param>
 		<definition>
@@ -947,9 +938,6 @@
 				<param name="gid" value="$PARAM[gid]"/>
 				<param name="p" value="$PARAM[p]"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="active2" value="$PARAM[active2]"/>
-				<param name="active3" value="$PARAM[active3]"/>
-				<param name="active4" value="$PARAM[active4]"/>
 				<param name="options" value="$PARAM[options]"/>
 				<param name="open" value="ReplaceWindow"/>
 			</include>
@@ -1029,8 +1017,6 @@
 		</definition>
 	</include>
 	<!-- ========================================================== posters -->
-	<!-- Poster/cover with rounded mask and a soft placeholder. Sits inside a group of the poster size.
-	     params: art, mask_round, mask_square (unused, engine compat), title -->
 	<!-- media types that get a quiet type icon on an empty art tile (film / TV / music) instead of their title -->
 	<expression name="MR_HasTypeIcon">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<variable name="MR_TypeIcon">
@@ -1038,10 +1024,11 @@
 		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
 	</variable>
+	<!-- Poster/cover with rounded mask and a soft placeholder. Sits inside a group of the poster size.
+	     params: art, mask_round, title -->
 	<include name="MR_Artwork">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
-		<param name="mask_square">masks/poster_square.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="icon">$VAR[MR_TypeIcon]</param>
 		<param name="icon_size">48</param>
@@ -1139,10 +1126,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Pill button with an optional leading icon. One look for primary and secondary: the focused
-	     button is the accent pill (scaled 1.05 with a halo), the rest are quiet line pills.
-	     params: id, left, top, width, label, onclick, visible, onleft, onright, onup, ondown, icon;
-	     onleft_if / onright_if gate the move, onleft_pre / onright_pre (+ _if) run first (0.9.3, hero browse) -->
 	<!-- ============================================================ action buttons (2026-12 redesign)
 	     Play block (the main action, 64 high, rounded 16): icon + label, a second line (end time / progress) and a
 	     progress bar for a started film. Icon pills (64 high: icon + name) for the other actions. Each look sits on top of its own button (texture: MR_Tex_PlayBlock /
@@ -1323,88 +1306,6 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="MR_ButtonPrimary">
-		<param name="visible">true</param>
-		<param name="top">0</param>
-		<param name="icon">moonrise/icons/play.png</param>
-		<param name="onup">noop</param>
-		<param name="ondown">noop</param>
-		<param name="onleft">noop</param>
-		<param name="onright">noop</param>
-		<param name="onback">noop</param>
-		<param name="onleft_if">true</param>
-		<param name="onright_if">true</param>
-		<param name="onleft_pre">noop</param>
-		<param name="onleft_pre_if">false</param>
-		<param name="onright_pre">noop</param>
-		<param name="onright_pre_if">false</param>
-		<param name="onfocus">noop</param>
-		<definition>
-			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>button_h</height>
-				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="160" tween="cubic" easing="out"/>
-				</animation>
-				<control type="group">
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<include>MR_PillHalo</include>
-				</control>
-				<control type="button" id="$PARAM[id]">
-					<label/>
-					<include>MR_Tex_ButtonPrimary</include>
-					<onclick>$PARAM[onclick]</onclick>
-					<onup>$PARAM[onup]</onup>
-					<ondown>$PARAM[ondown]</ondown>
-					<onleft condition="$PARAM[onleft_pre_if]">$PARAM[onleft_pre]</onleft>
-					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
-					<onright condition="$PARAM[onright_pre_if]">$PARAM[onright_pre]</onright>
-					<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
-					<onback>$PARAM[onback]</onback>
-					<onfocus>$PARAM[onfocus]</onfocus>
-				</control>
-				<control type="image">
-					<left>24</left>
-					<top>17</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<left>24</left>
-					<top>17</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="label">
-					<left>56</left>
-					<top>0</top>
-					<right>20</right>
-					<height>button_h</height>
-					<font>button_22</font>
-					<textcolor>$VAR[MR_OnAccent]</textcolor>
-					<label>$PARAM[label]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="label">
-					<left>56</left>
-					<top>0</top>
-					<right>20</right>
-					<height>button_h</height>
-					<font>button_22</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$PARAM[label]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
 			</control>
 		</definition>
 	</include>

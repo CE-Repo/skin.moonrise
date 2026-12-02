@@ -12,7 +12,7 @@
 	the custom rows (Home_GridCell<n> / Home_CustomRowsPageAnim place and scroll them; A / C: Home_FirstCell*).
 	0.9.23: the hero is 432 px under the greeting (2026-12: title, meta, plot, ratings, buttons at the bottom); cards A and C sit side by side below it on the first page (always
 	shown, an empty one with a hint; they stay with Films hidden from the menu). The
-	second page is a grid of two half-wide cards per line: B, then custom rows 1-6 (slots 8 / 9 unused). Cards without items are
+	second page is a grid of two half-wide cards per line: B, then custom rows 1-6. Cards without items are
 	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
 
 	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> row A (B, C when A is empty).
@@ -25,7 +25,7 @@
 	card and spill into the card beside it at its ends. Empty cards are skipped.
 	Back from anywhere -> nav.
 	0.9.11: Films / Shows hidden in Skin settings (HideMenu.*): the hero + cards A / C (films) or card B (TV)
-	disappear with them (Home_HasA/B/C + Home_HeroOn gate the moves). 0.9.23: Films / Shows hidden only remove the pills, Home keeps all its cards.
+	disappear with them (Home_HasA/B/C gate the moves). 0.9.23: Films / Shows hidden only remove the pills, Home keeps all its cards.
 	TMDb Helper reads Container(TMDbHelper.WidgetContainer).ListItem for the borrowed colour; every
 	focusable list sets it on focus.
 -->
@@ -48,9 +48,6 @@
 	<!-- room inside a list for zoom 5% + the 9 px focus ring -->
 	<!-- ============================================================== expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
-	<!-- 0.9.23: the first page (hero, cards A / C) always shows, also with Films hidden from the main menu
-	     (HideMenu.Movies / HideMenu.TVShows now only remove the pills; card B stays too) -->
-	<expression name="Home_HeroOn">true</expression>
 	<!-- 0.9.23: spotlight auto-advance on (Skin.String(moonrise.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(moonrise.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
@@ -79,8 +76,6 @@
 	<expression name="Home_LandCustom4">String.IsEqual(Skin.String(CustomRow.4.Art),landscape)</expression>
 	<expression name="Home_LandCustom5">String.IsEqual(Skin.String(CustomRow.5.Art),landscape)</expression>
 	<expression name="Home_LandCustom6">String.IsEqual(Skin.String(CustomRow.6.Art),landscape)</expression>
-	<expression name="Home_LandCustom7">String.IsEqual(Skin.String(CustomRow.7.Art),landscape)</expression>
-	<expression name="Home_LandCustom8">String.IsEqual(Skin.String(CustomRow.8.Art),landscape)</expression>
 	<!-- 0.9.23 fallback: landscape, fanart, then the poster (cropped to the tile), thumb (none: the title on a plain tile) -->
 	<variable name="Home_LandArt">
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
@@ -287,9 +282,8 @@
 		<include content="MR_NavPills">
 			<param name="gid" value="9000"/>
 			<param name="p" value="900"/>
-			<param name="ondown" value="$VAR[Home_DownFromNav]"/>
-			<param name="active1" value="true"/>
-			<param name="click1" value="$VAR[Home_DownFromNav]"/>
+			<param name="ondown" value="SetFocus(9110)"/>
+			<param name="click1" value="SetFocus(9110)"/>
 			<param name="custom" value="true"/>
 		</include>
 	</include>
@@ -412,7 +406,6 @@
 			<top>home_hero_y</top>
 			<width>page_width</width>
 			<height>home_hero_h</height>
-			<visible>$EXP[Home_HeroOn]</visible>
 			<include content="Anim_RowStagger">
 				<param name="delay" value="40"/>
 			</include>
@@ -807,29 +800,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Down from the nav: Play (the hero always shows since 0.9.23) -->
-	<variable name="Home_DownFromNav">
-		<value condition="$EXP[Home_HeroOn]">SetFocus(9110)</value>
-		<value condition="$EXP[Home_HasB] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="$EXP[Home_HasB]">SetFocus(9130)</value>
-		<value condition="$EXP[CustomRow1On] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="$EXP[CustomRow1On]">SetFocus(9881)</value>
-		<value condition="$EXP[CustomRow2On] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="$EXP[CustomRow2On]">SetFocus(9882)</value>
-		<value condition="$EXP[CustomRow3On] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="$EXP[CustomRow3On]">SetFocus(9883)</value>
-		<value condition="$EXP[CustomRow4On] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="$EXP[CustomRow4On]">SetFocus(9884)</value>
-		<value condition="$EXP[CustomRow5On] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="$EXP[CustomRow5On]">SetFocus(9885)</value>
-		<value condition="$EXP[CustomRow6On] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="$EXP[CustomRow6On]">SetFocus(9886)</value>
-		<value condition="$EXP[CustomRow7On] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[CustomRow7On]">SetFocus(9887)</value>
-		<value condition="$EXP[CustomRow8On] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[CustomRow8On]">SetFocus(9888)</value>
-		<value>noop</value>
-	</variable>
 	<variable name="Home_DownFromHero">
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
 		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
@@ -847,10 +817,6 @@
 		<value condition="$EXP[CustomRow5On]">SetFocus(9885)</value>
 		<value condition="$EXP[CustomRow6On] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[CustomRow6On]">SetFocus(9886)</value>
-		<value condition="$EXP[CustomRow7On] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[CustomRow7On]">SetFocus(9887)</value>
-		<value condition="$EXP[CustomRow8On] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[CustomRow8On]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_PlayLabel">
@@ -1184,7 +1150,7 @@
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
 				<param name="empty" value="$LOCALIZE[31545]."/>
-				<param name="onup" value="$VAR[Home_UpFromCards]"/>
+				<param name="onup" value="SetFocus(9110)"/>
 				<param name="ondown" value="$VAR[Home_DownFromA]"/>
 				<param name="onleft" value="noop"/>
 				<param name="onright" value="$VAR[Home_RightFromA]"/>
@@ -1323,21 +1289,14 @@
 		<value>noop</value>
 	</variable>
 	<!-- Up from the first grid line: the hero (the nav when Films are hidden) -->
-	<expression name="Home_CardsOn">$EXP[Home_HasA] | $EXP[Home_HasB] | $EXP[Home_HasC]</expression>
 	<variable name="Home_UpFromC">
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>SetFocus(9110)</value>
-	</variable>
-	<variable name="Home_UpFromCards">
-		<value condition="!$EXP[Home_HeroOn]">SetFocus(9000)</value>
 		<value>SetFocus(9110)</value>
 	</variable>
 	<!-- ============================================================ shared with Search -->
 	<!-- Rounded art with placeholder (search results). params: art, diffuse, mask_round, title -->
 	<include name="Home_Art">
-		<param name="diffuse">$VAR[MR_ArtDim]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
-		<param name="mask_square">masks/poster_square.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="icon">$VAR[MR_TypeIcon]</param>
 		<definition>
@@ -1447,12 +1406,12 @@
 		</definition>
 	</include>
 	<!-- ============================================ second-page grid (0.9.23, generated pattern)
-	     Slots 1-9 = B (9130), custom rows 1-8 (9881-9888). Slots with items fill a grid of two cards per line
+	     Slots 1-7 = B (9130), custom rows 1-6 (9881-9886). Slots with items fill a grid of two cards per line
 	     in that order (page_margin, home_rows_y = one screen below the first page + 60; 858 px per column,
 	     384 px per line). Home_GridCounters: hidden static lists whose items are the slots before slot n
-	     (9902-9909) or all slots (9910), each visible while its slot has items, so NumItems = the grid
+	     (9902-9907) or all slots (9910), each visible while its slot has items, so NumItems = the grid
 	     position of slot n. -->
-	<expression name="Home_RowsFocus">Control.HasFocus(9130) | $EXP[CustomRowsFocus] | Control.HasFocus(9131) | Control.HasFocus(9891) | Control.HasFocus(9892) | Control.HasFocus(9893) | Control.HasFocus(9894) | Control.HasFocus(9895) | Control.HasFocus(9896) | Control.HasFocus(9897) | Control.HasFocus(9898)</expression>
+	<expression name="Home_RowsFocus">Control.HasFocus(9130) | $EXP[CustomRowsFocus] | Control.HasFocus(9131) | Control.HasFocus(9891) | Control.HasFocus(9892) | Control.HasFocus(9893) | Control.HasFocus(9894) | Control.HasFocus(9895) | Control.HasFocus(9896)</expression>
 	<expression name="Home_GOn1">$EXP[Home_HasB]</expression>
 	<expression name="Home_GOn2">$EXP[CustomRow1On]</expression>
 	<expression name="Home_GOn3">$EXP[CustomRow2On]</expression>
@@ -1460,8 +1419,6 @@
 	<expression name="Home_GOn5">$EXP[CustomRow4On]</expression>
 	<expression name="Home_GOn6">$EXP[CustomRow5On]</expression>
 	<expression name="Home_GOn7">$EXP[CustomRow6On]</expression>
-	<expression name="Home_GOn8">$EXP[CustomRow7On]</expression>
-	<expression name="Home_GOn9">$EXP[CustomRow8On]</expression>
 	<!-- slot n is the last grid card and alone on its line (an odd count): its wide twin shows -->
 	<expression name="Home_GWide1">$EXP[Home_GOn1] + [[Integer.IsEqual(Container(9910).NumItems,1)]]</expression>
 	<expression name="Home_GWide2">$EXP[Home_GOn2] + [[Integer.IsEqual(Container(9902).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)]]</expression>
@@ -1470,8 +1427,6 @@
 	<expression name="Home_GWide5">$EXP[Home_GOn5] + [[Integer.IsEqual(Container(9905).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9905).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)] | [Integer.IsEqual(Container(9905).NumItems,4) + Integer.IsEqual(Container(9910).NumItems,5)]]</expression>
 	<expression name="Home_GWide6">$EXP[Home_GOn6] + [[Integer.IsEqual(Container(9906).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9906).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)] | [Integer.IsEqual(Container(9906).NumItems,4) + Integer.IsEqual(Container(9910).NumItems,5)]]</expression>
 	<expression name="Home_GWide7">$EXP[Home_GOn7] + [[Integer.IsEqual(Container(9907).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9907).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)] | [Integer.IsEqual(Container(9907).NumItems,4) + Integer.IsEqual(Container(9910).NumItems,5)] | [Integer.IsEqual(Container(9907).NumItems,6) + Integer.IsEqual(Container(9910).NumItems,7)]]</expression>
-	<expression name="Home_GWide8">$EXP[Home_GOn8] + [[Integer.IsEqual(Container(9908).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9908).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)] | [Integer.IsEqual(Container(9908).NumItems,4) + Integer.IsEqual(Container(9910).NumItems,5)] | [Integer.IsEqual(Container(9908).NumItems,6) + Integer.IsEqual(Container(9910).NumItems,7)]]</expression>
-	<expression name="Home_GWide9">$EXP[Home_GOn9] + [[Integer.IsEqual(Container(9909).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9909).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)] | [Integer.IsEqual(Container(9909).NumItems,4) + Integer.IsEqual(Container(9910).NumItems,5)] | [Integer.IsEqual(Container(9909).NumItems,6) + Integer.IsEqual(Container(9910).NumItems,7)] | [Integer.IsEqual(Container(9909).NumItems,8) + Integer.IsEqual(Container(9910).NumItems,9)]]</expression>
 	<include name="Home_GridCounters">
 		<control type="list" id="9902">
 			<left>0</left>
@@ -1638,101 +1593,6 @@
 				</item>
 			</content>
 		</control>
-		<control type="list" id="9908">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>
-				<item>
-					<label>1</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn1]</visible>
-				</item>
-				<item>
-					<label>2</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn2]</visible>
-				</item>
-				<item>
-					<label>3</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn3]</visible>
-				</item>
-				<item>
-					<label>4</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn4]</visible>
-				</item>
-				<item>
-					<label>5</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn5]</visible>
-				</item>
-				<item>
-					<label>6</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn6]</visible>
-				</item>
-				<item>
-					<label>7</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn7]</visible>
-				</item>
-			</content>
-		</control>
-		<control type="list" id="9909">
-			<left>0</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>
-				<item>
-					<label>1</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn1]</visible>
-				</item>
-				<item>
-					<label>2</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn2]</visible>
-				</item>
-				<item>
-					<label>3</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn3]</visible>
-				</item>
-				<item>
-					<label>4</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn4]</visible>
-				</item>
-				<item>
-					<label>5</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn5]</visible>
-				</item>
-				<item>
-					<label>6</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn6]</visible>
-				</item>
-				<item>
-					<label>7</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn7]</visible>
-				</item>
-				<item>
-					<label>8</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn8]</visible>
-				</item>
-			</content>
-		</control>
 		<control type="list" id="9910">
 			<left>0</left>
 			<top>0</top>
@@ -1775,16 +1635,6 @@
 					<label>7</label>
 					<onclick>noop</onclick>
 					<visible>$EXP[Home_GOn7]</visible>
-				</item>
-				<item>
-					<label>8</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn8]</visible>
-				</item>
-				<item>
-					<label>9</label>
-					<onclick>noop</onclick>
-					<visible>$EXP[Home_GOn9]</visible>
 				</item>
 			</content>
 		</control>
@@ -1838,29 +1688,6 @@
 		<animation effect="slide" start="0,0" end="858,768" time="0" condition="Integer.IsEqual(Container(9907).NumItems,5)">Conditional</animation>
 		<animation effect="slide" start="0,0" end="0,1152" time="0" condition="Integer.IsEqual(Container(9907).NumItems,6)">Conditional</animation>
 	</include>
-	<include name="Home_GridCell8">
-		<left>page_margin</left>
-		<top>home_rows_y</top>
-		<animation effect="slide" start="0,0" end="858,0" time="0" condition="Integer.IsEqual(Container(9908).NumItems,1)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,384" time="0" condition="Integer.IsEqual(Container(9908).NumItems,2)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,384" time="0" condition="Integer.IsEqual(Container(9908).NumItems,3)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,768" time="0" condition="Integer.IsEqual(Container(9908).NumItems,4)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,768" time="0" condition="Integer.IsEqual(Container(9908).NumItems,5)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,1152" time="0" condition="Integer.IsEqual(Container(9908).NumItems,6)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,1152" time="0" condition="Integer.IsEqual(Container(9908).NumItems,7)">Conditional</animation>
-	</include>
-	<include name="Home_GridCell9">
-		<left>page_margin</left>
-		<top>home_rows_y</top>
-		<animation effect="slide" start="0,0" end="858,0" time="0" condition="Integer.IsEqual(Container(9909).NumItems,1)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,384" time="0" condition="Integer.IsEqual(Container(9909).NumItems,2)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,384" time="0" condition="Integer.IsEqual(Container(9909).NumItems,3)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,768" time="0" condition="Integer.IsEqual(Container(9909).NumItems,4)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,768" time="0" condition="Integer.IsEqual(Container(9909).NumItems,5)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,1152" time="0" condition="Integer.IsEqual(Container(9909).NumItems,6)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="858,1152" time="0" condition="Integer.IsEqual(Container(9909).NumItems,7)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,1536" time="0" condition="Integer.IsEqual(Container(9909).NumItems,8)">Conditional</animation>
-	</include>
 	<variable name="Home_DownFromA">
 		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
 		<value condition="$EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
@@ -1877,10 +1704,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_DownFromC">
@@ -1898,10 +1721,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GUp1">
@@ -1922,10 +1741,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft1">
@@ -1944,13 +1759,9 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext1">$EXP[Home_GOn2] | $EXP[Home_GOn3] | $EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext1">$EXP[Home_GOn2] | $EXP[Home_GOn3] | $EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp2">
 		<value condition="$EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
 		<value condition="$EXP[Home_GOn1]">SetFocus(9130)</value>
@@ -1969,10 +1780,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft2">
@@ -1991,13 +1798,9 @@
 		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9902).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext2">$EXP[Home_GOn3] | $EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext2">$EXP[Home_GOn3] | $EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp3">
 		<value condition="$EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
 		<value condition="$EXP[Home_GOn2]">SetFocus(9881)</value>
@@ -2016,10 +1819,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft3">
@@ -2038,10 +1837,6 @@
 		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn4]">SetFocus(9883)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
@@ -2050,13 +1845,9 @@
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9903).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext3">$EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext3">$EXP[Home_GOn4] | $EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp4">
 		<value condition="$EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
 		<value condition="$EXP[Home_GOn3]">SetFocus(9882)</value>
@@ -2075,10 +1866,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft4">
@@ -2103,23 +1890,15 @@
 		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn5]">SetFocus(9884)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9904).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext4">$EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext4">$EXP[Home_GOn5] | $EXP[Home_GOn6] | $EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp5">
 		<value condition="$EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
 		<value condition="$EXP[Home_GOn4]">SetFocus(9883)</value>
@@ -2138,10 +1917,6 @@
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft5">
@@ -2168,29 +1943,17 @@
 		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn6]">SetFocus(9885)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9905).NumItems,4) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext5">$EXP[Home_GOn6] | $EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext5">$EXP[Home_GOn6] | $EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp6">
 		<value condition="$EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
 		<value condition="$EXP[Home_GOn5]">SetFocus(9884)</value>
@@ -2209,10 +1972,6 @@
 	<variable name="Home_GDown6">
 		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft6">
@@ -2251,25 +2010,13 @@
 	<variable name="Home_GRight6">
 		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
 		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9906).NumItems,4) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext6">$EXP[Home_GOn7] | $EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
+	<expression name="Home_GHasNext6">$EXP[Home_GOn7]</expression>
 	<variable name="Home_GUp7">
 		<value condition="$EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
 		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
@@ -2288,10 +2035,6 @@
 		<value>SetFocus(9110)</value>
 	</variable>
 	<variable name="Home_GDown7">
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GLeft7">
@@ -2334,216 +2077,10 @@
 		<value>noop</value>
 	</variable>
 	<variable name="Home_GRight7">
-		<value condition="Integer.IsEqual(Container(9907).NumItems,0) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,0) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,2) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,2) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,4) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,4) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,4) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,4) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,6) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,6) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,6) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9907).NumItems,6) + $EXP[Home_GOn9]">SetFocus(9888)</value>
 		<value>noop</value>
 	</variable>
-	<expression name="Home_GHasNext7">$EXP[Home_GOn8] | $EXP[Home_GOn9]</expression>
-	<variable name="Home_GUp8">
-		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="$EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="$EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="$EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="$EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="$EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="$EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="$EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="$EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="$EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="$EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>SetFocus(9110)</value>
-	</variable>
-	<variable name="Home_GDown8">
-		<value condition="$EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="$EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_GLeft8">
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,1) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,3) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,5) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,7) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_GRight8">
-		<value condition="Integer.IsEqual(Container(9908).NumItems,0) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,0) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,2) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,2) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,4) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,4) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,6) + $EXP[Home_GOn9] + $EXP[Home_GWide9]">SetFocus(9898)</value>
-		<value condition="Integer.IsEqual(Container(9908).NumItems,6) + $EXP[Home_GOn9]">SetFocus(9888)</value>
-		<value>noop</value>
-	</variable>
-	<expression name="Home_GHasNext8">$EXP[Home_GOn9]</expression>
-	<variable name="Home_GUp9">
-		<value condition="$EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="$EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="$EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="$EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="$EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="$EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="$EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="$EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="$EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="$EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="$EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="$EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="$EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="$EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="$EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="$EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>SetFocus(9110)</value>
-	</variable>
-	<variable name="Home_GDown9">
-		<value>noop</value>
-	</variable>
-	<variable name="Home_GLeft9">
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,1) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,3) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,5) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn8] + $EXP[Home_GWide8]">SetFocus(9897)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn8]">SetFocus(9887)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn7] + $EXP[Home_GWide7]">SetFocus(9896)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn7]">SetFocus(9886)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn6] + $EXP[Home_GWide6]">SetFocus(9895)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn6]">SetFocus(9885)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn5] + $EXP[Home_GWide5]">SetFocus(9894)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn5]">SetFocus(9884)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn4] + $EXP[Home_GWide4]">SetFocus(9893)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn4]">SetFocus(9883)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn3] + $EXP[Home_GWide3]">SetFocus(9892)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn3]">SetFocus(9882)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn2] + $EXP[Home_GWide2]">SetFocus(9891)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn2]">SetFocus(9881)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn1] + $EXP[Home_GWide1]">SetFocus(9131)</value>
-		<value condition="Integer.IsEqual(Container(9909).NumItems,7) + $EXP[Home_GOn1]">SetFocus(9130)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_GRight9">
-		<value>noop</value>
-	</variable>
-	<expression name="Home_GHasNext9">false</expression>
-	<!-- the custom rows: grid slots 2-7 (each with its wide twin 9891-9896 for the last card alone on its line); 0.9.23: 6 custom rows, slots 8 / 9 stay empty -->
+	<expression name="Home_GHasNext7">false</expression>
+	<!-- the custom rows: grid slots 2-7 (each with its wide twin 9891-9896 for the last card alone on its line) -->
 	<include name="Home_CustomRows">
 		<control type="group">
 			<include>Home_GridCell2</include>
@@ -2689,23 +2226,5 @@
 		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="[Control.HasFocus(9886) | Control.HasFocus(9896)] + Integer.IsEqual(Container(9907).NumItems,5) + $EXP[ReduceMotion]">Conditional</animation>
 		<animation effect="slide" start="0,0" end="0,-528" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9886) | Control.HasFocus(9896)] + Integer.IsEqual(Container(9907).NumItems,6) + !$EXP[ReduceMotion]">Conditional</animation>
 		<animation effect="slide" start="0,0" end="0,-528" time="0" condition="[Control.HasFocus(9886) | Control.HasFocus(9896)] + Integer.IsEqual(Container(9907).NumItems,6) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,4) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,4) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,5) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,5) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,6) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="0" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,6) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,7) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="0" condition="[Control.HasFocus(9887) | Control.HasFocus(9897)] + Integer.IsEqual(Container(9908).NumItems,7) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,4) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,4) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,5) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-144" time="0" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,5) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,6) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="0" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,6) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,7) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-528" time="0" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,7) + $EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-912" time="240" tween="cubic" easing="out" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,8) + !$EXP[ReduceMotion]">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,-912" time="0" condition="[Control.HasFocus(9888) | Control.HasFocus(9898)] + Integer.IsEqual(Container(9909).NumItems,8) + $EXP[ReduceMotion]">Conditional</animation>
 	</include>
 </includes>

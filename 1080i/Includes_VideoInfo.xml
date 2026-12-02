@@ -65,16 +65,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Container_50_NumItems_Film]</value>
 		<value>$VAR[PL_Container_50_NumItems_Person]</value>
 	</variable>
-	<variable name="VidInfo_Hint">
-		<value condition="Control.HasFocus(9001)">$LOCALIZE[31661]</value>
-		<value condition="ControlGroup(9100).HasFocus()">$LOCALIZE[31662]</value>
-		<value condition="$EXP[VidInfo_Row_tcast] | Integer.IsGreater(Container(50).NumItems,0)">$LOCALIZE[31663] $VAR[VidInfo_CastHeaderLower]</value>
-		<value condition="$EXP[VidInfo_AnyTmdbRow]">$LOCALIZE[31663] $LOCALIZE[31827]</value>
-	</variable>
-	<variable name="VidInfo_CastHeaderLower">
-		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31664]</value>
-		<value>$LOCALIZE[31665]</value>
-	</variable>
 	<variable name="VidInfo_CastArt">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
@@ -360,7 +350,6 @@
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
-	<expression name="VidInfo_AnyTmdbRow">$EXP[VidInfo_Row_crew] | $EXP[VidInfo_Row_set] | $EXP[VidInfo_Row_recs] | $EXP[VidInfo_Row_similar] | $EXP[VidInfo_Row_videos] | $EXP[VidInfo_Row_images] | $EXP[VidInfo_Row_reviews] | $EXP[VidInfo_Row_pmovies] | $EXP[VidInfo_Row_ptv] | $EXP[VidInfo_Row_pcrew]</expression>
 	<!-- Window manager (resources/tmdbhelper/lib/window/manager.py): add_tmdb opens TMDb Helper's info for any
 	     film, show or person, in the library or not, over the base window Custom_1170_InfoBase.xml.
 	     TMDbHelper.DirectCallAuto makes it open the dialog directly (no container 9999 needed). Back walks the
@@ -2614,9 +2603,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- One TinyPPI shield in a horizontal grouplist, monochrome in the theme's accent: wash, edge and plate in
-	     MR_Accent, the mark (a one-colour *_m.png, see below) in MR_OnAccent. params: visible, hue (wash + edge),
-	     ground (plate), mark, value, platew / markw / markx, markdiffuse, dim (a nomination: plate + mark at 60 %) -->
 	<!-- ================================================================== rating slots (generated)
 	     The row above the buttons has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
 	     at once by scripts/moonrise_slots.py, Skin settings > Ratings; moonrise.rating.1 empty = the default order).
