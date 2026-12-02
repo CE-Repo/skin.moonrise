@@ -127,6 +127,7 @@
 		<value>$LOCALIZE[31541].</value>
 	</variable>
 	<variable name="Home_PosterCaption">
+		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
@@ -912,6 +913,7 @@
 		<param name="sortby">none</param>
 		<param name="sortorder">descending</param>
 		<param name="content2"></param>
+		<param name="limit2">20</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -980,7 +982,98 @@
 						</include>
 					</focusedlayout>
 					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
-					<content target="videos" limit="20" sortby="random">$PARAM[content2]</content>
+					<content target="videos" limit="$PARAM[limit2]" sortby="random">$PARAM[content2]</content>
+				</control>
+				<include content="Home_PosterCardDetail">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="left" value="200"/>
+					<param name="visible" value="!$PARAM[land] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)"/>
+				</include>
+				<include content="Home_PosterCardDetail">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="left" value="370"/>
+					<param name="visible" value="!$PARAM[land] + Integer.IsEqual(Container($PARAM[id]).NumItems,2)"/>
+				</include>
+				<include content="Home_PosterCardDetail">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="left" value="426"/>
+					<param name="visible" value="$PARAM[land] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="Home_PosterCardDetail">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>78</top>
+				<right>28</right>
+				<height>240</height>
+				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder]</visible>
+				<animation effect="fade" start="0" end="100" time="240">Visible</animation>
+				<control type="image">
+					<left>-16</left>
+					<top>0</top>
+					<width>2</width>
+					<height>210</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>-4</top>
+					<height>40</height>
+					<font>serif_30</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
+					<scroll>true</scroll>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>38</top>
+					<height>28</height>
+					<font>ui_22</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container($PARAM[id]).ListItem.Year]$INFO[Container($PARAM[id]).ListItem.Genre,  ·  ,]</label>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>76</top>
+					<height>112</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container($PARAM[id]).ListItem.Plot]</label>
+					<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>200</top>
+					<height>28</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="image">
+						<top>4</top>
+						<width>20</width>
+						<height>20</height>
+						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/20/clock.png</texture>
+						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
+					</control>
+					<control type="label">
+						<width max="300">auto</width>
+						<height>28</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$LOCALIZE[31659] $INFO[Container($PARAM[id]).ListItem.EndTime]</label>
+						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
+					</control>
+					<control type="label">
+						<width max="300">auto</width>
+						<height>28</height>
+						<font>ui_22</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>·  $LOCALIZE[31999]</label>
+						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,$INFO[Container(9101).ListItem.DBID]) + String.IsEqual(Container($PARAM[id]).ListItem.DBType,$INFO[Container(9101).ListItem.DBType])</visible>
+					</control>
 				</control>
 			</control>
 		</definition>
@@ -1052,6 +1145,7 @@
 				<param name="icon" value="$VAR[MR_RowA_IconHome]"/>
 				<param name="content" value="$VAR[MR_RowA_Path]"/>
 				<param name="content2" value="$VAR[MR_RowA_Path2]"/>
+				<param name="limit2" value="10"/>
 				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
 				<param name="sortorder" value="$VAR[MR_RowA_Order]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
