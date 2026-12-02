@@ -1015,6 +1015,7 @@
 	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
+		<param name="icon_tex">moonrise/icons/40/back.png</param>
 		<param name="caption_visible">false</param>
 		<definition>
 			<control type="group">
@@ -1035,7 +1036,7 @@
 					<centertop>46%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/back.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink2]">$PARAM[icon_tex]</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -1058,10 +1059,13 @@
 		<param name="icon_visible">false</param>
 		<param name="icon_size">64</param>
 		<param name="parent_icon">40</param>
+		<param name="parent_tex">moonrise/icons/40/back.png</param>
 		<param name="parent_caption">true</param>
+		<param name="type_icon">$VAR[MR_TypeIcon]</param>
 		<definition>
 			<include content="VidView_ParentTile">
 				<param name="icon" value="$PARAM[parent_icon]"/>
+				<param name="icon_tex" value="$PARAM[parent_tex]"/>
 				<param name="caption_visible" value="$PARAM[parent_caption]"/>
 			</include>
 			<control type="group">
@@ -1092,7 +1096,7 @@
 					<centertop>50%</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[MR_TypeIcon]</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[type_icon]</texture>
 					<visible>$PARAM[icon_visible] + $EXP[MR_HasTypeIcon]</visible>
 				</control>
 			</control>
@@ -1130,7 +1134,7 @@
 				<top>0</top>
 				<width>40</width>
 				<height>40</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_38.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_40.png</texture>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -1179,6 +1183,7 @@
 	<expression name="VidView_GenreCard">Container.Content(genres) + !ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
 	<include name="VidView_GridItem">
 		<param name="focused">false</param>
+		<param name="mask">masks/poster_round8.png</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[pad]</left>
@@ -1189,6 +1194,7 @@
 					<effect type="zoom" start="100" end="106" center="auto" time="160" tween="cubic" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
+					<param name="mask" value="$PARAM[mask]"/>
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_GenreCard]"/>
 					<param name="icon_visible" value="true"/>
 				</include>
@@ -1206,6 +1212,7 @@
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
+					<param name="mask" value="$PARAM[mask]"/>
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
@@ -1433,7 +1440,7 @@
 				<top>9</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
 			</control>
 			<control type="label">
 				<left>20</left>
@@ -1676,6 +1683,7 @@
 						<param name="id" value="500"/>
 						<param name="w" value="184"/>
 						<param name="h" value="276"/>
+						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="18"/>
 					</include>
 				</itemlayout>
@@ -1684,6 +1692,7 @@
 						<param name="id" value="500"/>
 						<param name="w" value="184"/>
 						<param name="h" value="276"/>
+						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="18"/>
 						<param name="focused" value="true"/>
 					</include>
@@ -1750,24 +1759,25 @@
 				<width>224</width>
 				<height>126</height>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="icon_visible" value="!$PARAM[wide]"/>
 					<param name="icon_size" value="44"/>
+					<param name="type_icon" value="$VAR[MR_TypeIcon44]"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage" condition="!$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_ThumbArt]"/>
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideArt]"/>
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
 					<param name="visible" value="$EXP[VidView_WideHasArt]"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideIcon]"/>
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
 					<param name="aspect" value="keep"/>
 					<param name="visible" value="!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]"/>
 				</include>
@@ -1776,7 +1786,7 @@
 					<centertop>50%</centertop>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph]</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph40]</texture>
 					<visible>$PARAM[wide] + !ListItem.IsParentFolder + !$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
@@ -1950,7 +1960,7 @@
 				<height>580</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>240</fadetime>
-				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_spot_580.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 			</control>
 			<control type="group">
@@ -1968,7 +1978,7 @@
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="moonrise/mask_poster_info.png"/>
+					<param name="mask" value="moonrise/mask_poster_info_220x330.png"/>
 					<param name="fade" value="200"/>
 				</include>
 			</control>
@@ -1977,7 +1987,7 @@
 				<top>113</top>
 				<width>10</width>
 				<height>10</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
 			</control>
 			<control type="label">
 				<left>60</left>
@@ -2095,16 +2105,17 @@
 					<effect type="zoom" start="100" end="106" center="auto" time="160" tween="cubic" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_poster_s.png"/>
+					<param name="mask" value="moonrise/mask_poster_140x210.png"/>
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
 					<param name="icon_visible" value="true"/>
 					<param name="icon_size" value="56"/>
 					<param name="parent_icon" value="36"/>
+					<param name="parent_tex" value="moonrise/icons/36/back.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="moonrise/mask_poster_s.png"/>
+					<param name="mask" value="moonrise/mask_poster_140x210.png"/>
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
@@ -2189,10 +2200,16 @@
 		<value>$INFO[ListItem.Art(icon)]</value>
 	</variable>
 	<variable name="VidView_WideGlyph">
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
-		<value>moonrise/icons/sparkle.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music_l.png</value>
+		<value>moonrise/icons/sparkle_l.png</value>
+	</variable>
+	<variable name="VidView_WideGlyph40">
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/40/film.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/40/tv.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/40/music.png</value>
+		<value>moonrise/icons/40/sparkle.png</value>
 	</variable>
 	<variable name="VidView_WideSub">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
@@ -2218,6 +2235,7 @@
 					<param name="mask" value="moonrise/mask_land_373x210.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="parent_icon" value="44"/>
+					<param name="parent_tex" value="moonrise/icons/44/back.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<control type="image">
@@ -2385,16 +2403,18 @@
 				<height>72</height>
 				<visible>String.IsEqual(ListItem.DBType,episode) | ListItem.IsParentFolder</visible>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_128x72.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="icon_visible" value="true"/>
 					<param name="icon_size" value="28"/>
 					<param name="parent_icon" value="28"/>
+					<param name="parent_tex" value="moonrise/icons/28/back.png"/>
+					<param name="type_icon" value="moonrise/icons/28/tv.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_ThumbArt]"/>
-					<param name="mask" value="moonrise/mask_thumb.png"/>
+					<param name="mask" value="moonrise/mask_thumb_128x72.png"/>
 				</include>
 			</control>
 			<control type="group">
@@ -2408,11 +2428,11 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="moonrise/mask_poster_xs.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+					<texture diffuse="moonrise/mask_poster_56x84.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="moonrise/mask_poster_xs.png"/>
+					<param name="mask" value="moonrise/mask_poster_56x84.png"/>
 				</include>
 			</control>
 			<control type="label">
@@ -2743,21 +2763,21 @@
 					<top>260</top>
 					<width>168</width>
 					<height>36</height>
-					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_40.png</texture>
+					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_36.png</texture>
 				</control>
 				<control type="image">
 					<left>-84</left>
 					<top>260</top>
 					<width>168</width>
 					<height>36</height>
-					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_40_line.png</texture>
+					<texture border="18,0,18,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_36_line.png</texture>
 				</control>
 				<control type="image">
 					<left>-68</left>
 					<top>268</top>
 					<width>20</width>
 					<height>20</height>
-					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/moon.png</texture>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/20/moon.png</texture>
 				</control>
 				<control type="label">
 					<left>-44</left>
