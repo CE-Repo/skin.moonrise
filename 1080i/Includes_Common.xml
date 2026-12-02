@@ -1501,7 +1501,8 @@
 	     horizontal grouplist with <itemgap>0</itemgap> and <usecontrolcoords>true</usecontrolcoords>, height 36:
 	       MR_CapStart, then MR_CapSeg / MR_CapStar segments (each with its own visible condition), then MR_CapEnd.
 	     The grouplist needs a visible condition that is true when at least one segment shows (else only the caps draw).
-	     How it joins: every segment's texture ends in a 2 px transparent column (the divider); MR_CapEnd sits 2 px to
+	     How it joins: every segment's texture ends in a 2 px transparent column (the divider; the texture border is 4 so
+	     the stretched middle holds only opaque texels and the edge does not fade); MR_CapEnd sits 2 px to
 	     the left (left -2, usecontrolcoords) and covers the last segment's divider with its own fill. -->
 	<include name="MR_CapStart">
 		<control type="image">
@@ -1532,8 +1533,8 @@
 				<disabledcolor>$PARAM[color]</disabledcolor>
 				<textoffsetx>15</textoffsetx>
 				<aligny>center</aligny>
-				<texturefocus border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturefocus>
-				<texturenofocus border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturenofocus>
+				<texturefocus border="0,0,4,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturefocus>
+				<texturenofocus border="0,0,4,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texturenofocus>
 				<label>$PARAM[label]</label>
 				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
@@ -1577,7 +1578,7 @@
 			<control type="image">
 				<width>12</width>
 				<height>36</height>
-				<texture border="0,0,2,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texture>
+				<texture border="0,0,4,0" colordiffuse="$VAR[MR_Raised]">moonrise/capsule_36_seg.png</texture>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
