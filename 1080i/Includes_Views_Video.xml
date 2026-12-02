@@ -1015,6 +1015,7 @@
 	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
+		<param name="icon_tex">moonrise/icons/back_l.png</param>
 		<param name="caption_visible">false</param>
 		<definition>
 			<control type="group">
@@ -1035,7 +1036,7 @@
 					<centertop>46%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/back.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink2]">$PARAM[icon_tex]</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -1058,10 +1059,13 @@
 		<param name="icon_visible">false</param>
 		<param name="icon_size">64</param>
 		<param name="parent_icon">40</param>
+		<param name="parent_tex">moonrise/icons/back_l.png</param>
 		<param name="parent_caption">true</param>
+		<param name="type_icon">$VAR[MR_TypeIcon]</param>
 		<definition>
 			<include content="VidView_ParentTile">
 				<param name="icon" value="$PARAM[parent_icon]"/>
+				<param name="icon_tex" value="$PARAM[parent_tex]"/>
 				<param name="caption_visible" value="$PARAM[parent_caption]"/>
 			</include>
 			<control type="group">
@@ -1092,7 +1096,7 @@
 					<centertop>50%</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[MR_TypeIcon]</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[type_icon]</texture>
 					<visible>$PARAM[icon_visible] + $EXP[MR_HasTypeIcon]</visible>
 				</control>
 			</control>
@@ -2100,6 +2104,7 @@
 					<param name="icon_visible" value="true"/>
 					<param name="icon_size" value="56"/>
 					<param name="parent_icon" value="36"/>
+					<param name="parent_tex" value="moonrise/icons/back.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
@@ -2189,10 +2194,10 @@
 		<value>$INFO[ListItem.Art(icon)]</value>
 	</variable>
 	<variable name="VidView_WideGlyph">
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
-		<value>moonrise/icons/sparkle.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music_l.png</value>
+		<value>moonrise/icons/sparkle_l.png</value>
 	</variable>
 	<variable name="VidView_WideSub">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
@@ -2390,6 +2395,8 @@
 					<param name="icon_visible" value="true"/>
 					<param name="icon_size" value="28"/>
 					<param name="parent_icon" value="28"/>
+					<param name="parent_tex" value="moonrise/icons/back.png"/>
+					<param name="type_icon" value="moonrise/icons/tv.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
