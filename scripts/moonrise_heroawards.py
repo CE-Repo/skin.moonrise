@@ -8,6 +8,7 @@ import sqlite3
 import sys
 import time
 from contextlib import closing
+from pathlib import Path
 
 import xbmc
 import xbmcgui
@@ -36,7 +37,7 @@ QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
 def get_awards(path, tmdb_type, tmdb_id):
     counts = {}
     try:
-        uri = 'file:%s?mode=ro' % path.replace('\\', '/')
+        uri = Path(path).as_uri() + '?mode=ro'
         with closing(sqlite3.connect(uri, uri=True)) as connection:
             rows = connection.execute(QUERY, (tmdb_type, tmdb_type, int(tmdb_id))).fetchall()
     except (sqlite3.Error, ValueError) as exc:

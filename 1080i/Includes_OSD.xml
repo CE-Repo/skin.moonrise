@@ -2,6 +2,8 @@
 <!-- Playback building blocks (seek bar, media flags, OSD dialogs). -->
 <includes>
 	<!-- expressions -->
+	<expression name="OSD_AutoHideIdle">[System.IdleTime(3) + String.IsEqual(Skin.String(moonrise.osdhide),3)] | [System.IdleTime(5) + !String.IsEqual(Skin.String(moonrise.osdhide),off) + !String.IsEqual(Skin.String(moonrise.osdhide),3) + !String.IsEqual(Skin.String(moonrise.osdhide),10)] | [System.IdleTime(10) + String.IsEqual(Skin.String(moonrise.osdhide),10)]</expression>
+	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide)</expression>
 	<expression name="OSD_PanelOpen">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(movieinformation) | Window.IsVisible(contextmenu)</expression>
 	<expression name="OSD_SeekBarHidden">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
 	<expression name="OSD_HasChapters">Integer.IsGreater(Player.ChapterCount,1)</expression>

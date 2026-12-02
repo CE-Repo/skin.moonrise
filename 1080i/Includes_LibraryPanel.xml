@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Library panel and view picker (Custom_1160 / Custom_1161). -->
 <includes>
+	<expression name="ViewPick_PosterContent">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</expression>
+	<expression name="ViewPick_GridContent">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</expression>
+	<expression name="ViewPick_EpisodeContent">Container.Content(episodes)</expression>
+	<expression name="ViewPick_ShowContent">Container.Content(tvshows) | Container.Content(seasons)</expression>
+	<expression name="ViewPick_TimeContent">Container.Content(movies) | Container.Content(episodes) | Container.Content(musicvideos)</expression>
+	<expression name="ViewPick_MusicContent">Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years) | Container.Content(songs)</expression>
+	<expression name="ViewPick_MusicGroupContent">Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years)</expression>
+	<expression name="ViewPick_MusicItemContent">Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</expression>
 	<expression name="LibPanel_ShowSets">Window.IsActive(videos) + [Container.Content(movies) | String.IsEqual(Container.FolderPath,videodb://movies/) | String.IsEqual(Container.FolderPath,library://video/movies/)] + !String.StartsWith(Container.FolderPath,videodb://movies/sets/) + String.IsEmpty(Container.PluginName) + Library.HasContent(moviesets)</expression>
 	<variable name="LibPanel_Title">
 		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.libclean))">$LOCALIZE[31205]?</value>
