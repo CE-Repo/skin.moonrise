@@ -417,7 +417,7 @@
 	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
 	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]</expression>
 	<expression name="VidInfo_Has_tmdb">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]</expression>
-	<expression name="VidInfo_Has_metacritic">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]</expression>
+	<expression name="VidInfo_Has_metacritic">Skin.HasSetting(moonrise.rating.show.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]</expression>
 	<expression name="VidInfo_Has_rottentomatoes">!Skin.HasSetting(moonrise.rating.hide.rottentomatoes) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_rating))]]</expression>
 	<expression name="VidInfo_Has_popcorn">!Skin.HasSetting(moonrise.rating.hide.popcorn) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_usermeter))]]</expression>
 	<expression name="VidInfo_Has_trakt">!Skin.HasSetting(moonrise.rating.hide.trakt) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.trakt_rating))] | [$EXP[VidInfo_RHeroList] + !String.IsEmpty(Container(9102).ListItem.Property(trakt_rating))]]</expression>
@@ -2527,9 +2527,9 @@
 	     MR_Accent, the mark (a one-colour *_m.png, see below) in MR_OnAccent. params: visible, hue (wash + edge),
 	     ground (plate), mark, value, platew / markw / markx, markdiffuse, dim (a nomination: plate + mark at 60 %) -->
 	<!-- ================================================================== rating slots (generated)
-	     The row under the poster has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
+	     The row above the buttons has 14 slots in the order of Skin.String(moonrise.rating.1 .. 14) (keys, all written
 	     at once by scripts/moonrise_slots.py, Skin settings > Ratings; moonrise.rating.1 empty = the default order).
-	     Each source is on by default (moonrise.rating.hide.<key> hides it) except Letterboxd, Metacritic users,
+	     Each source is on by default (moonrise.rating.hide.<key> hides it) except Metacritic, Letterboxd, Metacritic users,
 	     Roger Ebert, Golden Globe, BAFTA and Emmy (moonrise.rating.show.<key> shows them). -->
 	<expression name="VidInfo_RIs1_imdb">String.IsEqual(Skin.String(moonrise.rating.1),imdb) | String.IsEmpty(Skin.String(moonrise.rating.1))</expression>
 	<expression name="VidInfo_RIs1_tmdb">String.IsEqual(Skin.String(moonrise.rating.1),tmdb)</expression>
@@ -2619,7 +2619,7 @@
 	<variable name="Dlg_RState1">
 		<value condition="$EXP[VidInfo_RIs1_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs1_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2721,7 +2721,7 @@
 	<variable name="Dlg_RState2">
 		<value condition="$EXP[VidInfo_RIs2_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs2_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2823,7 +2823,7 @@
 	<variable name="Dlg_RState3">
 		<value condition="$EXP[VidInfo_RIs3_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs3_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -2925,7 +2925,7 @@
 	<variable name="Dlg_RState4">
 		<value condition="$EXP[VidInfo_RIs4_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs4_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3027,7 +3027,7 @@
 	<variable name="Dlg_RState5">
 		<value condition="$EXP[VidInfo_RIs5_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs5_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3129,7 +3129,7 @@
 	<variable name="Dlg_RState6">
 		<value condition="$EXP[VidInfo_RIs6_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs6_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3231,7 +3231,7 @@
 	<variable name="Dlg_RState7">
 		<value condition="$EXP[VidInfo_RIs7_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs7_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3333,7 +3333,7 @@
 	<variable name="Dlg_RState8">
 		<value condition="$EXP[VidInfo_RIs8_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs8_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3435,7 +3435,7 @@
 	<variable name="Dlg_RState9">
 		<value condition="$EXP[VidInfo_RIs9_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs9_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3537,7 +3537,7 @@
 	<variable name="Dlg_RState10">
 		<value condition="$EXP[VidInfo_RIs10_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs10_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3639,7 +3639,7 @@
 	<variable name="Dlg_RState11">
 		<value condition="$EXP[VidInfo_RIs11_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs11_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3741,7 +3741,7 @@
 	<variable name="Dlg_RState12">
 		<value condition="$EXP[VidInfo_RIs12_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs12_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3843,7 +3843,7 @@
 	<variable name="Dlg_RState13">
 		<value condition="$EXP[VidInfo_RIs13_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs13_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
@@ -3945,7 +3945,7 @@
 	<variable name="Dlg_RState14">
 		<value condition="$EXP[VidInfo_RIs14_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
-		<value condition="$EXP[VidInfo_RIs14_metacritic] + Skin.HasSetting(moonrise.rating.hide.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
