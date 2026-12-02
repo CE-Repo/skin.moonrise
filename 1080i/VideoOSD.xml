@@ -1,17 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Video OSD (mockup MoonriseOSD). Pieces: Includes_OSD_Moonrise.xml (MROSD_*).
-
-	Id contract (Estuary Omega VideoOSD.xml): 602 play/pause (default), 603 stop (focus when pause is
-	not possible), 600 previous / 607 next (chapter or playlist item; 0.9.3 order Play/Pause, Stop,
-	Previous, Next, no 601 / 606 seek buttons), 87 hidden seek stepper (Left/Right = StepBack/StepForward, frame advance
-	when paused), 200 = controls group, 70044 chapters, 70046 subtitles, 70048 video
-	settings, 70049 audio, 70051 player stats. Moonrise: 70060 Sleep after this.
-
-	Focus map: open -> 602. Left/Right walk the row (wraps). Up from any button -> 87 (the track
-	lights up, the bubble shows the target); Down from 87 -> back to the row (group 200).
-	The chrome hides while a playback dialog is on top ($EXP[OSD_PanelOpen]).
--->
 <window>
 	<include>MROSD_BedTickOnload</include>
 	<include>MROSD_AwardsOnload</include>
@@ -20,9 +7,7 @@
 	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<!-- ratings source for the row under the plot (MROSD_InfoRow) -->
 		<include>MROSD_RatingsList</include>
-		<!-- scrim stays put (outside the sliding group); no top line: clock + weather sit in the panel's title row -->
 		<control type="group">
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
@@ -34,18 +19,12 @@
 		<control type="group">
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- Down from the controls row: chrome slides up, the cast card (MROSD_CastRow) shows below -->
 			<animation type="Conditional" condition="Control.HasFocus(7100) + !$EXP[ReduceMotion]" reversible="true">
 				<effect type="slide" start="0,0" end="0,-420" time="220" tween="cubic" easing="out"/>
 			</animation>
 			<animation type="Conditional" condition="Control.HasFocus(7100) + $EXP[ReduceMotion]" reversible="true">
 				<effect type="slide" start="0,0" end="0,-420" time="0"/>
 			</animation>
-			<!-- panel 490..1016: title row 526, plot 656 (3 lines), flags + next up 780, track 860, controls 920.
-			     Poster 196 x 294 at x 128 from the title row down to the flags; text starts at x 352.
-			     Plot / flags / next up are the fullscreen info's (DialogFullScreenInfo.xml), always shown here. -->
-			<!-- Up from the seek bar (88 focused): the panel grows 180 px upward, the title row moves with it
-			     and the plot opens to 288 px (8 lines); Down / Back folds it again -->
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
@@ -66,8 +45,6 @@
 					<param name="height" value="706"/>
 				</include>
 			</control>
-			<!-- title row: normal (poster 196 x 294, 526..820) / plot open (title row 180 px higher and a
-			     bigger poster 316 x 474 down to the same bottom edge, 346..820; text moves 120 px right) -->
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
@@ -93,7 +70,6 @@
 					<param name="weather" value="true"/>
 					<param name="poster_w" value="316"/>
 					<param name="poster_h" value="474"/>
-					<!-- the info page's poster mask: flatter corners at this size than the scaled-up small mask -->
 					<param name="poster_mask" value="moonrise/mask_poster_info.png"/>
 					<param name="ph_x" value="122"/>
 					<param name="ph_y" value="201"/>
@@ -103,7 +79,6 @@
 					<param name="sub_w" value="1180"/>
 				</include>
 			</control>
-			<!-- plot, 3 lines exactly -->
 			<control type="textbox">
 				<left>352</left>
 				<top>656</top>
@@ -114,7 +89,6 @@
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 				<visible>!Control.HasFocus(88)</visible>
 			</control>
-			<!-- plot, expanded (8 lines; scrolls on its own if longer) -->
 			<control type="textbox">
 				<left>472</left>
 				<top>476</top>
@@ -126,7 +100,6 @@
 				<visible>Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- nothing scraped: say so instead of leaving the plot area blank -->
 			<control type="label">
 				<left>352</left>
 				<top>656</top>
@@ -137,7 +110,6 @@
 				<label>$LOCALIZE[31776]</label>
 				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
 			</control>
-			<!-- ratings (left) + next item (right); the ratings step 120 px right beside the bigger poster when the plot is open -->
 			<include content="MROSD_InfoRow">
 				<param name="left" value="352"/>
 				<param name="top" value="780"/>
@@ -151,7 +123,6 @@
 				<param name="top" value="824"/>
 				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
 			</include>
-			<!-- state chip (paused, skipping, buffering) above the panel's left end -->
 			<control type="grouplist">
 				<left>128</left>
 				<top>436</top>
@@ -177,7 +148,6 @@
 					<enable>false</enable>
 				</control>
 			</control>
-			<!-- seek stepper (invisible; the lit track + bubble show it) -->
 			<control type="button" id="87">
 				<description>seek stepper</description>
 				<include>MR_Hidden</include>
@@ -188,11 +158,9 @@
 				<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
 				<visible>Player.SeekEnabled</visible>
 			</control>
-			<!-- plot expander (invisible): holds focus while the plot is open -->
 			<control type="button" id="88">
 				<description>plot expander</description>
 				<include>MR_Hidden</include>
-				<!-- tells the auto-hide helper (Custom_1152) to keep the OSD up while the plot is open -->
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>noop</onup>
@@ -211,8 +179,6 @@
 				<visible>Control.HasFocus(87)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- Subtitles / Audio (pill or its stream pop-up) focused: dim only the panel (same rounded card
-			     shape and box as MROSD_Panel above); the buttons and the pop-up card are drawn on top -->
 			<control type="image">
 				<left>dlosd_panel_x</left>
 				<top>490</top>
@@ -221,11 +187,9 @@
 				<texture border="40" colordiffuse="$VAR[MR_DimDialog]">moonrise/card.png</texture>
 				<visible>[Control.HasFocus(70046) + Integer.IsGreater(Container(7201).NumItems,0)] | [Control.HasFocus(70049) + Integer.IsGreater(Container(7202).NumItems,0)] | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- at 85 % of the dialog dim: a clear step back, not a blackout -->
 				<animation effect="fade" start="85" end="85" time="0" condition="true">Conditional</animation>
 			</control>
 			<include>MROSD_Controls</include>
-			<!-- stream pop-ups above Subtitles / Audio (drawn over the panel) -->
 			<include>MROSD_StreamPopups</include>
 		</control>
 		<include>MROSD_CastRow</include>

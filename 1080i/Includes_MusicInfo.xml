@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	DialogMusicInfo pieces (Moonrise): the same page as the film info (hero card with cover, title,
-	meta and pill buttons; artist fanart fading in from the right), then a Tracklist / Discography
-	card (left) and an About card (right). The page slides up 440 px while the list has focus so the
-	tall list card fits. Buttons reuse VidInfo_Button (Includes_VideoInfo.xml). Prefix MusInfo_.
--->
+<!-- Music info dialog pieces. -->
 <includes>
 	<variable name="MusInfo_Cover">
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
@@ -47,7 +42,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- ============================================================ hero card -->
+	<!-- hero card -->
 	<include name="MusInfo_Hero">
 		<control type="group">
 			<left>page_margin</left>
@@ -73,7 +68,6 @@
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 				<visible>!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))</visible>
 			</control>
-			<!-- cover (square for albums / songs, round for artists) -->
 			<control type="group">
 				<left>48</left>
 				<top>65</top>
@@ -111,7 +105,6 @@
 					<texture background="true" diffuse="$VAR[MusInfo_CoverMask]">$VAR[MusInfo_Cover]</texture>
 				</control>
 			</control>
-			<!-- text column -->
 			<control type="group">
 				<left>486</left>
 				<top>56</top>
@@ -141,7 +134,6 @@
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<!-- measuring copy (transparent): the lines below follow a 1- or 2-line title -->
 					<include content="T_MusInfo_Measure">
 						<param name="label" value="$VAR[Music_InfoTitle]"/>
 					</include>
@@ -190,9 +182,6 @@
 			<include>MusInfo_Buttons</include>
 		</control>
 	</include>
-	<!-- Buttons. Kodi ids: 8 play (hidden for artists), 12 artist / album info (hidden for artists),
-	     6 refresh (hidden for songs). Moonrise: 9012 play all (artist), 9011 shuffle. The wrapper
-	     groups mirror Kodi's hide rules so no label floats without its button. Down: the list first. -->
 	<include name="MusInfo_Buttons">
 		<control type="grouplist" id="9000">
 			<left>462</left>
@@ -283,7 +272,7 @@
 			</include>
 		</control>
 	</include>
-	<!-- ============================================================ lower cards -->
+	<!-- lower cards -->
 	<include name="MusInfo_ListCard">
 		<control type="group">
 			<left>page_margin</left>
@@ -334,7 +323,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- list row: track (number, title, length) or album (cover, title, year). param focused -->
 	<include name="MusInfo_Row">
 		<param name="focused">false</param>
 		<definition>
@@ -346,7 +334,6 @@
 				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
-			<!-- track number / album cover -->
 			<control type="label">
 				<left>20</left>
 				<top>0</top>
@@ -396,7 +383,6 @@
 					<texture background="true" diffuse="moonrise/mask_cover_s.png">$VAR[MusInfo_RowArt]</texture>
 				</control>
 			</control>
-			<!-- title -->
 			<control type="label">
 				<left>84</left>
 				<top>0</top>
@@ -418,7 +404,6 @@
 				<label>$VAR[MusInfo_RowTitle]</label>
 				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
 			</control>
-			<!-- length / year -->
 			<control type="label">
 				<left>850</left>
 				<top>0</top>
@@ -459,7 +444,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,song)">$INFO[ListItem.Duration]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- About card (description, OK = full text) or, without one, a Details card -->
 	<include name="MusInfo_AboutCard">
 		<control type="group">
 			<left>1196</left>
@@ -493,7 +477,6 @@
 				<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9001)</autoscroll>
 				<visible>$EXP[Music_InfoHasDescription]</visible>
 			</control>
-			<!-- details (no description) -->
 			<control type="group">
 				<visible>!$EXP[Music_InfoHasDescription]</visible>
 				<control type="label">
@@ -561,7 +544,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- caption + value row; hides when the value is empty. params: label, info (infolabel name) -->
 	<include name="MusInfo_Fact">
 		<control type="grouplist">
 			<width>532</width>
@@ -586,7 +568,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Full text overlay: shown while scrollbar 61 (group 9200) has focus -->
 	<include name="MusInfo_FullText">
 		<control type="group" id="9200">
 			<visible allowhiddenfocus="true">ControlGroup(9200).HasFocus()</visible>

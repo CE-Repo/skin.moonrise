@@ -1,21 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Moonrise video OSD (mockup MoonriseOSD): soft rounded bottom panel, title row with the bedtime
-	line ("ends 11:41 PM · 11 min past your bedtime"), rounded progress, circle transport buttons,
-	pills, and "Sleep after this" (70060, Custom_1155_SleepAfter.xml does the work).
-	Prefix MROSD_. The engine's OSD_* variables (Includes_OSD.xml) are reused for labels.
-
-	Panel geometry (1920x1080): panel 120,686 1680x330; inner box 168..1752.
-	  title row y 722 (108), progress row y 860 (30, track x 252..1662 = 1410 px), controls y 920 (64).
-	  Video OSD / seek bar / fullscreen info panel: x 80, 1760 wide (content 128..1792).
--->
+<!-- Video OSD and fullscreen info pieces. -->
 <includes>
 	<constant name="dlosd_track_x">252</constant>
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
 	<expression name="MROSD_HasFlags">!String.IsEmpty(VideoPlayer.VideoResolution) | !String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoCodec) | !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
-	<!-- sub line pills (MR_Pill, Includes_Common.xml) -->
 	<expression name="MROSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
@@ -76,7 +66,6 @@
 			<param name="max" value="420"/>
 		</include>
 	</include>
-	<!-- film rating shown as star + number after the age rating -->
 	<expression name="MROSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
 	<variable name="MROSD_Poster">
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
@@ -103,7 +92,6 @@
 		<value condition="Player.Paused | Player.Forwarding | Player.Rewinding">moonrise/icons/play.png</value>
 		<value>moonrise/icons/pause.png</value>
 	</variable>
-	<!-- PlayerControls kicker (0.9.4): state, then what's playing -->
 	<variable name="PC_Kicker">
 		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[MROSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]">$VAR[MROSD_State]</value>
@@ -111,8 +99,7 @@
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
 	<expression name="MROSD_ShowBedtime">System.Time(17:00,05:00) + Player.HasVideo</expression>
-	<!-- ============================================================ pieces -->
-	<!-- night-style scrims (pre-rendered, dithered), each with its own fades -->
+	<!-- pieces -->
 	<include name="MROSD_Scrims">
 		<param name="top">true</param>
 		<param name="bottomalpha">100</param>
@@ -134,13 +121,11 @@
 				<height>560</height>
 				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="140">WindowClose</animation>
-				<!-- bottomalpha: 100 = full scrim; lower values soften it (alpha multiplies with the fades) -->
 				<animation effect="fade" start="$PARAM[bottomalpha]" end="$PARAM[bottomalpha]" time="0" condition="true">Conditional</animation>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
 		</definition>
 	</include>
-	<!-- the rounded panel (shadow + 94 % surface) -->
 	<include name="MROSD_Panel">
 		<param name="left">page_margin</param>
 		<param name="width">page_width</param>
@@ -160,21 +145,17 @@
 			</control>
 		</definition>
 	</include>
-	<!-- title row: poster, title, sub line; bedtime block on the right -->
 	<include name="MROSD_TitleRow">
 		<param name="top">722</param>
 		<param name="weather">false</param>
-		<!-- poster size / mask and where the title + sub line start (x inside the row) -->
 		<param name="poster_w">72</param>
 		<param name="poster_h">108</param>
 		<param name="poster_mask">moonrise/mask_poster_xs.png</param>
-		<!-- placeholder icon (centred in the poster) when the player has no poster / thumb -->
 		<param name="ph_x">20</param>
 		<param name="ph_y">38</param>
 		<param name="ph_size">32</param>
 		<param name="text_x">100</param>
 		<param name="text_w">900</param>
-		<!-- sub line width (can run further right than the title: only the short clock line sits there) -->
 		<param name="sub_w">900</param>
 		<definition>
 			<control type="group">
@@ -218,8 +199,6 @@
 						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
-				<!-- sub line as filled pills (2026-12): resolution | HDR | video codec | audio | Atmos | then per content:
-				     episodes S · E | episode title, music videos artist | album, else year | age rating | star rating | genre -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
 					<top>76</top>
@@ -231,7 +210,6 @@
 					<visible>$EXP[MROSD_HasPills]</visible>
 					<include>MROSD_Pills</include>
 				</control>
-				<!-- bedtime block -->
 				<control type="grouplist">
 					<left>980</left>
 					<top>16</top>
@@ -255,9 +233,6 @@
 						<label>$VAR[MROSD_EndLine]</label>
 					</control>
 				</control>
-				<!-- note line: [clock icon] clock (or bedtime note) · weather icon + temperature; icons/dot only when weather=true.
-				     Same size / line as the sub line on the left (ui_24, 32 px at y 76, 22 px icons):
-				     4 px icon-to-text, +6 px (usecontrolcoords left) either side of the dot -->
 				<control type="grouplist">
 					<left>980</left>
 					<top>76</top>
@@ -267,7 +242,6 @@
 					<align>right</align>
 					<itemgap>4</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<!-- clock icon -->
 					<control type="image">
 						<top>5</top>
 						<width>22</width>
@@ -311,11 +285,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- note line text: always the clock (no sleep / bedtime notes here) -->
 	<variable name="MROSD_BedtimeNote">
 		<value>$INFO[System.Time]</value>
 	</variable>
-	<!-- progress row: elapsed, rounded track with playhead, remaining. param top -->
 	<include name="MROSD_ProgressRow">
 		<param name="top">860</param>
 		<definition>
@@ -347,7 +319,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- track at (dlosd_track_x, +9), 12 px, rounded ends -->
 	<include name="MROSD_Track">
 		<control type="group">
 			<left>dlosd_track_x</left>
@@ -380,8 +351,6 @@
 				<texturebg border="6,0,6,0" colordiffuse="clear">moonrise/track_12.png</texturebg>
 				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_12.png</midtexture>
 			</control>
-			<!-- bedtime tick: where your bedtime falls in the film (moonrise.bedpct, set when the OSD /
-			     seek bar / info opens; 1 % = 14.1 px, same slide trick as the bubble) -->
 			<control type="group">
 				<left>-3</left>
 				<top>-9</top>
@@ -416,8 +385,6 @@
 				<info>Player.Chapters</info>
 				<visible>$EXP[OSD_HasChapters]</visible>
 			</control>
-			<!-- nib mask: same slider geometry, an opaque surface-coloured disc under the nib so the fill /
-			     track / ticks don't show through the nib's 22 % halo ring -->
 			<control type="slider">
 				<left>-12</left>
 				<top>-14</top>
@@ -430,17 +397,12 @@
 				<visible>Player.SeekEnabled</visible>
 			</control>
 			<control type="slider">
-				<!-- Kodi: nib centre = left + clamp(percent x width, 18, width - 18) (18 = half the 36 px nib).
-				     left -12 / width track + 24 (1434) puts the nib centre on the track's rounded end caps
-				     (x 6 at 0 %, x 1324 at 100 %); the accent fill end stays within 12 px of the nib centre,
-				     i.e. under its solid core. Keep the mask slider above identical. -->
 				<left>-12</left>
 				<top>-14</top>
 				<width>1434</width>
 				<height>40</height>
 				<info>Player.SeekBar</info>
-				<!-- bar texture must be as tall as the control (40) and the nib (40): Kodi scales the nib by
-				     height / bar texture height and top-aligns it, so a 32px bar pushed it 5px low -->
+				<!-- bar texture must be as tall as the control and the nib (Kodi scales the nib by it) -->
 				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
 				<textureslidernib colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernib>
 				<textureslidernibfocus colordiffuse="$VAR[MR_Ink]">moonrise/nib_36.png</textureslidernibfocus>
@@ -448,8 +410,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- time bubble above the playhead while seeking (100 cumulative 1 % slides of 14.1 px = dlosd_track_w / 100; left = track x - 60).
-	     32 px tall so it fits between the title row's sub line and the track in the Video OSD -->
 	<include name="MROSD_Bubble">
 		<param name="top">0</param>
 		<param name="visible">true</param>
@@ -481,8 +441,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- bedtime maths for the tick: past first, then the percentage (onload actions run in order and
-	     each resolves its $VAR when it runs) -->
 	<include name="MROSD_BedTickOnload">
 		<onload>SetProperty(moonrise.bedpast,$VAR[MR_BedPastMins],home)</onload>
 		<onload>SetProperty(moonrise.bedpct,$VAR[MR_BedPct],home)</onload>
@@ -589,17 +547,14 @@
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,98)">Conditional</animation>
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
 	</include>
-	<!-- ============================================================ ratings + media flags row (Video OSD, fullscreen info)
-	     Ratings source: TMDb Helper's details of the playing film / show with its ratings merged in (ratings=true), read
-	     by the shared rating slots through the hidden list 9102 of the window (MROSD_RatingsList, VidInfo_ROSD).
-	     Episodes show their show's ratings. Nothing for Live TV, radio or PVR recordings. -->
+	<!-- ratings + media flags row (Video OSD, fullscreen info) -->
 	<variable name="MROSD_RatingsPath">
 		<value condition="Skin.HasSetting(moonrise.info.hide.ratings) | Skin.HasSetting(moonrise.osd.hideratings) | $EXP[MROSD_IsPVR]"></value>
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;ratings=true</value>
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.Title)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;ratings=true</value>
 		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]&amp;ratings=true</value>
 	</variable>
-	<!-- 1 px, never shown, kept "visible" so it loads; must keep id 9102 (the rating slots read Container(9102)) -->
+	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 	<include name="MROSD_RatingsList">
 		<control type="list" id="9102">
 			<left>-20</left>
@@ -611,15 +566,9 @@
 			<content target="videos" limit="1">$VAR[MROSD_RatingsPath]</content>
 		</control>
 	</include>
-	<!-- the playing film's awards (TMDb Helper's awards database), same properties as the home hero's -->
 	<include name="MROSD_AwardsOnload">
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">RunScript(special://skin/scripts/moonrise_heroawards.py,player,$INFO[VideoPlayer.UniqueID(tmdb)])</onload>
 	</include>
-	<!-- Row under the plot: all configured ratings on the left (no cap; a grouplist only draws what fits, so a very
-	     long row loses its last ratings), the next item on the right (at most 556 px; the ratings are then
-	     withnext_w wide, the row less 580 px). The media flags sit in the sub line pills (MROSD_Pills).
-	     params: left, top, width (whole row), ratings_w, withnext_w, slide (the Video OSD's plot-open state moves the
-	     ratings 120 px right) -->
 	<include name="MROSD_InfoRow">
 		<param name="slide">false</param>
 		<definition>
@@ -651,7 +600,6 @@
 					</include>
 				</control>
 			</control>
-			<!-- right: the next item -->
 			<control type="grouplist">
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
@@ -677,7 +625,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- media flag pill (display only). params: label, visible -->
 	<include name="MROSD_Flag">
 		<param name="visible">true</param>
 		<definition>
@@ -696,7 +643,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- circle transport button 64. params: id, icon, onclick, visible, nav (onleft/onright pairs) -->
 	<include name="MROSD_Circle">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
@@ -710,7 +656,6 @@
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
 		<param name="icon_size">28</param>
-		<!-- false: shown greyed out (icon in MR_Disabled) and not focusable -->
 		<param name="enable">true</param>
 		<definition>
 			<control type="group">
@@ -768,14 +713,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================ stream pop-ups (Video OSD)
-	     Focus on Subtitles / Audio shows a card above the pill with the player's streams
-	     (script.skinvariables get_player_streams); Up enters the list, OK switches the stream
-	     (RunScript set_player_subtitle / set_player_audiostream), Down at the bottom or Back returns
-	     to the pill. The card is sized to the stream count (1..6 rows, then the list scrolls). -->
-	<!-- reload keys for the stream lists: the property skinvariables sets after a switch (on whichever window
-	     is active), a delayed one the skin sets itself (Home), and the player's current stream, so the
-	     list (and its check mark) refreshes once Kodi has really switched -->
+	<!-- stream pop-ups (Video OSD) -->
 	<variable name="MROSD_StreamReload">
 		<value>$INFO[Window(fullscreenvideo).Property(moonrise.streams)]$INFO[Window(videoosd).Property(moonrise.streams)]$INFO[Window(home).Property(moonrise.streams)]</value>
 	</variable>
@@ -785,7 +723,6 @@
 	<variable name="MROSD_AudioReload">
 		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.AudioLanguage]$ESCINFO[VideoPlayer.AudioCodec]$ESCINFO[VideoPlayer.AudioChannels]</value>
 	</variable>
-	<!-- skinvariables drops falsy properties, so stream 0 has no "index": treat empty as 0 -->
 	<variable name="MROSD_StreamIndex">
 		<value condition="String.IsEmpty(ListItem.Property(index))">0</value>
 		<value>$INFO[ListItem.Property(index)]</value>
@@ -795,13 +732,7 @@
 		<value condition="String.IsEqual(ListItem.Property(mr_off),1)">$INFO[ListItem.Label]</value>
 		<value>$VAR[MROSD_StreamLang]</value>
 	</variable>
-	<!-- ============================================================ stream names
-	     Raw stream ids (ListItem.Property(language / codec / channels) from script.skinvariables)
-	     to display names, after script.tinyppi's maps (AUDIO_CODEC_MAP, SUBTITLE_CODEC_MAP,
-	     CHANNELS_MAP; languages as upper-case codes).
-	     Unknown ids fall back to the raw value. Generated: keep the tables in one place. -->
-	<!-- language: the code itself in capitals (de -> DE, ger -> GER); Kodi labels have no upper-case
-	     function, so each known code is listed. Unknown codes show as they come. -->
+	<!-- stream names -->
 	<variable name="MROSD_StreamLang">
 		<value condition="String.IsEqual(ListItem.Property(language),afr)">AFR</value>
 		<value condition="String.IsEqual(ListItem.Property(language),af)">AF</value>
@@ -1147,12 +1078,10 @@
 	<expression name="MROSD_SubCurrent">[String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled] | [String.IsEqual(ListItem.Property(mr_off),1) + !VideoPlayer.SubtitlesEnabled]</expression>
 	<expression name="MROSD_OffCurrent">!VideoPlayer.SubtitlesEnabled</expression>
 	<expression name="MROSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
-	<!-- one stream row. params: list (id), current (condition), focused -->
 	<include name="MROSD_StreamItem">
 		<param name="focused">false</param>
 		<param name="title">$VAR[MROSD_StreamTitle]</param>
 		<param name="meta">$VAR[MROSD_StreamMeta]</param>
-		<!-- title box: top line by default; a row without meta passes 0 / 60 to centre it -->
 		<param name="title_top">6</param>
 		<param name="title_h">28</param>
 		<definition>
@@ -1234,15 +1163,12 @@
 		</definition>
 	</include>
 	<include name="MROSD_StreamPopups">
-		<!-- $LOCALIZE[31127] pop-up: list 7201 above pill 70046 (second pill, after audio) -->
 		<control type="group">
 			<left>706</left>
 			<top>0</top>
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus, and while the
-			     video has no subtitle streams (then there is nothing to pick: no pop-up at all) -->
 			<animation type="Conditional" condition="[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
@@ -1325,7 +1251,6 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31127]</label>
 				</control>
-				<!-- "Off": its own one-row list above the streams -->
 				<control type="list" id="7203">
 					<left>12</left>
 					<top>68</top>
@@ -1377,7 +1302,6 @@
 					<scrolltime tween="cubic" easing="out">160</scrolltime>
 					<onup>7203</onup>
 					<ondown>70046</ondown>
-					<!-- Left / Right: straight to the neighbouring button -->
 					<onleft>70049</onleft>
 					<onright>70048</onright>
 					<onback>70046</onback>
@@ -1400,15 +1324,12 @@
 				</control>
 			</control>
 		</control>
-		<!-- $LOCALIZE[31128] pop-up: list 7202 above pill 70049 (first pill) -->
 		<control type="group">
 			<left>510</left>
 			<top>0</top>
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<!-- kept "visible" so the plugin list loads; faded out unless the pill or the pop-up has focus, and while the
-			     video has no audio streams (then there is nothing to pick: no pop-up at all) -->
 			<animation type="Conditional" condition="[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)" reversible="true">
 				<effect type="fade" start="100" end="0" time="120"/>
 			</animation>
@@ -1501,7 +1422,6 @@
 					<scrolltime tween="cubic" easing="out">160</scrolltime>
 					<onup>noop</onup>
 					<ondown>70049</ondown>
-					<!-- Left / Right: straight to the neighbouring button -->
 					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
 					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
 					<onright>70046</onright>
@@ -1526,8 +1446,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- icon + label pill 64 high, fixed width, content centred. params: id, width, label, icon, onclick,
-	     visible, nav (same as MROSD_Pill) -->
 	<include name="MROSD_IconPill">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
@@ -1541,13 +1459,11 @@
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
 		<param name="width">180</param>
-		<!-- "active": look focused while focus is elsewhere (e.g. in this pill's stream pop-up) -->
 		<param name="active">false</param>
 		<param name="onup">87</param>
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="onup2">noop</param>
 		<param name="onup2_if">false</param>
-		<!-- false: shown greyed out (icon + label in MR_Disabled) and not focusable -->
 		<param name="enable">true</param>
 		<definition>
 			<control type="group">
@@ -1648,7 +1564,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- text pill 64 high. params: id, width, label, onclick, visible, nav -->
 	<include name="MROSD_Pill">
 		<param name="visible">true</param>
 		<param name="onleft2">noop</param>
@@ -1662,7 +1577,6 @@
 		<param name="onleft_if">true</param>
 		<param name="onright_if">true</param>
 		<param name="onclick2">noop</param>
-		<!-- Up / Down targets (defaults: seek stepper / Video OSD cast row) -->
 		<param name="onup">87</param>
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="ondown">7100</param>
@@ -1704,18 +1618,11 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================ cast row (Video OSD)
-	     Down from the controls row focuses list 7100; the OSD chrome slides up 420 px (VideoOSD.xml)
-	     and this card fades in where the panel was. Items reuse the info dialog's cast look. -->
-	<!-- Two sources, directors first (two <content> tags = one list): TMDb Helper's crew
-	     (role = Director exactly) and cast lists by tmdb id, else title + year / show title. -->
+	<!-- cast row (Video OSD) -->
 	<variable name="MROSD_DirectorsPath">
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 	</variable>
-	<!-- no cast for Live TV, radio or PVR recordings: an empty list hides the card and Down never reaches it -->
-	<!-- live TV / radio: chapter and previous / next buttons only when usable (2026-12); everything else shows them
-	     always, greyed out when there is nothing to step to -->
 	<expression name="MROSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<expression name="MROSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[MROSD_IsLive]</expression>
 	<expression name="MROSD_ShowChapters">$EXP[OSD_HasChapters] | !$EXP[MROSD_IsLive]</expression>
@@ -1726,7 +1633,6 @@
 		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
-	<!-- second line: "Director" for the directors (TMDb department), else the role -->
 	<variable name="MROSD_CastLine2">
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31371]</value>
 		<value>$INFO[ListItem.Label2]</value>
@@ -1737,12 +1643,10 @@
 			<top>620</top>
 			<width>dlosd_panel_w</width>
 			<height>396</height>
-			<!-- kept "visible" (so the plugin list loads and can take focus), faded out until focused -->
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<animation type="Conditional" condition="!Control.HasFocus(7100)" reversible="true">
 				<effect type="fade" start="100" end="0" time="180"/>
 			</animation>
-			<!-- same slightly see-through panel colour as the OSD panel (MROSD_Panel) -->
 			<include content="MR_Card">
 				<param name="color" value="$VAR[MR_Panel]"/>
 			</include>
@@ -1763,7 +1667,6 @@
 				<orientation>horizontal</orientation>
 				<preloaditems>1</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
-				<!-- keep the OSD up while browsing the cast (auto-hide helper Custom_1152 reads this) -->
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>200</onup>
@@ -1771,8 +1674,6 @@
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
-				<!-- OK: the person's page (TMDb Helper window manager over the empty dialog Custom_1171_InfoBaseOSD,
-				     so the video stays underneath and Back from the last page returns here). Playback pauses. -->
 				<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
 				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 				<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7100).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
@@ -1794,7 +1695,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- controls row (group 200). param top -->
 	<include name="MROSD_Controls">
 		<param name="top">920</param>
 		<definition>
@@ -1811,8 +1711,6 @@
 					<orientation>horizontal</orientation>
 					<usecontrolcoords>true</usecontrolcoords>
 					<itemgap>0</itemgap>
-					<!-- 0.9.3: Play/Pause, Stop, then Previous / Next (chapters or playlist); no seek
-					     buttons (Left/Right seek without the OSD, Up lights the track) -->
 					<include content="MROSD_Circle">
 						<param name="id" value="602"/>
 						<param name="icon" value="$VAR[MROSD_PlayIcon]"/>
@@ -1864,7 +1762,6 @@
 						<param name="onleft" value="600"/>
 						<param name="onright" value="70049"/>
 					</include>
-					<!-- divider (line at 456, or 296 without Previous / Next) -->
 					<control type="group">
 						<left>8</left>
 						<width>34</width>
@@ -1878,10 +1775,6 @@
 						</control>
 					</control>
 				</control>
-				<!-- five equal pills (icon + label, MROSD_IconPill, 180 px + 8 px margin each, 8 px spacers -> 16 px gaps like the transport circles): audio, subtitles,
-				     video, chapters, stats (info lives in the panel now), centred between the two divider lines.
-				     Box 502..1474 is exactly 5 x 188 + 4 x 8 (visual centre 992 = between lines 456 and 1526); without Previous / Next
-				     the left line sits at 296, so the box slides 80 px left (centre 912). -->
 				<control type="grouplist">
 					<left>502</left>
 					<top>-8</top>
@@ -1897,7 +1790,6 @@
 						<param name="active" value="Control.HasFocus(7202)"/>
 						<param name="onup" value="7202"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7202).NumItems,0)"/>
-						<!-- no audio streams: no pop-up, Up goes to the seek bar like the other pills -->
 						<param name="onup2" value="87"/>
 						<param name="onup2_if" value="!Integer.IsGreater(Container(7202).NumItems,0) + Player.SeekEnabled"/>
 						<param name="icon" value="moonrise/icons/audio.png"/>
@@ -1918,7 +1810,6 @@
 						<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
 						<param name="onup" value="7201"/>
 						<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
-						<!-- no subtitle streams: no pop-up, Up goes to the seek bar like the other pills -->
 						<param name="onup2" value="87"/>
 						<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0) + Player.SeekEnabled"/>
 						<param name="icon" value="moonrise/icons/subtitles.png"/>
@@ -1973,7 +1864,6 @@
 						<param name="onright" value="70060"/>
 					</include>
 				</control>
-				<!-- divider before Sleep (same look as the one after Next) -->
 				<control type="image">
 					<left>1526</left>
 					<top>16</top>
@@ -1981,7 +1871,6 @@
 					<height>32</height>
 					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 				</control>
-				<!-- Sleep after this (the single "evening" action, right): 22 | icon 24 | 10 | label (<= 167, Figtree Bold 22) | 22; right edge 1792 -->
 				<control type="group">
 					<left>1548</left>
 					<top>0</top>

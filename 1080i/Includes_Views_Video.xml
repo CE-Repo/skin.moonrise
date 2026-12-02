@@ -1,45 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Video library (mockup MoonriseFilms): detail panel on the left, a soft card on the right with the
-	grid / list. Used by MyVideoNav.xml; shared label variables are also used by DialogVideoInfo.
-
-	View ids (each gates itself with Container.Content so VIEW only cycles valid views):
-	  500 Grid + detail (movies, sets, tvshows, seasons, music videos)   184x276 posters, 5 columns
-	  501 Wall (same content, no detail panel, 8 columns)
-	  503 Episodes (episodes)                                              thumb rows in the card
-	  509 Rows (0.9.18: shows, seasons)                                    the Episodes row with the show's wide picture
-	      (typed bigwide, last in <views>: 503 is typed list and comes before List 50, so offering 503 itself for
-	      shows would have made it the shows default; docs/VIEWS_PER_SECTION_2026-10-28.md)
-	  50  List (everything: files, add-ons, genres, years ...)             rows in the card
-
-	Kodi id contract (Estuary Omega MyVideoNav.xml + CGUIWindowVideoNav): views listed in <views>;
-	3 sort-by / 4 sort-order (hidden, clicked by the header pills); 14 watched toggle (SendClick).
-	Moonrise ids: 9400 nav pills group (9401 For now ... 9406 system menu, 9407 Options = Library panel 1160),
-	9000 card header pills
-	(menucontrol): 9322 Unwatched toggle, 9323 In progress (TV root), 9324 Sort, 9325 order, 9326 View (9327 in episodes, wider).
-
-	Focus map: nav 9400 -Down-> header pills 9000 -Down-> view. View -Up (top row)-> 9000 -Up-> 9400.
-	0.9.8: Library panel 1160 = Left / Right past the edges of any view, past either end of the pills,
-	or Options (9407, top line). View pills 9326 / 9327 open the view picker 1161.
-	Back = Kodi parent folder; Back on the pills returns to the view.
-	Borrowed colour: TMDb Helper reads the focused item of the media window (ListItem prefix).
--->
+<!-- Video library views. -->
 <includes>
-	<!-- ================================================================== constants -->
+	<!-- constants -->
 	<constant name="vv_top">168</constant>
 	<constant name="vv_panel_w">500</constant>
 	<constant name="vv_card_x">680</constant>
 	<constant name="vv_card_w">1120</constant>
 	<constant name="vv_card_h">848</constant>
 	<constant name="vv_grid_x">702</constant>
-	<!-- card x + 40 - 18 pad -->
 	<constant name="vv_grid_y">262</constant>
-	<!-- card y + 112 - 18 pad -->
 	<constant name="vv_grid_w">1070</constant>
-	<!-- 5 x 214 -->
 	<constant name="vv_grid_h">754</constant>
-	<!-- to the card bottom (1016) -->
-	<!-- ================================================================== expressions -->
+	<!-- expressions -->
 	<expression name="VidView_IsInProgressTV">String.StartsWith(Container.FolderPath,videodb://inprogresstvshows)</expression>
 	<expression name="VidView_IsMoviesRoot">Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/titles)</expression>
 	<expression name="VidView_IsTVRoot">Container.Content(tvshows) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles)</expression>
@@ -53,10 +25,9 @@
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
 	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
-	<!-- 0.9.15: full-width views (no detail panel, the card spans the page) and the ones that scroll under the bottom fade -->
 	<expression name="VidView_Wide">Control.IsVisible(501) | Control.IsVisible(502) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
 	<expression name="VidView_WideFade">Control.IsVisible(501) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
-	<!-- ================================================================== variables -->
+	<!-- variables -->
 	<variable name="VidView_Title">
 		<value condition="$EXP[VidView_IsMoviesRoot]">$LOCALIZE[31331]</value>
 		<value condition="$EXP[VidView_IsTVRoot]">$LOCALIZE[31332]</value>
@@ -78,7 +49,6 @@
 		<value condition="Container.SortDirection(descending)">↓</value>
 		<value>↑</value>
 	</variable>
-	<!-- Kodi stores US certifications as "Rated PG-13": show the bare code -->
 	<variable name="VidView_MPAA">
 		<value condition="String.IsEqual(ListItem.MPAA,Rated)"></value>
 		<value condition="String.IsEqual(ListItem.MPAA,Rated R)">R</value>
@@ -113,7 +83,6 @@
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<!-- detail panel kicker -->
 	<variable name="VidView_Kicker">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
@@ -134,12 +103,6 @@
 		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
 		<value condition="!String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]</value>
 	</variable>
-	<!-- Counter for VidView_RatingsBar's cap of 5: hidden 0 px images whose visibility the bar's slots read with
-	     Control.IsVisible (a runtime lookup, so the conditions stay small). Awards (Oscar, Golden Globe, BAFTA, Emmy)
-	     always show and take their places out of the 5; the normal ratings fill the rest in the configured order.
-	     Ids: base (two digits) + three: 0nn slot n shows a normal rating, 1nn slot n shows an award,
-	     2nk at least k normal ratings in slots 1..n, 5nj at least j awards in slots 1..n.
-	     Placed before the bar, so it updates first. -->
 	<include name="VidView_RatingsCount">
 		<param name="base">61</param>
 		<definition>
@@ -948,12 +911,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Same configured rating sources and order as Home / VideoInfo; used by the grid / list detail panel and Spotlight; the
-	     panel shows at most 5 (awards always, then the first normal ratings in the configured order), counted by VidView_RatingsCount with the same base. -->
 	<include name="VidView_RatingsBar">
 		<param name="width">500</param>
 		<param name="base">61</param>
-		<!-- false: all ratings (Spotlight, wide enough); true needs VidView_RatingsCount with the same base -->
 		<param name="limit">true</param>
 		<definition>
 			<control type="grouplist">
@@ -970,8 +930,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the 14 slots of VidView_RatingsBar on their own, for a grouplist that holds more than the ratings (the Video OSD's
-	     row with a next item: ratings, then the media flags). img_top / lbl_top move them down in a taller row. -->
 	<include name="VidView_RatingSlots">
 		<param name="base">61</param>
 		<param name="limit">true</param>
@@ -994,9 +952,6 @@
 			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="14"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]114) | ![[Control.IsVisible($PARAM[base]335)] | [Control.IsVisible($PARAM[base]334) + Control.IsVisible($PARAM[base]641)] | [Control.IsVisible($PARAM[base]333) + Control.IsVisible($PARAM[base]642)] | [Control.IsVisible($PARAM[base]332) + Control.IsVisible($PARAM[base]643)] | [Control.IsVisible($PARAM[base]331) + Control.IsVisible($PARAM[base]644)]]"/></include>
 		</definition>
 	</include>
-	<!-- When to watch (movies, episodes) -->
-	<!-- 0.9.23: the big line is only the verdict (the "116 min · ..." line got cut off in the card); the minutes
-	     open the small line below -->
 	<variable name="VidView_WhenTitle">
 		<value condition="ListItem.IsResumable">$LOCALIZE[31074]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">$LOCALIZE[31078]</value>
@@ -1005,7 +960,6 @@
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$LOCALIZE[31084]</value>
 		<value>$LOCALIZE[31088]</value>
 	</variable>
-	<!-- runtime in the language's units: "1 Std. 12 Min." / "2 Std." / "45 Min." (English "1 h 12 min") -->
 	<variable name="MR_DurItem">
 		<value condition="Integer.IsGreater(ListItem.Duration(h),0) + Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
@@ -1033,7 +987,6 @@
 		<value condition="$EXP[VidView_TVDone]">$LOCALIZE[31709].</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31710]]</value>
 	</variable>
-	<!-- episode row line -->
 	<variable name="VidView_EpLine">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Genre,  ·  ,]</value>
@@ -1059,8 +1012,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- ================================================================== art pieces -->
-	<!-- ".." parent item tile: raised rounded block + back chevron -->
+	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
 		<param name="caption_visible">false</param>
@@ -1099,9 +1051,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Placeholder under the art (and the ".." tile). params: mask, label, label_visible,
-	     icon_visible + icon_size (films, shows, seasons, episodes, collections and music videos: a quiet type icon
-	     in the middle of the raised tile instead of the title, like the person icon; the art covers it; MR_TypeIcon) -->
 	<include name="VidView_ArtFallback">
 		<param name="mask">masks/poster_round8.png</param>
 		<param name="label">$INFO[ListItem.Label]</param>
@@ -1149,7 +1098,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- One artwork image with a rounded mask. params: art, mask, color, visible, aspect, fade -->
 	<include name="VidView_ArtImage">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask">masks/poster_round8.png</param>
@@ -1170,10 +1118,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Show / season markers: unwatched count chip or a watched check -->
 	<include name="VidView_TVMarkers">
-		<!-- unwatched episodes: accent disc (1-2 digits) or a wider pill (3 digits); list layouts can't
-		     hold grouplists (Kodi drops them: "unsupported control type"), so widths are fixed -->
 		<control type="group">
 			<right>10</right>
 			<top>10</top>
@@ -1231,7 +1176,6 @@
 			<visible>$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]</visible>
 		</control>
 	</include>
-	<!-- One grid poster (500 / 501). params: id, w, h, pad, focused -->
 	<expression name="VidView_GenreCard">Container.Content(genres) + !ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
 	<include name="VidView_GridItem">
 		<param name="focused">false</param>
@@ -1248,14 +1192,12 @@
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_GenreCard]"/>
 					<param name="icon_visible" value="true"/>
 				</include>
-				<!-- 0.9.18: a genre without a picture (Kodi's icon DefaultGenre.png, not shipped): its name centred on the card -->
 				<control type="textbox">
 					<left>8</left>
 					<right>8</right>
 					<top>20</top>
 					<bottom>20</bottom>
 					<font>ui_22_semibold</font>
-					<!-- 152 px on the Wall's 168 card: "Documentary" is 137 (+1 a glyph); 26 broke it mid-word -->
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -1277,8 +1219,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ================================================================== window pieces -->
-	<!-- The soft card behind the views: next to the detail panel, or full width for the Wall -->
+	<!-- window pieces -->
 	<include name="VidView_Card">
 		<control type="group">
 			<left>vv_card_x</left>
@@ -1297,7 +1238,6 @@
 			<include>MR_Card</include>
 		</control>
 	</include>
-	<!-- fade at the card bottom so the third row reads as "more below" -->
 	<include name="VidView_CardFade">
 		<control type="image">
 			<left>vv_card_x</left>
@@ -1316,7 +1256,6 @@
 			<visible>$EXP[VidView_WideFade]</visible>
 		</control>
 	</include>
-	<!-- Card header: title + caption on the left, filter / sort / view pills on the right -->
 	<include name="VidView_CardHeader">
 		<control type="group">
 			<left>vv_card_x</left>
@@ -1328,7 +1267,6 @@
 				<left>40</left>
 				<top>32</top>
 				<width>410</width>
-				<!-- 0.9.4: ends at 1130, before the widest pill row outside the TV root (episodes, 1150); the TV root caption is count-only -->
 				<height>48</height>
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
@@ -1342,7 +1280,6 @@
 				</control>
 				<control type="label">
 					<width max="300">auto</width>
-					<!-- 6 px lower: on the serif title's baseline (both labels are top-aligned) -->
 					<top>6</top>
 					<height>42</height>
 					<font>small_20_semibold</font>
@@ -1353,10 +1290,8 @@
 		</control>
 		<control type="grouplist">
 			<left>160</left>
-			<!-- 0.9.15: on the card's 40 px inset, like the posters (was flush with the card edge) -->
 			<top>200</top>
 			<width>820</width>
-			<!-- ends at 980, before the pills (TV root starts at 1000 with the 172 px View pill) -->
 			<height>48</height>
 			<orientation>horizontal</orientation>
 			<itemgap>18</itemgap>
@@ -1371,7 +1306,6 @@
 			</control>
 			<control type="label">
 				<width max="560">auto</width>
-				<!-- 6 px lower: on the serif title's baseline (both labels are top-aligned) -->
 				<top>6</top>
 				<height>42</height>
 				<font>small_20_semibold</font>
@@ -1379,7 +1313,6 @@
 				<label>$VAR[VidView_WideCaption]</label>
 			</control>
 		</control>
-		<!-- header pills (menucontrol) -->
 		<control type="grouplist" id="9000">
 			<left>1000</left>
 			<top>204</top>
@@ -1391,7 +1324,6 @@
 			<onup>9400</onup>
 			<ondown>50</ondown>
 			<onleft>ActivateWindow(1160)</onleft>
-			<!-- 0.9.8: past either end of the pills = Library panel -->
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
 			<control type="button" id="9323">
@@ -1431,12 +1363,10 @@
 				<include content="VidView_PillFixed">
 					<param name="w" value="172"/>
 				</include>
-				<!-- 0.9.15: "View: Spotlight" -->
 				<label>$LOCALIZE[31011]: $INFO[Container.Viewmode]</label>
 				<onclick>ActivateWindow(1161)</onclick>
 				<visible>Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)</visible>
 			</control>
-			<!-- episodes: Episodes / List -->
 			<control type="button" id="9327">
 				<include content="VidView_PillFixed">
 					<param name="w" value="164"/>
@@ -1446,7 +1376,6 @@
 				<visible>Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)</visible>
 			</control>
 		</control>
-		<!-- Kodi media-window buttons the pills click into -->
 		<control type="button" id="3">
 			<description>Sort by (Kodi)</description>
 			<include>MR_Hidden</include>
@@ -1456,8 +1385,6 @@
 			<include>MR_Hidden</include>
 		</control>
 	</include>
-	<!-- full-width header caption: the Wall names the focused film (no detail panel, no labels under its
-	     posters); Spotlight, Wide and Time show the item themselves -->
 	<variable name="VidView_WideCaption">
 		<value condition="Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder">$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]  ·  $VAR[VidView_Caption]</value>
 		<value>$VAR[VidView_Caption]</value>
@@ -1466,9 +1393,6 @@
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31690]</value>
 	</variable>
-	<!-- 0.9.3: fixed-width header pill for labels that change in place (All / Unwatched only,
-	     In progress / All shows, View: ...), so the right-aligned row doesn't reflow (rule 5).
-	     Width = widest label (Figtree SemiBold 20, PIL getlength) + 24. param w -->
 	<include name="VidView_PillFixed">
 		<param name="w">160</param>
 		<definition>
@@ -1483,7 +1407,6 @@
 			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
 		</definition>
 	</include>
-	<!-- small header pill: ground-tinted rest state (as on the mockup card), accent on focus -->
 	<include name="VidView_PillLook">
 		<width>auto</width>
 		<height>40</height>
@@ -1494,7 +1417,6 @@
 		<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
 		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
 	</include>
-	<!-- Detail panel (left, 500 wide): kicker, title, meta, genres, plot, credits, when-to-watch card -->
 	<include name="VidView_Detail">
 		<control type="group">
 			<left>page_margin</left>
@@ -1506,7 +1428,6 @@
 			<include content="VidView_RatingsCount">
 				<param name="base" value="61"/>
 			</include>
-			<!-- kicker -->
 			<control type="image">
 				<left>0</left>
 				<top>9</top>
@@ -1523,8 +1444,6 @@
 				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_Kicker]</label>
 			</control>
-			<!-- title + everything under it flows: a transparent measuring copy of the title sits in the
-			     grouplist (1 or 2 lines), the visible copy is drawn unclipped on top (LESSONS 3) -->
 			<control type="grouplist">
 				<left>0</left>
 				<top>42</top>
@@ -1541,7 +1460,6 @@
 					<height>18</height>
 					<texture/>
 				</control>
-				<!-- media + meta pills (2026-12), as on the info page (VidInfo_PillRows) -->
 				<include content="VidInfo_PillRows">
 					<param name="width" value="vv_panel_w"/>
 					<param name="visible" value="!ListItem.IsParentFolder"/>
@@ -1566,7 +1484,6 @@
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
-				<!-- Keep the rating row visually separated from the plot. -->
 				<control type="image">
 					<width>10</width>
 					<height>6</height>
@@ -1606,7 +1523,6 @@
 					<visible>!String.IsEmpty(ListItem.Cast)</visible>
 				</control>
 			</control>
-			<!-- visible title, unclipped (taller than 2 lines so descenders survive), clamps at 2 -->
 			<control type="group">
 				<left>0</left>
 				<top>42</top>
@@ -1616,7 +1532,6 @@
 					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
-			<!-- the "when to watch" card -->
 			<control type="group">
 				<left>0</left>
 				<top>654</top>
@@ -1705,7 +1620,6 @@
 		<value condition="$EXP[VidView_IsTVType]"/>
 		<value>$VAR[VidView_ProgressLine]</value>
 	</variable>
-	<!-- Empty folder (or everything filtered away) -->
 	<include name="VidView_Empty">
 		<control type="group">
 			<left>720</left>
@@ -1713,9 +1627,7 @@
 			<width>1040</width>
 			<height>200</height>
 			<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
-			<!-- 0.9.15: in Time the ".." row sits where the message was -->
 			<animation effect="slide" start="0,0" end="0,150" time="0" condition="Control.IsVisible(506)">Conditional</animation>
-			<!-- audit 2026-10-30: the ".." row / tile of List, Grid, Episodes and Rows sat on the message too -->
 			<animation effect="slide" start="0,0" end="0,80" time="0" condition="Container.HasParent + Control.IsVisible(50)">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,300" time="0" condition="Container.HasParent + Control.IsVisible(500)">Conditional</animation>
 			<animation effect="slide" start="0,0" end="0,160" time="0" condition="Container.HasParent + [Control.IsVisible(503) | Control.IsVisible(509)]">Conditional</animation>
@@ -1740,7 +1652,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== View 500 -->
+	<!-- View 500 -->
 	<include name="VidView_500_Grid">
 		<control type="group">
 			<visible>Control.IsVisible(500)</visible>
@@ -1754,7 +1666,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -1780,7 +1691,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== View 501 -->
+	<!-- View 501 -->
 	<include name="VidView_501_Wall">
 		<control type="group">
 			<visible>Control.IsVisible(501)</visible>
@@ -1794,12 +1705,10 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
-				<!-- 0.9.18: also genres / years / tags (a name card; the genre's picture when the library has one) -->
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</visible>
 				<itemlayout width="204" height="292">
 					<include content="VidView_GridItem">
@@ -1821,9 +1730,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== View 503 -->
-	<!-- params: focused, id (503 Episodes / 509 Rows), wide (509: the show's landscape / fanart, else its poster kept
-	     whole on the raised card, a glyph when there is nothing; 503 keeps the episode still) -->
+	<!-- View 503 -->
 	<include name="VidView_EpisodeRow">
 		<param name="focused">false</param>
 		<param name="id">503</param>
@@ -1916,8 +1823,6 @@
 		</definition>
 	</include>
 	<include name="VidView_503_Episodes">
-		<!-- the fade lives on a wrapper group (Majan pattern): with it directly on this list the view
-		     stayed hidden after navigating into a show (Control.IsVisible(503) false, 8 items) -->
 		<control type="group">
 			<visible>Control.IsVisible(503)</visible>
 			<include>Anim_FadeVisible</include>
@@ -1930,7 +1835,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
@@ -1947,7 +1851,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== View 509 (0.9.18) -->
+	<!-- View 509 -->
 	<include name="VidView_509_Rows">
 		<control type="group">
 			<visible>Control.IsVisible(509)</visible>
@@ -1961,7 +1865,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
@@ -1983,7 +1886,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== View 50 -->
+	<!-- View 50 -->
 	<include name="VidView_50_List">
 		<control type="group">
 			<visible>Control.IsVisible(50)</visible>
@@ -1997,7 +1900,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- 0.9.8: past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<viewtype label="535">list</viewtype>
@@ -2013,22 +1915,13 @@
 			</control>
 		</control>
 	</include>
-	<!-- ================================================================== 0.9.15 views
-	     502 Spotlight  the page as Home's hero: the focused item large (fanart melting into the card, Fraunces
-	                    title, meta, plot, when-to-watch line) over a strip of posters (list 502).
-	     505 Wide       a 4-column panel of landscape cards: series, episodes, sets, add-ons, plug-ins, files.
-	     506 Time       a timeline: each film / episode is a bar from now to the moment it ends, 4 px a
-	                    minute; past bedtime the timeline falls into shade (the bedtime countdown hours).
-	     All three span the page in the wide card (VidView_Wide) with the usual header pills. Left / Right
-	     past the ends = Library panel; Up = header pills; Back = Kodi's parent folder. -->
-	<!-- ============================================================ Spotlight (502) -->
+	<!-- Spotlight (502) -->
 	<expression name="VidView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
 	<variable name="VidView_SpotFanart">
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- caption under each strip poster: when it ends (Moonrise's question), else progress / count / year -->
 	<variable name="VidView_StripCaption">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="ListItem.IsResumable + !String.IsEmpty(ListItem.EndTimeResume)">$LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
@@ -2050,7 +1943,6 @@
 			<height>580</height>
 			<visible>Control.IsVisible(502) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- fanart: top-right of the card, fading into it on the left and above the strip -->
 			<control type="image">
 				<left>540</left>
 				<top>0</top>
@@ -2061,7 +1953,6 @@
 				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 			</control>
-			<!-- no fanart: the poster stands on the card instead (as on the info page) -->
 			<control type="group">
 				<left>1300</left>
 				<top>96</top>
@@ -2081,7 +1972,6 @@
 					<param name="fade" value="200"/>
 				</include>
 			</control>
-			<!-- kicker -->
 			<control type="image">
 				<left>40</left>
 				<top>113</top>
@@ -2098,7 +1988,6 @@
 				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_Kicker]</label>
 			</control>
-			<!-- title (fitted) + meta + genres + plot flow under it -->
 			<control type="grouplist">
 				<left>40</left>
 				<top>140</top>
@@ -2115,7 +2004,6 @@
 					<height>12</height>
 					<texture/>
 				</control>
-				<!-- media + meta pills (2026-12), as on the info page (VidInfo_PillRows) -->
 				<include content="VidInfo_PillRows">
 					<param name="width" value="760"/>
 					<param name="visible" value="!ListItem.IsParentFolder"/>
@@ -2126,8 +2014,6 @@
 					<height>10</height>
 					<texture/>
 				</control>
-				<!-- 2 lines (2026-12): the two pill rows took the room of the third; with 3 lines the genre line ran into
-				     the "when to watch" line at card y 495 -->
 				<control type="textbox">
 					<width>720</width>
 					<height>72</height>
@@ -2172,7 +2058,6 @@
 					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
 			</control>
-			<!-- when to watch (films, episodes) or progress (shows, seasons, sets) -->
 			<control type="group">
 				<left>40</left>
 				<top>495</top>
@@ -2198,7 +2083,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- One strip poster (502): 140x210 like Home's cards, caption under it -->
 	<include name="VidView_StripItem">
 		<param name="focused">false</param>
 		<definition>
@@ -2272,7 +2156,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- past the first / last poster = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -2289,10 +2172,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ Wide (505) -->
-	<!-- library items: a real landscape picture (episode still, landscape, fanart; never a generated
-	     image://video@ frame grab, which often never loads); add-ons: their fanart. Everything else
-	     (plug-in items, files, add-ons without fanart) shows its thumb or icon whole ("keep") on a raised card. -->
+	<!-- Wide (505) -->
 	<expression name="VidView_WideHasArt">!ListItem.IsParentFolder + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),image://video@)] | [!String.IsEmpty(ListItem.DBType) + [!String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]] | [Container.Content(addons) + !String.IsEmpty(ListItem.Art(fanart))]]</expression>
 	<expression name="VidView_WideHasIcon">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(poster)) | [!String.IsEmpty(ListItem.Art(icon)) + !String.StartsWith(ListItem.Art(icon),Default)]]</expression>
 	<variable name="VidView_WideArt">
@@ -2308,7 +2188,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(icon)]</value>
 	</variable>
-	<!-- no art at all: a Moonrise glyph for the kind of thing, on the raised card -->
 	<variable name="VidView_WideGlyph">
 		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
@@ -2408,7 +2287,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- past the first / last column = Library panel -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
@@ -2424,10 +2302,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ Time (506) -->
-	<!-- Axis: x 760 = now, 4 px a minute, 1720 = four hours from now. Bars: one texture per 5-minute bucket
-	     chosen by VidView_TimeBar. Bedtime: moonrise.leftmins (minutes left,
-	     15-minute steps, set by the window's onload) moves the line and the shade with time-0 slides. -->
+	<!-- Time (506) -->
 	<expression name="VidView_TimeHasRun">!ListItem.IsParentFolder + Integer.IsGreater(ListItem.Duration(mins),0)</expression>
 	<expression name="VidView_TimeBedOn">$EXP[MR_CountdownOn] + Integer.IsLessOrEqual(Window(Home).Property(moonrise.leftmins),240)</expression>
 	<variable name="VidView_TimeEnd">
@@ -2441,7 +2316,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">$INFO[ListItem.Artist]$INFO[ListItem.Year,  ·  ,]</value>
 		<value>$INFO[ListItem.Year]$INFO[ListItem.Genre,  ·  ,]</value>
 	</variable>
-	<!-- Time view bar per 5-minute bucket -->
 	<variable name="VidView_TimeBar">
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),5)">moonrise/timebar/bar_005.png</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),10)">moonrise/timebar/bar_010.png</value>
@@ -2504,7 +2378,6 @@
 				<texture border="24" colordiffuse="$VAR[MR_Raised]">moonrise/card20.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus(506)</visible>
 			</control>
-			<!-- art: an episode still, otherwise a poster -->
 			<control type="group">
 				<left>22</left>
 				<top>12</top>
@@ -2562,7 +2435,6 @@
 				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
 				<label>$VAR[VidView_TimeSub]</label>
 			</control>
-			<!-- the bar: now -> end, accent; "ends ..." inside when it fits, after it when the bar is short -->
 			<control type="image">
 				<left>618</left>
 				<top>34</top>
@@ -2612,7 +2484,6 @@
 			<top>0</top>
 			<visible>Control.IsVisible(506) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- hour lines, under the rows (none in an empty folder: the message sits there) -->
 			<control type="image">
 				<left>759</left>
 				<top>300</top>
@@ -2648,7 +2519,6 @@
 				<height>716</height>
 				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
 			</control>
-			<!-- labels -->
 			<control type="label">
 				<left>760</left>
 				<top>264</top>
@@ -2700,7 +2570,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Bedtime: everything right of the line falls into shade; a moon chip names the time. Drawn over the rows. -->
 	<include name="VidView_TimeBedtime">
 		<control type="group">
 			<left>0</left>
@@ -2916,7 +2785,6 @@
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<!-- Left / Right = Library panel, as in the List view -->
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
@@ -2934,7 +2802,7 @@
 		</control>
 		<include>VidView_TimeBedtime</include>
 	</include>
-	<!-- ============================================================ window composition -->
+	<!-- window composition -->
 	<include name="VidView_Window">
 		<include>MR_Background</include>
 		<include>VidView_Card</include>

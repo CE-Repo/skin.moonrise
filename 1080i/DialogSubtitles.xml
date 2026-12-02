@@ -1,30 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Subtitle search / download (M3, Builder D). Mockup: docs/skin.moonrise/mockups/SubDownload.dc.html.
-	Right-hand 1180px panel over the dimmed frame: kicker + "Find subtitles", left column = services
-	(selected one marked with an accent square) + Kodi's status line + manual search, right column =
-	results with a language tag, file name, language/rating meta, HI badge and accent SYNC badge.
-
-	Id contract (Estuary Omega DialogSubtitles.xml / GUIDialogSubtitles.cpp): 100 service name label,
-	110 service logo, 120 results list (items: Label = language, Label2 = file name, Thumb = language
-	code, ActualIcon = rating 0-5, Property(sync), Property(hearing_imp)), 130 "file already has
-	subtitles" note (Kodi shows/hides it), 140 status label, 150 services list, 160 manual search
-	button, 73 results scrollbar. Kodi moves focus to 150 itself when there are no results.
-
-	Gap vs mockup: Kodi exposes no infolabel for the preferred subtitle languages, so the mockup's
-	"LANGUAGES: English, Russian" block shows Kodi's live status line (140) instead.
--->
 <window>
 	<defaultcontrol always="true">120</defaultcontrol>
 	<include>Anim_SidePanel</include>
 	<controls>
-		<!-- dim the paused frame -->
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
 			<width>screen_w</width>
 			<height>screen_h</height>
-			<!-- own fades: without them Kodi draws this dim over the dialog (seen on Shield 2026-10-18) -->
 			<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
 			<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
@@ -48,7 +31,6 @@
 				<height>screen_h</height>
 				<texture colordiffuse="$VAR[MR_Line]">common/hairline_v.png</texture>
 			</control>
-			<!-- Kodi-filled service name / logo: not part of the design, kept hidden -->
 			<control type="label" id="100">
 				<left>72</left>
 				<top>0</top>
@@ -63,7 +45,7 @@
 				<height>10</height>
 				<visible>false</visible>
 			</control>
-			<!-- ====== header -->
+			<!-- header -->
 			<control type="label">
 				<left>72</left>
 				<top>62</top>
@@ -81,7 +63,7 @@
 				<font>serif_34</font>
 				<label>$LOCALIZE[31217]</label>
 			</control>
-			<!-- ====== left column: service + status + manual search -->
+			<!-- left column: service + status + manual search -->
 			<control type="group">
 				<left>72</left>
 				<top>178</top>
@@ -182,7 +164,6 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<!-- inside the row: lists clip, so -1 lost an edge of the 3px frame -->
 							<top>0</top>
 							<width>280</width>
 							<height>60</height>
@@ -244,7 +225,7 @@
 					</include>
 				</control>
 			</control>
-			<!-- ====== right column: results -->
+			<!-- right column: results -->
 			<control type="group">
 				<left>400</left>
 				<top>178</top>
@@ -276,7 +257,6 @@
 					<param name="width" value="708"/>
 					<param name="color" value="$VAR[MR_Line]"/>
 				</include>
-				<!-- empty state (Kodi's status line explains why) -->
 				<control type="label">
 					<left>0</left>
 					<top>60</top>
@@ -317,7 +297,6 @@
 						</include>
 						<control type="image">
 							<left>0</left>
-							<!-- inside the row: lists clip, so -1 lost an edge of the 3px frame -->
 							<top>0</top>
 							<width>696</width>
 							<height>84</height>

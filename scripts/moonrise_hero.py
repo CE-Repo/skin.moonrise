@@ -1,13 +1,6 @@
-# -*- coding: utf-8 -*-
-"""Moonrise: spotlight auto-advance on Home.
+"""Advance the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds.
 
-RunScript(special://skin/scripts/moonrise_hero.py)   (Home.xml onload)
-
-Every Skin.String(moonrise.herorotate) seconds (empty = 10, 0 = off) the hero list 9101 moves on to its
-next pick (Control.Move wraps). The countdown only runs while Home itself has focus (no dialog on top:
-Control.Move acts on the focused window, and id 9101 exists in other windows too), the spotlight has more
-than one pick and none of its buttons has focus; a manual change of pick starts it again. The loop ends when
-Home closes, the setting is Off, or a newer run (Home opened again) took over.
+RunScript(special://skin/scripts/moonrise_hero.py)
 """
 import time
 
@@ -64,7 +57,6 @@ def main():
         elif waited >= secs:
             xbmc.executebuiltin('Control.Move(%d,1)' % HERO)
             waited = 0.0
-            # read the new item next tick without treating it as a manual change
             monitor.waitForAbort(TICK)
             last = xbmc.getInfoLabel('Container(%d).CurrentItem' % HERO)
             continue

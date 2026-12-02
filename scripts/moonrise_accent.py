@@ -1,19 +1,6 @@
-# -*- coding: utf-8 -*-
-"""Moonrise: evening accent colour.
+"""Derive the Evening palette from one accent colour and store it as Skin.String(moonrise.eve.<token>).
 
-Derives the whole Evening palette from one accent colour (RRGGBB) and stores it in skin strings
-moonrise.eve.<token> (AARRGGBB), read by the colour tokens in 1080i/Includes_Moonrise.xml.
-Every evening colour keeps its lightness, takes the accent's hue (offset kept for the secondary glow)
-and a saturation scaled by the accent's saturation, so Amber (f2a65a) gives the original palette.
-
-RunScript(special://skin/scripts/moonrise_accent.py,<arg>)
-  pick    Kodi's colour picker (Kodi 20+): a HEX tile first (keyboard), Amber (the default), then the palette;
-          without the picker the keyboard opens
-  RRGGBB  use this colour (f2a65a = reset to the original Amber palette)
-  input   ask for a colour with the keyboard (6 hex digits, a leading # is fine)
-  reset   back to the original Amber palette
-The chosen tile's name goes to Skin.String(moonrise.eveningaccentname) (empty for a typed colour: the
-settings show #RRGGBB then).
+RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|RRGGBB>)
 """
 import colorsys
 import re
@@ -23,7 +10,6 @@ import xbmc
 import xbmcgui
 
 AMBER = 'f2a65a'
-# the original Evening palette (colors/defaults.xml, e_*) without the accent tokens
 EVENING = {
     'ground': 'ff2a2220', 'surface': 'ff3a2e2a', 'raised': 'ff4a3a33',
     'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffbbaa9e', 'ink3': 'ffad9b8f',
@@ -53,7 +39,6 @@ def _luminance(rgb):
 def palette(accent):
     ah, _al, as_ = _hls(accent)
     bh, _bl, bs = _hls(AMBER)
-    # sqrt: softer accents still tint the surfaces visibly (a grey accent gives a neutral palette)
     sat = (as_ / bs) ** 0.5 if bs else 1.0
     out = {}
     for name, argb in EVENING.items():
@@ -63,44 +48,38 @@ def palette(accent):
     out['accenttext'] = 'ff' + accent
     out['halo'] = '59' + accent
     out['glowa'] = '42' + accent
-    # text on the accent: the dark ground on light accents, the light ink on dark ones
     out['onaccent'] = 'ff' + (out['ground'][2:] if _luminance(accent) > 0.18 else out['ink'][2:])
-    # multiplies the neutral context-menu panel texture (dialogs/panel_w.png) to the derived surface
     out['paneltint'] = out['surface']
     return out
 
 
-# the picker's palette: 25 families round the colour wheel plus earthy tones and grey, each in five shades
-# (pastel, light, mid, vivid, dark). (family string id, hue in degrees, saturation); the shades are made
-# from it in HLS, so every family covers the same lightness steps and the families stay clearly apart.
 FAMILIES = [
-    (31791, 0, 0.85),     # red
-    (31806, 345, 0.75),   # crimson
-    (31792, 10, 0.88),    # coral
-    (31793, 24, 0.92),    # orange
-    (31794, 32, 0.86),    # amber
-    (31795, 44, 0.80),    # gold
-    (31807, 54, 0.92),    # yellow
-    (31796, 80, 0.65),    # lime
-    (31798, 95, 0.25),    # sage
-    (31797, 120, 0.45),   # green
-    (31808, 145, 0.62),   # emerald
-    (31809, 160, 0.55),   # mint
-    (31799, 176, 0.60),   # teal
-    (31800, 188, 0.80),   # cyan
-    (31810, 200, 0.85),   # sky blue
-    (31801, 215, 0.80),   # blue
-    (31802, 235, 0.55),   # indigo
-    (31803, 258, 0.70),   # violet
-    (31811, 280, 0.60),   # purple
-    (31812, 300, 0.70),   # magenta
-    (31804, 330, 0.80),   # pink
-    (31813, 350, 0.42),   # rose
-    (31814, 25, 0.38),    # brown
-    (31815, 38, 0.30),    # sand
-    (31805, 30, 0.06),    # grey
+    (31791, 0, 0.85),
+    (31806, 345, 0.75),
+    (31792, 10, 0.88),
+    (31793, 24, 0.92),
+    (31794, 32, 0.86),
+    (31795, 44, 0.80),
+    (31807, 54, 0.92),
+    (31796, 80, 0.65),
+    (31798, 95, 0.25),
+    (31797, 120, 0.45),
+    (31808, 145, 0.62),
+    (31809, 160, 0.55),
+    (31799, 176, 0.60),
+    (31800, 188, 0.80),
+    (31810, 200, 0.85),
+    (31801, 215, 0.80),
+    (31802, 235, 0.55),
+    (31803, 258, 0.70),
+    (31811, 280, 0.60),
+    (31812, 300, 0.70),
+    (31804, 330, 0.80),
+    (31813, 350, 0.42),
+    (31814, 25, 0.38),
+    (31815, 38, 0.30),
+    (31805, 30, 0.06),
 ]
-# (shade name string id or None, lightness): pastel, light, mid, vivid, dark
 SHADES = [(31816, 0.86), (31789, 0.75), (None, 0.64), (31817, 0.53), (31790, 0.42)]
 HEX_TILE_EMPTY = '00000000'
 
@@ -180,7 +159,6 @@ def pick():
     current = (xbmc.getInfoLabel('Skin.String(moonrise.eveningaccent)') or AMBER).lower()
     tiles = palette_tiles()
     known = dict((rgb, name) for name, rgb in tiles)
-    # the HEX tile shows a typed colour that is not in the palette; otherwise it is empty
     hex_tile = ('ff' + current) if current not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31787), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]

@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Common building blocks (Moonrise language): mood background with pre-rendered light, top line,
-	soft cards, pill buttons, focus rings around rounded art, watched markers. Prefix MR_.
-	Every colour is a mood token ($VAR[MR_*], Includes_Moonrise.xml).
--->
+<!-- Common building blocks: background, top bar, navigation, buttons, artwork. -->
 <includes>
-	<!-- ============================================================ page -->
-	<!-- Mood ground + ambient light (two pre-rendered dithered glows tinted per mood), the focused
-	     item's borrowed colour (TMDb Helper Colors.Main, normalised per mood) and the rain overlay.
-	     First control of every full-screen window. -->
+	<!-- page -->
 	<include name="MR_Background">
 		<control type="group">
 			<description>MR_Background</description>
@@ -19,7 +12,6 @@
 				<height>screen_h</height>
 				<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
 			</control>
-			<!-- glow 1: accent light from the top-left (CSS 1100x640 at 6% -8%) -->
 			<control type="image">
 				<left>-985</left>
 				<top>-726</top>
@@ -27,7 +19,6 @@
 				<height>1280</height>
 				<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
 			</control>
-			<!-- glow 2: secondary light, right (CSS 900x520 at 88% 30%) -->
 			<control type="image">
 				<left>790</left>
 				<top>-196</top>
@@ -36,7 +27,6 @@
 				<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
 				<visible>!$EXP[MR_HasArtColour]</visible>
 			</control>
-			<!-- borrowed colour: focused film's palette (fades between items by itself) -->
 			<control type="group">
 				<visible>$EXP[MR_HasArtColour]</visible>
 				<include>Anim_FadeVisible</include>
@@ -55,7 +45,6 @@
 					<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]">$VAR[MR_ArtGlowTex2]</texture>
 				</control>
 			</control>
-			<!-- floor shade (CSS 1400x500 at 50% 112%) -->
 			<control type="image">
 				<left>-440</left>
 				<top>710</top>
@@ -66,7 +55,6 @@
 			<include>MR_RainOverlay</include>
 		</control>
 	</include>
-	<!-- Slow rain streaks at ~7 % while it rains (weather setting on, reduce motion off). -->
 	<include name="MR_RainOverlay">
 		<control type="group">
 			<visible>$EXP[MR_RainOverlay]</visible>
@@ -90,8 +78,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Rules are not part of the Moonrise language: kept as thin token lines for the engine's few
-	     list dividers. params: top, left, width, color -->
 	<include name="MR_Rule">
 		<param name="top">0</param>
 		<param name="left">page_margin</param>
@@ -107,11 +93,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- No header rule in Moonrise (the top line floats on the ground). -->
 	<include name="MR_TopRule">
 		<description>no rule</description>
 	</include>
-	<!-- Right end of the top line: weather + clock (mockup: clock 30px semibold, tabular). -->
 	<include name="MR_Clock">
 		<control type="grouplist">
 			<left>page_margin</left>
@@ -152,13 +136,11 @@
 			</control>
 		</control>
 	</include>
-	<!-- Left end of the top line on Home and libraries: mood icon + "Sunday evening" -->
 	<include name="MR_MoodLine">
 		<control type="grouplist">
 			<left>page_margin</left>
 			<top>topbar_item_top</top>
 			<width>660</width>
-			<!-- 0.9.8: ends before the library Options pill (x 840) -->
 			<height>topbar_item_h</height>
 			<orientation>horizontal</orientation>
 			<itemgap>14</itemgap>
@@ -201,7 +183,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Clock only (right end of the top line, when the mood line already shows the weather) -->
 	<include name="MR_ClockOnly">
 		<control type="label">
 			<left>1500</left>
@@ -214,8 +195,6 @@
 			<label>$VAR[ClockLabel]</label>
 		</control>
 	</include>
-	<!-- Page header for library / settings windows: serif page name + optional quiet caption.
-	     params: index (ignored, kept for engine callers), title, sub -->
 	<include name="MR_PageHeader">
 		<param name="title"/>
 		<param name="sub"/>
@@ -251,7 +230,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Full top line for non-Home windows: header + weather/clock -->
 	<include name="MR_TopBar">
 		<param name="title"/>
 		<param name="sub"/>
@@ -263,30 +241,16 @@
 			<include>MR_Clock</include>
 		</definition>
 	</include>
-	<!-- ===================================================== nav pills -->
-	<!-- Top-line navigation: [Options] · the nine main items in the order of Skin settings > Main menu (default Home ·
-	     Films · Search · Shows · [Live TV] · Music · [Pictures · Favourites · Files]) · [custom items 1-8], then the system zone (gear + clock, opens the system menu) right of the row. 1.11: row, divider
-	     and system zone share one MR_Chip capsule; the page you are on shows its label in the accent colour, the focus is a
-	     soft ink pill (pill_52_soft). 0.9.23: one horizontal grouplist with a fixed width
-	     (dl_nav_x .. dl_nav_x + dl_nav_w, right-aligned against the divider) exactly four pills wide: all pills share
-	     one width, hidden pills (HideMenu.* / ShowMenu.* / custom slots) close up by themselves, and the pills beyond
-	     the four appear as the focus moves onto them; small chevrons show that more pills wait left / right.
-	     0.9.23: the nine main items sit in slots p31..p39 whose content follows Skin settings > Main menu.
-	     params: gid (group id), p (id prefix: p31..p39 slots, p6 System zone, p7 Options), ondown (the page
-	     highlight comes from MR_NavActive<k>), click1 (Home action), open, options, custom -->
+	<!-- nav pills -->
 	<expression name="MR_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
 	<expression name="MR_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="MR_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
 	<expression name="MR_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
-	<!-- the page you are on: its label in the accent colour, no fill (Home, Films / Shows in Videos, Music) -->
 	<expression name="MR_NavOn1">Window.IsActive(home)</expression>
 	<expression name="MR_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="MR_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
 	<expression name="MR_NavOn4">Window.IsActive(music)</expression>
-	<!-- ===================================================== main menu order (0.9.23)
-	     Slot k of the top line (and of Skin settings > Main menu) shows the item named by Skin.String(moonrise.nav.k)
-	     (home films search shows livetv music pictures favourites files; scripts/moonrise_slots.py writes all nine,
-	     moonrise.nav.1 empty = this default order). MR_NavIs<k>_<key>: slot k holds that item. -->
+	<!-- main menu order -->
 	<expression name="MR_NavIs1_home">String.IsEqual(Skin.String(moonrise.nav.1),home) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
 	<expression name="MR_NavIs1_films">String.IsEqual(Skin.String(moonrise.nav.1),films)</expression>
 	<expression name="MR_NavIs1_search">String.IsEqual(Skin.String(moonrise.nav.1),search)</expression>
@@ -575,8 +539,6 @@
 		<definition>
 			<control type="group" id="$PARAM[gid]">
 				<defaultcontrol always="true">$PARAM[p]31</defaultcontrol>
-				<!-- the capsule behind row, divider and system zone: a translucent dark veil (MR_Chip, like the hero's
-				     credits chip), so it stays visible over the borrowed film colour as well as over the plain mood light -->
 				<control type="image">
 					<left>dl_nav_cap_x</left>
 					<top>dl_nav_cap_top</top>
@@ -584,7 +546,6 @@
 					<height>64</height>
 					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_64.png</texture>
 				</control>
-				<!-- more pills to the left (outside the capsule) / right (inside it, before the divider) -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
 					<top>topbar_item_top</top>
@@ -613,11 +574,9 @@
 					<itemgap>dl_nav_gap</itemgap>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<usecontrolcoords>false</usecontrolcoords>
-					<!-- past either end of the row: the system zone (which wraps on to the first pill) -->
 					<onleft>$PARAM[p]6</onleft>
 					<onright>$PARAM[p]6</onright>
 					<ondown>$PARAM[ondown]</ondown>
-					<!-- 0.9.8: "Options" (the Library panel 1160) first in the library windows (param options) -->
 					<include content="MR_NavPill">
 						<param name="id" value="$PARAM[p]7"/>
 						<param name="label" value="$LOCALIZE[31272]"/>
@@ -625,7 +584,6 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="shown" value="$PARAM[options]"/>
 					</include>
-					<!-- the nine main-menu slots (order from Skin settings > Main menu, MR_NavIs*) -->
 					<control type="button" id="$PARAM[p]31">
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName1]</label>
@@ -770,7 +728,6 @@
 						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown9]</visible>
 					</control>
-					<!-- 0.9.17: custom main-menu items 9011-9018 (Home only, param custom) -->
 					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
 						<param name="item" value="1"/>
 						<param name="ondown" value="$PARAM[ondown]"/>
@@ -804,7 +761,6 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
 				</control>
-				<!-- a quiet divider between the pill row and the system zone -->
 				<control type="image">
 					<left>dl_nav_divider_x</left>
 					<top>78</top>
@@ -812,7 +768,6 @@
 					<height>24</height>
 					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
 				</control>
-				<!-- the system zone: gear + clock as one focus target, opens the system menu -->
 				<control type="group">
 					<left>dl_nav_sys_x</left>
 					<top>topbar_item_top</top>
@@ -825,7 +780,6 @@
 						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 						<texturenofocus/>
 						<onclick>ActivateWindow(1151)</onclick>
-						<!-- into the row from the right: its last pill (hidden ones fall through to the left) -->
 						<onleft condition="$PARAM[custom]">9018</onleft>
 						<onleft condition="!$PARAM[custom]">$PARAM[p]39</onleft>
 						<onright>$PARAM[p]7</onright>
@@ -865,7 +819,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the look of a main-menu slot button (MR_NavPills); label, colours, actions per slot -->
 	<include name="MR_NavPillLook">
 		<width>dl_nav_pill_w</width>
 		<height>52</height>
@@ -877,10 +830,6 @@
 		<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 		<texturenofocus/>
 	</include>
-	<!-- One nav pill inside the MR_NavPills grouplist: the label centred in a pill of one shared width
-	     (dl_nav_pill_w), so the row always shows exactly four whole pills and scrolls by whole pills. Left / Right
-	     come from the grouplist. params: id, label, onclick, ondown, shown, bg (page highlight colour, transparent
-	     when not this page), ink (text colour) -->
 	<include name="MR_NavPill">
 		<param name="shown">true</param>
 		<param name="bg">00ffffff</param>
@@ -904,7 +853,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Custom main-menu item n as a nav pill (ids 9011-9013; nothing shows until the slot is set). params: item, ondown -->
 	<include name="MR_CustomMenuPill">
 		<definition>
 			<control type="button" id="901$PARAM[item]">
@@ -928,7 +876,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Library top line: mood line left, nav pills, clock. params: gid, p, ondown, active2..4 -->
 	<include name="MR_LibraryTopLine">
 		<param name="ondown">noop</param>
 		<param name="options">false</param>
@@ -943,9 +890,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- ===================================================== cards -->
-	<!-- Soft card: pre-rendered shadow + 28 px radius surface. Inside a group sized to the card.
-	     params: color (surface token), shadow (true/false) -->
+	<!-- cards -->
 	<include name="MR_Card">
 		<param name="color">$VAR[MR_Surface]</param>
 		<param name="shadow">true</param>
@@ -967,9 +912,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ===================================================== focus frames -->
-	<!-- Moonrise focus around rounded art: 5 px surface gap + 3 px accent ring (+ soft accent glow at 40 %).
-	     Put inside a group sized to the item. params: visible, r (14/16/20/28), gap (surface token) -->
+	<!-- focus frames -->
 	<include name="MR_FocusRing">
 		<param name="visible">true</param>
 		<param name="r">20</param>
@@ -982,7 +925,6 @@
 					<top>-44</top>
 					<right>-44</right>
 					<bottom>-44</bottom>
-					<!-- glow at 40 %: a quieter halo around focused art -->
 					<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
 					<texture border="60" colordiffuse="$VAR[MR_Halo]">moonrise/ring_glow_$PARAM[r].png</texture>
 				</control>
@@ -1016,16 +958,13 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ========================================================== posters -->
-	<!-- media types that get a quiet type icon on an empty art tile (film / TV / music) instead of their title -->
+	<!-- posters -->
 	<expression name="MR_HasTypeIcon">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<variable name="MR_TypeIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film.png</value>
 	</variable>
-	<!-- Poster/cover with rounded mask and a soft placeholder. Sits inside a group of the poster size.
-	     params: art, mask_round, title -->
 	<include name="MR_Artwork">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
@@ -1051,7 +990,6 @@
 				<label>$PARAM[title]</label>
 				<visible>$PARAM[title_visible]</visible>
 			</control>
-			<!-- optional quiet icon on the tile, under the art: shows when there is no art or it cannot load -->
 			<control type="image">
 				<centerleft>50%</centerleft>
 				<centertop>50%</centertop>
@@ -1070,8 +1008,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Watched markers on a poster: unwatched = small accent dot, watched = white check disc,
-	     in progress = rounded accent bar inside the bottom edge. Inside the poster group. -->
 	<include name="MR_WatchedMarkers">
 		<control type="image">
 			<right>14</right>
@@ -1100,13 +1036,11 @@
 			<visible>$EXP[ShowUnwatchedMarkers] + ListItem.IsResumable</visible>
 		</control>
 	</include>
-	<!-- ========================================================== buttons -->
-	<!-- Pill textures (56 px). Focused = accent fill; unfocused = 2 px line pill. -->
+	<!-- buttons -->
 	<include name="MR_Tex_ButtonPrimary">
 		<texturefocus border="28,0,28,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_56.png</texturefocus>
 		<texturenofocus border="28,0,28,0" colordiffuse="$VAR[MR_Line2]">moonrise/pill_56_line.png</texturenofocus>
 	</include>
-	<!-- Focus halo behind a focused 56 px pill (ring 5 px at 22 % + soft glow). params: id -->
 	<include name="MR_PillHalo">
 		<param name="h">56</param>
 		<definition>
@@ -1126,20 +1060,15 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================================ action buttons (2026-12 redesign)
-	     Play block (the main action, 64 high, rounded 16): icon + label, a second line (end time / progress) and a
-	     progress bar for a started film. Icon pills (64 high: icon + name) for the other actions. Each look sits on top of its own button (texture: MR_Tex_PlayBlock /
-	     MR_Tex_IconCircle), so every place keeps its own navigation. -->
+	<!-- action buttons -->
 	<include name="MR_Tex_PlayBlock">
 		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
-	<!-- the icon pills: the play block's shape (rounded 16) and surface, so the row reads as one set -->
 	<include name="MR_Tex_IconCircle">
 		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
-	<!-- glow behind the focused play block (drawn before its button). params: id -->
 	<include name="MR_PlayBlockGlow">
 		<definition>
 			<control type="image">
@@ -1153,8 +1082,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the play block's face (after its button). params: id, icon, label, line2, line2_visible, progress (an
-	     infolabel 0-100), progress_visible -->
 	<include name="MR_PlayBlockFace">
 		<param name="line2"/>
 		<param name="line2_visible">false</param>
@@ -1177,7 +1104,6 @@
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
 			</control>
-			<!-- one line: label centred -->
 			<control type="group">
 				<visible>![$PARAM[line2_visible]]</visible>
 				<control type="label">
@@ -1201,7 +1127,6 @@
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</control>
-			<!-- two lines (+ bar) -->
 			<control type="group">
 				<visible>$PARAM[line2_visible]</visible>
 				<control type="label">
@@ -1267,8 +1192,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- an icon pill's face (after its button, MR_Tex_IconCircle stretched): icon, its name to the right.
-	     Widths: 56 + text (button_22) + 28. params: id, icon, label -->
 	<include name="MR_IconPillFace">
 		<definition>
 			<control type="image">
@@ -1364,8 +1287,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Small pill (library header bar, OSD text buttons): accent pill + on-accent text on focus.
-	     params: id, label, onclick, visible; w + align (0.9.3: fixed width for labels that toggle) -->
 	<include name="MR_SubNavButton">
 		<param name="visible">true</param>
 		<param name="onclick">noop</param>
@@ -1388,7 +1309,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Off-screen object (template/hidden controls Kodi needs but the user never sees) -->
 	<include name="MR_Hidden">
 		<left>offscreen</left>
 		<top>offscreen</top>
@@ -1397,12 +1317,7 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
-	<!-- ============================================================ fact pills (2026-12)
-	     A row of facts (media flags, year, age rating, runtime ...) as separate filled pills (MR_Raised fill, MR_Ink text,
-	     32 high). Children of a horizontal grouplist with <itemgap>8</itemgap> and <usecontrolcoords>true</usecontrolcoords>:
-	     MR_Pill / MR_PillStar, each with its own visible condition. The grouplist needs a visible condition that is true
-	     when at least one pill shows. -->
-	<!-- one pill (display only). params: label, visible, max (widest it may get), color -->
+	<!-- fact pills -->
 	<include name="MR_Pill">
 		<param name="visible">true</param>
 		<param name="max">520</param>
@@ -1424,9 +1339,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- star rating pill: accent star + number. Four pieces that join with the row's itemgap 8 taken back by their
-	     left offsets: left half of the pill (0..16), fill under the star (16..40), the star (18..38, drawn back so it
-	     adds nothing), the number on the right half of the pill (from 40). params: label, visible -->
 	<include name="MR_PillStar">
 		<param name="visible">true</param>
 		<definition>

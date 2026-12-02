@@ -1,58 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Home "For now" (docs/concepts/mockups/MoonriseEvening + MoonriseNight). Everything on this page is
-	chosen by the time engine in Includes_Moonrise.xml (greeting, countdown, rows, hero).
-
-	Ids
-	  9000 top line nav: 9001 For now, 9002 Films, 9003 Shows, 9004 Music, 9005 Search, 9006 System menu
-	  9101 hero data list (up to 5 picks, $VAR[MR_Hero_Path]; 0.9.3 browsable), 9110 Play, 9111 More, 9112 Trailer, (Play becomes "Browse films" when nothing matches)
-	  9120 card A (time row, posters), 9130 card B (Next up, episodes), 9140 card C (weather / just added)
-
-	0.9.18 (layout): the hero (spotlight) fills the first page; the second page holds A / B / C, ahead of
-	the custom rows (Home_GridCell<n> / Home_CustomRowsPageAnim place and scroll them; A / C: Home_FirstCell*).
-	0.9.23: the hero is 432 px under the greeting (2026-12: title, meta, plot, ratings, buttons at the bottom); cards A and C sit side by side below it on the first page (always
-	shown, an empty one with a hint; they stay with Films hidden from the menu). The
-	second page is a grid of two half-wide cards per line: B, then custom rows 1-6. Cards without items are
-	hidden and leave no gap (Home_GridCounters count the cards before each grid slot).
-
-	Focus map: nav (Left/Right) -Down-> Play. Hero buttons -Down-> row A (B, C when A is empty).
-	Hero picks (0.9.3, rule 2): Left on Play = previous pick, Right off the last visible button
-	(Trailer, else More) = next pick, both Control.Move(9101) and wrapping; Trailer hands focus to
-	More first when the next pick has no trailer, so focus never sits on a hidden button. Dots show
-	which pick.
-	0.9.23: Down / Up walk all cards in reading order (hero, A, C, then the grid left to right, line by line):
-	Down = the next card with items, Up = the previous one (from A: the hero). Left / Right scroll inside a
-	card and spill into the card beside it at its ends. Empty cards are skipped.
-	Back from anywhere -> nav.
-	0.9.11: Films / Shows hidden in Skin settings (HideMenu.*): the hero + cards A / C (films) or card B (TV)
-	disappear with them (Home_HasA/B/C gate the moves). 0.9.23: Films / Shows hidden only remove the pills, Home keeps all its cards.
-	TMDb Helper reads Container(TMDbHelper.WidgetContainer).ListItem for the borrowed colour; every
-	focusable list sets it on focus.
--->
+<!-- Home window pieces. -->
 <includes>
-	<!-- ================================================================ constants -->
+	<!-- constants -->
 	<constant name="home_hero_y">228</constant>
-	<!-- the hero is 432 high and starts under the greeting (2026-12: its subline moved into the top line); cards
-	     A / C sit below it on the first page (228 + 432 + 36 = 696; 696 + 348 = 1044) -->
 	<constant name="home_hero_h">432</constant>
 	<constant name="home_hero_text_y">0</constant>
 	<constant name="home_cards_y">696</constant>
-	<!-- second page: one screen below the first + 60 -->
 	<constant name="home_rows_y">1140</constant>
 	<constant name="home_card_h">348</constant>
-	<!-- 0.9.23: the second page is a grid of two cards per line (2 x 822 + 36 = page_width) -->
 	<constant name="home_card_w">822</constant>
 	<constant name="home_poster_w">140</constant>
 	<constant name="home_poster_h">210</constant>
 	<constant name="home_pad">14</constant>
-	<!-- room inside a list for zoom 5% + the 9 px focus ring -->
-	<!-- ============================================================== expressions -->
+	<!-- expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
-	<!-- 0.9.23: spotlight auto-advance on (Skin.String(moonrise.herorotate): seconds, empty = 10, 0 = off) -->
 	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(moonrise.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
-	<!-- Trailer: the library's, else TMDb Helper's first video for the pick (1 px list 9157, Home.xml; trailers
-	     come first in that list) -->
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | Integer.IsGreater(Container(9157).NumItems,0)]</expression>
 	<variable name="Home_TrailerPath">
 		<value condition="$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + String.IsEmpty(Container(9101).ListItem.Trailer) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Container(9101).ListItem.DBType,tvshow)">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]</value>
@@ -65,8 +28,6 @@
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
 	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0)</expression>
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
-	<!-- 0.9.23: poster or landscape tiles per row (Skin settings > Rows on Home). A / C / custom rows: poster
-	     unless set to landscape; B (Next up): landscape unless set to poster -->
 	<expression name="Home_LandA">String.IsEqual(Skin.String(moonrise.rowart.A),landscape)</expression>
 	<expression name="Home_LandB">!String.IsEqual(Skin.String(moonrise.rowart.B),poster)</expression>
 	<expression name="Home_LandC">String.IsEqual(Skin.String(moonrise.rowart.C),landscape)</expression>
@@ -76,7 +37,6 @@
 	<expression name="Home_LandCustom4">String.IsEqual(Skin.String(CustomRow.4.Art),landscape)</expression>
 	<expression name="Home_LandCustom5">String.IsEqual(Skin.String(CustomRow.5.Art),landscape)</expression>
 	<expression name="Home_LandCustom6">String.IsEqual(Skin.String(CustomRow.6.Art),landscape)</expression>
-	<!-- 0.9.23 fallback: landscape, fanart, then the poster (cropped to the tile), thumb (none: the title on a plain tile) -->
 	<variable name="Home_LandArt">
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
@@ -87,7 +47,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
-	<!-- custom rows: like Home_LandArt, but a menu folder (no media type) keeps its title on a plain tile instead of its folder thumb (as CustomRow_PosterArt) -->
 	<variable name="Home_LandArtCustom">
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
@@ -98,7 +57,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(keyart))">$INFO[ListItem.Art(keyart)]</value>
 		<value condition="!String.IsEmpty(ListItem.DBType)">$INFO[ListItem.Art(thumb)]</value>
 	</variable>
-	<!-- Next up as posters: the show poster, then the episode / wide art -->
 	<variable name="Home_EpPoster">
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
@@ -108,7 +66,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
-	<!-- 0.9.23 fallback for poster tiles: poster, then thumb, then wide art (cropped) -->
 	<variable name="Home_PosterArt">
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
@@ -120,7 +77,7 @@
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
 	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
-	<!-- ================================================================ variables -->
+	<!-- variables -->
 	<variable name="Home_HeroArt">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(landscape))">$INFO[Container(9101).ListItem.Art(landscape)]</value>
@@ -137,14 +94,11 @@
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,movie) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
 		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
 	</variable>
-	<!-- the play block's second line: progress + end of what is left for a started film, else the end time -->
 	<variable name="Home_PlayLine2">
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 	</variable>
-	<!-- the hero's age rating (as VidInfo_Age: "FSK 12" / "PG-13", else Kodi's MPAA text) -->
 	<variable name="Home_HeroAge">
-		<!-- "Rated" alone: the scraper found no certification -->
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"></value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,18)] | String.IsEqual(Container(9101).ListItem.Mpaa,18)">FSK 18</value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,16)] | String.IsEqual(Container(9101).ListItem.Mpaa,16)">FSK 16</value>
@@ -158,13 +112,11 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,G) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated G)">G</value>
 		<value>$INFO[Container(9101).ListItem.Mpaa]</value>
 	</variable>
-	<!-- meta line: year · age rating · runtime (the end time sits in the play block since 2026-12) -->
 	<variable name="Home_HeroMeta">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]$VAR[Home_HeroAge,  ·  ,]$VAR[Home_HeroRuntime,  ·  ,]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)">$VAR[Home_HeroAge]$VAR[Home_HeroRuntime,  ·  ,]</value>
 		<value>$VAR[Home_HeroRuntime]</value>
 	</variable>
-	<!-- caption chip on the art: director · genres (the year sits in the meta line) -->
 	<variable name="Home_HeroChip">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
 		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
@@ -174,7 +126,6 @@
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
-	<!-- poster caption: "ends 11:32 PM" when counting down, else runtime -->
 	<variable name="Home_PosterCaption">
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
@@ -184,7 +135,6 @@
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[MR_DurItem]</value>
 	</variable>
-	<!-- Next up row (episodes from embuary helper, or in-progress shows from the xsp fallback) -->
 	<variable name="Home_EpArt">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Art(fanart)]</value>
@@ -215,10 +165,8 @@
 	<variable name="Home_NowPlayingLine">
 		<value>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 	</variable>
-	<!-- ============================================================ top line -->
+	<!-- top line -->
 	<include name="Home_TopLine">
-		<!-- left: mood icon, day part, the greeting's subline (countdown to bedtime), weather (2026-12: replaces the
-		     big greeting, so the hero starts right under the top line) -->
 		<control type="grouplist">
 			<left>page_margin</left>
 			<top>topbar_item_top</top>
@@ -278,7 +226,6 @@
 				<visible>$EXP[MR_HasWeather]</visible>
 			</control>
 		</control>
-		<!-- nav capsule: pills, gear and clock -->
 		<include content="MR_NavPills">
 			<param name="gid" value="9000"/>
 			<param name="p" value="900"/>
@@ -287,8 +234,7 @@
 			<param name="custom" value="true"/>
 		</include>
 	</include>
-	<!-- ============================================================ greeting -->
-	<!-- the big greeting; its subline (countdown, weather) sits in the top line since 2026-12 -->
+	<!-- greeting -->
 	<include name="Home_Greeting">
 		<control type="label">
 			<left>116</left>
@@ -300,7 +246,6 @@
 			<label>$VAR[MR_Greeting]</label>
 		</control>
 	</include>
-	<!-- Music playing: a quiet pill at the right of the greeting -->
 	<include name="Home_NowPlaying">
 		<control type="group">
 			<left>1180</left>
@@ -354,9 +299,8 @@
 			</control>
 		</control>
 	</include>
-	<!-- ============================================================ hero -->
+	<!-- hero -->
 	<include name="Home_DataLists">
-		<!-- hero source (draws its art invisibly so the item arrives with art: LESSONS 2) -->
 		<control type="list" id="9101">
 			<left>0</left>
 			<top>0</top>
@@ -387,9 +331,6 @@
 				</control>
 			</focusedlayout>
 			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
-			<!-- the chain (MR_HeroChain: at night, or when the main list above is empty; the main path is empty then):
-			     started film, started episode, an episode that fits, the shortest films, a tip, and without any unwatched
-			     film something to watch again -->
 			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Resume]</content>
 			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Episode]</content>
 			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_EpisodeFit]</content>
@@ -397,7 +338,7 @@
 			<content target="videos" limit="1" sortby="rating" sortorder="descending" browse="never">$VAR[MR_HeroNight_Top]</content>
 			<content target="videos" limit="3" sortby="random" browse="never">$VAR[MR_HeroNight_Again]</content>
 			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_AgainEp]</content>
-			<!-- 0.9.3: the xsp "order" in URL options is ignored (alphabetical); sortby on the content shuffles, browse never drops "More..." -->
+			<!-- the xsp "order" URL option is ignored by Kodi -->
 		</control>
 	</include>
 	<include name="Home_Hero">
@@ -410,7 +351,6 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>MR_Card</include>
-			<!-- art, right 1140 px, right corners rounded -->
 			<control type="image">
 				<left>540</left>
 				<top>0</top>
@@ -428,7 +368,6 @@
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- caption chip on the art: Director · genres (auto-width disabled button) -->
 			<control type="grouplist">
 				<left>700</left>
 				<top>362</top>
@@ -449,15 +388,12 @@
 					<enable>false</enable>
 				</control>
 			</control>
-			<!-- text block -->
 			<control type="group">
 				<left>28</left>
 				<top>home_hero_text_y</top>
 				<width>620</width>
 				<height>352</height>
 				<visible>$EXP[Home_HasHero]</visible>
-				<!-- kicker with the badge ("Heute Abend  ·  passt vor Mitternacht"), title (measured), meta line, then
-				     the plot in what is left above the ratings row (30-292) -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>26</top>
@@ -475,7 +411,6 @@
 							<height>10</height>
 							<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_12.png</texture>
 						</control>
-						<!-- "Heute Abend  ·  ✓ passt vor Mitternacht" (the badge with its icon) -->
 						<control type="grouplist">
 							<left>20</left>
 							<top>0</top>
@@ -518,7 +453,6 @@
 						<width>10</width>
 						<texture/>
 					</control>
-					<!-- measuring copy (transparent): pushes the meta line down by 1 or 2 title lines -->
 					<include content="T_HomeHero_Measure">
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
 					</include>
@@ -546,8 +480,6 @@
 						<width>10</width>
 						<texture/>
 					</control>
-					<!-- the plot fills the room left between the meta line and the ratings and scrolls: 4 lines under a
-					     one-line title, 2 under two -->
 					<control type="textbox">
 						<width>620</width>
 						<height>104</height>
@@ -567,7 +499,6 @@
 						<visible>Integer.IsGreater(Container(7733).NumPages,1)</visible>
 					</control>
 				</control>
-				<!-- visible title, unclipped (taller than 2 lines of 58 so descenders survive), clamps at 2 -->
 				<control type="group">
 					<left>0</left>
 					<top>64</top>
@@ -578,8 +509,6 @@
 					</include>
 				</control>
 			</control>
-			<!-- buttons (2026-12): play block (play / resume with progress and end time) + icon pills More and
-			     Trailer (icon, name to the right); no pick dots (2026-12) -->
 			<control type="group">
 				<left>28</left>
 				<top>340</top>
@@ -621,7 +550,6 @@
 						<param name="progress_visible" value="Container(9101).ListItem.IsResumable"/>
 					</include>
 				</control>
-				<!-- More -->
 				<control type="group">
 					<left>320</left>
 					<top>0</top>
@@ -658,7 +586,6 @@
 						<param name="label" value="$LOCALIZE[31206]"/>
 					</include>
 				</control>
-				<!-- Trailer -->
 				<control type="group">
 					<left>480</left>
 					<top>0</top>
@@ -694,8 +621,6 @@
 					</include>
 				</control>
 			</control>
-			<!-- ratings above the buttons: the info page's row (same slots, order and switches) for the hero's film,
-			     from the details list 9102 (the next pick preloaded in 9103) and TMDb Helper's service; off in Skin settings > Ratings -->
 			<control type="grouplist">
 				<left>28</left>
 				<top>292</top>
@@ -749,7 +674,6 @@
 					<param name="n" value="14"/>
 				</include>
 			</control>
-			<!-- empty state -->
 			<control type="group">
 				<left>56</left>
 				<top>0</top>
@@ -777,9 +701,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- 0.9.18 / 0.9.23: the top edges of the first grid cards peek in at the bottom of the first page (like the cast card on
-	     the info page) as a hint that rows follow below. Only while a second-page row has items and the first
-	     page shows; the real rows slide in on Down. -->
 	<include name="Home_NextPeek">
 		<control type="group">
 			<left>page_margin</left>
@@ -833,10 +754,7 @@
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
-	<!-- ============================================================ cards -->
-	<!-- Card header: icon + Fraunces title. params: icon, title, id (the card's list), hasnext.
-	     While the card's list has focus the title turns accent and a down chevron shows that Down
-	     goes on to the next card (0.9.2: Up/Down step card to card from any item). -->
+	<!-- cards -->
 	<include name="Home_CardHeader">
 		<param name="hasnext">false</param>
 		<param name="titlew">400</param>
@@ -880,7 +798,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Poster inside a card row. params: caption, focused, art, ismore (custom rows: false, add-on folders are no "More...") -->
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
@@ -936,8 +853,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- 0.9.23: landscape tile inside a card row (368 x 207, 2 per half card; caption under it like the posters).
-	     params: id, caption, focused, art, ismore -->
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
 		<param name="art">$VAR[Home_LandArt]</param>
@@ -993,8 +908,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A poster card (A or C), 0.9.23: a half-wide grid card on the second page (Home_GridCell<n> places it).
-	     params: id, g (grid slot), title, icon, content, caption, has (the card has items), empty (hint while it has none), land (landscape tiles), hide (HideMenu.* setting) -->
 	<include name="Home_PosterCard">
 		<param name="sortby">none</param>
 		<param name="sortorder">descending</param>
@@ -1072,9 +985,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Episode tile (226x127 thumb + 3 lines under it, 2 tiles per card). params: id, focused.
-	     0.9.2: card B is a horizontal strip like A and C, so Left/Right scroll every card and
-	     Up/Down step card to card. -->
 	<include name="Home_EpItem">
 		<param name="focused">false</param>
 		<definition>
@@ -1133,8 +1043,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- 0.9.23: cards A / C side by side below the hero on the first page (always shown, an empty one shows
-	     its hint and is skipped by the navigation); card B is the first slot of the second-page grid, the custom rows follow. -->
 	<include name="Home_Cards">
 		<control type="group">
 			<include>Home_FirstCellA</include>
@@ -1176,8 +1084,6 @@
 				<param name="hasnext" value="Integer.IsGreater(Container(9910).NumItems,0)"/>
 			</include>
 		</control>
-		<!-- card B: Next up (episode tiles), grid slot 1; the wide twin (9131) replaces it when it is the last
-		     grid card alone on its line -->
 		<control type="group">
 			<include>Home_GridCell1</include>
 			<include content="Home_NextUpCard">
@@ -1200,8 +1106,6 @@
 			</include>
 		</control>
 	</include>
-	<!-- card B (Next up), 0.9.23: normal (half wide) or wide (the last grid card alone on its line) variant.
-	     params: id, w, listw, chevx, deco (card drawn), listvis, listfade -->
 	<include name="Home_NextUpCard">
 		<definition>
 		<control type="group">
@@ -1270,13 +1174,11 @@
 		</control>
 		</definition>
 	</include>
-	<!-- first page: A left, C right (both always shown, an empty one with its hint) -->
 	<include name="Home_FirstCellA">
 		<left>page_margin</left>
 		<top>home_cards_y</top>
 	</include>
 	<include name="Home_FirstCellC">
-		<!-- page_margin + 822 + 36 -->
 		<left>978</left>
 		<top>home_cards_y</top>
 	</include>
@@ -1288,13 +1190,11 @@
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
 		<value>noop</value>
 	</variable>
-	<!-- Up from the first grid line: the hero (the nav when Films are hidden) -->
 	<variable name="Home_UpFromC">
 		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
 		<value>SetFocus(9110)</value>
 	</variable>
-	<!-- ============================================================ shared with Search -->
-	<!-- Rounded art with placeholder (search results). params: art, diffuse, mask_round, title -->
+	<!-- shared with Search -->
 	<include name="Home_Art">
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
@@ -1308,12 +1208,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- ============================================================ custom rows (0.9.11) -->
-	<!-- Opt-in rows from Skin settings > Custom rows (Includes_CustomRows.xml, generated). They continue the
-	     second-page grid after card B (slots 2-9): each is a half-wide Moonrise card (header with
-	     icon + Fraunces title, accent + chevron while focused) holding a strip of card-A posters with their
-	     titles. Back = nav. Rows without items draw nothing and take no place in the grid. params: n, id, g, deco
-	     (card drawn), w / listw / chevx / countx (size: half wide, or page wide for the wide twin), listvis, listfade -->
+	<!-- custom rows -->
 	<include name="Home_CustomRow">
 		<param name="w">home_card_w</param>
 		<param name="listw">794</param>
@@ -1405,12 +1300,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ============================================ second-page grid (0.9.23, generated pattern)
-	     Slots 1-7 = B (9130), custom rows 1-6 (9881-9886). Slots with items fill a grid of two cards per line
-	     in that order (page_margin, home_rows_y = one screen below the first page + 60; 858 px per column,
-	     384 px per line). Home_GridCounters: hidden static lists whose items are the slots before slot n
-	     (9902-9907) or all slots (9910), each visible while its slot has items, so NumItems = the grid
-	     position of slot n. -->
+	<!-- second-page grid -->
 	<expression name="Home_RowsFocus">Control.HasFocus(9130) | $EXP[CustomRowsFocus] | Control.HasFocus(9131) | Control.HasFocus(9891) | Control.HasFocus(9892) | Control.HasFocus(9893) | Control.HasFocus(9894) | Control.HasFocus(9895) | Control.HasFocus(9896)</expression>
 	<expression name="Home_GOn1">$EXP[Home_HasB]</expression>
 	<expression name="Home_GOn2">$EXP[CustomRow1On]</expression>
@@ -1419,7 +1309,6 @@
 	<expression name="Home_GOn5">$EXP[CustomRow4On]</expression>
 	<expression name="Home_GOn6">$EXP[CustomRow5On]</expression>
 	<expression name="Home_GOn7">$EXP[CustomRow6On]</expression>
-	<!-- slot n is the last grid card and alone on its line (an odd count): its wide twin shows -->
 	<expression name="Home_GWide1">$EXP[Home_GOn1] + [[Integer.IsEqual(Container(9910).NumItems,1)]]</expression>
 	<expression name="Home_GWide2">$EXP[Home_GOn2] + [[Integer.IsEqual(Container(9902).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)]]</expression>
 	<expression name="Home_GWide3">$EXP[Home_GOn3] + [[Integer.IsEqual(Container(9903).NumItems,0) + Integer.IsEqual(Container(9910).NumItems,1)] | [Integer.IsEqual(Container(9903).NumItems,2) + Integer.IsEqual(Container(9910).NumItems,3)]]</expression>
@@ -2080,7 +1969,6 @@
 		<value>noop</value>
 	</variable>
 	<expression name="Home_GHasNext7">false</expression>
-	<!-- the custom rows: grid slots 2-7 (each with its wide twin 9891-9896 for the last card alone on its line) -->
 	<include name="Home_CustomRows">
 		<control type="group">
 			<include>Home_GridCell2</include>
@@ -2209,8 +2097,6 @@
 			</include>
 		</control>
 	</include>
-	<!-- page wrapper animation: one screen up while a second-page card has focus; from the third grid line on,
-	     further up so the focused line ends 48 px above the screen bottom (384 px per line, less 624) -->
 	<include name="Home_CustomRowsPageAnim">
 		<animation effect="slide" start="0,0" end="0,-1080" time="280" tween="cubic" easing="out" condition="$EXP[Home_RowsFocus] + !$EXP[ReduceMotion]">Conditional</animation>
 		<animation effect="slide" start="0,0" end="0,-1080" time="0" condition="$EXP[Home_RowsFocus] + $EXP[ReduceMotion]">Conditional</animation>

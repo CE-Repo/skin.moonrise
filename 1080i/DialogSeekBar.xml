@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Seek bar (Moonrise): a compact rounded panel at the bottom while seeking / paused without the OSD:
-	title + "ends 11:41 PM · 11 min past your bedtime", rounded track with playhead, times, a state chip.
-
-	Id contract (Estuary Omega DialogSeekBar.xml / GUIDialogSeekBar.cpp): 401 = progress slider Kodi
-	selects to the seek target; 402/403 are PVR only (omitted). Window visibility conditions copied from
-	Estuary Omega. The content steps aside while the OSD, the fullscreen info or a playback dialog is up
-	(they draw their own progress): OSD_SeekBarHidden.
--->
 <window>
 	<include>MROSD_BedTickOnload</include>
 	<visible>Window.IsActive(fullscreenvideo)</visible>
@@ -27,7 +18,6 @@
 				<height>380</height>
 				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
-				<!-- 50 %, same as the Video OSD's bottom scrim (bottomalpha) -->
 				<animation effect="fade" start="50" end="50" time="0" condition="true">Conditional</animation>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
@@ -37,7 +27,6 @@
 				<param name="top" value="862"/>
 				<param name="height" value="154"/>
 			</include>
-			<!-- title + end line -->
 			<control type="label">
 				<left>128</left>
 				<top>890</top>
@@ -72,7 +61,6 @@
 			<include content="MROSD_ProgressRow">
 				<param name="top" value="954"/>
 			</include>
-			<!-- Kodi selects 401 to the seek target; drawn invisible (the track shows the same value) -->
 			<control type="slider" id="401">
 				<left>dlosd_track_x</left>
 				<top>953</top>
@@ -86,7 +74,6 @@
 				<param name="top" value="814"/>
 				<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
 			</include>
-			<!-- state chip -->
 			<control type="grouplist">
 				<left>128</left>
 				<top>808</top>

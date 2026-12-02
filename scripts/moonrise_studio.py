@@ -1,13 +1,6 @@
-# -*- coding: utf-8 -*-
-"""Moonrise: the info page's first studio.
+"""Write the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first).
 
-RunScript(special://skin/scripts/moonrise_studio.py)   (DialogVideoInfo.xml onload)
-
-Kodi has no info label for a single studio: ListItem.Studio joins them all with the item separator (" / ").
-While the info dialog is open this writes the first one of the dialog's item to
-Window(Home).Property(moonrise.studio.first), plus moonrise.studio.src (the full ListItem.Studio it was taken
-from, so the skin only uses it while it belongs to the item shown; VidInfo_Studio). The loop ends when the
-dialog closes or a newer run took over.
+RunScript(special://skin/scripts/moonrise_studio.py)
 """
 import time
 

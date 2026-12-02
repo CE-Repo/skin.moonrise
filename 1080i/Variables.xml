@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Variables: labels / textures / colours that switch on conditions. Use as $VAR[Name].
-	Colour tokens and the time engine live in Includes_Moonrise.xml (generated).
-	Note: $VAR works in colordiffuse="" and <textcolor>/<focusedcolor>, NOT in diffuse="" or border="".
--->
+<!-- Shared variables ($VAR[Name]). $VAR works in colordiffuse and textcolor/focusedcolor, not in diffuse or border. -->
 <includes>
-	<!-- ====================================================================== labels -->
+	<!-- labels -->
 	<variable name="ClockLabel">
 		<value>$INFO[System.Time]</value>
 	</variable>
-	<!-- Poster/thumb for any list item (view 50 art panel, dialogs) -->
 	<variable name="ListItemArt">
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- Library page title (MyVideoNav / MyMusicNav header) -->
 	<variable name="LibraryTitle">
 		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
 		<value condition="Window.IsActive(Music)">$LOCALIZE[2]</value>

@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Custom main-menu items (opt-in; nothing shows until a slot is set in Skin settings > Custom menu items).
-	Contract: docs/CUSTOM_MENU_IMPLEMENTATION.md. Skin strings CustomMenu.<n>.Path / .Label / .Target / .Icon / .Addon,
-	written by script.skinvariables (set_shortcut browser + shortcuts/custommenu-addon.json, or a favourite through
-	shortcuts/custommenu-favourite.json; the favourites data list is CustomRows_FavData).
-	Target set: a folder, opened with ActivateWindow(<Target>,"<Path>",return). Target empty: Path is a builtin that runs.
-	An add-on item hides while its add-on is missing or disabled (System.AddonTitle of the stored id is empty).
--->
+<!-- Custom main-menu items (Skin settings > Custom menu items). -->
 <includes>
 	<expression name="CustomMenu1On">!String.IsEmpty(Skin.String(CustomMenu.1.Path)) + [String.IsEmpty(Skin.String(CustomMenu.1.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))]</expression>
 	<expression name="CustomMenu2On">!String.IsEmpty(Skin.String(CustomMenu.2.Path)) + [String.IsEmpty(Skin.String(CustomMenu.2.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.2.Addon)))]</expression>
@@ -16,7 +9,6 @@
 	<expression name="CustomMenu6On">!String.IsEmpty(Skin.String(CustomMenu.6.Path)) + [String.IsEmpty(Skin.String(CustomMenu.6.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.6.Addon)))]</expression>
 	<expression name="CustomMenu7On">!String.IsEmpty(Skin.String(CustomMenu.7.Path)) + [String.IsEmpty(Skin.String(CustomMenu.7.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.7.Addon)))]</expression>
 	<expression name="CustomMenu8On">!String.IsEmpty(Skin.String(CustomMenu.8.Path)) + [String.IsEmpty(Skin.String(CustomMenu.8.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.8.Addon)))]</expression>
-	<!-- the item's name: what the picker stored (Rename changes it), else the add-on's name -->
 	<variable name="CustomMenu_Label1">
 		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Label))">$INFO[Skin.String(CustomMenu.1.Label)]</value>
 		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.1.Addon))]</value>
@@ -57,7 +49,6 @@
 		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.8.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.8.Addon))]</value>
 		<value>$LOCALIZE[31987]</value>
 	</variable>
-	<!-- settings: the slot's current value -->
 	<variable name="CustomMenu_Value1">
 		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Path)) + !String.IsEmpty(Skin.String(CustomMenu.1.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))">$VAR[CustomMenu_Label1] ($LOCALIZE[31988])</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Path))">$VAR[CustomMenu_Label1]</value>
@@ -98,17 +89,12 @@
 		<value condition="!String.IsEmpty(Skin.String(CustomMenu.8.Path))">$VAR[CustomMenu_Label8]</value>
 		<value>$LOCALIZE[31944]</value>
 	</variable>
-	<!-- the <onclick> pair of a menu button (param item = 1 .. 8): a folder opens in its window with return
-	     (Back comes straight home), anything else runs as the stored builtin -->
 	<include name="CustomMenu_OnClick">
 		<definition>
 			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Target))">ActivateWindow($INFO[Skin.String(CustomMenu.$PARAM[item].Target)],"$INFO[Skin.String(CustomMenu.$PARAM[item].Path)]",return)</onclick>
 			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Target))">$INFO[Skin.String(CustomMenu.$PARAM[item].Path)]</onclick>
 		</definition>
 	</include>
-	<!-- settings: the onclick of slot n's button (params item = 1 .. 8, heading; Move up / Move down swap the slot
-	     with its neighbour, scripts/moonrise_slots.py). Needs CustomRows_FavData
-	     (Includes_CustomRows.xml) in the same window. -->
 	<include name="CustomMenu_SettingsClick">
 		<definition>
 			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomMenu.$PARAM[item]||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&amp;use_rules=True&amp;item=$PARAM[item],executebuiltin_1=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:up),executebuiltin_2=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:down))</onclick>

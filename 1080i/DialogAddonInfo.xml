@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Add-on information (Moonrise; also the update pop-ups, so it must always be closable).
-	Hero card: rounded icon, name, summary, a facts line and the screenshots on the right; Kodi's
-	button row under it; a Description card (What's new toggle) and a Details card below.
-	Id contract (Estuary Omega): button row grouplist 9000 with 12 open, 9 configure,
-	13 auto-update (radio), 10 dependencies, 7 enable/disable, 8 install-from-versions, 14 update,
-	6 install/uninstall (Kodi labels / enables them); screenshots panel 50 (Kodi fills it).
-	Moonrise ids: 9202 "What's new" toggle (Window(Home).Property(moonrise.addonnews)).
-	Focus map: buttons 9000 (default) -Up-> screenshots 50 -Down-> buttons; buttons -Down-> 9202.
--->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload condition="!ListItem.Property(addon.isinstalled) + Window.IsActive(addonbrowser)">SetFocus(6)</onload>
@@ -18,14 +8,13 @@
 		<include>MR_Background</include>
 		<include>MR_MoodLine</include>
 		<include>MR_ClockOnly</include>
-		<!-- ====== hero card -->
+		<!-- hero card -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>content_top</top>
 			<width>page_width</width>
 			<height>412</height>
 			<include>MR_Card</include>
-			<!-- icon -->
 			<control type="image">
 				<left>40</left>
 				<top>40</top>
@@ -42,7 +31,6 @@
 				<fadetime>150</fadetime>
 				<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
 			</control>
-			<!-- text -->
 			<control type="group">
 				<left>412</left>
 				<top>44</top>
@@ -90,7 +78,6 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.AddonCreator,$LOCALIZE[31354] ,]$INFO[ListItem.AddonOrigin,  ·  ,]</label>
 				</control>
-				<!-- deprecated / broken -->
 				<control type="group">
 					<top>262</top>
 					<visible>String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24170]) | String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24171])</visible>
@@ -114,7 +101,6 @@
 					</control>
 				</control>
 			</control>
-			<!-- screenshots (Kodi fills panel 50) -->
 			<control type="label">
 				<left>1064</left>
 				<top>40</top>
@@ -156,7 +142,7 @@
 				<visible>!Integer.IsGreater(Container(50).NumItems,0)</visible>
 			</control>
 		</control>
-		<!-- ====== buttons -->
+		<!-- buttons -->
 		<control type="grouplist" id="9000">
 			<left>page_margin</left>
 			<top>612</top>
@@ -225,7 +211,7 @@
 				<param name="visible" value="Control.IsEnabled(6)"/>
 			</include>
 		</control>
-		<!-- ====== description card -->
+		<!-- description card -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>724</top>
@@ -269,7 +255,7 @@
 				<autoscroll time="3000" delay="6000" repeat="6000">true</autoscroll>
 			</control>
 		</control>
-		<!-- ====== details card -->
+		<!-- details card -->
 		<control type="group">
 			<left>1196</left>
 			<top>724</top>

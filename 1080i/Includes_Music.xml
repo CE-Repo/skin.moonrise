@@ -1,23 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-	Music building blocks (Builder C). Prefix: Music_ (includes, variables, expressions), music_ (constants).
-	Used by MyMusicNav, Includes_Views_Music, DialogMusicInfo, MusicVisualisation, MusicOSD,
-	MyPlaylist, MyMusicPlaylistEditor. Home may reuse Music_NowPlayingBar (SPEC 4.2 "music playing").
-	Sources: mockups Music.dc.html / MusicStage.dc.html / OSD.dc.html, DESIGN 5-7, DATA 4.9-4.11.
--->
+<!-- Music library building blocks. -->
 <includes>
-	<!-- ============================================================ constants -->
-	<!-- Lists / panels -->
+	<!-- constants -->
 	<constant name="music_list_top">160</constant>
-	<!-- 12 rows of 66, ends at 952 -->
 	<constant name="music_panel_x">1264</constant>
 	<constant name="music_panel_art">560</constant>
-	<!-- Now-playing bar (DESIGN 7.9) -->
 	<constant name="music_np_top">984</constant>
 	<constant name="music_np_h">96</constant>
-	<!-- ========================================================== expressions -->
+	<!-- expressions -->
 	<expression name="Music_IsPlaying">Player.HasAudio</expression>
-	<!-- Header tab that matches the current library node (path based, so drilling into an artist keeps ARTISTS lit) -->
 	<expression name="Music_TabArtists">String.StartsWith(Container.FolderPath,musicdb://artists/)</expression>
 	<expression name="Music_TabGenres">String.StartsWith(Container.FolderPath,musicdb://genres/)</expression>
 	<expression name="Music_TabSongs">String.StartsWith(Container.FolderPath,musicdb://songs/)</expression>
@@ -25,8 +16,7 @@
 	<expression name="Music_InfoIsAlbum">String.IsEqual(ListItem.DBType,album)</expression>
 	<expression name="Music_InfoIsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
 	<expression name="Music_InfoIsSong">String.IsEqual(ListItem.DBType,song)</expression>
-	<!-- ============================================================ variables -->
-	<!-- Title for any item; the ".." parent item (filelists.showparentdiritems = on) reads "Back" -->
+	<!-- variables -->
 	<variable name="Music_ItemLabel">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value>$INFO[ListItem.Label]</value>
@@ -35,12 +25,10 @@
 		<value condition="Container.SortDirection(descending)">↓</value>
 		<value>↑</value>
 	</variable>
-	<!-- Now playing kicker -->
 	<variable name="Music_NPKicker">
 		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
 		<value>$LOCALIZE[31017]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
 	</variable>
-	<!-- Shuffle / repeat state caption (Now playing) -->
 	<variable name="Music_PlayModes">
 		<value condition="Playlist.IsRandom + Playlist.IsRepeatOne">$LOCALIZE[31566]</value>
 		<value condition="Playlist.IsRandom + Playlist.IsRepeat">$LOCALIZE[31567]</value>
@@ -48,7 +36,6 @@
 		<value condition="Playlist.IsRepeatOne">$LOCALIZE[31569]</value>
 		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 	</variable>
-	<!-- Info dialog -->
 	<variable name="Music_InfoKicker">
 		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31377]</value>
 		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31571]$INFO[ListItem.TrackNumber,  ·  $LOCALIZE[31572] ,]</value>
@@ -75,13 +62,10 @@
 		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31573]$INFO[Container(50).NumItems,  ·  ,]</value>
 		<value>$LOCALIZE[31574]$INFO[Container(50).NumItems,  ·  ,]</value>
 	</variable>
-	<!-- Shuffle (skin action; Kodi has no shuffle button in this dialog). PlayMedia clears the music
-	     playlist (which resets shuffle), then the button's second action turns RandomOn. -->
 	<variable name="Music_InfoShuffleAction">
 		<value condition="$EXP[Music_InfoIsArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</value>
 		<value>PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</value>
 	</variable>
-	<!-- Queue window (MyPlaylist) -->
 	<variable name="Music_QueueTitle">
 		<value condition="Window.IsActive(videoplaylist)">$LOCALIZE[31575]</value>
 		<value>$LOCALIZE[31576]</value>
@@ -90,12 +74,7 @@
 		<value condition="Playlist.IsRandom">$LOCALIZE[31577]</value>
 		<value>$LOCALIZE[31578]</value>
 	</variable>
-	<!-- ================================================================ cover -->
-	<!-- Square cover with corner mask (picked at window load, DESIGN 7.1) and an optional opaque
-	     dim (colordiffuse). Fallback = raised tile with the name, covered by the art when it loads.
-	     Sits inside a group of the cover size.
-	     params: art, title, mask_round (default 219 grid mask), diffuse (default white = undimmed),
-	             fadetime (embedded MP3 art loads slowly: default 160) -->
+	<!-- cover -->
 	<include name="Music_Cover">
 		<param name="art">$INFO[ListItem.Art(thumb)]</param>
 		<param name="title">$INFO[ListItem.Label]</param>
@@ -154,8 +133,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ".." parent item tile (same look as Builder B's VidView_ParentTile): hairline box + back
-	     chevron + optional "UP ONE LEVEL" caption. Inside the cover group. params: icon, caption_visible -->
 	<include name="Music_ParentTile">
 		<param name="icon">40</param>
 		<param name="caption_visible">false</param>
@@ -194,9 +171,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ===================================================== now-playing bar -->
-	<!-- Bottom bar when audio plays (Music.dc.html / DESIGN 7.9). Not focusable.
-	     params: visible (default: audio is playing) -->
+	<!-- now-playing bar -->
 	<include name="Music_NowPlayingBar">
 		<param name="visible">$EXP[Music_IsPlaying]</param>
 		<definition>
@@ -286,12 +261,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- ========================================================== music OSD -->
-	<!-- Info dialog: a description exists for this item type -->
+	<!-- music OSD -->
 	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
-	<!-- ============================================== text rows (lists 50/100) -->
-	<!-- Generic text row (genres, years, roots, files, playlist editor): label left, label2 right.
-	     params: width, list_id, condition (layout selection) -->
+	<!-- text rows (lists 50/100) -->
 	<include name="Music_RowLayout">
 		<param name="width">1080</param>
 		<param name="list_id">50</param>
@@ -388,8 +360,6 @@
 			</focusedlayout>
 		</definition>
 	</include>
-	<!-- Song row: track no (or ▶ when playing) · title · artist · duration.
-	     params: width (1080), list_id, number (infolabel for the left column), condition -->
 	<include name="Music_SongLayout">
 		<param name="width">1080</param>
 		<param name="list_id">50</param>
@@ -501,7 +471,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Focused-item panel to the right of a 1080 px list: 560 cover + title + meta (fixed heights) -->
 	<include name="Music_ListPanel">
 		<param name="top">music_list_top</param>
 		<definition>
