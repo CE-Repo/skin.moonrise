@@ -29,6 +29,9 @@ TOKEN = 'moonrise.artcolour.token'
 SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
 TICK = 0.1
+# palette changes are eased in by this loop: FADE seconds, FRAME seconds per step
+FADE = 0.9
+FRAME = 0.04
 PLAYING = 'Player.HasVideo'
 PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
               'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
@@ -169,6 +172,65 @@ def player_art():
     return ''
 
 
+def _argb(value):
+    return [int(value[i:i + 2], 16) for i in (0, 2, 4, 6)]
+
+
+def _mix(a, b, t):
+    return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
+def full_palette(rgb):
+    """{property name: argb} for both moods."""
+    out = {}
+    for mood in BASE:
+        for name, value in palette(mood, rgb).items():
+            out['%s%s.%s' % (PREFIX, mood, name)] = value
+    return out
+
+
+class Fader(object):
+    """Eases the stored palette from what is shown now to a new target (ease-out cubic)."""
+
+    def __init__(self, home):
+        self.home = home
+        self.shown = {}     # property -> [a, r, g, b] currently written
+        self.start = {}
+        self.target = {}
+        self.began = 0.0
+
+    @property
+    def busy(self):
+        return bool(self.target) and time.time() - self.began < FADE
+
+    def go(self, palette_map):
+        if not self.shown:  # nothing shown yet: no fade from the plain palette's absence
+            self.shown = dict((k, _argb(v)) for k, v in palette_map.items())
+            for key, value in palette_map.items():
+                self.home.setProperty(key, value)
+            self.target = {}
+            return
+        self.start = dict(self.shown)
+        self.target = dict((k, _argb(v)) for k, v in palette_map.items())
+        self.began = time.time()
+
+    def step(self):
+        if not self.target:
+            return
+        t = min(1.0, (time.time() - self.began) / FADE)
+        eased = 1.0 - (1.0 - t) ** 3
+        for key, end in self.target.items():
+            begin = self.start.get(key, end)
+            value = _mix(begin, end, eased)
+            self.shown[key] = _argb(value)
+            self.home.setProperty(key, value)
+        if t >= 1.0:
+            self.target = {}
+
+    def reset(self):
+        self.shown, self.start, self.target = {}, {}, {}
+
+
 def clear(home):
     for mood in BASE:
         for name in TOKENS:
@@ -184,6 +246,7 @@ def main():
     played = None      # artwork of the playing video that player_rgb belongs to
     player_rgb = None
     cache = {}
+    fader = Fader(home)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
@@ -204,12 +267,12 @@ def main():
         if rgb != last:
             last = rgb
             if rgb:
-                for mood in BASE:
-                    for name, value in palette(mood, rgb).items():
-                        home.setProperty('%s%s.%s' % (PREFIX, mood, name), value)
+                fader.go(full_palette(rgb))
             else:
+                fader.reset()
                 clear(home)
-        if monitor.waitForAbort(TICK):
+        fader.step()
+        if monitor.waitForAbort(FRAME if fader.busy else TICK):
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
