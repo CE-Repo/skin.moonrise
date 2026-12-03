@@ -40,7 +40,7 @@ TOKEN = 'moonrise.home.token'
 PLAYER_TOKEN = 'moonrise.player.token'
 TICK = 0.25
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
-FETCH_TIMEOUT = 20.0  # give up on a plugin call after this many seconds (cached as "nothing")
+FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
 
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
@@ -48,7 +48,7 @@ CACHE_FILE = CACHE_DIR + 'tmdbcache.json'
 CACHE_VERSION = 1
 TTL_RATINGS = 3 * 24 * 3600   # online ratings change slowly
 TTL_TRAILER = 30 * 24 * 3600
-TTL_EMPTY = 12 * 3600         # nothing found: try again after half a day
+TTL_EMPTY = 3600              # nothing found (online): try again after an hour
 CACHE_MAX = 1500              # entries kept on disk (oldest dropped)
 RATINGS = ('imdb_rating', 'tmdb_rating', 'metacritic_rating', 'rottentomatoes_rating',
            'rottentomatoes_usermeter', 'rottentomatoes_image', 'trakt_rating', 'letterboxd_rating',
@@ -71,6 +71,7 @@ READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisi
 FRONT = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
          ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
          ' + !Window.IsVisible(movieinformation)')
+ONLINE = 'System.InternetState'
 OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
 
 # --- awards ------------------------------------------------------------------------------------
@@ -216,12 +217,12 @@ class Fetch(object):
             self.began += secs
 
     def poll(self):
-        """None while loading, else 'done' / 'empty'."""
+        """None while loading, else 'done' / 'empty' / 'timeout'."""
         if self.key is None:
             return None
         waited = time.time() - self.began
         if waited < 0.3 or xbmc.getCondVisibility('Container(%d).IsUpdating' % self.list_id):
-            return 'empty' if waited > FETCH_TIMEOUT else None
+            return 'timeout' if waited > FETCH_TIMEOUT else None
         if xbmc.getCondVisibility('Integer.IsGreater(Container(%d).NumItems,0)' % self.list_id):
             return 'done'
         # not updating, no items: the list may not have started yet; empty after a grace
@@ -318,6 +319,7 @@ def home_main():
     done_ratings = done_trailer = done_awards = None
     last_save = time.time()
 
+    tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
     write_ratings(home, None, None, 'hero')
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
@@ -393,7 +395,9 @@ def home_main():
             state = fetch.poll()
             if state:
                 result = read_list(9102) if state == 'done' else {}
-                cache.set_ratings(fetch.key, result)
+                # an error (timeout, offline) is shown as "nothing" (the Kodi rating) but not cached
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_ratings(fetch.key, result)
                 if fetch.key == key:
                     write_ratings(home, result, tmdb_id, 'hero')
                     done_ratings = key
@@ -411,7 +415,8 @@ def home_main():
                 url = ''
                 if state == 'done':
                     url = xbmc.getInfoLabel('Container(9157).ListItemAbsolute(0).FileNameAndPath')
-                cache.set_trailer(trailer.key, url)
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_trailer(trailer.key, url)
                 if trailer.key == key:
                     home.setProperty(TR + 'url', url)
                     home.setProperty(TR + 'tmdb_id', tmdb_id)
@@ -429,8 +434,19 @@ def home_main():
         if prefetch.busy and front:
             state = prefetch.poll()
             if state:
-                cache.set_ratings(prefetch.key, read_list(9103) if state == 'done' else {})
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_ratings(prefetch.key, read_list(9103) if state == 'done' else {})
                 prefetch.stop()
+
+        # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
+        if front and xbmc.getCondVisibility(RATINGS_ON):
+            uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+            if not uid or home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+                tmdb_wait[0] = None
+            elif uid != tmdb_wait[0]:
+                tmdb_wait[:] = [uid, now]
+            elif now - tmdb_wait[1] >= FETCH_TIMEOUT and home.getProperty('moonrise.tmdb.timeout') != uid:
+                home.setProperty('moonrise.tmdb.timeout', uid)
 
         if cache.dirty and now - last_save > 10:
             cache.save()
@@ -513,11 +529,15 @@ def _player(home, token):
             write_ratings(home, result, tmdb_id, 'player')
             fetch.stop()
             break
-        if state == 'empty':
-            # nothing readable: either no ratings, or the OSD's list cannot be read from a script
-            # (Container(id) looks at the active window). The skin then reads list 9102 itself
-            # ($EXP[VidInfo_ROSDList]), so keep the path and cache nothing.
+        if state in ('empty', 'timeout'):
+            # nothing readable: no ratings, an error, or the OSD's list cannot be read from a script
+            # (Container(id) looks at the active window). The skin reads list 9102 itself
+            # ($EXP[VidInfo_ROSDList]), so keep the path and cache nothing. The token (= "TMDb still
+            # loading", no Kodi fallback yet) stays until FETCH_TIMEOUT, then the Kodi rating shows.
             write_ratings(home, None, None, 'player')
+            while (time.time() - fetch.began < FETCH_TIMEOUT and home.getProperty(PLAYER_TOKEN) == token
+                   and xbmc.getCondVisibility(ONLINE) and not monitor.waitForAbort(TICK)):
+                pass
             fetch.key = None
             break
         if not xbmc.getCondVisibility(OSD_VISIBLE):
