@@ -101,11 +101,11 @@
 	<!-- Dolby Vision + Dolby audio: one combined pill in the HDR slot; the audio and Atmos pills are hidden then -->
 	<expression name="Home_DolbyCombo">String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + !Skin.HasSetting(moonrise.hero.hide.hdr) + !Skin.HasSetting(moonrise.hero.hide.audio) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,ac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,dolbydigital)]</expression>
 	<variable name="Home_HeroHDRCombo">
-		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD Atmos</value>
-		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+ Atmos</value>
-		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD</value>
-		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+</value>
-		<value condition="$EXP[Home_DolbyCombo]">Dolby Vision • DD</value>
+		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
+		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
+		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD$VAR[Home_HeroAudioChannels, ,]</value>
+		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+$VAR[Home_HeroAudioChannels, ,]</value>
+		<value condition="$EXP[Home_DolbyCombo]">Dolby Vision • DD$VAR[Home_HeroAudioChannels, ,]</value>
 		<value>$VAR[Home_HeroHDR]</value>
 	</variable>
 	<variable name="Home_HeroAge">

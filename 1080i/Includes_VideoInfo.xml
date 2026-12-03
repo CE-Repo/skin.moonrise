@@ -495,19 +495,19 @@
 	<!-- Dolby Vision + Dolby audio: one combined pill in the HDR slot; the audio and Atmos pills are hidden then -->
 	<expression name="VidInfo_DolbyCombo">String.IsEqual(ListItem.HdrType,dolbyvision) + !Skin.HasSetting(moonrise.hero.hide.hdr) + !Skin.HasSetting(moonrise.hero.hide.audio) + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) | String.IsEqual(ListItem.AudioCodec,ac3) | String.IsEqual(ListItem.AudioCodec,dolbydigital)]</expression>
 	<variable name="VidInfo_HDRCombo">
-		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD Atmos</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+ Atmos</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+</value>
-		<value condition="$EXP[VidInfo_DolbyCombo]">Dolby Vision • DD</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD$VAR[VidInfo_AudioChannels] (Atmos)</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+$VAR[VidInfo_AudioChannels] (Atmos)</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD$VAR[VidInfo_AudioChannels]</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+$VAR[VidInfo_AudioChannels]</value>
+		<value condition="$EXP[VidInfo_DolbyCombo]">Dolby Vision • DD$VAR[VidInfo_AudioChannels]</value>
 		<value>$VAR[VidInfo_HDRName]</value>
 	</variable>
 	<variable name="VidInfo_HDRComboShort">
-		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD Atmos</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+ Atmos</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD</value>
-		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+</value>
-		<value condition="$EXP[VidInfo_DolbyCombo]">Dolby Vision • DD</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD$VAR[VidInfo_AudioChannels] (Atmos)</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+$VAR[VidInfo_AudioChannels] (Atmos)</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD$VAR[VidInfo_AudioChannels]</value>
+		<value condition="$EXP[VidInfo_DolbyCombo] + [String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+$VAR[VidInfo_AudioChannels]</value>
+		<value condition="$EXP[VidInfo_DolbyCombo]">Dolby Vision • DD$VAR[VidInfo_AudioChannels]</value>
 		<value>$VAR[VidInfo_HDRShort]</value>
 	</variable>
 	<variable name="VidInfo_FlagResShort">
