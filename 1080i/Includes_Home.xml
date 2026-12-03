@@ -607,7 +607,7 @@
 						<left>0</left>
 						<top>6</top>
 						<width>1000</width>
-						<height>268</height>
+						<height>342</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
@@ -676,7 +676,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + $EXP[Home_HeroButtonsOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>178</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[Home_HeroButtonsOn]</visible>
 						</control>
 						<control type="textbox">
 							<width>620</width>
@@ -685,7 +694,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)</visible>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + $EXP[Home_HeroButtonsOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>126</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[Home_HeroButtonsOn]</visible>
 						</control>
 					</control>
 					<control type="group">
@@ -705,7 +723,7 @@
 					<width>1000</width>
 					<height>64</height>
 					<!-- buttons only while the hero itself has focus -->
-					<visible>Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112)</visible>
+					<visible>$EXP[Home_HeroButtonsOn]</visible>
 					<include>Anim_FadeVisible</include>
 					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
 					<control type="group">
@@ -871,6 +889,10 @@
 					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$PARAM[ratings]</visible>
 					<include>Anim_FadeVisible</include>
+					<!-- without buttons the ratings take their row (level with the corner chip) -->
+					<animation type="Conditional" condition="!$EXP[Home_HeroButtonsOn]" reversible="true">
+						<effect type="slide" start="0,0" end="0,74" time="180" tween="cubic" easing="out"/>
+					</animation>
 					<include content="VidInfo_RatingSlot">
 						<param name="n" value="1"/>
 					</include>
@@ -971,6 +993,8 @@
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
+	<!-- hero buttons are shown only while the hero has focus; plot and ratings use their room otherwise -->
+	<expression name="Home_HeroButtonsOn">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112)</expression>
 	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>
 	<variable name="Home_HeroArtLI">
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
