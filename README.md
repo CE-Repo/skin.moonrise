@@ -86,6 +86,7 @@ tools/       Release build (packs media/ into Textures.xbt)
 ## Performance notes
 
 - **TMDb cache:** ratings and trailers from TMDb Helper for the Home spotlight and the Video OSD are cached in memory and in `special://profile/addon_data/skin.moonrise/tmdbcache.json` (ratings 3 days, trailers 30 days, "nothing found" 12 hours). A title already seen starts no TMDb Helper call until its entry expires; a new one is fetched only once the spotlight has stood still for a moment. Delete the file to empty the cache.
+- **Lazy person pages:** the rows *films*, *TV shows* and *behind the camera* on a person's page load their first 20 titles at once and the next 20 only when you scroll near the end (or press Right at the last title), instead of up to 15 pages per row on opening.
 - **One Home loop:** spotlight rotation, award counts and the cache run in one script (`scripts/moonrise_home.py`).
 - **Packed textures:** release ZIPs carry all images in `media/Textures.xbt` (one compressed file instead of ~400 PNGs). Build one with `tools/build_release.sh` (needs `kodi-tools-texturepacker`) or the *Release ZIP* GitHub workflow. A ZIP made with *Code → Download ZIP* works too, just without the packed textures.
 

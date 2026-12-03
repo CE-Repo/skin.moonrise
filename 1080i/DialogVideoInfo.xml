@@ -7,6 +7,8 @@
 	<onload>SetProperty(moonrise.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
 	<onload>SetProperty(moonrise.origin.season,$INFO[ListItem.Season],home)</onload>
 	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
+	<!-- person pages load their rows page by page (lazy loading, see moonrise_studio.py) -->
+	<onload>ClearProperty(moonrise.lazy.id,home)</onload>
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
