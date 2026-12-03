@@ -5,7 +5,7 @@
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
-	<expression name="MROSD_HasFlags">[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)]</expression>
+	<expression name="MROSD_HasFlags">[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
 	<expression name="MROSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
@@ -17,7 +17,9 @@
 			<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 			<param name="lbl_hdr" value="$VAR[OSD_PillHDR]"/>
 			<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
-			<param name="lbl_audio" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]$VAR[OSD_AudioAtmos]"/>
+			<param name="lbl_audio" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
+			<param name="lbl_atmos" value="Atmos"/>
+			<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
 			<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
 		</include>
 		<include content="MR_Pill">

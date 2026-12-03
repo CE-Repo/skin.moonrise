@@ -30,7 +30,7 @@ RATING_LIST = 9576
 RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string)
 ORDER_KINDS = {
-    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9577, 31129),
+    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9577, 31129),
     'corner': ('moonrise.corner', ['director', 'genre', 'age', 'year'], 'moonrise.corner.hide', 9578, 31137),
 }
 
@@ -179,10 +179,12 @@ def rating(pos):
 
 def kind_order(kind):
     prefix, default = ORDER_KINDS[kind][:2]
-    order = [skin_string('%s.%d' % (prefix, i)) for i in range(1, len(default) + 1)]
-    if sorted(order) != sorted(default):
+    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, len(default) + 1)]
+    order = [k for k in stored if k]
+    if not order or len(set(order)) != len(order) or any(k not in default for k in order):
         return list(default)
-    return order
+    # keys added after the order was saved go to the end (same as the skin's fallback)
+    return order + [k for k in default if k not in order]
 
 
 def order_item(kind, pos):

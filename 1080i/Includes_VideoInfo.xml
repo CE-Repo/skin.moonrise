@@ -491,7 +491,7 @@
 	<expression name="VidInfo_HasRes">!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
-	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud]</expression>
+	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</expression>
 	<variable name="VidInfo_HDRName">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
@@ -501,6 +501,7 @@
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
 	<!-- media + meta pills -->
+	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
 	<expression name="VidMeta_Default">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season)</expression>
@@ -536,7 +537,9 @@
 					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
 					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
 					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
-					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
+					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+					<param name="lbl_atmos" value="Atmos"/>
+					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 				</include>
 			</control>
@@ -637,9 +640,6 @@
 		<value condition="String.IsEqual(ListItem.AudioCodec,avc)">AVC</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,cdda)">CD Audio</value>
 		<value>$INFO[ListItem.AudioCodec]</value>
-	</variable>
-	<variable name="VidInfo_AudioAtmos">
-		<value condition="$EXP[VidInfo_IsAtmos]"> (Atmos)</value>
 	</variable>
 	<variable name="VidInfo_AudioChannels">
 		<value condition="String.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>

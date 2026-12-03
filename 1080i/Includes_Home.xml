@@ -161,7 +161,6 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioChannels)">$INFO[Container(9101).ListItem.AudioChannels,, ch]</value>
 	</variable>
 	<variable name="Home_HeroAudio">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,]</value>
 	</variable>
 	<variable name="Home_HeroRes">
@@ -561,7 +560,7 @@
 						<orientation>horizontal</orientation>
 						<itemgap>8</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
 						<include content="MR_PillSlots">
 							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
 							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
@@ -571,6 +570,8 @@
 							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
 							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
 							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+							<param name="lbl_atmos" value="Atmos"/>
+							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]"/>
 						</include>
 					</control>
 					<control type="image">
