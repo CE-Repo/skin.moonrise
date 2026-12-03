@@ -352,11 +352,15 @@ def home_main():
             since = now
             done_ratings = done_trailer = done_awards = None
             key, tmdb_type, tmdb_id = item
-            # never show the previous item's values for the new one
+            # cached: shown at once. Not cached yet: the previous item's ratings stay until the new ones
+            # are there (the skin shows them only while nothing newer exists, see VidInfo_RHeroList),
+            # so the row never goes empty while switching titles. No TMDb id: nothing to show.
             cached = cache.ratings(key) if key else None
-            write_ratings(home, cached, tmdb_id, 'hero')
             if cached is not None:
+                write_ratings(home, cached, tmdb_id, 'hero')
                 done_ratings = key
+            elif not key:
+                write_ratings(home, None, None, 'hero')
             url = cache.trailer(key) if key else None
             if url is not None:
                 home.setProperty(TR + 'url', url)
@@ -373,8 +377,8 @@ def home_main():
             for job in (fetch, prefetch, trailer):
                 job.pause(TICK)
 
-        # awards (local database: cheap, written at once)
-        if key and done_awards != key:
+        # awards (local database): written together with the ratings, so both switch at the same time
+        if key and done_awards != key and (done_ratings == key or not xbmc.getCondVisibility(RATINGS_ON)):
             done_awards = key
             if xbmc.getCondVisibility(RATINGS_ON):
                 write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
