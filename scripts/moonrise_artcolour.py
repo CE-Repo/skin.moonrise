@@ -43,7 +43,9 @@ BASE = {
 # saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens
 # (text) keep their saturation so text stays near-white
-SAT = {'e': 2.6, 'n': 1.4}
+SAT = {'e': 1.8, 'n': 1.15}
+# the film's accent is a little calmer than the mood's own one
+ACCENT_SAT = 0.78
 # the mood's own accent: its lightness and saturation are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
 # alpha of the accent-derived tokens (colors/defaults.xml)
@@ -100,7 +102,7 @@ def palette(mood, rgb):
         out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0)))
     out['paneltint'] = out['surface']
     _h, al, as_ = _hls(ACCENT[mood])
-    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_)
+    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_ * ACCENT_SAT)
     out['accent'] = 'ff' + accent
     out['accenttext'] = 'ff' + accent
     out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
