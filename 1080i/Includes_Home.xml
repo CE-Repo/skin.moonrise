@@ -191,9 +191,9 @@
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
-	<!-- caption below the posters of the two cards: default (runtime / date) or title (moonrise.caption.A / .C) -->
-	<expression name="Home_CaptionTitleA">String.IsEqual(Skin.String(moonrise.caption.A),title)</expression>
-	<expression name="Home_CaptionTitleC">String.IsEqual(Skin.String(moonrise.caption.C),title)</expression>
+	<!-- caption below the posters of the two cards: title (default) or runtime / date (moonrise.caption.A / .C = info) -->
+	<expression name="Home_CaptionTitleA">!String.IsEqual(Skin.String(moonrise.caption.A),info)</expression>
+	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(moonrise.caption.C),info)</expression>
 	<variable name="Home_PosterCaption">
 		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
@@ -1156,6 +1156,7 @@
 	</include>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
+		<param name="capwrap">false</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<definition>
@@ -1207,12 +1208,27 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<visible>![$PARAM[capwrap]]</visible>
 				<scroll>$PARAM[focused]</scroll>
+			</control>
+			<control type="label">
+				<left>home_pad</left>
+				<top>230</top>
+				<width>home_poster_w</width>
+				<height>50</height>
+				<font>small_20_semibold</font>
+				<align>center</align>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<aligny>top</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<label>$PARAM[caption]</label>
+				<visible>$PARAM[capwrap]</visible>
 			</control>
 		</definition>
 	</include>
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
+		<param name="capwrap">false</param>
 		<param name="art">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<definition>
@@ -1264,7 +1280,21 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<visible>![$PARAM[capwrap]]</visible>
 				<scroll>$PARAM[focused]</scroll>
+			</control>
+			<control type="label">
+				<left>home_pad</left>
+				<top>230</top>
+				<width>368</width>
+				<height>50</height>
+				<font>small_20_semibold</font>
+				<align>center</align>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<aligny>top</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<label>$PARAM[caption]</label>
+				<visible>$PARAM[capwrap]</visible>
 			</control>
 		</definition>
 	</include>
@@ -1302,9 +1332,9 @@
 				</control>
 				<control type="list" id="$PARAM[id]">
 					<left>14</left>
-					<top>64</top>
+					<top>60</top>
 					<width>794</width>
-					<height>272</height>
+					<height>284</height>
 					<orientation>horizontal</orientation>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
@@ -1314,29 +1344,33 @@
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="cubic" easing="out">240</scrolltime>
-						<itemlayout width="170" height="272" condition="!$PARAM[land]">
+						<itemlayout width="170" height="284" condition="!$PARAM[land]">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="capwrap" value="true"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="170" height="272" condition="!$PARAM[land]">
+					<focusedlayout width="170" height="284" condition="!$PARAM[land]">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="capwrap" value="true"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<itemlayout width="396" height="272" condition="$PARAM[land]">
+					<itemlayout width="396" height="284" condition="$PARAM[land]">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="capwrap" value="true"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="396" height="272" condition="$PARAM[land]">
+					<focusedlayout width="396" height="284" condition="$PARAM[land]">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="capwrap" value="true"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
