@@ -5,6 +5,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
   pill:<n>                    move / show / hide info pill n (home hero, library, info page, OSD)
+  migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
   probe                       check which plugin custom rows have their add-on installed
 """
@@ -183,8 +184,22 @@ def kind_order(kind):
     order = [k for k in stored if k]
     if not order or len(set(order)) != len(order) or any(k not in default for k in order):
         return list(default)
-    # keys added after the order was saved go to the end (same as the skin's fallback)
-    return order + [k for k in default if k not in order]
+    # keys added after the order was saved go right after their neighbour in the default order
+    for i, k in enumerate(default):
+        if k not in order:
+            prev = [d for d in default[:i] if d in order]
+            order.insert(order.index(prev[-1]) + 1 if prev else 0, k)
+    return order
+
+
+def migrate(kind):
+    """write a saved order that lacks newer keys back with them in place (pill:atmos after audio)"""
+    prefix, default = ORDER_KINDS[kind][:2]
+    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, len(default) + 1)]
+    if not stored[0] or all(stored):
+        return
+    for i, k in enumerate(kind_order(kind), 1):
+        builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, k))
 
 
 def order_item(kind, pos):
@@ -228,6 +243,8 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
+    elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] in ORDER_KINDS:
+        migrate(parts[1])
     elif parts[0] in ORDER_KINDS and len(parts) == 2:
         order_item(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
