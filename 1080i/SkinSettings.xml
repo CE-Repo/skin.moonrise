@@ -3,6 +3,7 @@
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
+	<onload condition="String.IsEmpty(Skin.String(moonrise.panelT.1)) + [!String.IsEmpty(Skin.String(moonrise.panelA.1)) | !String.IsEmpty(Skin.String(moonrise.panelB.1))]">RunScript(special://skin/scripts/moonrise_slots.py,migrate:panelT)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.corner.3))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:corner)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
@@ -205,7 +206,7 @@
 				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31158]"/>
 				<param name="key" value="panelpills"/>
-				<param name="onright" value="9571"/>
+				<param name="onright" value="9573"/>
 				<param name="onup" value="9549"/>
 				<param name="ondown" value="9547"/>
 				<param name="h" value="56"/>
@@ -1992,104 +1993,12 @@
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$LOCALIZE[31159]</label>
 			</control>
-			<control type="list" id="9571">
+			<control type="list" id="9573">
 				<left>-24</left>
 				<top>240</top>
 				<width>908</width>
-				<height>176</height>
-				<onup>9573</onup>
-				<ondown>9572</ondown>
-				<onleft>SetFocus(9546)</onleft>
-				<onright>noop</onright>
-				<onback>9546</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9571"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9571"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_PanAName1]</label>
-						<label2>$VAR[Dlg_PanAState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelA:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanAName2]</label>
-						<label2>$VAR[Dlg_PanAState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelA:2)</onclick>
-					</item>
-				</content>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>428</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31160]</label>
-			</control>
-			<control type="list" id="9572">
-				<left>-24</left>
-				<top>472</top>
-				<width>908</width>
-				<height>176</height>
+				<height>352</height>
 				<onup>9571</onup>
-				<ondown>9573</ondown>
-				<onleft>SetFocus(9546)</onleft>
-				<onright>noop</onright>
-				<onback>9546</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9572"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9572"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_PanBName1]</label>
-						<label2>$VAR[Dlg_PanBState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelB:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanBName2]</label>
-						<label2>$VAR[Dlg_PanBState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelB:2)</onclick>
-					</item>
-				</content>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>660</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31161]</label>
-			</control>
-			<control type="list" id="9573">
-				<left>-24</left>
-				<top>704</top>
-				<width>908</width>
-				<height>264</height>
-				<onup>9572</onup>
 				<ondown>9571</ondown>
 				<onleft>SetFocus(9546)</onleft>
 				<onright>noop</onright>
@@ -2127,6 +2036,62 @@
 						<label>$VAR[Dlg_PanCName3]</label>
 						<label2>$VAR[Dlg_PanCState3]</label2>
 						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:3)</onclick>
+					</item>
+				</content>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>616</top>
+				<width>860</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31160]</label>
+			</control>
+			<control type="list" id="9571">
+				<left>-24</left>
+				<top>660</top>
+				<width>908</width>
+				<height>352</height>
+				<onup>9573</onup>
+				<ondown>9573</ondown>
+				<onleft>SetFocus(9546)</onleft>
+				<onright>noop</onright>
+				<onback>9546</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9571"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9571"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_PanTName1]</label>
+						<label2>$VAR[Dlg_PanTState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName2]</label>
+						<label2>$VAR[Dlg_PanTState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName3]</label>
+						<label2>$VAR[Dlg_PanTState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName4]</label>
+						<label2>$VAR[Dlg_PanTState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:4)</onclick>
 					</item>
 				</content>
 			</control>

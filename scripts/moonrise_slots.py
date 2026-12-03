@@ -8,7 +8,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   osdpill:<n>                 move / show / hide pill n of the video OSD
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
-  panelA|panelB|panelC:<n>    move / show / hide pill n of row 1 / 2 / 3 in the grid / list panel
+  panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
 import sys
@@ -38,10 +38,9 @@ ORDER_KINDS = {
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
     'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
-    # grid / list panel: own order and switches, three rows
-    'panelA': ('moonrise.panelA', ['res', 'hdr'], 'moonrise.panel.hide', 9571, 31159),
-    'panelB': ('moonrise.panelB', ['audio', 'atmos'], 'moonrise.panel.hide', 9572, 31160),
-    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31161, 1),
+    # grid / list panel: own order and switches; row 1 after the fixed stars, row 2 the technical chips
+    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31159, 1),
+    'panelT': ('moonrise.panelT', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.panel.hide', 9571, 31160),
 }
 
 
@@ -223,6 +222,14 @@ def save_order(kind, order):
 def migrate(kind):
     """rewrite a saved order: add newer keys in place, drop keys that no longer exist"""
     prefix = ORDER_KINDS[kind][0]
+    if kind == 'panelT' and not skin_string('moonrise.panelT.1'):
+        # the separate picture / sound orders (moonrise.panelA / panelB) become one technical row
+        order = kind_order_from('moonrise.panelA', ['res', 'hdr']) + kind_order_from('moonrise.panelB', ['audio', 'atmos'])
+        save_order('panelT', order)
+        for old in ('moonrise.panelA', 'moonrise.panelB'):
+            for i in range(1, 3):
+                builtin('Skin.Reset(%s.%d)' % (old, i))
+        return
     if not skin_string('%s.1' % prefix):
         return
     if kind == 'pill' and not skin_string('moonrise.pill2.1'):
