@@ -5,6 +5,10 @@
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
+	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
+	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">SetProperty(moonrise.osdplotkey,[B][/B],home)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">ClearProperty(moonrise.osdplotkey,home)</onload>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
 		<include>MROSD_RatingsList</include>
@@ -87,7 +91,7 @@
 				<width>1440</width>
 				<height>108</height>
 				<font>body_24</font>
-				<label>$INFO[VideoPlayer.Plot]</label>
+				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 				<visible>!Control.HasFocus(88)</visible>
 			</control>
@@ -97,7 +101,7 @@
 				<width>1320</width>
 				<height>288</height>
 				<font>body_24</font>
-				<label>$INFO[VideoPlayer.Plot]</label>
+				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
 				<visible>Control.HasFocus(88)</visible>
 				<include>Anim_FadeVisible</include>

@@ -385,7 +385,7 @@
 			<onright>9111</onright>
 			<onback>9000</onback>
 			<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
-			<itemlayout width="1" height="1">
+			<itemlayout width="1" height="1" infoupdate="100">
 				<control type="image">
 					<width>1</width>
 					<height>1</height>
@@ -393,7 +393,7 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</itemlayout>
-			<focusedlayout width="1" height="1">
+			<focusedlayout width="1" height="1" infoupdate="100">
 				<control type="image">
 					<width>1</width>
 					<height>1</height>
@@ -707,24 +707,33 @@
 								<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 							</include>
 						</control>
+						<!-- gap above the plot: the card hero (no buttons) sits the plot midway between the pills and the ratings row -->
 						<control type="image">
 							<height>13</height>
 							<width>10</width>
 							<texture/>
+							<visible>$PARAM[btns]</visible>
+						</control>
+						<control type="image">
+							<height>23</height>
+							<width>10</width>
+							<texture/>
+							<visible>![$PARAM[btns]]</visible>
 						</control>
 						<control type="textbox">
 							<width>620</width>
-							<height>104</height>
+							<height>109</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]]</visible>
 						</control>
-						<!-- plot heights are whole lines of ui_22_reg (26.4 px): 4 / 6 lines, 2 / 5 lines below a wrapped title -->
+						<!-- plot heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
+					     4 / 6 lines, 2 / 5 lines below a wrapped title -->
 						<control type="textbox">
 							<width>620</width>
-							<height>158</height>
+							<height>162</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -733,7 +742,7 @@
 						</control>
 						<control type="textbox">
 							<width>620</width>
-							<height>52</height>
+							<height>56</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -742,7 +751,7 @@
 						</control>
 						<control type="textbox">
 							<width>620</width>
-							<height>132</height>
+							<height>135</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -1363,26 +1372,26 @@
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="cubic" easing="out">240</scrolltime>
-						<itemlayout width="170" height="272" condition="!$PARAM[land]">
+						<itemlayout width="170" height="272" condition="!$PARAM[land]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="170" height="272" condition="!$PARAM[land]">
+					<focusedlayout width="170" height="272" condition="!$PARAM[land]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<itemlayout width="396" height="272" condition="$PARAM[land]">
+					<itemlayout width="396" height="272" condition="$PARAM[land]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="396" height="272" condition="$PARAM[land]">
+					<focusedlayout width="396" height="272" condition="$PARAM[land]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
@@ -1643,18 +1652,18 @@
 				<scrolltime tween="cubic" easing="out">240</scrolltime>
 				<visible>$PARAM[listvis]</visible>
 				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
-				<itemlayout width="254" height="272" condition="$EXP[Home_LandB]">
+				<itemlayout width="254" height="272" condition="$EXP[Home_LandB]" infoupdate="100">
 					<include content="Home_EpItem">
 						<param name="id" value="$PARAM[id]"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="254" height="272" condition="$EXP[Home_LandB]">
+				<focusedlayout width="254" height="272" condition="$EXP[Home_LandB]" infoupdate="100">
 					<include content="Home_EpItem">
 						<param name="id" value="$PARAM[id]"/>
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
-				<itemlayout width="170" height="272" condition="!$EXP[Home_LandB]">
+				<itemlayout width="170" height="272" condition="!$EXP[Home_LandB]" infoupdate="100">
 					<include content="Home_CardPoster">
 						<param name="id" value="$PARAM[id]"/>
 						<param name="caption" value="$VAR[Home_EpShow]"/>
@@ -1662,7 +1671,7 @@
 						<param name="ismore" value="false"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="170" height="272" condition="!$EXP[Home_LandB]">
+				<focusedlayout width="170" height="272" condition="!$EXP[Home_LandB]" infoupdate="100">
 					<include content="Home_CardPoster">
 						<param name="id" value="$PARAM[id]"/>
 						<param name="caption" value="$VAR[Home_EpShow]"/>
@@ -1761,7 +1770,7 @@
 					<scrolltime tween="cubic" easing="out">240</scrolltime>
 					<visible>$PARAM[listvis]</visible>
 					<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
-					<itemlayout width="396" height="272" condition="$EXP[Home_LandCustom$PARAM[n]]">
+					<itemlayout width="396" height="272" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>
@@ -1769,7 +1778,7 @@
 							<param name="ismore" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="396" height="272" condition="$EXP[Home_LandCustom$PARAM[n]]">
+					<focusedlayout width="396" height="272" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>
@@ -1778,7 +1787,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<itemlayout width="170" height="272" condition="!$EXP[Home_LandCustom$PARAM[n]]">
+					<itemlayout width="170" height="272" condition="!$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>
@@ -1786,7 +1795,7 @@
 							<param name="ismore" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="170" height="272" condition="!$EXP[Home_LandCustom$PARAM[n]]">
+					<focusedlayout width="170" height="272" condition="!$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>

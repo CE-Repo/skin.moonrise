@@ -35,14 +35,14 @@
 					<top>-814</top>
 					<width>2600</width>
 					<height>1800</height>
-					<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]">$VAR[MR_ArtGlowTex]</texture>
+					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex]</texture>
 				</control>
 				<control type="image">
 					<left>-654</left>
 					<top>466</top>
 					<width>2000</width>
 					<height>1400</height>
-					<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]">$VAR[MR_ArtGlowTex2]</texture>
+					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex2]</texture>
 				</control>
 			</control>
 			<control type="image">
@@ -546,6 +546,7 @@
 					<height>64</height>
 					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_64.png</texture>
 				</control>
+				<!-- "more" arrows: only while the menu bar has focus -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
 					<top>topbar_item_top</top>
@@ -553,7 +554,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/back.png</texture>
-					<visible>Container($PARAM[gid]0).HasPrevious</visible>
+					<visible>Container($PARAM[gid]0).HasPrevious + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="image">
 					<left>dl_nav_more_r</left>
@@ -562,13 +563,21 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/chevron_right.png</texture>
-					<visible>Container($PARAM[gid]0).HasNext</visible>
+					<visible>Container($PARAM[gid]0).HasNext + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
 					<top>topbar_item_top</top>
 					<width>dl_nav_w</width>
 					<height>52</height>
+					<!-- unfocused, the "more" arrows are hidden: the pills move into the arrow's room, so the
+					     gap to the divider matches the bar's left edge -->
+					<animation type="Conditional" condition="!ControlGroup($PARAM[gid]).HasFocus + !$EXP[ReduceMotion]" reversible="true">
+						<effect type="slide" start="0,0" end="24,0" time="160" tween="cubic" easing="out"/>
+					</animation>
+					<animation type="Conditional" condition="!ControlGroup($PARAM[gid]).HasFocus + $EXP[ReduceMotion]" reversible="true">
+						<effect type="slide" start="0,0" end="24,0" time="0"/>
+					</animation>
 					<orientation>horizontal</orientation>
 					<align>right</align>
 					<itemgap>dl_nav_gap</itemgap>
@@ -773,6 +782,7 @@
 					<top>topbar_item_top</top>
 					<width>dl_nav_sys_w</width>
 					<height>52</height>
+					<!-- the clock opens the system menu (1151) -->
 					<control type="button" id="$PARAM[p]6">
 						<width>dl_nav_sys_w</width>
 						<height>52</height>
@@ -792,20 +802,6 @@
 						<align>center</align>
 						<itemgap>12</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<control type="image">
-							<top>13</top>
-							<width>26</width>
-							<height>26</height>
-							<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/26/settings.png</texture>
-							<visible>Control.HasFocus($PARAM[p]6)</visible>
-						</control>
-						<control type="image">
-							<top>13</top>
-							<width>26</width>
-							<height>26</height>
-							<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/26/settings.png</texture>
-							<visible>!Control.HasFocus($PARAM[p]6)</visible>
-						</control>
 						<control type="label">
 							<width>auto</width>
 							<height>52</height>
@@ -1367,12 +1363,12 @@
 				<width max="$PARAM[max]">auto</width>
 				<height>32</height>
 				<font>small_19_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<disabledcolor>$VAR[MR_Ink2]</disabledcolor>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<disabledcolor>$VAR[MR_Body]</disabledcolor>
 				<textoffsetx>11</textoffsetx>
 				<aligny>center</aligny>
-				<texturefocus border="10" colordiffuse="$VAR[MR_Ink3]">moonrise/chip_28_line.png</texturefocus>
-				<texturenofocus border="10" colordiffuse="$VAR[MR_Ink3]">moonrise/chip_28_line.png</texturenofocus>
+				<texturefocus border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texturefocus>
+				<texturenofocus border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texturenofocus>
 				<label>$PARAM[label]</label>
 				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
@@ -1392,7 +1388,7 @@
 				<control type="image">
 					<width>148</width>
 					<height>32</height>
-					<texture border="10" colordiffuse="$VAR[MR_Ink3]">moonrise/chip_28_line.png</texture>
+					<texture border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texture>
 				</control>
 				<control type="group">
 					<left>13</left>

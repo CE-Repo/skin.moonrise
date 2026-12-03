@@ -368,9 +368,10 @@
 		<value condition="Skin.HasSetting(moonrise.ratings.color)">moonrise/ratings/color/</value>
 		<value>moonrise/ratings/mono/</value>
 	</variable>
+	<!-- rating marks and values: MR_Body everywhere (like the info chips) -->
 	<variable name="VidInfo_RatingTint">
 		<value condition="Skin.HasSetting(moonrise.ratings.color)">FFFFFFFF</value>
-		<value>$VAR[MR_Ink]</value>
+		<value>$VAR[MR_Body]</value>
 	</variable>
 	<variable name="VidInfo_Mark_rottentomatoes">
 		<value condition="$EXP[VidInfo_RHeroList] + String.IsEqual(Container(9102).ListItem.Property(rottentomatoes_image),certified)">certified.png</value>
@@ -1768,12 +1769,12 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9405"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9405"/>
 							<param name="focused" value="true"/>
@@ -1832,12 +1833,12 @@
 					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="50"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="50"/>
 							<param name="focused" value="true"/>
@@ -1887,12 +1888,12 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9410).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
 							<param name="focused" value="true"/>
@@ -1954,7 +1955,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -1963,7 +1964,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2019,7 +2020,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2028,7 +2029,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2084,7 +2085,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2093,7 +2094,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2147,12 +2148,12 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9450).ListItem.FileNameAndPath])</onclick>
-					<itemlayout width="356" height="280">
+					<itemlayout width="356" height="280" infoupdate="100">
 						<include content="VidInfo_VideoItem">
 							<param name="listid" value="9450"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="356" height="280">
+					<focusedlayout width="356" height="280" infoupdate="100">
 						<include content="VidInfo_VideoItem">
 							<param name="listid" value="9450"/>
 							<param name="focused" value="true"/>
@@ -2202,12 +2203,12 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(9301)</onclick>
-					<itemlayout width="340" height="216">
+					<itemlayout width="340" height="216" infoupdate="100">
 						<include content="VidInfo_ImageItem">
 							<param name="listid" value="9460"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="340" height="216">
+					<focusedlayout width="340" height="216" infoupdate="100">
 						<include content="VidInfo_ImageItem">
 							<param name="listid" value="9460"/>
 							<param name="focused" value="true"/>
@@ -2257,12 +2258,12 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(62)</onclick>
-					<itemlayout width="540" height="250">
+					<itemlayout width="540" height="250" infoupdate="100">
 						<include content="VidInfo_ReviewItem">
 							<param name="listid" value="9470"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="540" height="250">
+					<focusedlayout width="540" height="250" infoupdate="100">
 						<include content="VidInfo_ReviewItem">
 							<param name="listid" value="9470"/>
 							<param name="focused" value="true"/>
@@ -2314,7 +2315,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9480"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2323,7 +2324,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9480"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2393,7 +2394,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9485"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2402,7 +2403,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9485"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2472,7 +2473,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9490"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2481,7 +2482,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320">
+					<focusedlayout width="182" height="320" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9490"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -2573,11 +2574,11 @@
 		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint1">
-		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs1_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs1_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs1_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs1_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs1_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName1">
@@ -2675,11 +2676,11 @@
 		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint2">
-		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs2_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs2_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs2_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs2_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs2_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName2">
@@ -2777,11 +2778,11 @@
 		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint3">
-		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs3_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs3_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs3_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs3_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs3_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName3">
@@ -2879,11 +2880,11 @@
 		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint4">
-		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs4_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs4_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs4_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs4_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs4_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName4">
@@ -2981,11 +2982,11 @@
 		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint5">
-		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs5_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs5_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs5_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs5_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs5_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName5">
@@ -3083,11 +3084,11 @@
 		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint6">
-		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs6_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs6_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs6_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs6_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs6_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName6">
@@ -3185,11 +3186,11 @@
 		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint7">
-		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs7_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs7_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs7_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs7_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs7_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs7_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName7">
@@ -3287,11 +3288,11 @@
 		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint8">
-		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs8_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs8_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs8_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs8_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs8_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs8_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName8">
@@ -3389,11 +3390,11 @@
 		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint9">
-		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs9_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs9_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs9_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs9_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs9_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs9_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName9">
@@ -3491,11 +3492,11 @@
 		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint10">
-		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs10_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs10_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs10_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs10_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs10_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs10_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName10">
@@ -3593,11 +3594,11 @@
 		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint11">
-		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs11_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs11_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs11_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs11_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs11_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs11_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName11">
@@ -3695,11 +3696,11 @@
 		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint12">
-		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs12_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs12_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs12_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs12_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs12_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs12_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName12">
@@ -3797,11 +3798,11 @@
 		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint13">
-		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs13_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs13_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs13_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs13_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs13_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs13_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName13">
@@ -3899,11 +3900,11 @@
 		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[VidInfo_Aw_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RTint14">
-		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs14_rogerebert]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs14_globe]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs14_bafta]">$VAR[MR_Ink]</value>
-		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[MR_Ink]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs14_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs14_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs14_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[MR_Body]</value>
 		<value>$VAR[VidInfo_RatingTint]</value>
 	</variable>
 	<variable name="Dlg_RName14">
@@ -3939,6 +3940,9 @@
 		<value condition="$EXP[VidInfo_RIs14_emmy] + !Skin.HasSetting(moonrise.rating.show.emmy)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
+	<variable name="VidInfo_RInk">
+		<value>$VAR[MR_Body]</value>
+	</variable>
 	<include name="VidInfo_RatingSlot">
 		<param name="cap">true</param>
 		<param name="img_top">2</param>
@@ -3967,7 +3971,7 @@
 				<width>auto</width>
 				<height>32</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
+				<textcolor>$VAR[VidInfo_RInk]</textcolor>
 				<aligny>center</aligny>
 				<label>$VAR[VidInfo_RValue$PARAM[n]]</label>
 				<visible>$EXP[VidInfo_RShow$PARAM[n]] + [$PARAM[cap]]</visible>
