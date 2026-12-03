@@ -5,28 +5,24 @@
 	<constant name="dlosd_track_w">1410</constant>
 	<constant name="dlosd_panel_x">80</constant>
 	<constant name="dlosd_panel_w">1760</constant>
-	<expression name="MROSD_HasFlags">!String.IsEmpty(VideoPlayer.VideoResolution) | !String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoCodec) | !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
+	<expression name="MROSD_HasFlags">[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)]</expression>
 	<expression name="MROSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
 	<expression name="MROSD_SegStar">$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</expression>
-	<expression name="MROSD_HasPills">$EXP[MROSD_HasFlags] | $EXP[MROSD_SegEpNum] | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [VideoPlayer.Content(musicvideos) + [!String.IsEmpty(VideoPlayer.Artist) | !String.IsEmpty(VideoPlayer.Album)]] | [$EXP[MROSD_SegFilm] + [!String.IsEmpty(VideoPlayer.Year) | !String.IsEmpty(VideoPlayer.mpaa) | !String.IsEmpty(VideoPlayer.Genre)]] | $EXP[MROSD_SegStar]</expression>
+	<expression name="MROSD_HasPills">$EXP[MROSD_HasFlags] | $EXP[MROSD_SegEpNum] | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [VideoPlayer.Content(musicvideos) + [!String.IsEmpty(VideoPlayer.Artist) | !String.IsEmpty(VideoPlayer.Album)]] | [$EXP[MROSD_SegFilm] + [[!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(VideoPlayer.Year)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(VideoPlayer.mpaa)] | !String.IsEmpty(VideoPlayer.Genre)]] | $EXP[MROSD_SegStar]</expression>
 	<include name="MROSD_Pills">
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_FlagResolution]"/>
-			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)"/>
+			<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_PillHDR]"/>
-			<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)"/>
-		</include>
-		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_FlagVideoCodec]"/>
-			<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+			<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]$VAR[OSD_AudioAtmos]"/>
-			<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -46,11 +42,11 @@
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Year]"/>
-			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)"/>
+			<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_MPAA]"/>
-			<param name="visible" value="$EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)"/>
+			<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)"/>
 		</include>
 		<include content="MR_PillStar">
 			<param name="label" value="$INFO[VideoPlayer.Rating]"/>

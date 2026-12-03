@@ -488,10 +488,10 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
 	</variable>
-	<expression name="VidInfo_HasRes">!String.IsEmpty(ListItem.VideoResolution)</expression>
-	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)</expression>
-	<expression name="VidInfo_HasAud">!String.IsEmpty(ListItem.AudioCodec)</expression>
-	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | !String.IsEmpty(ListItem.VideoCodec) | $EXP[VidInfo_HasAud]</expression>
+	<expression name="VidInfo_HasRes">!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
+	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud]</expression>
 	<variable name="VidInfo_HDRName">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
@@ -500,35 +500,7 @@
 		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
-	<variable name="VidInfo_VideoCodec">
-		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc)">H.264</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,div2) | String.IsEqual(ListItem.VideoCodec,div3) | String.IsEqual(ListItem.VideoCodec,divx) | String.IsEqual(ListItem.VideoCodec,divx 4) | String.IsEqual(ListItem.VideoCodec,dx50)">DivX</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,flv)">FLV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,hev1) | String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,hvc1) | String.IsEqual(ListItem.VideoCodec,h265)">H.265</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,microsoft)">Microsoft Video</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp42)">MS MPEG-4 v2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp43)">MS MPEG-4 v3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp4v) | String.IsEqual(ListItem.VideoCodec,mpeg4) | String.IsEqual(ListItem.VideoCodec,mpg4)">MPEG-4</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg1) | String.IsEqual(ListItem.VideoCodec,mpeg1video)">MPEG-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2) | String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,rv40)">RealVideo 9/10</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq1)">Sorenson Video 1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq3)">Sorenson Video 3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,theora)">Theora</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vc-1) | String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp6f)">On2 VP6</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp8)">VP8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv)">WMV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv2)">WMV 8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv3)">WMV 9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
-		<value>$INFO[ListItem.VideoCodec]</value>
-	</variable>
 	<!-- media + meta pills -->
-	<expression name="VidInfo_HasVCodec">!String.IsEmpty(ListItem.VideoCodec)</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
 	<expression name="VidMeta_Default">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season)</expression>
@@ -536,9 +508,9 @@
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<expression name="VidMeta_Year">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
-	<expression name="VidMeta_Age">$EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
-	<expression name="VidMeta_Runtime">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidMeta_Year">!Skin.HasSetting(moonrise.hero.hide.year) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
+	<expression name="VidMeta_Age">!Skin.HasSetting(moonrise.hero.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
+	<expression name="VidMeta_Runtime">!Skin.HasSetting(moonrise.hero.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
@@ -566,10 +538,6 @@
 				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_HDRName]"/>
 					<param name="visible" value="$EXP[VidInfo_HasHdr]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_VideoCodec]"/>
-					<param name="visible" value="$EXP[VidInfo_HasVCodec]"/>
 				</include>
 				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
