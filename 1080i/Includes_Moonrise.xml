@@ -255,13 +255,9 @@
 	</variable>
 	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour)</expression>
 	<expression name="MR_InSettings">Window.IsActive(skinsettings) | Window.IsActive(settings) | Window.IsActive(systemsettings) | Window.IsActive(interfacesettings) | Window.IsActive(playersettings) | Window.IsActive(mediasettings) | Window.IsActive(servicesettings) | Window.IsActive(pvrsettings) | Window.IsActive(gamesettings) | Window.IsActive(profiles) | Window.IsActive(systeminfo) | Window.IsActive(screencalibration)</expression>
-	<!-- "Borrowed colour: Everywhere": the whole palette follows the film (scripts/moonrise_artcolour.py) -->
-	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)</expression>
-	<variable name="MR_ArtColourHint">
-		<value condition="$EXP[MR_ArtEverywhere]">$LOCALIZE[31023]</value>
-		<value>$LOCALIZE[31761]</value>
-	</variable>
-	<expression name="MR_ArtPalette">$EXP[MR_HasArtColour] + Skin.HasSetting(moonrise.artcolour.everywhere) + !String.IsEmpty(Window(Home).Property(moonrise.art.e.ground))</expression>
+	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
+	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour)</expression>
+	<expression name="MR_ArtPalette">$EXP[MR_HasArtColour] + !String.IsEmpty(Window(Home).Property(moonrise.art.e.ground))</expression>
 	<expression name="MR_HasArtColour">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !$EXP[MR_InSettings]</expression>
 	<!-- real clock (words, rows) -->
 	<expression name="MR_TimeMorning">System.Time(05:00,12:00)</expression>

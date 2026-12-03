@@ -1,4 +1,4 @@
-"""Tint the whole skin with the focused film's colour ("Borrowed colour: Everywhere").
+"""Tint the whole skin with the focused film's colour ("Borrowed colour").
 
 TMDb Helper writes the main colour of the focused artwork to
 Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
@@ -21,7 +21,7 @@ TOKEN = 'moonrise.artcolour.token'
 SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
 TICK = 0.1
-ENABLED = '!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)'
+ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {

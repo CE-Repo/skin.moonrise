@@ -20,7 +20,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
 - **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
 - **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
-- **Borrowed colour:** *Light* – the colour of the focused poster (read by TMDb Helper) glows softly behind the page. *Everywhere* – the focused film's fanart colour tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones and the accent (buttons, glows).
+- **Borrowed colour:** the focused film's fanart colour (read by TMDb Helper) tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones, the accent and the glows behind the page.
 
 ### Info page
 - Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each row can be hidden under *Skin settings → Info page*.
