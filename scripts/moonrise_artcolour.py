@@ -43,9 +43,9 @@ BASE = {
 # saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens
 # (text) keep their saturation so text stays near-white
-SAT = {'e': 1.8, 'n': 1.15}
+SAT = {'e': 2.1, 'n': 1.25}
 # the film's accent is a little calmer than the mood's own one
-ACCENT_SAT = 0.78
+ACCENT_SAT = 0.86
 # the mood's own accent: its lightness and saturation are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
 # alpha of the accent-derived tokens (colors/defaults.xml)
