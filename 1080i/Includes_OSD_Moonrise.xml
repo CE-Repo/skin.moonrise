@@ -9,6 +9,16 @@
 	<expression name="MROSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="MROSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
 	<expression name="MROSD_SegStar">$EXP[MROSD_HasRating] + !$EXP[VidInfo_RatingsRow]</expression>
+	<!-- Dolby Vision + Dolby audio: one combined pill in the HDR slot; the audio and Atmos pills are hidden then -->
+	<expression name="MROSD_DolbyCombo">String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + !Skin.HasSetting(moonrise.osdpill.hide.audio) + [String.IsEqual(VideoPlayer.AudioCodec,truehd) | String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos) | String.IsEqual(VideoPlayer.AudioCodec,ac3) | String.IsEqual(VideoPlayer.AudioCodec,dolbydigital)]</expression>
+	<variable name="OSD_PillHDRCombo">
+		<value condition="$EXP[MROSD_DolbyCombo] + String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.osdpill.hide.atmos)">Dolby Vision • TrueHD Atmos</value>
+		<value condition="$EXP[MROSD_DolbyCombo] + String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.osdpill.hide.atmos)">Dolby Vision • DD+ Atmos</value>
+		<value condition="$EXP[MROSD_DolbyCombo] + [String.IsEqual(VideoPlayer.AudioCodec,truehd) | String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD</value>
+		<value condition="$EXP[MROSD_DolbyCombo] + [String.IsEqual(VideoPlayer.AudioCodec,eac3) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+</value>
+		<value condition="$EXP[MROSD_DolbyCombo]">Dolby Vision • DD</value>
+		<value>$VAR[OSD_PillHDR]</value>
+	</variable>
 	<expression name="MROSD_HasPills">[!Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [!Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [!Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [!Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]] | [!Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [!Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [!Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [!Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [!Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [!Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)] | [!Skin.HasSetting(moonrise.osdpill.hide.rating) + $EXP[MROSD_SegStar]] | [!Skin.HasSetting(moonrise.osdpill.hide.genre) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)]</expression>
 	<expression name="MROSD_P1_res">String.IsEqual(Skin.String(moonrise.osdpill.1),res) | String.IsEmpty(Skin.String(moonrise.osdpill.1))</expression>
 	<expression name="MROSD_P1_hdr">String.IsEqual(Skin.String(moonrise.osdpill.1),hdr)</expression>
@@ -161,16 +171,16 @@
 			<param name="visible" value="$EXP[MROSD_P1_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P1_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P1_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P1_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P1_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P1_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -210,16 +220,16 @@
 			<param name="visible" value="$EXP[MROSD_P2_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P2_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P2_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P2_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P2_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P2_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -259,16 +269,16 @@
 			<param name="visible" value="$EXP[MROSD_P3_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P3_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P3_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P3_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P3_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P3_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -308,16 +318,16 @@
 			<param name="visible" value="$EXP[MROSD_P4_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P4_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P4_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P4_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P4_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P4_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -357,16 +367,16 @@
 			<param name="visible" value="$EXP[MROSD_P5_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P5_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P5_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P5_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P5_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P5_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -406,16 +416,16 @@
 			<param name="visible" value="$EXP[MROSD_P6_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P6_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P6_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P6_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P6_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P6_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -455,16 +465,16 @@
 			<param name="visible" value="$EXP[MROSD_P7_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P7_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P7_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P7_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P7_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P7_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -504,16 +514,16 @@
 			<param name="visible" value="$EXP[MROSD_P8_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P8_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P8_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P8_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P8_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P8_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -553,16 +563,16 @@
 			<param name="visible" value="$EXP[MROSD_P9_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P9_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P9_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P9_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P9_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P9_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -602,16 +612,16 @@
 			<param name="visible" value="$EXP[MROSD_P10_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P10_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P10_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P10_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P10_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P10_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -651,16 +661,16 @@
 			<param name="visible" value="$EXP[MROSD_P11_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P11_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P11_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P11_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P11_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P11_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
@@ -700,16 +710,16 @@
 			<param name="visible" value="$EXP[MROSD_P12_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)"/>
 		</include>
 		<include content="MR_Pill">
-			<param name="label" value="$VAR[OSD_PillHDR]"/>
+			<param name="label" value="$VAR[OSD_PillHDRCombo]"/>
 			<param name="visible" value="$EXP[MROSD_P12_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$VAR[OSD_AudioCodec]$VAR[OSD_AudioChannels, ,]"/>
-			<param name="visible" value="$EXP[MROSD_P12_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+			<param name="visible" value="$EXP[MROSD_P12_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="Atmos"/>
-			<param name="visible" value="$EXP[MROSD_P12_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]"/>
+			<param name="visible" value="$EXP[MROSD_P12_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + !$EXP[MROSD_DolbyCombo]"/>
 		</include>
 		<include content="MR_Pill">
 			<param name="label" value="$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,]"/>
