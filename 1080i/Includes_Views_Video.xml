@@ -965,11 +965,6 @@
 		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<!-- narrow panels: minutes only when the full date is shown, so the second pill row fits -->
-	<variable name="MR_DurItemPanel">
-		<value condition="Skin.HasSetting(moonrise.pill.fulldate) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
-		<value>$VAR[MR_DurItem]</value>
-	</variable>
 	<variable name="MR_DurHero">
 		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0) + Integer.IsGreater(Container(9101).ListItem.Duration(m),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
@@ -1477,7 +1472,6 @@
 					<param name="visible" value="!ListItem.IsParentFolder"/>
 					<param name="gap" value="8"/>
 					<param name="split" value="true"/>
-					<param name="durvar" value="Panel"/>
 				</include>
 				<control type="image">
 					<width>10</width>

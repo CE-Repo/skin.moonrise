@@ -533,10 +533,59 @@
 	<expression name="VidPan_RowA">$EXP[VidPan_Res] | $EXP[VidPan_Hdr]</expression>
 	<expression name="VidPan_RowB">$EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
 	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<!-- grid / list panel info line: pieces joined with " · " in the order of the settings (moonrise.panelC.*) -->
+	<variable name="VidPan_TxtPre">
+		<value condition="$EXP[VidMeta_PMovies]">$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]</value>
+		<value condition="$EXP[VidMeta_PShows]">$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]</value>
+		<value condition="$EXP[VidMeta_PCrew]">$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]</value>
+		<value condition="$EXP[VidMeta_Premiered]">$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]</value>
+	</variable>
+	<variable name="VidPan_TxtS1">
+		<value condition="$EXP[MR_PanC1_runtime]">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[MR_PanC1_age]">$VAR[VidInfo_Age]</value>
+		<value condition="$EXP[MR_PanC1_year]">$VAR[MR_YearLI]</value>
+	</variable>
+	<variable name="VidPan_TxtS2">
+		<value condition="$EXP[MR_PanC2_runtime]">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[MR_PanC2_age]">$VAR[VidInfo_Age]</value>
+		<value condition="$EXP[MR_PanC2_year]">$VAR[MR_YearLI]</value>
+	</variable>
+	<variable name="VidPan_TxtS3">
+		<value condition="$EXP[MR_PanC3_runtime]">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[MR_PanC3_age]">$VAR[VidInfo_Age]</value>
+		<value condition="$EXP[MR_PanC3_year]">$VAR[MR_YearLI]</value>
+	</variable>
+	<variable name="VidPan_FromPre">
+		<value condition="[$EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered]]">$VAR[VidPan_TxtPre]$VAR[VidPan_FromS1,  ·  ,]</value>
+		<value>$VAR[VidPan_FromS1]</value>
+	</variable>
+	<variable name="VidPan_FromS1">
+		<value condition="[[$EXP[MR_PanC1_runtime] + $EXP[VidPan_Runtime]] | [$EXP[MR_PanC1_age] + $EXP[VidPan_Age]] | [$EXP[MR_PanC1_year] + $EXP[VidPan_Year]]]">$VAR[VidPan_TxtS1]$VAR[VidPan_FromS2,  ·  ,]</value>
+		<value>$VAR[VidPan_FromS2]</value>
+	</variable>
+	<variable name="VidPan_FromS2">
+		<value condition="[[$EXP[MR_PanC2_runtime] + $EXP[VidPan_Runtime]] | [$EXP[MR_PanC2_age] + $EXP[VidPan_Age]] | [$EXP[MR_PanC2_year] + $EXP[VidPan_Year]]]">$VAR[VidPan_TxtS2]$VAR[VidPan_FromS3,  ·  ,]</value>
+		<value>$VAR[VidPan_FromS3]</value>
+	</variable>
+	<variable name="VidPan_FromS3">
+		<value condition="[[$EXP[MR_PanC3_runtime] + $EXP[VidPan_Runtime]] | [$EXP[MR_PanC3_age] + $EXP[VidPan_Age]] | [$EXP[MR_PanC3_year] + $EXP[VidPan_Year]]]">$VAR[VidPan_TxtS3]$VAR[VidPan_FromEps,  ·  ,]</value>
+		<value>$VAR[VidPan_FromEps]</value>
+	</variable>
+	<variable name="VidPan_FromEps">
+		<value condition="$EXP[VidMeta_Episodes]">$VAR[VidMeta_EpisodeCount]$VAR[VidPan_FromWat,  ·  ,]</value>
+		<value>$VAR[VidPan_FromWat]</value>
+	</variable>
+	<variable name="VidPan_FromWat">
+		<value condition="$EXP[VidMeta_Watched]">$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]$VAR[VidPan_FromStu,  ·  ,]</value>
+		<value>$VAR[VidPan_FromStu]</value>
+	</variable>
+	<variable name="VidPan_FromStu">
+		<value condition="$EXP[VidMeta_Studio]">$INFO[ListItem.Studio]</value>
+	</variable>
+	<expression name="VidPan_TxtHas">[$EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]]</expression>
 	<include name="VidInfo_PillRows">
 		<param name="rating">false</param>
 		<param name="split">false</param>
-		<param name="durvar"></param>
 		<param name="visible">true</param>
 		<param name="gap">8</param>
 		<definition>
@@ -558,46 +607,54 @@
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 				</include>
 			</control>
-			<!-- split = narrow panels (grid / list): picture / sound / rest on three rows, own order and switches (settings "Pills in grid & list") -->
+			<!-- split = narrow panels (grid / list): a quiet info line (stars · runtime · age · year) and one row of small
+			     technical chips; own order and switches (settings "Pills in grid & list") -->
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>32</height>
+				<height>28</height>
 				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
+				<itemgap>14</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_RowA]</visible>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_MetaHas]</visible>
+				<include content="MR_StarsInline">
+					<param name="src" value="ListItem"/>
+					<param name="visible" value="$EXP[VidPan_Stars]"/>
+				</include>
+				<control type="label">
+					<width max="440">auto</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidPan_FromPre]</label>
+					<visible>$EXP[VidPan_TxtHas]</visible>
+				</control>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>12</height>
+				<texture/>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_MetaHas] + [$EXP[VidPan_RowA] | $EXP[VidPan_RowB]]</visible>
+			</control>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>28</height>
+				<orientation>horizontal</orientation>
+				<itemgap>6</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + $PARAM[split] + [$EXP[VidPan_RowA] | $EXP[VidPan_RowB]]</visible>
 				<include content="MR_PanelSlotsA">
 					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
 					<param name="vis_res" value="$EXP[VidPan_Res]"/>
 					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
 					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
 				</include>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>$PARAM[gap]</height>
-				<texture/>
-				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_RowA] + [$EXP[VidPan_RowB] | $EXP[VidPan_MetaHas]]</visible>
-			</control>
-			<control type="grouplist">
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_RowB]</visible>
 				<include content="MR_PanelSlotsB">
 					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
 					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
 					<param name="lbl_atmos" value="Atmos"/>
 					<param name="vis_atmos" value="$EXP[VidPan_Atmos]"/>
 				</include>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>$PARAM[gap]</height>
-				<texture/>
-				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_RowB] + $EXP[VidPan_MetaHas]</visible>
 			</control>
 			<control type="image">
 				<width>10</width>
@@ -611,7 +668,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + [[!$PARAM[split] + $EXP[VidMeta_Has]] | [$PARAM[split] + $EXP[VidPan_MetaHas]] | [$PARAM[rating]]]</visible>
+				<visible>[$PARAM[visible]] + !$PARAM[split] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
 				<include content="MR_Pill">
 					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]"/>
 					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
@@ -630,23 +687,13 @@
 				</include>
 				<include content="MR_PillSlots">
 					<param name="src_stars" value="ListItem"/>
-					<param name="vis_stars" value="!$PARAM[split] + $EXP[VidMeta_Stars]"/>
-					<param name="lbl_runtime" value="$VAR[MR_DurItem$PARAM[durvar]]"/>
-					<param name="vis_runtime" value="!$PARAM[split] + $EXP[VidMeta_Runtime]"/>
+					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
+					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
+					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
 					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
-					<param name="vis_age" value="!$PARAM[split] + $EXP[VidMeta_Age]"/>
+					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
 					<param name="lbl_year" value="$VAR[MR_YearLI]"/>
-					<param name="vis_year" value="!$PARAM[split] + $EXP[VidMeta_Year]"/>
-				</include>
-				<include content="MR_PanelSlotsC">
-					<param name="src_stars" value="ListItem"/>
-					<param name="vis_stars" value="$PARAM[split] + $EXP[VidPan_Stars]"/>
-					<param name="lbl_runtime" value="$VAR[MR_DurItem$PARAM[durvar]]"/>
-					<param name="vis_runtime" value="$PARAM[split] + $EXP[VidPan_Runtime]"/>
-					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
-					<param name="vis_age" value="$PARAM[split] + $EXP[VidPan_Age]"/>
-					<param name="lbl_year" value="$VAR[MR_YearLI]"/>
-					<param name="vis_year" value="$PARAM[split] + $EXP[VidPan_Year]"/>
+					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 				</include>
 				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>

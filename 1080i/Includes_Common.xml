@@ -1358,25 +1358,45 @@
 		<value condition="Skin.HasSetting(moonrise.pill.fulldate) + !String.IsEmpty(VideoPlayer.Premiered)">$INFO[VideoPlayer.Premiered]</value>
 		<value>$INFO[VideoPlayer.Year]</value>
 	</variable>
+	<!-- small outlined chip for the technical info in narrow panels -->
+	<include name="MR_Chip">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width max="520">auto</width>
+				<height>28</height>
+				<font>small_18_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<disabledcolor>$VAR[MR_Ink2]</disabledcolor>
+				<textoffsetx>12</textoffsetx>
+				<aligny>center</aligny>
+				<texturefocus border="14,0,14,0" colordiffuse="$VAR[MR_Line]">moonrise/pill_28_line.png</texturefocus>
+				<texturenofocus border="14,0,14,0" colordiffuse="$VAR[MR_Line]">moonrise/pill_28_line.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="MR_PanelSlotsA">
 		<param name="lbl_res"></param>
 		<param name="vis_res">false</param>
 		<param name="lbl_hdr"></param>
 		<param name="vis_hdr">false</param>
 		<definition>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_PanA1_res] + [$PARAM[vis_res]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_PanA1_hdr] + [$PARAM[vis_hdr]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_PanA2_res] + [$PARAM[vis_res]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_PanA2_hdr] + [$PARAM[vis_hdr]]"/>
 			</include>
@@ -1388,73 +1408,21 @@
 		<param name="lbl_atmos"></param>
 		<param name="vis_atmos">false</param>
 		<definition>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_PanB1_audio] + [$PARAM[vis_audio]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_PanB1_atmos] + [$PARAM[vis_atmos]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_PanB2_audio] + [$PARAM[vis_audio]]"/>
 			</include>
-			<include content="MR_Pill">
+			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_PanB2_atmos] + [$PARAM[vis_atmos]]"/>
-			</include>
-		</definition>
-	</include>
-	<include name="MR_PanelSlotsC">
-		<param name="lbl_runtime"></param>
-		<param name="vis_runtime">false</param>
-		<param name="lbl_age"></param>
-		<param name="vis_age">false</param>
-		<param name="lbl_year"></param>
-		<param name="vis_year">false</param>
-		<param name="src_stars">ListItem</param>
-		<param name="vis_stars">false</param>
-		<definition>
-			<include content="MR_PillStars">
-				<param name="src" value="$PARAM[src_stars]"/>
-				<param name="visible" value="$PARAM[vis_stars]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_runtime]"/>
-				<param name="visible" value="$EXP[MR_PanC1_runtime] + [$PARAM[vis_runtime]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_age]"/>
-				<param name="visible" value="$EXP[MR_PanC1_age] + [$PARAM[vis_age]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_year]"/>
-				<param name="visible" value="$EXP[MR_PanC1_year] + [$PARAM[vis_year]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_runtime]"/>
-				<param name="visible" value="$EXP[MR_PanC2_runtime] + [$PARAM[vis_runtime]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_age]"/>
-				<param name="visible" value="$EXP[MR_PanC2_age] + [$PARAM[vis_age]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_year]"/>
-				<param name="visible" value="$EXP[MR_PanC2_year] + [$PARAM[vis_year]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_runtime]"/>
-				<param name="visible" value="$EXP[MR_PanC3_runtime] + [$PARAM[vis_runtime]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_age]"/>
-				<param name="visible" value="$EXP[MR_PanC3_age] + [$PARAM[vis_age]]"/>
-			</include>
-			<include content="MR_Pill">
-				<param name="label" value="$PARAM[lbl_year]"/>
-				<param name="visible" value="$EXP[MR_PanC3_year] + [$PARAM[vis_year]]"/>
 			</include>
 		</definition>
 	</include>
@@ -1709,6 +1677,132 @@
 					<top>4</top>
 					<width>24</width>
 					<height>24</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,10)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,10) | [Integer.IsEqual($PARAM[src].Rating,9) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_StarsInline">
+		<param name="src">ListItem</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<width>112</width>
+				<height>28</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,1)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,1) | [Integer.IsEqual($PARAM[src].Rating,0) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,2)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,2) | [Integer.IsEqual($PARAM[src].Rating,1) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>22</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+				</control>
+				<control type="image">
+					<left>22</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,3)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,3) | [Integer.IsEqual($PARAM[src].Rating,2) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>22</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,4)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,4) | [Integer.IsEqual($PARAM[src].Rating,3) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,5)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,5) | [Integer.IsEqual($PARAM[src].Rating,4) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,6)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,6) | [Integer.IsEqual($PARAM[src].Rating,5) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>66</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+				</control>
+				<control type="image">
+					<left>66</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,7)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,7) | [Integer.IsEqual($PARAM[src].Rating,6) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>66</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,8)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,8) | [Integer.IsEqual($PARAM[src].Rating,7) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>88</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+				</control>
+				<control type="image">
+					<left>88</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
+					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,9)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,9) | [Integer.IsEqual($PARAM[src].Rating,8) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+				</control>
+				<control type="image">
+					<left>88</left>
+					<top>4</top>
+					<width>20</width>
+					<height>20</height>
 					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
 					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,10)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,10) | [Integer.IsEqual($PARAM[src].Rating,9) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
 				</control>
