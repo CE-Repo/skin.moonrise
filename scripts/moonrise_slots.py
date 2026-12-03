@@ -4,6 +4,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
+  pill:<n>                    move / show / hide info pill n (home hero, library, info page, OSD)
   probe                       check which plugin custom rows have their add-on installed
 """
 import sys
@@ -26,6 +27,8 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'tr
 RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
+PILL_DEFAULT = ['res', 'hdr', 'audio', 'runtime', 'age', 'year']
+PILL_LIST = 9577
 
 
 def builtin(cmd):
@@ -170,6 +173,44 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
+def pill_order():
+    order = [skin_string('moonrise.pill.%d' % i) for i in range(1, len(PILL_DEFAULT) + 1)]
+    if sorted(order) != sorted(PILL_DEFAULT):
+        return list(PILL_DEFAULT)
+    return order
+
+
+def pill(pos):
+    order = pill_order()
+    if not 1 <= pos <= len(order):
+        return
+    key = order[pos - 1]
+    name = 'moonrise.hero.hide.%s' % key
+    hidden = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
+    options, actions = [], []
+    if pos > 1:
+        options.append(loc(31001))
+        actions.append('up')
+    if pos < len(order):
+        options.append(loc(31002))
+        actions.append('down')
+    options.append(loc(31340) if hidden else loc(31341))
+    actions.append('toggle')
+    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % PILL_LIST) or loc(31129)
+    choice = xbmcgui.Dialog().select(heading, options)
+    if choice < 0:
+        return
+    action = actions[choice]
+    if action == 'toggle':
+        builtin('Skin.ToggleSetting(%s)' % name)
+        return
+    other = pos - 1 if action == 'up' else pos + 1
+    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
+    for i, k in enumerate(order, 1):
+        builtin('Skin.SetString(moonrise.pill.%d,%s)' % (i, k))
+    builtin('SetFocus(%d,%d,absolute)' % (PILL_LIST, other - 1))
+
+
 def main(args):
     if not args:
         return
@@ -178,6 +219,8 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
+    elif parts[0] == 'pill' and len(parts) == 2:
+        pill(int(parts[1]))
     elif parts[0] == 'probe':
         probe()
     elif parts[0] == 'move' and len(parts) == 4:

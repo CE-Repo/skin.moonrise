@@ -516,7 +516,7 @@
 						<width>10</width>
 						<texture/>
 					</control>
-					<!-- meta pills: Auflösung · HDR · Tonspur · Laufzeit · FSK · Jahr; each can be hidden (moonrise.hero.hide.*) -->
+					<!-- meta pills: order and visibility from the "Info pills" settings (moonrise.pill.*, moonrise.hero.hide.*) -->
 					<control type="grouplist">
 						<width>1000</width>
 						<height>32</height>
@@ -524,29 +524,19 @@
 						<itemgap>8</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]</visible>
-						<include content="MR_Pill">
-							<param name="label" value="$VAR[Home_HeroRes]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
-						</include>
-						<include content="MR_Pill">
-							<param name="label" value="$VAR[Home_HeroHDR]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]"/>
-						</include>
-						<include content="MR_Pill">
-							<param name="label" value="$VAR[Home_HeroAudio]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
-						</include>
-						<include content="MR_Pill">
-							<param name="label" value="$VAR[Home_HeroRuntime]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
-						</include>
-						<include content="MR_Pill">
-							<param name="label" value="$VAR[Home_HeroAge]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"/>
-						</include>
-						<include content="MR_Pill">
-							<param name="label" value="$INFO[Container(9101).ListItem.Year]"/>
-							<param name="visible" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)"/>
+						<include content="MR_PillSlots">
+							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
+							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
+							<param name="lbl_hdr" value="$VAR[Home_HeroHDR]"/>
+							<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]"/>
+							<param name="lbl_audio" value="$VAR[Home_HeroAudio]"/>
+							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
+							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
+							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+							<param name="lbl_age" value="$VAR[Home_HeroAge]"/>
+							<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"/>
+							<param name="lbl_year" value="$INFO[Container(9101).ListItem.Year]"/>
+							<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)"/>
 						</include>
 					</control>
 					<control type="image">

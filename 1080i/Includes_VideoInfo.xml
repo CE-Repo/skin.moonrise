@@ -531,17 +531,13 @@
 				<itemgap>8</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_FlagRes]"/>
-					<param name="visible" value="$EXP[VidInfo_HasRes]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_HDRName]"/>
-					<param name="visible" value="$EXP[VidInfo_HasHdr]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
-					<param name="visible" value="$EXP[VidInfo_HasAud]"/>
+				<include content="MR_PillSlots">
+					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
+					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
+					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 				</include>
 			</control>
 			<control type="image">
@@ -573,17 +569,13 @@
 					<param name="label" value="$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]"/>
 					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
 				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Year]"/>
-					<param name="visible" value="$EXP[VidMeta_Year]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_Age]"/>
-					<param name="visible" value="$EXP[VidMeta_Age]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[MR_DurItem]"/>
-					<param name="visible" value="$EXP[VidMeta_Runtime]"/>
+				<include content="MR_PillSlots">
+					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
+					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
+					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
+					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
+					<param name="lbl_year" value="$INFO[ListItem.Year]"/>
+					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 				</include>
 				<include content="MR_Pill">
 					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>
