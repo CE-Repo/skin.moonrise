@@ -519,6 +519,7 @@
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
 	<variable name="VidInfo_HeroChip">
+		<value condition="$EXP[VidInfo_FactsOn]">$INFO[ListItem.Genre]</value>
 		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
@@ -1155,7 +1156,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Genre)</visible>
+				<visible>!String.IsEmpty(ListItem.Genre) | [!$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Director)]</visible>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
@@ -1589,62 +1590,83 @@
 							<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/20/chevron_right.png</texture>
 						</control>
 					</control>
+					<!-- three columns: people / origin & file / numbers; empty facts collapse, 3 per column -->
 					<control type="grouplist">
 						<left>40</left>
 						<top>80</top>
-						<width>450</width>
+						<width>300</width>
 						<height>186</height>
 						<orientation>vertical</orientation>
 						<itemgap>12</itemgap>
 						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31966]"/>
+							<param name="value" value="$INFO[ListItem.Director]"/>
+							<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31962]"/>
+							<param name="value" value="$INFO[ListItem.Writer]"/>
+							<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31959]"/>
 							<param name="value" value="$INFO[ListItem.OriginalTitle]"/>
 							<param name="visible" value="$EXP[VidInfo_Fact_orig]"/>
-							<param name="width" value="450"/>
+							<param name="width" value="300"/>
 						</include>
+					</control>
+					<control type="grouplist">
+						<left>360</left>
+						<top>80</top>
+						<width>300</width>
+						<height>186</height>
+						<orientation>vertical</orientation>
+						<itemgap>12</itemgap>
 						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31960]"/>
 							<param name="value" value="$INFO[ListItem.Country]"/>
 							<param name="visible" value="!String.IsEmpty(ListItem.Country)"/>
-							<param name="width" value="450"/>
+							<param name="width" value="300"/>
 						</include>
 						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31961]"/>
 							<param name="value" value="$INFO[ListItem.Studio]"/>
 							<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
-							<param name="width" value="450"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31967]"/>
+							<param name="value" value="$VAR[VidInfo_AudioLangs]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_audio]"/>
+							<param name="width" value="300"/>
 						</include>
 					</control>
 					<control type="grouplist">
-						<left>530</left>
+						<left>680</left>
 						<top>80</top>
-						<width>470</width>
+						<width>300</width>
 						<height>186</height>
 						<orientation>vertical</orientation>
 						<itemgap>12</itemgap>
 						<include content="VidInfo_Fact">
-							<param name="name" value="$LOCALIZE[31962]"/>
-							<param name="value" value="$INFO[ListItem.Writer]"/>
-							<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
-							<param name="width" value="470"/>
-						</include>
-						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31965]"/>
 							<param name="value" value="$INFO[ListItem.Premiered]"/>
 							<param name="visible" value="$EXP[VidInfo_Fact_aired]"/>
-							<param name="width" value="470"/>
+							<param name="width" value="300"/>
 						</include>
 						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31963]"/>
 							<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]"/>
 							<param name="visible" value="$EXP[VidInfo_Fact_budget]"/>
-							<param name="width" value="470"/>
+							<param name="width" value="300"/>
 						</include>
 						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31964]"/>
 							<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]"/>
 							<param name="visible" value="$EXP[VidInfo_Fact_revenue]"/>
-							<param name="width" value="470"/>
+							<param name="width" value="300"/>
 						</include>
 					</control>
 				</control>
@@ -1777,7 +1799,101 @@
 	<expression name="VidInfo_Fact_budget">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.budget))</expression>
 	<expression name="VidInfo_Fact_revenue">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.revenue))</expression>
 	<expression name="VidInfo_FitsKicker">!String.IsEmpty(ListItem.Duration) + $EXP[MR_ItemFits]</expression>
-	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | !String.IsEmpty(ListItem.Writer) | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
+	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | !String.IsEmpty(ListItem.Writer) | !String.IsEmpty(ListItem.Director) | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
+	<!-- audio tracks: names for the common codes, repeated languages (several tracks in English) once -->
+	<expression name="VidInfo_ALangProps">!String.IsEmpty(ListItem.Property(AudioLanguage.1))</expression>
+	<expression name="VidInfo_Fact_audio">$EXP[VidInfo_ALangProps] | [!String.IsEmpty(ListItem.AudioLanguage) + !String.IsEqual(ListItem.AudioLanguage,und)]</expression>
+	<variable name="VidInfo_ALang0">
+		<value condition="String.IsEqual(ListItem.AudioLanguage,ger) | String.IsEqual(ListItem.AudioLanguage,deu) | String.IsEqual(ListItem.AudioLanguage,de)">$LOCALIZE[31968]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,eng) | String.IsEqual(ListItem.AudioLanguage,en)">$LOCALIZE[31969]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,fre) | String.IsEqual(ListItem.AudioLanguage,fra) | String.IsEqual(ListItem.AudioLanguage,fr)">$LOCALIZE[31970]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,spa) | String.IsEqual(ListItem.AudioLanguage,es)">$LOCALIZE[31971]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,ita) | String.IsEqual(ListItem.AudioLanguage,it)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,jpn) | String.IsEqual(ListItem.AudioLanguage,ja)">$LOCALIZE[31973]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,kor) | String.IsEqual(ListItem.AudioLanguage,ko)">$LOCALIZE[31974]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,chi) | String.IsEqual(ListItem.AudioLanguage,zho) | String.IsEqual(ListItem.AudioLanguage,zh)">$LOCALIZE[31975]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,rus) | String.IsEqual(ListItem.AudioLanguage,ru)">$LOCALIZE[31976]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,por) | String.IsEqual(ListItem.AudioLanguage,pt)">$LOCALIZE[31977]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,dut) | String.IsEqual(ListItem.AudioLanguage,nld) | String.IsEqual(ListItem.AudioLanguage,nl)">$LOCALIZE[31978]</value>
+		<value condition="String.IsEqual(ListItem.AudioLanguage,tur) | String.IsEqual(ListItem.AudioLanguage,tr)">$LOCALIZE[31979]</value>
+		<value>$INFO[ListItem.AudioLanguage]</value>
+	</variable>
+	<variable name="VidInfo_ALang1">
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),ger) | String.IsEqual(ListItem.Property(AudioLanguage.1),deu) | String.IsEqual(ListItem.Property(AudioLanguage.1),de)">$LOCALIZE[31968]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),eng) | String.IsEqual(ListItem.Property(AudioLanguage.1),en)">$LOCALIZE[31969]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),fre) | String.IsEqual(ListItem.Property(AudioLanguage.1),fra) | String.IsEqual(ListItem.Property(AudioLanguage.1),fr)">$LOCALIZE[31970]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),spa) | String.IsEqual(ListItem.Property(AudioLanguage.1),es)">$LOCALIZE[31971]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),ita) | String.IsEqual(ListItem.Property(AudioLanguage.1),it)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.1),ja)">$LOCALIZE[31973]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),kor) | String.IsEqual(ListItem.Property(AudioLanguage.1),ko)">$LOCALIZE[31974]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),chi) | String.IsEqual(ListItem.Property(AudioLanguage.1),zho) | String.IsEqual(ListItem.Property(AudioLanguage.1),zh)">$LOCALIZE[31975]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),rus) | String.IsEqual(ListItem.Property(AudioLanguage.1),ru)">$LOCALIZE[31976]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),por) | String.IsEqual(ListItem.Property(AudioLanguage.1),pt)">$LOCALIZE[31977]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),dut) | String.IsEqual(ListItem.Property(AudioLanguage.1),nld) | String.IsEqual(ListItem.Property(AudioLanguage.1),nl)">$LOCALIZE[31978]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),tur) | String.IsEqual(ListItem.Property(AudioLanguage.1),tr)">$LOCALIZE[31979]</value>
+		<value>$INFO[ListItem.Property(AudioLanguage.1)]</value>
+	</variable>
+	<variable name="VidInfo_ALang2">
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),ger) | String.IsEqual(ListItem.Property(AudioLanguage.2),deu) | String.IsEqual(ListItem.Property(AudioLanguage.2),de)">$LOCALIZE[31968]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),eng) | String.IsEqual(ListItem.Property(AudioLanguage.2),en)">$LOCALIZE[31969]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),fre) | String.IsEqual(ListItem.Property(AudioLanguage.2),fra) | String.IsEqual(ListItem.Property(AudioLanguage.2),fr)">$LOCALIZE[31970]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),spa) | String.IsEqual(ListItem.Property(AudioLanguage.2),es)">$LOCALIZE[31971]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),ita) | String.IsEqual(ListItem.Property(AudioLanguage.2),it)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.2),ja)">$LOCALIZE[31973]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),kor) | String.IsEqual(ListItem.Property(AudioLanguage.2),ko)">$LOCALIZE[31974]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),chi) | String.IsEqual(ListItem.Property(AudioLanguage.2),zho) | String.IsEqual(ListItem.Property(AudioLanguage.2),zh)">$LOCALIZE[31975]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),rus) | String.IsEqual(ListItem.Property(AudioLanguage.2),ru)">$LOCALIZE[31976]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),por) | String.IsEqual(ListItem.Property(AudioLanguage.2),pt)">$LOCALIZE[31977]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),dut) | String.IsEqual(ListItem.Property(AudioLanguage.2),nld) | String.IsEqual(ListItem.Property(AudioLanguage.2),nl)">$LOCALIZE[31978]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),tur) | String.IsEqual(ListItem.Property(AudioLanguage.2),tr)">$LOCALIZE[31979]</value>
+		<value>$INFO[ListItem.Property(AudioLanguage.2)]</value>
+	</variable>
+	<variable name="VidInfo_ALang3">
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),ger) | String.IsEqual(ListItem.Property(AudioLanguage.3),deu) | String.IsEqual(ListItem.Property(AudioLanguage.3),de)">$LOCALIZE[31968]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),eng) | String.IsEqual(ListItem.Property(AudioLanguage.3),en)">$LOCALIZE[31969]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),fre) | String.IsEqual(ListItem.Property(AudioLanguage.3),fra) | String.IsEqual(ListItem.Property(AudioLanguage.3),fr)">$LOCALIZE[31970]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),spa) | String.IsEqual(ListItem.Property(AudioLanguage.3),es)">$LOCALIZE[31971]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),ita) | String.IsEqual(ListItem.Property(AudioLanguage.3),it)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.3),ja)">$LOCALIZE[31973]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),kor) | String.IsEqual(ListItem.Property(AudioLanguage.3),ko)">$LOCALIZE[31974]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),chi) | String.IsEqual(ListItem.Property(AudioLanguage.3),zho) | String.IsEqual(ListItem.Property(AudioLanguage.3),zh)">$LOCALIZE[31975]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),rus) | String.IsEqual(ListItem.Property(AudioLanguage.3),ru)">$LOCALIZE[31976]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),por) | String.IsEqual(ListItem.Property(AudioLanguage.3),pt)">$LOCALIZE[31977]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),dut) | String.IsEqual(ListItem.Property(AudioLanguage.3),nld) | String.IsEqual(ListItem.Property(AudioLanguage.3),nl)">$LOCALIZE[31978]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),tur) | String.IsEqual(ListItem.Property(AudioLanguage.3),tr)">$LOCALIZE[31979]</value>
+		<value>$INFO[ListItem.Property(AudioLanguage.3)]</value>
+	</variable>
+	<variable name="VidInfo_ALang4">
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),ger) | String.IsEqual(ListItem.Property(AudioLanguage.4),deu) | String.IsEqual(ListItem.Property(AudioLanguage.4),de)">$LOCALIZE[31968]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),eng) | String.IsEqual(ListItem.Property(AudioLanguage.4),en)">$LOCALIZE[31969]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),fre) | String.IsEqual(ListItem.Property(AudioLanguage.4),fra) | String.IsEqual(ListItem.Property(AudioLanguage.4),fr)">$LOCALIZE[31970]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),spa) | String.IsEqual(ListItem.Property(AudioLanguage.4),es)">$LOCALIZE[31971]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),ita) | String.IsEqual(ListItem.Property(AudioLanguage.4),it)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.4),ja)">$LOCALIZE[31973]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),kor) | String.IsEqual(ListItem.Property(AudioLanguage.4),ko)">$LOCALIZE[31974]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),chi) | String.IsEqual(ListItem.Property(AudioLanguage.4),zho) | String.IsEqual(ListItem.Property(AudioLanguage.4),zh)">$LOCALIZE[31975]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),rus) | String.IsEqual(ListItem.Property(AudioLanguage.4),ru)">$LOCALIZE[31976]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),por) | String.IsEqual(ListItem.Property(AudioLanguage.4),pt)">$LOCALIZE[31977]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),dut) | String.IsEqual(ListItem.Property(AudioLanguage.4),nld) | String.IsEqual(ListItem.Property(AudioLanguage.4),nl)">$LOCALIZE[31978]</value>
+		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),tur) | String.IsEqual(ListItem.Property(AudioLanguage.4),tr)">$LOCALIZE[31979]</value>
+		<value>$INFO[ListItem.Property(AudioLanguage.4)]</value>
+	</variable>
+	<expression name="VidInfo_ALangNew2">!String.IsEmpty(ListItem.Property(AudioLanguage.2)) + !String.IsEqual(ListItem.Property(AudioLanguage.2),und) + !String.IsEqual(ListItem.Property(AudioLanguage.2),ListItem.Property(AudioLanguage.1))</expression>
+	<expression name="VidInfo_ALangNew3">!String.IsEmpty(ListItem.Property(AudioLanguage.3)) + !String.IsEqual(ListItem.Property(AudioLanguage.3),und) + !String.IsEqual(ListItem.Property(AudioLanguage.3),ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.3),ListItem.Property(AudioLanguage.2))</expression>
+	<expression name="VidInfo_ALangNew4">!String.IsEmpty(ListItem.Property(AudioLanguage.4)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),und) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.2)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.3))</expression>
+	<variable name="VidInfo_AudioLangs">
+		<value condition="!$EXP[VidInfo_ALangProps]">$VAR[VidInfo_ALang0]</value>
+		<value>$VAR[VidInfo_ALang1]$VAR[VidInfo_ALangSep2]$VAR[VidInfo_ALangSep3]$VAR[VidInfo_ALangSep4]</value>
+	</variable>
+	<variable name="VidInfo_ALangSep2">
+		<value condition="$EXP[VidInfo_ALangNew2]">, $VAR[VidInfo_ALang2]</value>
+	</variable>
+	<variable name="VidInfo_ALangSep3">
+		<value condition="$EXP[VidInfo_ALangNew3]">, $VAR[VidInfo_ALang3]</value>
+	</variable>
+	<variable name="VidInfo_ALangSep4">
+		<value condition="$EXP[VidInfo_ALangNew4]">, $VAR[VidInfo_ALang4]</value>
+	</variable>
 	<include name="VidInfo_Fact">
 		<param name="width">450</param>
 		<definition>
