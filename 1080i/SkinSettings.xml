@@ -2,6 +2,10 @@
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
+	<onload condition="String.IsEmpty(Skin.String(moonrise.panelT.1)) + [!String.IsEmpty(Skin.String(moonrise.panelA.1)) | !String.IsEmpty(Skin.String(moonrise.panelB.1))]">RunScript(special://skin/scripts/moonrise_slots.py,migrate:panelT)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.corner.3))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:corner)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
 	<include>Anim_WindowOpenClose</include>
@@ -10,97 +14,278 @@
 		<include content="MR_TopBar">
 			<param name="title" value="$LOCALIZE[31200]"/>
 		</include>
-		<control type="group">
+		<!-- category column: scrolls with the focus -->
+		<control type="grouplist">
 			<left>page_margin</left>
+			<top>168</top>
+			<width>360</width>
+			<height>848</height>
+			<orientation>vertical</orientation>
+			<itemgap>0</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<control type="label">
+				<left>28</left>
+				<top>0</top>
+				<width>320</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31141]</label>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9550"/>
-				<param name="top" value="176"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31753]"/>
 				<param name="key" value="time"/>
 				<param name="onright" value="9510"/>
-				<param name="onup" value="9559"/>
+				<param name="onup" value="9553"/>
 				<param name="ondown" value="9551"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9551"/>
-				<param name="top" value="260"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31754]"/>
 				<param name="key" value="look"/>
 				<param name="onright" value="9520"/>
 				<param name="onup" value="9550"/>
 				<param name="ondown" value="9552"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9552"/>
-				<param name="top" value="344"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31755]"/>
 				<param name="key" value="playback"/>
 				<param name="onright" value="9530"/>
 				<param name="onup" value="9551"/>
-				<param name="ondown" value="9553"/>
-			</include>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9553"/>
-				<param name="top" value="428"/>
-				<param name="label" value="$LOCALIZE[31756]"/>
-				<param name="key" value="motion"/>
-				<param name="onright" value="9540"/>
-				<param name="onup" value="9552"/>
 				<param name="ondown" value="9554"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="group">
+				<width>360</width>
+				<height>44</height>
+				<control type="image">
+					<left>28</left>
+					<top>21</top>
+					<width>304</width>
+					<height>2</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+				</control>
+			</control>
+			<control type="label">
+				<left>28</left>
+				<top>0</top>
+				<width>320</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31142]</label>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9554"/>
-				<param name="top" value="512"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31330]"/>
 				<param name="key" value="menu"/>
 				<param name="onright" value="9560"/>
-				<param name="onup" value="9553"/>
-				<param name="ondown" value="9555"/>
-			</include>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9555"/>
-				<param name="top" value="596"/>
-				<param name="label" value="$LOCALIZE[31940]"/>
-				<param name="key" value="rows"/>
-				<param name="onright" value="9580"/>
-				<param name="onup" value="9554"/>
+				<param name="onup" value="9552"/>
 				<param name="ondown" value="9556"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9556"/>
-				<param name="top" value="680"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31980]"/>
 				<param name="key" value="menuitems"/>
 				<param name="onright" value="9590"/>
-				<param name="onup" value="9555"/>
-				<param name="ondown" value="9557"/>
+				<param name="onup" value="9554"/>
+				<param name="ondown" value="9555"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9555"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31940]"/>
+				<param name="key" value="rows"/>
+				<param name="onright" value="9580"/>
+				<param name="onup" value="9556"/>
+				<param name="ondown" value="9557"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9557"/>
-				<param name="top" value="764"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31780]"/>
 				<param name="key" value="rowart"/>
 				<param name="onright" value="9570"/>
-				<param name="onup" value="9556"/>
-				<param name="ondown" value="9558"/>
+				<param name="onup" value="9555"/>
+				<param name="ondown" value="9548"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
-				<param name="id" value="9558"/>
-				<param name="top" value="848"/>
-				<param name="label" value="$LOCALIZE[31828]"/>
-				<param name="key" value="inforows"/>
-				<param name="onright" value="9575"/>
+				<param name="id" value="9548"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31137]"/>
+				<param name="key" value="herocorner"/>
+				<param name="onright" value="9578"/>
 				<param name="onup" value="9557"/>
-				<param name="ondown" value="9559"/>
+				<param name="ondown" value="9549"/>
+				<param name="h" value="56"/>
 			</include>
+			<control type="group">
+				<width>360</width>
+				<height>44</height>
+				<control type="image">
+					<left>28</left>
+					<top>21</top>
+					<width>304</width>
+					<height>2</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+				</control>
+			</control>
+			<control type="label">
+				<left>28</left>
+				<top>0</top>
+				<width>320</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31143]</label>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9549"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31129]"/>
+				<param name="key" value="hero"/>
+				<param name="onright" value="9574"/>
+				<param name="onup" value="9548"/>
+				<param name="ondown" value="9546"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9546"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31158]"/>
+				<param name="key" value="panelpills"/>
+				<param name="onright" value="9573"/>
+				<param name="onup" value="9549"/>
+				<param name="ondown" value="9547"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9547"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31145]"/>
+				<param name="key" value="osdpills"/>
+				<param name="onright" value="9579"/>
+				<param name="onup" value="9546"/>
+				<param name="ondown" value="9559"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9559"/>
-				<param name="top" value="932"/>
+				<param name="top" value="0"/>
 				<param name="label" value="$LOCALIZE[31886]"/>
 				<param name="key" value="ratings"/>
 				<param name="onright" value="9576"/>
+				<param name="onup" value="9547"/>
+				<param name="ondown" value="9558"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9558"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31828]"/>
+				<param name="key" value="inforows"/>
+				<param name="onright" value="9575"/>
+				<param name="onup" value="9559"/>
+				<param name="ondown" value="9553"/>
+				<param name="h" value="56"/>
+			</include>
+			<control type="group">
+				<width>360</width>
+				<height>44</height>
+				<control type="image">
+					<left>28</left>
+					<top>21</top>
+					<width>304</width>
+					<height>2</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+				</control>
+			</control>
+			<control type="label">
+				<left>28</left>
+				<top>0</top>
+				<width>320</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31144]</label>
+			</control>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9553"/>
+				<param name="top" value="0"/>
+				<param name="label" value="$LOCALIZE[31756]"/>
+				<param name="key" value="motion"/>
+				<param name="onright" value="9541"/>
 				<param name="onup" value="9558"/>
 				<param name="ondown" value="9550"/>
+				<param name="h" value="56"/>
 			</include>
 		</control>
 		<control type="group">
@@ -255,7 +440,7 @@
 				</include>
 				<control type="button" id="9520">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9523</onup>
+					<onup>9540</onup>
 					<ondown>9521</ondown>
 					<onback>9551</onback>
 					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
@@ -389,7 +574,7 @@
 				<control type="button" id="9523">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9522</onup>
-					<ondown>9520</ondown>
+					<ondown>9540</ondown>
 					<onback>9551</onback>
 					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
 					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
@@ -444,6 +629,43 @@
 				<include content="Dlg_SegFrame">
 					<param name="left" value="482"/>
 					<param name="width" value="378"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>672</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9540"/>
+					<param name="label" value="$LOCALIZE[31058]"/>
+					<param name="hint" value="$LOCALIZE[31770]"/>
+				</include>
+				<control type="button" id="9540">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9523</onup>
+					<ondown>9520</ondown>
+					<onback>9551</onback>
+					<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9551)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="730"/>
+					<param name="width" value="68"/>
+					<param name="label" value="$LOCALIZE[31072]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion)"/>
+					<param name="row" value="9540"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="798"/>
+					<param name="width" value="62"/>
+					<param name="label" value="$LOCALIZE[31548]"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.reducemotion)"/>
+					<param name="row" value="9540"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="730"/>
+					<param name="width" value="130"/>
 				</include>
 			</control>
 		</control>
@@ -631,51 +853,14 @@
 			<control type="group">
 				<top>208</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9540"/>
-					<param name="label" value="$LOCALIZE[31058]"/>
-					<param name="hint" value="$LOCALIZE[31770]"/>
-				</include>
-				<control type="button" id="9540">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9541</onup>
-					<ondown>9541</ondown>
-					<onback>9553</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9553)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion)"/>
-					<param name="row" value="9540"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="798"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.reducemotion)"/>
-					<param name="row" value="9540"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>324</top>
-				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9541"/>
 					<param name="label" value="$LOCALIZE[31059]"/>
 					<param name="hint" value="$LOCALIZE[31771]"/>
 				</include>
 				<control type="button" id="9541">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9540</onup>
-					<ondown>9540</ondown>
+					<onup>9541</onup>
+					<ondown>9541</ondown>
 					<onback>9553</onback>
 					<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">SetProperty(moonrise.resetarmed,1,home)</onclick>
 					<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">Skin.ResetSettings</onclick>
@@ -1668,6 +1853,373 @@
 						<label2>$VAR[Dlg_Rating_top250]</label2>
 						<onclick>Skin.ToggleSetting(moonrise.rating.hide.top250)</onclick>
 						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),hero)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="label">
+				<left>0</left>
+				<top>616</top>
+				<width>860</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31152]</label>
+			</control>
+			<control type="list" id="9577">
+				<left>-24</left>
+				<top>660</top>
+				<width>908</width>
+				<height>352</height>
+				<onup>9574</onup>
+				<ondown>9574</ondown>
+				<onleft>SetFocus(9549)</onleft>
+				<onright>noop</onright>
+				<onback>9549</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9577"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9577"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_PillName1]</label>
+						<label2>$VAR[Dlg_PillState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillName2]</label>
+						<label2>$VAR[Dlg_PillState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillName3]</label>
+						<label2>$VAR[Dlg_PillState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillName4]</label>
+						<label2>$VAR[Dlg_PillState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:4)</onclick>
+					</item>
+				</content>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>196</top>
+				<width>860</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31153]</label>
+			</control>
+			<control type="list" id="9574">
+				<left>-24</left>
+				<top>240</top>
+				<width>908</width>
+				<height>352</height>
+				<onup>9577</onup>
+				<ondown>9577</ondown>
+				<onleft>SetFocus(9549)</onleft>
+				<onright>noop</onright>
+				<onback>9549</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9574"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9574"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[31154]</label>
+						<label2>$VAR[Dlg_PillStarsState]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.hero.hide.stars)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillBName1]</label>
+						<label2>$VAR[Dlg_PillBState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillBName2]</label>
+						<label2>$VAR[Dlg_PillBState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PillBName3]</label>
+						<label2>$VAR[Dlg_PillBState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:3)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31155]</label>
+						<label2>$VAR[Dlg_YearFormat]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.pill.fulldate)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),panelpills)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="label">
+				<left>0</left>
+				<top>196</top>
+				<width>860</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31159]</label>
+			</control>
+			<control type="list" id="9573">
+				<left>-24</left>
+				<top>240</top>
+				<width>908</width>
+				<height>352</height>
+				<onup>9571</onup>
+				<ondown>9571</ondown>
+				<onleft>SetFocus(9546)</onleft>
+				<onright>noop</onright>
+				<onback>9546</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9573"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9573"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[31154]</label>
+						<label2>$VAR[Dlg_PanStarsState]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.panel.hide.stars)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanCName1]</label>
+						<label2>$VAR[Dlg_PanCState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanCName2]</label>
+						<label2>$VAR[Dlg_PanCState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanCName3]</label>
+						<label2>$VAR[Dlg_PanCState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:3)</onclick>
+					</item>
+				</content>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>616</top>
+				<width>860</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31160]</label>
+			</control>
+			<control type="list" id="9571">
+				<left>-24</left>
+				<top>660</top>
+				<width>908</width>
+				<height>352</height>
+				<onup>9573</onup>
+				<ondown>9573</ondown>
+				<onleft>SetFocus(9546)</onleft>
+				<onright>noop</onright>
+				<onback>9546</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9571"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9571"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_PanTName1]</label>
+						<label2>$VAR[Dlg_PanTState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName2]</label>
+						<label2>$VAR[Dlg_PanTState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName3]</label>
+						<label2>$VAR[Dlg_PanTState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_PanTName4]</label>
+						<label2>$VAR[Dlg_PanTState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:4)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),osdpills)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="list" id="9579">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9547)</onleft>
+				<onright>noop</onright>
+				<onback>9547</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9579"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9579"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_OsdPillName1]</label>
+						<label2>$VAR[Dlg_OsdPillState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName2]</label>
+						<label2>$VAR[Dlg_OsdPillState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName3]</label>
+						<label2>$VAR[Dlg_OsdPillState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName4]</label>
+						<label2>$VAR[Dlg_OsdPillState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:4)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName5]</label>
+						<label2>$VAR[Dlg_OsdPillState5]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:5)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName6]</label>
+						<label2>$VAR[Dlg_OsdPillState6]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:6)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName7]</label>
+						<label2>$VAR[Dlg_OsdPillState7]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:7)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName8]</label>
+						<label2>$VAR[Dlg_OsdPillState8]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:8)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName9]</label>
+						<label2>$VAR[Dlg_OsdPillState9]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:9)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName10]</label>
+						<label2>$VAR[Dlg_OsdPillState10]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:10)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName11]</label>
+						<label2>$VAR[Dlg_OsdPillState11]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:11)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_OsdPillName12]</label>
+						<label2>$VAR[Dlg_OsdPillState12]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:12)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),herocorner)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="list" id="9578">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9548)</onleft>
+				<onright>noop</onright>
+				<onback>9548</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9578"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9578"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_CornerName1]</label>
+						<label2>$VAR[Dlg_CornerState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_CornerName2]</label>
+						<label2>$VAR[Dlg_CornerState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:2)</onclick>
 					</item>
 				</content>
 			</control>

@@ -4,6 +4,11 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
+  pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
+  migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
+  osdpill:<n>                 move / show / hide pill n of the video OSD
+  corner:<n>                  move / show / hide entry n at the bottom right of the home hero
+  panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
 import sys
@@ -26,6 +31,17 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'tr
 RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
+# kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
+ORDER_KINDS = {
+    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.hero.hide', 9577, 31152),
+    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153, 1),
+    'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
+                                      'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
+    'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
+    # grid / list panel: own order and switches; row 1 after the fixed stars, row 2 the technical chips
+    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31159, 1),
+    'panelT': ('moonrise.panelT', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.panel.hide', 9571, 31160),
+}
 
 
 def builtin(cmd):
@@ -170,6 +186,91 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
+SLOT_SCAN = 12  # saved orders may hold keys that were dropped later (corner: age, year)
+
+
+def kind_order_from(prefix, default):
+    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, SLOT_SCAN + 1)]
+    order = []
+    for k in stored:
+        if k in default and k not in order:
+            order.append(k)
+    if not order:
+        return list(default)
+    # keys added after the order was saved go right after their neighbour in the default order
+    for i, k in enumerate(default):
+        if k not in order:
+            prev = [d for d in default[:i] if d in order]
+            order.insert(order.index(prev[-1]) + 1 if prev else 0, k)
+    return order
+
+
+def kind_order(kind):
+    prefix, default = ORDER_KINDS[kind][:2]
+    return kind_order_from(prefix, default)
+
+
+def save_order(kind, order):
+    prefix = ORDER_KINDS[kind][0]
+    for i in range(1, SLOT_SCAN + 1):
+        if i <= len(order):
+            builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, order[i - 1]))
+        elif skin_string('%s.%d' % (prefix, i)):
+            builtin('Skin.Reset(%s.%d)' % (prefix, i))
+
+
+def migrate(kind):
+    """rewrite a saved order: add newer keys in place, drop keys that no longer exist"""
+    prefix = ORDER_KINDS[kind][0]
+    if kind == 'panelT' and not skin_string('moonrise.panelT.1'):
+        # the separate picture / sound orders (moonrise.panelA / panelB) become one technical row
+        order = kind_order_from('moonrise.panelA', ['res', 'hdr']) + kind_order_from('moonrise.panelB', ['audio', 'atmos'])
+        save_order('panelT', order)
+        for old in ('moonrise.panelA', 'moonrise.panelB'):
+            for i in range(1, 3):
+                builtin('Skin.Reset(%s.%d)' % (old, i))
+        return
+    if not skin_string('%s.1' % prefix):
+        return
+    if kind == 'pill' and not skin_string('moonrise.pill2.1'):
+        # one 7-pill order from before the two rows: its runtime / age / year part becomes row 2
+        save_order('pill2', kind_order_from('moonrise.pill', ORDER_KINDS['pill2'][1]))
+    save_order(kind, kind_order(kind))
+
+
+def order_item(kind, pos):
+    """move / show / hide entry pos of an ordered on/off list (info pills, hero corner)"""
+    prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind][:5]
+    offset = ORDER_KINDS[kind][5] if len(ORDER_KINDS[kind]) > 5 else 0
+    order = kind_order(kind)
+    if not 1 <= pos <= len(order):
+        return
+    key = order[pos - 1]
+    name = '%s.%s' % (hide, key)
+    hidden = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
+    options, actions = [], []
+    if pos > 1:
+        options.append(loc(31001))
+        actions.append('up')
+    if pos < len(order):
+        options.append(loc(31002))
+        actions.append('down')
+    options.append(loc(31340) if hidden else loc(31341))
+    actions.append('toggle')
+    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % list_id) or loc(heading_id)
+    choice = xbmcgui.Dialog().select(heading, options)
+    if choice < 0:
+        return
+    action = actions[choice]
+    if action == 'toggle':
+        builtin('Skin.ToggleSetting(%s)' % name)
+        return
+    other = pos - 1 if action == 'up' else pos + 1
+    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
+    save_order(kind, order)
+    builtin('SetFocus(%d,%d,absolute)' % (list_id, other - 1 + offset))
+
+
 def main(args):
     if not args:
         return
@@ -178,6 +279,10 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
+    elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] in ORDER_KINDS:
+        migrate(parts[1])
+    elif parts[0] in ORDER_KINDS and len(parts) == 2:
+        order_item(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
         probe()
     elif parts[0] == 'move' and len(parts) == 4:

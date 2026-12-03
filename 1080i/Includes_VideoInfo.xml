@@ -483,51 +483,25 @@
 	</variable>
 	<variable name="VidInfo_FlagRes">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">1080p</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">720p</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,576) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,480)">SD</value>
-		<value>$INFO[ListItem.VideoResolution]</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K Ultra HD</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">Full HD</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
 	</variable>
-	<expression name="VidInfo_HasRes">!String.IsEmpty(ListItem.VideoResolution)</expression>
-	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType)</expression>
-	<expression name="VidInfo_HasAud">!String.IsEmpty(ListItem.AudioCodec)</expression>
-	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | !String.IsEmpty(ListItem.VideoCodec) | $EXP[VidInfo_HasAud]</expression>
+	<expression name="VidInfo_HasRes">!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
+	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</expression>
 	<variable name="VidInfo_HDRName">
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
-		<value>$INFO[ListItem.HdrType]</value>
-	</variable>
-	<variable name="VidInfo_VideoCodec">
-		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc)">H.264</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,div2) | String.IsEqual(ListItem.VideoCodec,div3) | String.IsEqual(ListItem.VideoCodec,divx) | String.IsEqual(ListItem.VideoCodec,divx 4) | String.IsEqual(ListItem.VideoCodec,dx50)">DivX</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,flv)">FLV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,hev1) | String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,hvc1) | String.IsEqual(ListItem.VideoCodec,h265)">H.265</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,microsoft)">Microsoft Video</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp42)">MS MPEG-4 v2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp43)">MS MPEG-4 v3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mp4v) | String.IsEqual(ListItem.VideoCodec,mpeg4) | String.IsEqual(ListItem.VideoCodec,mpg4)">MPEG-4</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg1) | String.IsEqual(ListItem.VideoCodec,mpeg1video)">MPEG-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2) | String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,rv40)">RealVideo 9/10</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq1)">Sorenson Video 1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,svq3)">Sorenson Video 3</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,theora)">Theora</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vc-1) | String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp6f)">On2 VP6</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp8)">VP8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv)">WMV</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv2)">WMV 8</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,wmv3)">WMV 9</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
-		<value>$INFO[ListItem.VideoCodec]</value>
+		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
 	<!-- media + meta pills -->
-	<expression name="VidInfo_HasVCodec">!String.IsEmpty(ListItem.VideoCodec)</expression>
+	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
 	<expression name="VidMeta_Default">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season)</expression>
@@ -535,107 +509,177 @@
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<expression name="VidMeta_Year">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
-	<expression name="VidMeta_Age">$EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
-	<expression name="VidMeta_Runtime">!$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidMeta_Year">!Skin.HasSetting(moonrise.hero.hide.year) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
+	<expression name="VidMeta_Age">!Skin.HasSetting(moonrise.hero.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
+	<expression name="VidMeta_Runtime">!Skin.HasSetting(moonrise.hero.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
-	<expression name="VidMeta_Has">$EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<expression name="VidMeta_Stars">!Skin.HasSetting(moonrise.hero.hide.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
+	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<variable name="VidMeta_EpisodeCount">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
 	</variable>
+	<!-- grid / list panel: own switches (moonrise.panel.hide.*) -->
+	<expression name="VidPan_Res">!Skin.HasSetting(moonrise.panel.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="VidPan_Hdr">!Skin.HasSetting(moonrise.panel.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
+	<expression name="VidPan_Aud">!Skin.HasSetting(moonrise.panel.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="VidPan_Atmos">!Skin.HasSetting(moonrise.panel.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
+	<expression name="VidPan_Stars">!Skin.HasSetting(moonrise.panel.hide.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
+	<expression name="VidPan_Runtime">!Skin.HasSetting(moonrise.panel.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidPan_Age">!Skin.HasSetting(moonrise.panel.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
+	<expression name="VidPan_Year">!Skin.HasSetting(moonrise.panel.hide.year) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)</expression>
+	<expression name="VidPan_Tech">$EXP[VidPan_Res] | $EXP[VidPan_Hdr] | $EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
+	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<include name="VidInfo_PillRows">
 		<param name="rating">false</param>
+		<param name="split">false</param>
 		<param name="visible">true</param>
 		<param name="gap">8</param>
 		<definition>
+			<!-- split = narrow panels (grid / list): two rows of small outlined chips, own order and switches
+			     (settings "Pills in grid & list"): row 1 stars / runtime / age / year, row 2 picture and sound -->
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
+				<itemgap>6</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_FlagRes]"/>
-					<param name="visible" value="$EXP[VidInfo_HasRes]"/>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_MetaHas]</visible>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]"/>
+					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
 				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_HDRName]"/>
-					<param name="visible" value="$EXP[VidInfo_HasHdr]"/>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]"/>
+					<param name="visible" value="$EXP[VidMeta_PShows]"/>
 				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_VideoCodec]"/>
-					<param name="visible" value="$EXP[VidInfo_HasVCodec]"/>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]"/>
+					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
-					<param name="visible" value="$EXP[VidInfo_HasAud]"/>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]"/>
+					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
 				</include>
-				<include content="MR_Pill">
-					<param name="label" value="Atmos"/>
-					<param name="visible" value="$EXP[VidInfo_IsAtmos]"/>
+				<include content="MR_PanelSlotsC">
+					<param name="src_stars" value="ListItem"/>
+					<param name="vis_stars" value="$EXP[VidPan_Stars]"/>
+					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
+					<param name="vis_runtime" value="$EXP[VidPan_Runtime]"/>
+					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
+					<param name="vis_age" value="$EXP[VidPan_Age]"/>
+					<param name="lbl_year" value="$VAR[MR_YearLI]"/>
+					<param name="vis_year" value="$EXP[VidPan_Year]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>
+					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]"/>
+					<param name="visible" value="$EXP[VidMeta_Watched]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Studio]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio]"/>
+					<param name="max" value="300"/>
+				</include>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>8</height>
+				<texture/>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_MetaHas] + $EXP[VidPan_Tech]</visible>
+			</control>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>32</height>
+				<orientation>horizontal</orientation>
+				<itemgap>6</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_Tech]</visible>
+				<include content="MR_PanelSlotsT">
+					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="vis_res" value="$EXP[VidPan_Res]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
+					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
+					<param name="lbl_atmos" value="Atmos"/>
+					<param name="vis_atmos" value="$EXP[VidPan_Atmos]"/>
+				</include>
+			</control>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>32</height>
+				<orientation>horizontal</orientation>
+				<itemgap>6</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + !$PARAM[split] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]"/>
+					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]"/>
+					<param name="visible" value="$EXP[VidMeta_PShows]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]"/>
+					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]"/>
+					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
+				</include>
+				<include content="MR_PillSlots">
+					<param name="src_stars" value="ListItem"/>
+					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
+					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
+					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
+					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
+					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
+					<param name="lbl_year" value="$VAR[MR_YearLI]"/>
+					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>
+					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]"/>
+					<param name="visible" value="$EXP[VidMeta_Watched]"/>
+				</include>
+				<include content="MR_Chip">
+					<param name="label" value="$INFO[ListItem.Studio]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio]"/>
+					<param name="max" value="320"/>
 				</include>
 			</control>
 			<control type="image">
 				<width>10</width>
 				<height>$PARAM[gap]</height>
 				<texture/>
-				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
+				<visible>[$PARAM[visible]] + !$PARAM[split] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
 			</control>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
+				<itemgap>6</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]"/>
-					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]"/>
-					<param name="visible" value="$EXP[VidMeta_PShows]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]"/>
-					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Premiered,$LOCALIZE[31696] ,]"/>
-					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Year]"/>
-					<param name="visible" value="$EXP[VidMeta_Year]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_Age]"/>
-					<param name="visible" value="$EXP[VidMeta_Age]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[MR_DurItem]"/>
-					<param name="visible" value="$EXP[VidMeta_Runtime]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidMeta_EpisodeCount]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]"/>
-					<param name="visible" value="$EXP[VidMeta_Watched]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="$INFO[ListItem.Studio]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio]"/>
-					<param name="max" value="320"/>
-				</include>
-				<include content="MR_PillStar">
-					<param name="label" value="$INFO[ListItem.Rating]"/>
-					<param name="visible" value="$PARAM[rating]"/>
+				<visible>[$PARAM[visible]] + !$PARAM[split] + $EXP[VidInfo_HasMedia]</visible>
+				<include content="MR_PillSlots">
+					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
+					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+					<param name="lbl_atmos" value="Atmos"/>
+					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
+					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 				</include>
 			</control>
 		</definition>
@@ -684,6 +728,7 @@
 	<variable name="VidInfo_AudioChannels">
 		<value condition="String.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,3)"> 2.1</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,4)"> 4.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,5)"> 5.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
@@ -1237,6 +1282,7 @@
 			<onright>noop</onright>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9014"/>
+				<param name="width" value="240"/>
 				<param name="label" value="$LOCALIZE[31852]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="onclick" value="SetFocus(9400)"/>
@@ -1255,6 +1301,7 @@
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
+				<param name="width" value="240"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="moonrise/icons/22/play.png"/>
 				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
@@ -1281,6 +1328,7 @@
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
+				<param name="width" value="240"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="icon" value="moonrise/icons/22/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>

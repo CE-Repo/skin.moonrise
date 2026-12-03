@@ -112,14 +112,79 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,G) | String.IsEqual(Container(9101).ListItem.Mpaa,Rated G)">G</value>
 		<value>$INFO[Container(9101).ListItem.Mpaa]</value>
 	</variable>
-	<variable name="Home_HeroMeta">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]$VAR[Home_HeroAge,  ·  ,]$VAR[Home_HeroRuntime,  ·  ,]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)">$VAR[Home_HeroAge]$VAR[Home_HeroRuntime,  ·  ,]</value>
-		<value>$VAR[Home_HeroRuntime]</value>
+	<variable name="Home_HeroHDR">
+		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,hdr10)">HDR10</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,hlg)">HLG</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.HdrType)">$INFO[Container(9101).ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SDR</value>
 	</variable>
-	<variable name="Home_HeroChip">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
-		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
+	<variable name="Home_HeroAudioCodec">
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,ac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,dolbydigital)">Dolby Digital</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dca) | String.IsEqual(Container(9101).ListItem.AudioCodec,dts)">DTS</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dts_96_24)">DTS 96/24</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dts_es)">DTS-ES</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dts_express)">DTS Express</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dtshd)">DTS-HD</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,dtshd_ma_x) | String.IsEqual(Container(9101).ListItem.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,aac) | String.IsEqual(Container(9101).ListItem.AudioCodec,aac_latm)">AAC</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,aac_lc)">AAC-LC</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,he_aac)">HE-AAC</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,he_aac_v2)">HE-AAC v2</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,alac)">ALAC</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,pcm) | String.IsEqual(Container(9101).ListItem.AudioCodec,pcm_s16le) | String.IsEqual(Container(9101).ListItem.AudioCodec,pcm_s24le)">PCM</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,pcm_bluray)">LPCM</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,mp2)">MP2</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,mp3) | String.IsEqual(Container(9101).ListItem.AudioCodec,mp3float)">MP3</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,wmapro)">WMA Pro</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,wmav2)">WMA</value>
+		<value>$INFO[Container(9101).ListItem.AudioCodec]</value>
+	</variable>
+	<variable name="Home_HeroAudioChannels">
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,1)">1.0</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,2)">2.0</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,3)">2.1</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,4)">4.0</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,5)">5.0</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,6)">5.1</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,7)">6.1</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,8)">7.1</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,10)">9.1</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioChannels)">$INFO[Container(9101).ListItem.AudioChannels,, ch]</value>
+	</variable>
+	<variable name="Home_HeroAudio">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,]</value>
+	</variable>
+	<variable name="Home_HeroRes">
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,8K)">8K</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,4K) | String.IsEqual(Container(9101).ListItem.VideoResolution,2160)">4K Ultra HD</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,1080)">Full HD</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">HD</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
+	</variable>
+	<!-- bottom-right chip text, built slot by slot (moonrise.corner.1-2) -->
+	<variable name="Home_CornerPart1">
+		<value condition="$EXP[MR_Corner1_director]">$INFO[Container(9101).ListItem.Director]</value>
+		<value condition="$EXP[MR_Corner1_genre]">$INFO[Container(9101).ListItem.Genre]</value>
+	</variable>
+	<variable name="Home_CornerFrom1">
+		<value condition="[$EXP[MR_Corner1_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(Container(9101).ListItem.Director)] | [$EXP[MR_Corner1_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)]">$VAR[Home_CornerPart1]$VAR[Home_CornerFrom2,  ·  ,]</value>
+		<value>$VAR[Home_CornerFrom2]</value>
+	</variable>
+	<variable name="Home_CornerPart2">
+		<value condition="$EXP[MR_Corner2_director]">$INFO[Container(9101).ListItem.Director]</value>
+		<value condition="$EXP[MR_Corner2_genre]">$INFO[Container(9101).ListItem.Genre]</value>
+	</variable>
+	<variable name="Home_CornerFrom2">
+		<value condition="[$EXP[MR_Corner2_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(Container(9101).ListItem.Director)] | [$EXP[MR_Corner2_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)]">$VAR[Home_CornerPart2]</value>
 	</variable>
 	<variable name="Home_EmptyHero">
 		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
@@ -376,11 +441,13 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>$EXP[Home_HasHero] + [!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre)]</visible>
+				<visible>$EXP[Home_HasHero] + [[!Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(Container(9101).ListItem.Director)] | [!Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)]]</visible>
+				<itemgap>8</itemgap>
+				<!-- one chip: Regie · Genre in the order of the "Hero bottom right" settings (moonrise.corner.*) -->
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
-					<label>$VAR[Home_HeroChip]</label>
+					<label>$VAR[Home_CornerFrom1]</label>
 					<font>small_20</font>
 					<textoffsetx>18</textoffsetx>
 					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
@@ -397,63 +464,12 @@
 				<visible>$EXP[Home_HasHero]</visible>
 				<control type="grouplist">
 					<left>0</left>
-					<top>26</top>
-					<width>620</width>
-					<height>262</height>
+					<top>6</top>
+					<width>1000</width>
+					<height>268</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="group">
-						<height>28</height>
-						<control type="image">
-							<left>0</left>
-							<top>9</top>
-							<width>10</width>
-							<height>10</height>
-							<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
-						</control>
-						<control type="grouplist">
-							<left>20</left>
-							<top>0</top>
-							<width>580</width>
-							<height>28</height>
-							<orientation>horizontal</orientation>
-							<itemgap>8</itemgap>
-							<usecontrolcoords>true</usecontrolcoords>
-							<control type="label">
-								<width max="260">auto</width>
-								<height>28</height>
-								<font>ui_22_semibold</font>
-								<textcolor>$VAR[MR_AccentText]</textcolor>
-								<label>$VAR[MR_Hero_Kicker]</label>
-							</control>
-							<control type="label">
-								<width>auto</width>
-								<height>28</height>
-								<font>ui_22_semibold</font>
-								<textcolor>$VAR[MR_AccentText]</textcolor>
-								<label>·</label>
-							</control>
-							<control type="image">
-								<top>4</top>
-								<width>20</width>
-								<height>20</height>
-								<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_Hero_BadgeIcon]</texture>
-							</control>
-							<control type="label">
-								<width max="300">auto</width>
-								<height>28</height>
-								<font>ui_22_semibold</font>
-								<textcolor>$VAR[MR_AccentText]</textcolor>
-								<label>$VAR[MR_Hero_Badge]</label>
-							</control>
-						</control>
-					</control>
-					<control type="image">
-						<height>6</height>
-						<width>10</width>
-						<texture/>
-					</control>
 					<include content="T_HomeHero_Measure">
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
 					</include>
@@ -462,22 +478,52 @@
 						<width>10</width>
 						<texture/>
 					</control>
+					<!-- meta pills, row 1: stars, runtime, age, year -->
 					<control type="grouplist">
-						<width>620</width>
-						<height>30</height>
+						<width>1000</width>
+						<height>32</height>
 						<orientation>horizontal</orientation>
-						<itemgap>10</itemgap>
+						<itemgap>6</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<control type="label">
-							<width max="420">auto</width>
-							<height>30</height>
-							<font>ui_24</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[Home_HeroMeta]</label>
-						</control>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]</visible>
+						<include content="MR_PillSlots">
+							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
+							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+							<param name="lbl_age" value="$VAR[Home_HeroAge]"/>
+							<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"/>
+							<param name="lbl_year" value="$VAR[MR_YearHero]"/>
+							<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)"/>
+							<param name="src_stars" value="Container(9101).ListItem"/>
+							<param name="vis_stars" value="!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]"/>
+						</include>
 					</control>
 					<control type="image">
-						<height>9</height>
+						<height>8</height>
+						<width>10</width>
+						<texture/>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] + [[!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]]</visible>
+					</control>
+					<!-- meta pills, row 2: codecs (order/visibility from "Info pills": moonrise.pill.*, moonrise.hero.hide.*) -->
+					<control type="grouplist">
+						<width>1000</width>
+						<height>32</height>
+						<orientation>horizontal</orientation>
+						<itemgap>6</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]</visible>
+						<include content="MR_PillSlots">
+							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
+							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
+							<param name="lbl_hdr" value="$VAR[Home_HeroHDR]"/>
+							<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]"/>
+							<param name="lbl_audio" value="$VAR[Home_HeroAudio]"/>
+							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
+							<param name="lbl_atmos" value="Atmos"/>
+							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]"/>
+						</include>
+					</control>
+					<control type="image">
+						<height>13</height>
 						<width>10</width>
 						<texture/>
 					</control>
@@ -502,7 +548,7 @@
 				</control>
 				<control type="group">
 					<left>0</left>
-					<top>64</top>
+					<top>10</top>
 					<width>620</width>
 					<include content="T_HomeHero_Title">
 						<param name="label" value="$INFO[Container(9101).ListItem.Label]"/>
@@ -515,41 +561,104 @@
 				<top>340</top>
 				<width>1000</width>
 				<height>64</height>
+				<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
 				<control type="group">
 					<left>0</left>
 					<top>0</top>
 					<width>300</width>
 					<height>64</height>
-					<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
-						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
-					</animation>
-					<include content="MR_PlayBlockGlow">
-						<param name="id" value="9110"/>
-					</include>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>240</width>
+						<height>64</height>
+						<visible>!Container(9101).ListItem.IsResumable</visible>
+						<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
+							<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+						</animation>
+						<include content="MR_PlayBlockGlow">
+							<param name="id" value="9110"/>
+						</include>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<right>0</right>
+							<bottom>0</bottom>
+							<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+							<visible>Control.HasFocus(9110)</visible>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<right>0</right>
+							<bottom>0</bottom>
+							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+							<visible>!Control.HasFocus(9110)</visible>
+						</control>
+						<include content="MR_PlayBlockFace">
+							<param name="id" value="9110"/>
+							<param name="icon" value="$VAR[Home_PlayIcon]"/>
+							<param name="label" value="$VAR[Home_PlayLabel]"/>
+							<param name="line2" value="$VAR[Home_PlayLine2]"/>
+							<param name="line2_visible" value="$EXP[Home_HasHero] + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+							<param name="progress" value="Container(9101).ListItem.PercentPlayed"/>
+							<param name="progress_visible" value="Container(9101).ListItem.IsResumable"/>
+						</include>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>300</width>
+						<height>64</height>
+						<visible>Container(9101).ListItem.IsResumable</visible>
+						<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
+							<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
+						</animation>
+						<include content="MR_PlayBlockGlow">
+							<param name="id" value="9110"/>
+						</include>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<right>0</right>
+							<bottom>0</bottom>
+							<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+							<visible>Control.HasFocus(9110)</visible>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<right>0</right>
+							<bottom>0</bottom>
+							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+							<visible>!Control.HasFocus(9110)</visible>
+						</control>
+						<include content="MR_PlayBlockFace">
+							<param name="id" value="9110"/>
+							<param name="icon" value="$VAR[Home_PlayIcon]"/>
+							<param name="label" value="$VAR[Home_PlayLabel]"/>
+							<param name="line2" value="$VAR[Home_PlayLine2]"/>
+							<param name="line2_visible" value="$EXP[Home_HasHero] + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+							<param name="progress" value="Container(9101).ListItem.PercentPlayed"/>
+							<param name="progress_visible" value="Container(9101).ListItem.IsResumable"/>
+						</include>
+					</control>
 					<control type="button" id="9110">
 						<left>0</left>
 						<top>0</top>
 						<width>300</width>
 						<height>64</height>
 						<label/>
-						<include>MR_Tex_PlayBlock</include>
+						<texturefocus/>
+						<texturenofocus/>
 						<onclick>$VAR[Home_PlayAction]</onclick>
 						<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
-					<onup>9000</onup>
-					<ondown>$VAR[Home_DownFromHero]</ondown>
-					<onback>9000</onback>
+						<onup>9000</onup>
+						<ondown>$VAR[Home_DownFromHero]</ondown>
+						<onback>9000</onback>
 						<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
 						<onright>9111</onright>
 					</control>
-					<include content="MR_PlayBlockFace">
-						<param name="id" value="9110"/>
-						<param name="icon" value="$VAR[Home_PlayIcon]"/>
-						<param name="label" value="$VAR[Home_PlayLabel]"/>
-						<param name="line2" value="$VAR[Home_PlayLine2]"/>
-						<param name="line2_visible" value="$EXP[Home_HasHero] + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
-						<param name="progress" value="Container(9101).ListItem.PercentPlayed"/>
-						<param name="progress_visible" value="Container(9101).ListItem.IsResumable"/>
-					</include>
 				</control>
 				<control type="group">
 					<left>320</left>
@@ -557,6 +666,7 @@
 					<width>140</width>
 					<height>64</height>
 					<visible>$EXP[Home_HasHero]</visible>
+					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<animation type="Conditional" condition="Control.HasFocus(9111) + !$EXP[ReduceMotion]" reversible="true">
 						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
 					</animation>
@@ -593,6 +703,7 @@
 					<width>160</width>
 					<height>64</height>
 					<visible>$EXP[Home_TrailerOn]</visible>
+					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<animation type="Conditional" condition="Control.HasFocus(9112) + !$EXP[ReduceMotion]" reversible="true">
 						<effect type="zoom" start="100" end="104" center="auto" time="160" tween="cubic" easing="out"/>
 					</animation>
@@ -849,6 +960,7 @@
 				<width>home_poster_w</width>
 				<height>26</height>
 				<font>small_20_semibold</font>
+				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
 			</control>
@@ -904,6 +1016,7 @@
 				<width>368</width>
 				<height>26</height>
 				<font>small_20_semibold</font>
+				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
 			</control>
