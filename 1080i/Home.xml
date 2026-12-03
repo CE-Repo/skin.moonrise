@@ -10,7 +10,10 @@
 	<onload condition="!$EXP[MR_ArtColourOn] + Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(thumb)||Art(fanart),home)</onload>
+	<onload condition="$EXP[MR_ArtColourOn] + !$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(thumb)||Art(fanart),home)</onload>
+	<!-- "Everywhere" takes its colour from the fanart -->
+	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(fanart)||Art(tvshow.fanart)||Art(poster)||Art(tvshow.poster)||Art(thumb),home)</onload>
+	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>

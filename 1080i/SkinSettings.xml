@@ -436,26 +436,45 @@
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9520"/>
 					<param name="label" value="$LOCALIZE[31760]"/>
-					<param name="hint" value="$LOCALIZE[31761]"/>
+					<param name="hint" value="$VAR[MR_ArtColourHint]"/>
 				</include>
+				<!-- three steps: Light (glow only) / Everywhere (the whole palette, scripts/moonrise_artcolour.py) / Off -->
 				<control type="button" id="9520">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9524</onup>
 					<ondown>9521</ondown>
 					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.noartcolour)">SetFocus(9551)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.SetBool(moonrise.artcolour.everywhere)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.SetBool(moonrise.artcolour.everywhere)</onright>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)">SetFocus(9551)</onleft>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.SetBool(moonrise.noartcolour)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.Reset(moonrise.artcolour.everywhere)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.SetBool(moonrise.noartcolour)</onright>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.Reset(moonrise.artcolour.everywhere)</onright>
+					<onright condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.Reset(TMDbHelper.EnableColors)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)">Skin.Reset(moonrise.artcolour.everywhere)</onleft>
 					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
 					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
+					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.artcolour.everywhere)</onleft>
+					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
+					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour)"/>
+					<param name="left" value="562"/>
+					<param name="width" value="80"/>
+					<param name="label" value="$LOCALIZE[31019]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.artcolour.everywhere)"/>
+					<param name="row" value="9520"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="642"/>
+					<param name="width" value="150"/>
+					<param name="label" value="$LOCALIZE[31021]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour) + Skin.HasSetting(moonrise.artcolour.everywhere)"/>
 					<param name="row" value="9520"/>
 				</include>
 				<include content="Dlg_SegOption">
@@ -466,8 +485,8 @@
 					<param name="row" value="9520"/>
 				</include>
 				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
+					<param name="left" value="562"/>
+					<param name="width" value="298"/>
 				</include>
 			</control>
 			<control type="group">
