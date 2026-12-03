@@ -98,16 +98,6 @@
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 	</variable>
-	<!-- Dolby Vision + Dolby audio: one combined pill in the HDR slot; the audio and Atmos pills are hidden then -->
-	<expression name="Home_DolbyCombo">String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + !Skin.HasSetting(moonrise.hero.hide.hdr) + !Skin.HasSetting(moonrise.hero.hide.audio) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,ac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,dolbydigital)]</expression>
-	<variable name="Home_HeroHDRCombo">
-		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • TrueHD$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
-		<value condition="$EXP[Home_DolbyCombo] + String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos) + !Skin.HasSetting(moonrise.hero.hide.atmos)">Dolby Vision • DD+$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
-		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos)]">Dolby Vision • TrueHD$VAR[Home_HeroAudioChannels, ,]</value>
-		<value condition="$EXP[Home_DolbyCombo] + [String.IsEqual(Container(9101).ListItem.AudioCodec,eac3) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]">Dolby Vision • DD+$VAR[Home_HeroAudioChannels, ,]</value>
-		<value condition="$EXP[Home_DolbyCombo]">Dolby Vision • DD$VAR[Home_HeroAudioChannels, ,]</value>
-		<value>$VAR[Home_HeroHDR]</value>
-	</variable>
 	<variable name="Home_HeroAge">
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"></value>
 		<value condition="[String.Contains(Container(9101).ListItem.Mpaa,FSK) + String.Contains(Container(9101).ListItem.Mpaa,18)] | String.IsEqual(Container(9101).ListItem.Mpaa,18)">FSK 18</value>
@@ -499,12 +489,12 @@
 						<include content="MR_PillSlots">
 							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
 							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
-							<param name="lbl_hdr" value="$VAR[Home_HeroHDRCombo]"/>
+							<param name="lbl_hdr" value="$VAR[Home_HeroHDR]"/>
 							<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]"/>
 							<param name="lbl_audio" value="$VAR[Home_HeroAudio]"/>
-							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec) + !$EXP[Home_DolbyCombo]"/>
+							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
 							<param name="lbl_atmos" value="Atmos"/>
-							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)] + !$EXP[Home_DolbyCombo]"/>
+							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]"/>
 						</include>
 					</control>
 					<control type="image">
