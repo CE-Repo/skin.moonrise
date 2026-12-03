@@ -30,10 +30,10 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'tr
 RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
-# kind: (order prefix, default order, hide-bool prefix, settings list, heading string)
+# kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
 ORDER_KINDS = {
     'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.hero.hide', 9577, 31152),
-    'pill2': ('moonrise.pill2', ['stars', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153),
+    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153, 1),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
     'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
@@ -228,7 +228,8 @@ def migrate(kind):
 
 def order_item(kind, pos):
     """move / show / hide entry pos of an ordered on/off list (info pills, hero corner)"""
-    prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind]
+    prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind][:5]
+    offset = ORDER_KINDS[kind][5] if len(ORDER_KINDS[kind]) > 5 else 0
     order = kind_order(kind)
     if not 1 <= pos <= len(order):
         return
@@ -255,7 +256,7 @@ def order_item(kind, pos):
     other = pos - 1 if action == 'up' else pos + 1
     order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
     save_order(kind, order)
-    builtin('SetFocus(%d,%d,absolute)' % (list_id, other - 1))
+    builtin('SetFocus(%d,%d,absolute)' % (list_id, other - 1 + offset))
 
 
 def main(args):

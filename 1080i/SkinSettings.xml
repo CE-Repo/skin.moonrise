@@ -2,7 +2,7 @@
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.1)) + String.IsEmpty(Skin.String(moonrise.pill2.4))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.corner.3))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:corner)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
@@ -1936,6 +1936,11 @@
 				</focusedlayout>
 				<content>
 					<item>
+						<label>$LOCALIZE[31154]</label>
+						<label2>$VAR[Dlg_PillStarsState]</label2>
+						<onclick>Skin.ToggleSetting(moonrise.hero.hide.stars)</onclick>
+					</item>
+					<item>
 						<label>$VAR[Dlg_PillBName1]</label>
 						<label2>$VAR[Dlg_PillBState1]</label2>
 						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:1)</onclick>
@@ -1949,11 +1954,6 @@
 						<label>$VAR[Dlg_PillBName3]</label>
 						<label2>$VAR[Dlg_PillBState3]</label2>
 						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:3)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillBName4]</label>
-						<label2>$VAR[Dlg_PillBState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:4)</onclick>
 					</item>
 				</content>
 			</control>
