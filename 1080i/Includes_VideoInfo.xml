@@ -10,10 +10,10 @@
 		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonDept]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]$INFO[ListItem.TVShowTitle,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]$VAR[VidInfo_Studio,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[31655]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]$VAR[PL_Total_Film]</value>
 		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
-		<value>$VAR[VidView_Status]$VAR[VidInfo_Studio,  ·  ,]</value>
+		<value>$VAR[VidView_Status]</value>
 	</variable>
 	<variable name="VidInfo_Studio">
 		<value condition="String.IsEqual(Window(Home).Property(moonrise.studio.src),ListItem.Studio) + !String.IsEmpty(Window(Home).Property(moonrise.studio.first))">$INFO[Window(Home).Property(moonrise.studio.first)]</value>
@@ -629,6 +629,7 @@
 		<param name="rating">false</param>
 		<param name="split">false</param>
 		<param name="visible">true</param>
+		<param name="studio">true</param>
 		<param name="gap">8</param>
 		<definition>
 			<!-- split = narrow panels (grid / list): two rows of small outlined chips, own order and switches
@@ -747,7 +748,7 @@
 				</include>
 				<include content="MR_Chip">
 					<param name="label" value="$INFO[ListItem.Studio]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio] + $PARAM[studio]"/>
 					<param name="max" value="320"/>
 				</include>
 			</control>
@@ -1276,6 +1277,7 @@
 					<include content="VidInfo_PillRows">
 						<param name="width" value="700"/>
 						<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]"/>
+						<param name="studio" value="false"/>
 					</include>
 					<control type="label">
 						<width>700</width>
@@ -1384,6 +1386,9 @@
 	</include>
 	<include name="VidInfo_Buttons">
 		<control type="grouplist" id="9000">
+			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
+			<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out" condition="!ControlGroup(9000).HasFocus() + !ControlGroup(9100).HasFocus() + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="!ControlGroup(9000).HasFocus() + !ControlGroup(9100).HasFocus() + Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
 			<left>320</left>
 			<top>392</top>
 			<width>1300</width>
@@ -1908,7 +1913,7 @@
 						</include>
 						<include content="VidInfo_Fact">
 							<param name="name" value="$LOCALIZE[31961]"/>
-							<param name="value" value="$INFO[ListItem.Studio]"/>
+							<param name="value" value="$VAR[VidInfo_Studio]"/>
 							<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
 							<param name="width" value="300"/>
 						</include>
