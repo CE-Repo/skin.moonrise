@@ -546,6 +546,7 @@
 					<height>64</height>
 					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_64.png</texture>
 				</control>
+				<!-- "more" arrows: only while the menu bar has focus -->
 				<control type="image">
 					<left>dl_nav_more_l</left>
 					<top>topbar_item_top</top>
@@ -553,7 +554,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/back.png</texture>
-					<visible>Container($PARAM[gid]0).HasPrevious</visible>
+					<visible>Container($PARAM[gid]0).HasPrevious + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="image">
 					<left>dl_nav_more_r</left>
@@ -562,7 +563,7 @@
 					<height>52</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/chevron_right.png</texture>
-					<visible>Container($PARAM[gid]0).HasNext</visible>
+					<visible>Container($PARAM[gid]0).HasNext + ControlGroup($PARAM[gid]).HasFocus</visible>
 				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
