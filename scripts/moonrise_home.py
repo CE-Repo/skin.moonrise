@@ -1,0 +1,555 @@
+"""Moonrise Home service: one loop instead of three (spotlight rotation, award counts, TMDb cache).
+
+RunScript(special://skin/scripts/moonrise_home.py)          Home (started by Home.xml onload)
+RunScript(special://skin/scripts/moonrise_home.py,player)   Video OSD / fullscreen info
+
+Spotlight rotation
+    Advances the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds. Paused
+    while a card below (9120/9140) or the spotlight buttons have focus.
+
+Award counts
+    Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
+
+TMDb cache
+    Ratings (TMDb Helper "details" with ratings=true) and the trailer of the spotlight item are
+    kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
+    film already seen never starts the TMDb Helper plugin again until the entry has expired.
+    The skin reads the result from Window(Home).Property(moonrise.rt.*) / (moonrise.tr.*).
+    Only an item missing from the cache is fetched, and only once it has stood for SETTLE seconds
+    (scrolling through the spotlight starts no plugin calls): the script then puts the plugin path
+    into Window(Home).Property(moonrise.rt.path) (hidden list 9102) and reads the item back.
+    With rotation on, the next spotlight item is fetched in advance (list 9103,
+    moonrise.rt.nextpath) so its ratings are there the moment it shows.
+"""
+import json
+import os
+import sqlite3
+import sys
+import time
+from contextlib import closing
+from pathlib import Path
+from urllib.parse import quote
+
+import xbmc
+import xbmcgui
+import xbmcvfs
+
+HOME = 10000
+HERO = 9101
+TOKEN = 'moonrise.home.token'
+PLAYER_TOKEN = 'moonrise.player.token'
+TICK = 0.25
+SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
+FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
+
+# --- cache -----------------------------------------------------------------------------------
+CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
+CACHE_FILE = CACHE_DIR + 'tmdbcache.json'
+CACHE_VERSION = 1
+TTL_RATINGS = 3 * 24 * 3600   # online ratings change slowly
+TTL_TRAILER = 30 * 24 * 3600
+TTL_EMPTY = 3600              # nothing found (online): try again after an hour
+CACHE_MAX = 1500              # entries kept on disk (oldest dropped)
+RATINGS = ('imdb_rating', 'tmdb_rating', 'metacritic_rating', 'rottentomatoes_rating',
+           'rottentomatoes_usermeter', 'rottentomatoes_image', 'trakt_rating', 'letterboxd_rating',
+           'metacriticuser_rating', 'rogerebert_rating', 'myanimelist_rating', 'top250')
+RT = 'moonrise.rt.'
+TR = 'moonrise.tr.'
+PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
+
+# --- conditions --------------------------------------------------------------------------------
+RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
+OSD_RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
+TRAILER_ON = '!Skin.HasSetting(moonrise.hidetrailer)'
+READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
+         ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
+         ' + !Skin.HasSetting(HideMenu.Movies)'
+         ' + Integer.IsGreater(Container(9101).NumItems,1)'
+         ' + !Control.HasFocus(9110) + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
+         ' + !Control.HasFocus(9101) + !Control.HasFocus(9120) + !Control.HasFocus(9140)')
+# Container(id) is read from the window in front: Home's hidden lists only while Home is in front
+FRONT = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
+         ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
+         ' + !Window.IsVisible(movieinformation)')
+ONLINE = 'System.InternetState'
+OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
+
+# --- awards ------------------------------------------------------------------------------------
+AWARDS_DB = 'special://home/addons/plugin.video.themoviedb.helper/resources/databases/awards.db'
+AW = 'moonrise.heroaw.'
+AWARDS = {
+    'Academy Awards': 'academy',
+    'Golden Globe Awards': 'goldenglobe',
+    'BAFTA Awards': 'bafta',
+    'Primetime Emmy Awards': 'emmy',
+}
+AWARD_KEYS = ['%s_awards_%s' % (key, kind) for key in AWARDS.values() for kind in ('won', 'nominated')]
+AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
+           FROM nomination JOIN category ON category.tvdb_id=nomination.category_id
+           WHERE nomination.tmdb_type=? AND nomination.tvdb_id IN (
+               SELECT tvdb_id FROM item WHERE tmdb_type=? AND tmdb_id=?)
+           GROUP BY category.award, nomination.is_winner'''
+
+
+def log(msg, level=xbmc.LOGDEBUG):
+    xbmc.log('Moonrise home: %s' % msg, level)
+
+
+# ==============================================================================================
+# cache
+# ==============================================================================================
+class Cache(object):
+    """{key: {'t': saved, 'r': {ratings} | None, 'rt': saved, 'tr': url | '' , 'trt': saved}}"""
+
+    def __init__(self):
+        self.path = xbmcvfs.translatePath(CACHE_FILE)
+        self.data = {}
+        self.dirty = False
+        self.load()
+
+    def load(self):
+        try:
+            with open(self.path, 'r', encoding='utf-8') as handle:
+                raw = json.load(handle)
+            if raw.get('v') == CACHE_VERSION:
+                self.data = raw.get('items', {})
+        except (OSError, ValueError, AttributeError):
+            self.data = {}
+
+    def save(self):
+        if not self.dirty:
+            return
+        if len(self.data) > CACHE_MAX:
+            newest = sorted(self.data.items(), key=lambda kv: -max(kv[1].get('rt', 0), kv[1].get('trt', 0)))
+            self.data = dict(newest[:CACHE_MAX])
+        try:
+            folder = os.path.dirname(self.path)
+            if not os.path.isdir(folder):
+                os.makedirs(folder)
+            tmp = self.path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as handle:
+                json.dump({'v': CACHE_VERSION, 'items': self.data}, handle, separators=(',', ':'))
+            os.replace(tmp, self.path)
+            self.dirty = False
+        except OSError as exc:
+            log('cache not saved (%s)' % exc, xbmc.LOGWARNING)
+
+    def _fresh(self, entry, stamp, value, ttl):
+        if not entry or stamp not in entry:
+            return False
+        age = time.time() - entry[stamp]
+        return age < (ttl if entry.get(value) else TTL_EMPTY)
+
+    def ratings(self, key):
+        """dict of ratings ({} = nothing found) or None when not cached."""
+        entry = self.data.get(key)
+        if self._fresh(entry, 'rt', 'r', TTL_RATINGS):
+            return entry.get('r') or {}
+        return None
+
+    def set_ratings(self, key, ratings):
+        self.data.setdefault(key, {}).update({'r': ratings or {}, 'rt': time.time()})
+        self.dirty = True
+
+    def trailer(self, key):
+        """url ('' = none found) or None when not cached."""
+        entry = self.data.get(key)
+        if self._fresh(entry, 'trt', 'tr', TTL_TRAILER):
+            return entry.get('tr') or ''
+        return None
+
+    def set_trailer(self, key, url):
+        self.data.setdefault(key, {}).update({'tr': url or '', 'trt': time.time()})
+        self.dirty = True
+
+
+def write_ratings(home, ratings, tmdb_id, src):
+    for name in RATINGS:
+        value = (ratings or {}).get(name)
+        if value:
+            home.setProperty(RT + name, value)
+        else:
+            home.clearProperty(RT + name)
+    if ratings is None:
+        home.clearProperty(RT + 'tmdb_id')
+        home.clearProperty(RT + 'src')
+    else:
+        home.setProperty(RT + 'tmdb_id', tmdb_id or '-')
+        home.setProperty(RT + 'src', src)
+
+
+def read_list(list_id):
+    """The first item of a hidden data list as ratings dict."""
+    out = {}
+    for name in RATINGS:
+        value = xbmc.getInfoLabel('Container(%d).ListItem(0).Property(%s)' % (list_id, name))
+        if value:
+            out[name] = value
+    return out
+
+
+class Fetch(object):
+    """One plugin call through a hidden list: path written to a property, result read back."""
+
+    def __init__(self, home, prop, list_id):
+        self.home = home
+        self.prop = prop
+        self.list_id = list_id
+        self.key = None
+        self.began = 0.0
+
+    @property
+    def busy(self):
+        return self.key is not None
+
+    def start(self, key, path):
+        self.key = key
+        self.began = time.time()
+        self.home.setProperty(self.prop, path)
+
+    def stop(self):
+        self.key = None
+        self.home.clearProperty(self.prop)
+
+    def pause(self, secs):
+        """Another window is in front: the list cannot be read, the timeout waits too."""
+        if self.key is not None:
+            self.began += secs
+
+    def poll(self):
+        """None while loading, else 'done' / 'empty' / 'timeout'."""
+        if self.key is None:
+            return None
+        waited = time.time() - self.began
+        if waited < 0.3 or xbmc.getCondVisibility('Container(%d).IsUpdating' % self.list_id):
+            return 'timeout' if waited > FETCH_TIMEOUT else None
+        if xbmc.getCondVisibility('Integer.IsGreater(Container(%d).NumItems,0)' % self.list_id):
+            return 'done'
+        # not updating, no items: the list may not have started yet; empty after a grace
+        return 'empty' if waited > 2.5 else None
+
+
+def details_path(tmdb_type, tmdb_id):
+    return '%s?info=details&tmdb_type=%s&tmdb_id=%s&ratings=true' % (PLUGIN, tmdb_type, tmdb_id)
+
+
+def videos_path(tmdb_type, tmdb_id):
+    return '%s?info=videos&nextpage=false&tmdb_type=%s&tmdb_id=%s' % (PLUGIN, tmdb_type, tmdb_id)
+
+
+# ==============================================================================================
+# awards
+# ==============================================================================================
+def awards_db():
+    path = xbmcvfs.translatePath(AWARDS_DB)
+    return path if os.path.exists(path) else None
+
+
+def get_awards(path, tmdb_type, tmdb_id):
+    counts = {}
+    if not path or not tmdb_type or not tmdb_id:
+        return counts
+    try:
+        uri = Path(path).as_uri() + '?mode=ro'
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            rows = connection.execute(AWARD_QUERY, (tmdb_type, tmdb_type, int(tmdb_id))).fetchall()
+    except (sqlite3.Error, ValueError) as exc:
+        log('awards: %s' % exc, xbmc.LOGWARNING)
+        return counts
+    for award, is_winner, count in rows:
+        key = AWARDS.get(award)
+        if key:
+            counts['%s_awards_%s' % (key, 'won' if is_winner else 'nominated')] = count
+    return counts
+
+
+def write_awards(home, tmdb_id, counts):
+    for key in AWARD_KEYS:
+        if counts.get(key):
+            home.setProperty(AW + key, str(counts[key]))
+        else:
+            home.clearProperty(AW + key)
+    if tmdb_id:
+        home.setProperty(AW + 'tmdb_id', tmdb_id)
+    else:
+        home.clearProperty(AW + 'tmdb_id')
+
+
+# ==============================================================================================
+# Home
+# ==============================================================================================
+def rotate_interval():
+    value = xbmc.getInfoLabel('Skin.String(moonrise.herorotate)').strip()
+    if not value:
+        return 10
+    try:
+        return max(0, int(value))
+    except ValueError:
+        return 10
+
+
+def hero_item(offset=0):
+    label = 'Container(%d).ListItem(%d).' % (HERO, offset)
+    tmdb_id = xbmc.getInfoLabel(label + 'UniqueID(tmdb)')
+    tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(xbmc.getInfoLabel(label + 'DBType'))
+    if not tmdb_id or not tmdb_type:
+        return None, None, None
+    return '%s:%s' % (tmdb_type, tmdb_id), tmdb_type, tmdb_id
+
+
+def home_main():
+    home = xbmcgui.Window(HOME)
+    token = '%.6f' % time.time()
+    home.setProperty(TOKEN, token)
+    # older versions ran these as loops of their own: end them
+    home.clearProperty('moonrise.herorotate.token')
+    home.clearProperty('moonrise.heroawards.token')
+    monitor = xbmc.Monitor()
+    cache = Cache()
+    db = awards_db()
+    fetch = Fetch(home, RT + 'path', 9102)
+    prefetch = Fetch(home, RT + 'nextpath', 9103)
+    trailer = Fetch(home, TR + 'path', 9157)
+
+    away = 0.0
+    waited = 0.0       # rotation timer
+    last_pos = None
+    item = None        # (key, type, id) of the spotlight item
+    since = 0.0        # when it became the spotlight item
+    done_ratings = done_trailer = done_awards = None
+    last_save = time.time()
+
+    tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
+    write_ratings(home, None, None, 'hero')
+    home.clearProperty(TR + 'url')
+    home.clearProperty(TR + 'tmdb_id')
+
+    while not monitor.abortRequested():
+        if home.getProperty(TOKEN) != token:
+            break
+        if xbmc.getCondVisibility('Window.IsActive(home)'):
+            away = 0.0
+        else:
+            away += TICK
+            if away > 3:
+                break
+        now = time.time()
+
+        # --- spotlight rotation ------------------------------------------------------------
+        secs = rotate_interval()
+        pos = xbmc.getInfoLabel('Container(%d).CurrentItem' % HERO)
+        if secs <= 0 or pos != last_pos or not xbmc.getCondVisibility(READY):
+            last_pos = pos
+            waited = 0.0
+        elif waited >= secs:
+            xbmc.executebuiltin('Control.Move(%d,1)' % HERO)
+            waited = 0.0
+        else:
+            waited += TICK
+
+        # --- the spotlight item -------------------------------------------------------------
+        current = hero_item()
+        if current != item:
+            item = current
+            since = now
+            done_ratings = done_trailer = done_awards = None
+            key, tmdb_type, tmdb_id = item
+            # cached: shown at once. Not cached yet: the previous item's ratings stay until the new ones
+            # are there (the skin shows them only while nothing newer exists, see VidInfo_RHeroList),
+            # so the row never goes empty while switching titles. No TMDb id: nothing to show.
+            cached = cache.ratings(key) if key else None
+            if cached is not None:
+                write_ratings(home, cached, tmdb_id, 'hero')
+                done_ratings = key
+            elif not key:
+                write_ratings(home, None, None, 'hero')
+            url = cache.trailer(key) if key else None
+            if url is not None:
+                home.setProperty(TR + 'url', url)
+                home.setProperty(TR + 'tmdb_id', tmdb_id)
+                done_trailer = key
+            else:
+                home.clearProperty(TR + 'url')
+                home.clearProperty(TR + 'tmdb_id')
+        key, tmdb_type, tmdb_id = item
+        settled = key and now - since >= SETTLE
+
+        front = xbmc.getCondVisibility(FRONT)
+        if not front:
+            for job in (fetch, prefetch, trailer):
+                job.pause(TICK)
+
+        # awards (local database): written together with the ratings, so both switch at the same time
+        if key and done_awards != key and (done_ratings == key or not xbmc.getCondVisibility(RATINGS_ON)):
+            done_awards = key
+            if xbmc.getCondVisibility(RATINGS_ON):
+                write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
+        elif not key and done_awards is not None:
+            done_awards = None
+            write_awards(home, None, {})
+
+        # ratings
+        if settled and done_ratings != key and not fetch.busy and xbmc.getCondVisibility(RATINGS_ON):
+            fetch.start(key, details_path(tmdb_type, tmdb_id))
+        if fetch.busy and front:
+            state = fetch.poll()
+            if state:
+                result = read_list(9102) if state == 'done' else {}
+                # an error (timeout, offline) is shown as "nothing" (the Kodi rating) but not cached
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_ratings(fetch.key, result)
+                if fetch.key == key:
+                    write_ratings(home, result, tmdb_id, 'hero')
+                    done_ratings = key
+                fetch.stop()
+            elif fetch.key != key and now - fetch.began > 1.0:
+                fetch.stop()  # the spotlight moved on: drop it
+
+        # trailer (only when the item has no trailer of its own)
+        if (settled and done_trailer != key and not trailer.busy and xbmc.getCondVisibility(TRAILER_ON)
+                and not xbmc.getInfoLabel('Container(%d).ListItem.Trailer' % HERO)):
+            trailer.start(key, videos_path(tmdb_type, tmdb_id))
+        if trailer.busy and front:
+            state = trailer.poll()
+            if state:
+                url = ''
+                if state == 'done':
+                    url = xbmc.getInfoLabel('Container(9157).ListItemAbsolute(0).FileNameAndPath')
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_trailer(trailer.key, url)
+                if trailer.key == key:
+                    home.setProperty(TR + 'url', url)
+                    home.setProperty(TR + 'tmdb_id', tmdb_id)
+                    done_trailer = key
+                trailer.stop()
+            elif trailer.key != key and now - trailer.began > 1.0:
+                trailer.stop()
+
+        # prefetch the next spotlight item (rotation on, main fetch idle)
+        if (secs > 0 and settled and not fetch.busy and not prefetch.busy
+                and xbmc.getCondVisibility(RATINGS_ON)):
+            nkey, ntype, nid = hero_item(1)
+            if nkey and nkey != key and cache.ratings(nkey) is None:
+                prefetch.start(nkey, details_path(ntype, nid))
+        if prefetch.busy and front:
+            state = prefetch.poll()
+            if state:
+                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
+                    cache.set_ratings(prefetch.key, read_list(9103) if state == 'done' else {})
+                prefetch.stop()
+
+        # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
+        if front and xbmc.getCondVisibility(RATINGS_ON):
+            uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+            if not uid or home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+                tmdb_wait[0] = None
+            elif uid != tmdb_wait[0]:
+                tmdb_wait[:] = [uid, now]
+            elif now - tmdb_wait[1] >= FETCH_TIMEOUT and home.getProperty('moonrise.tmdb.timeout') != uid:
+                home.setProperty('moonrise.tmdb.timeout', uid)
+
+        if cache.dirty and now - last_save > 10:
+            cache.save()
+            last_save = now
+        if monitor.waitForAbort(TICK):
+            break
+
+    cache.save()
+    for job in (fetch, prefetch, trailer):
+        job.stop()
+    if home.getProperty(TOKEN) == token:
+        home.clearProperty(TOKEN)
+
+
+# ==============================================================================================
+# Video OSD / fullscreen info
+# ==============================================================================================
+def player_item():
+    """(cache key, plugin path, tmdb id) for the playing video, or Nones."""
+    tmdb_id = xbmc.getInfoLabel('VideoPlayer.UniqueID(tmdb)')
+    if xbmc.getCondVisibility('VideoPlayer.Content(movies)'):
+        if tmdb_id:
+            return 'movie:%s' % tmdb_id, details_path('movie', tmdb_id), tmdb_id
+        title = xbmc.getInfoLabel('VideoPlayer.Title')
+        year = xbmc.getInfoLabel('VideoPlayer.Year')
+        if title:
+            path = '%s?info=details&tmdb_type=movie&query=%s&year=%s&ratings=true' % (
+                PLUGIN, quote(title, safe=''), year)
+            return 'q:movie:%s:%s' % (title.lower(), year), path, ''
+    elif xbmc.getCondVisibility('VideoPlayer.Content(episodes)'):
+        show = xbmc.getInfoLabel('VideoPlayer.TvShowTitle')
+        if show:
+            path = '%s?info=details&tmdb_type=tv&query=%s&ratings=true' % (PLUGIN, quote(show, safe=''))
+            return 'q:tv:%s' % show.lower(), path, ''
+    return None, None, None
+
+
+def player_main():
+    """The OSD sets moonrise.player.token to "pending" before starting this; while the token is set
+    the skin's Kodi-rating fallback waits (no flash before TMDb answers)."""
+    home = xbmcgui.Window(HOME)
+    token = '%.6f' % time.time()
+    home.setProperty(PLAYER_TOKEN, token)
+    try:
+        _player(home, token)
+    finally:
+        if home.getProperty(PLAYER_TOKEN) == token:
+            home.clearProperty(PLAYER_TOKEN)
+
+
+def _player(home, token):
+    monitor = xbmc.Monitor()
+
+    # awards (movies with a TMDb id)
+    tmdb_id = xbmc.getInfoLabel('VideoPlayer.UniqueID(tmdb)')
+    if (xbmc.getCondVisibility(OSD_RATINGS_ON + ' + VideoPlayer.Content(movies)') and tmdb_id
+            and home.getProperty(AW + 'tmdb_id') != tmdb_id):
+        write_awards(home, tmdb_id, get_awards(awards_db(), 'movie', tmdb_id))
+
+    key, path, tmdb_id = None, None, None
+    if xbmc.getCondVisibility(OSD_RATINGS_ON) and not xbmc.getCondVisibility('VideoPlayer.HasEpg'):
+        key, path, tmdb_id = player_item()
+    cache = Cache() if key else None
+    cached = cache.ratings(key) if key else None
+    write_ratings(home, cached, tmdb_id, 'player')
+    if cached is not None or not key:
+        home.clearProperty(RT + 'osdpath')  # nothing to fetch: no plugin call
+        return
+
+    fetch = Fetch(home, RT + 'osdpath', 9102)
+    fetch.start(key, path)
+    while not monitor.abortRequested():
+        if home.getProperty(PLAYER_TOKEN) != token:
+            break
+        state = fetch.poll()
+        if state == 'done':
+            result = read_list(9102)
+            cache.set_ratings(key, result)
+            cache.save()
+            write_ratings(home, result, tmdb_id, 'player')
+            fetch.stop()
+            break
+        if state in ('empty', 'timeout'):
+            # nothing readable: no ratings, an error, or the OSD's list cannot be read from a script
+            # (Container(id) looks at the active window). The skin reads list 9102 itself
+            # ($EXP[VidInfo_ROSDList]), so keep the path and cache nothing. The token (= "TMDb still
+            # loading", no Kodi fallback yet) stays until FETCH_TIMEOUT, then the Kodi rating shows.
+            write_ratings(home, None, None, 'player')
+            while (time.time() - fetch.began < FETCH_TIMEOUT and home.getProperty(PLAYER_TOKEN) == token
+                   and xbmc.getCondVisibility(ONLINE) and not monitor.waitForAbort(TICK)):
+                pass
+            fetch.key = None
+            break
+        if not xbmc.getCondVisibility(OSD_VISIBLE):
+            break  # closed before the result came: the next opening tries again
+        if monitor.waitForAbort(TICK):
+            break
+    if fetch.busy:
+        fetch.stop()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'player':
+        player_main()
+    else:
+        home_main()

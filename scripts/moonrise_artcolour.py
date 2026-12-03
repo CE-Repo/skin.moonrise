@@ -2,9 +2,10 @@
 
 TMDb Helper writes the main colour of the focused artwork to
 Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
-the neutral tokens of both moods (ground, surfaces, lines, ink tints, panels) and stores them as
-Window(Home).Property(moonrise.art.<e|n>.<token>); Includes_Moonrise.xml picks them up while
-$EXP[MR_ArtPalette] is true. The accent (buttons, accent text, halo, glow) takes the film's hue
+the neutral tokens of the mood shown now (ground, surfaces, lines, ink tints, panels) and stores
+them as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks them up while
+$EXP[MR_ArtPalette] is true. Only the active mood is written (half the property writes); when the
+mood changes (22:00 / 06:00 or a pinned mood) the palette is rewritten for the new one. The accent (buttons, accent text, halo, glow) takes the film's hue
 too, at the lightness and saturation of the mood's own accent.
 
 During video playback the colour comes from the playing video's own fanart instead (TMDb Helper
@@ -36,12 +37,20 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-TICK = 0.1
+# idle poll: TMDb Helper itself needs ~1 s per colour, a quarter second is plenty
+TICK = 0.25
 LAST = 'moonrise.art.last'
 SAVE_AFTER = 3.0
 # palette changes are eased in by this loop: FADE seconds, FRAME seconds per step
+# (5 steps instead of 10: every step rewrites ~23 properties and makes Kodi re-resolve every
+# colour variable on screen); no fade at all with "Reduce motion"
 FADE = 0.4
-FRAME = 0.04
+FRAME = 0.08
+NOFADE = 'Skin.HasSetting(moonrise.reducemotion)'
+# same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
+NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
+         ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
+         ' + System.Time(22:00,06:00)]')
 PLAYING = 'Player.HasVideo'
 PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
               'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
@@ -162,14 +171,14 @@ def _open(path):
 def image_colour(path):
     """Average colour of an image as rrggbb, or None."""
     try:
+        from PIL import Image
         img = _open(path)
-        img.thumbnail((128, 128))
+        img.draft('RGB', (64, 64))  # JPEG: decode at reduced size (much faster)
         img = img.convert('RGB')
-        pixels = img.getdata()
-        count = float(len(pixels)) or 1.0
-        rgb = [sum(p[i] for p in pixels) / count for i in range(3)]
+        # box filter down to one pixel = the average colour, computed in C instead of Python
+        r, g, b = img.resize((1, 1), Image.BOX).getpixel((0, 0))
         img.close()
-        return ''.join('%02x' % int(max(0, min(255, c))) for c in rgb)
+        return '%02x%02x%02x' % (r, g, b)
     except Exception as exc:  # no PIL, unreadable image, ...
         xbmc.log('moonrise_artcolour: no colour from %s (%s)' % (path, exc), xbmc.LOGDEBUG)
         return None
@@ -191,13 +200,13 @@ def _mix(a, b, t):
     return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
 
-def full_palette(rgb):
-    """{property name: argb} for both moods."""
-    out = {}
-    for mood in BASE:
-        for name, value in palette(mood, rgb).items():
-            out['%s%s.%s' % (PREFIX, mood, name)] = value
-    return out
+def mood():
+    return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
+
+
+def full_palette(rgb, mood_key):
+    """{property name: argb} for the given mood."""
+    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb).items())
 
 
 class Fader(object):
@@ -214,12 +223,14 @@ class Fader(object):
     def busy(self):
         return bool(self.target) and time.time() - self.began < FADE
 
-    def go(self, palette_map):
-        if not self.shown:  # nothing shown yet: no fade from the plain palette's absence
+    def go(self, palette_map, instant=False):
+        if not self.shown or instant:  # nothing shown yet: no fade from the plain palette's absence
             self.shown = dict((k, _argb(v)) for k, v in palette_map.items())
             for key, value in palette_map.items():
                 self.home.setProperty(key, value)
             self.target = {}
+            return
+        if all(self.shown.get(k) == _argb(v) for k, v in palette_map.items()):
             return
         self.start = dict(self.shown)
         self.target = dict((k, _argb(v)) for k, v in palette_map.items())
@@ -233,8 +244,10 @@ class Fader(object):
         for key, end in self.target.items():
             begin = self.start.get(key, end)
             value = _mix(begin, end, eased)
-            self.shown[key] = _argb(value)
-            self.home.setProperty(key, value)
+            argb = _argb(value)
+            if self.shown.get(key) != argb:  # unchanged channels: no write, no GUI update
+                self.shown[key] = argb
+                self.home.setProperty(key, value)
         if t >= 1.0:
             self.target = {}
 
@@ -243,9 +256,11 @@ class Fader(object):
 
 
 def clear(home):
-    for mood in BASE:
+    for name in TOKENS:
+        home.clearProperty('%s%s' % (PREFIX, name))
+    for mood_key in BASE:  # properties of older versions (both moods)
         for name in TOKENS:
-            home.clearProperty('%s%s.%s' % (PREFIX, mood, name))
+            home.clearProperty('%s%s.%s' % (PREFIX, mood_key, name))
 
 
 def main():
@@ -259,8 +274,9 @@ def main():
     fader = Fader(home)
     saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
     changed = 0.0
+    current_mood = mood()
     if last:  # restore the last film's colour at once (after a restart)
-        fader.go(full_palette(last))
+        fader.go(full_palette(last, current_mood))
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
@@ -279,10 +295,15 @@ def main():
             played = player_rgb = None
         # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
         rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE)) or last
+        new_mood = mood()
         if rgb and rgb != last:
             last = rgb
             changed = time.time()
-            fader.go(full_palette(rgb))
+            current_mood = new_mood
+            fader.go(full_palette(rgb, current_mood), instant=xbmc.getCondVisibility(NOFADE))
+        elif last and new_mood != current_mood:
+            current_mood = new_mood
+            fader.go(full_palette(last, current_mood), instant=True)
         if last and last != saved and time.time() - changed > SAVE_AFTER:
             saved = last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))

@@ -1228,11 +1228,9 @@
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
 	</include>
 	<!-- ratings + media flags row (Video OSD, fullscreen info) -->
+	<!-- set by scripts/moonrise_home.py (player) only when the playing title is not in the TMDb cache yet -->
 	<variable name="MROSD_RatingsPath">
-		<value condition="Skin.HasSetting(moonrise.info.hide.ratings) | Skin.HasSetting(moonrise.osd.hideratings) | $EXP[MROSD_IsPVR]"></value>
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;ratings=true</value>
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.Title)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;ratings=true</value>
-		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]&amp;ratings=true</value>
+		<value>$INFO[Window(Home).Property(moonrise.rt.osdpath)]</value>
 	</variable>
 	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 	<include name="MROSD_RatingsList">
@@ -1247,7 +1245,9 @@
 		</control>
 	</include>
 	<include name="MROSD_AwardsOnload">
-		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">RunScript(special://skin/scripts/moonrise_heroawards.py,player,$INFO[VideoPlayer.UniqueID(tmdb)])</onload>
+		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]">SetProperty(moonrise.player.token,pending,home)</onload>
+		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>
+		<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]]">ClearProperty(moonrise.rt.osdpath,home)</onload>
 	</include>
 	<include name="MROSD_InfoRow">
 		<param name="slide">false</param>

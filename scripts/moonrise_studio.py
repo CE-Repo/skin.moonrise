@@ -1,7 +1,19 @@
-"""Write the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first).
+"""Info dialog helper loop.
 
-RunScript(special://skin/scripts/moonrise_studio.py)
+- Writes the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first).
+- Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
+  (20 titles) at once; the next page is only asked for (Window(Home).Property(moonrise.lazy.<row>))
+  once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
+  loads page N only while that property is >= N, for the person in Window(Home).Property(moonrise.lazy.id).
+
+- TMDb timeout: when TMDb Helper has not answered for the focused item after TMDB_TIMEOUT seconds (error,
+  slow connection), Window(Home).Property(moonrise.tmdb.timeout) gets its TMDb id; the skin then stops
+  waiting and shows the Kodi rating (VidInfo_TmdbPending).
+
+RunScript(special://skin/scripts/moonrise_studio.py)          info dialog
+RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library (TMDb timeout only)
 """
+import sys
 import time
 
 import xbmc
@@ -9,8 +21,69 @@ import xbmcgui
 
 HOME = 10000
 TOKEN = 'moonrise.studio.token'
+VIDEOS_TOKEN = 'moonrise.studio.videos.token'
 TICK = 0.25
 SEPARATORS = (' / ', '/')
+PAGE = 20
+PAGES = 15
+PREFETCH = 8
+LAZY = 'moonrise.lazy.'
+LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
+TMDB_TIMEOUT = 8.0
+RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+
+
+class TmdbWatch(object):
+    """Marks the focused item as timed out when TMDb Helper's service has not answered for it."""
+
+    def __init__(self, home):
+        self.home = home
+        self.uid = None
+        self.since = 0.0
+
+    def tick(self):
+        uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+        if not uid or self.home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+            self.uid = None
+            return
+        now = time.time()
+        if uid != self.uid:
+            self.uid, self.since = uid, now
+            return
+        if now - self.since >= TMDB_TIMEOUT and self.home.getProperty('moonrise.tmdb.timeout') != uid:
+            self.home.setProperty('moonrise.tmdb.timeout', uid)
+
+
+def _int(value, default=0):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def lazy_pages(home):
+    """Ask for the next page of a person row once the focus nears the end of what is loaded."""
+    if xbmc.getInfoLabel('ListItem.Property(tmdb_type)') != 'person':
+        return
+    person = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+    if not person:
+        return
+    if home.getProperty(LAZY + 'id') != person:
+        for row, _list_id in LAZY_ROWS:
+            home.clearProperty(LAZY + row)
+        home.setProperty(LAZY + 'id', person)
+    for row, list_id in LAZY_ROWS:
+        if not xbmc.getCondVisibility('Control.HasFocus(%d)' % list_id):
+            continue
+        pages = max(1, _int(home.getProperty(LAZY + row), 1))
+        if pages >= PAGES:
+            continue
+        loaded = _int(xbmc.getInfoLabel('Container(%d).NumItems' % list_id))
+        if loaded < pages * PAGE:  # still loading, or the last page was not full: nothing more
+            continue
+        position = _int(xbmc.getInfoLabel('Container(%d).CurrentItem' % list_id))
+        if position > loaded - PREFETCH:
+            home.setProperty(LAZY + row, str(pages + 1))
 
 
 def first_studio(studio):
@@ -25,6 +98,7 @@ def main():
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
+    watch = TmdbWatch(home)
     away = 0.0
     last = None
     while not monitor.abortRequested():
@@ -35,6 +109,10 @@ def main():
             # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
             topmost = xbmc.getCondVisibility('Window.IsTopMost(movieinformation)')
             studio = xbmc.getInfoLabel('ListItem.Studio') if topmost else last
+            if topmost:
+                lazy_pages(home)
+                if xbmc.getCondVisibility(RATINGS_ON):
+                    watch.tick()
             if studio != last:
                 last = studio
                 if studio:
@@ -53,5 +131,33 @@ def main():
         home.clearProperty(TOKEN)
 
 
+def videos():
+    """Video library: only the TMDb timeout watcher, while the window is open."""
+    home = xbmcgui.Window(HOME)
+    token = '%.6f' % time.time()
+    home.setProperty(VIDEOS_TOKEN, token)
+    monitor = xbmc.Monitor()
+    watch = TmdbWatch(home)
+    away = 0.0
+    while not monitor.abortRequested():
+        if home.getProperty(VIDEOS_TOKEN) != token:
+            break
+        if xbmc.getCondVisibility('Window.IsActive(videos)'):
+            away = 0.0
+            if xbmc.getCondVisibility('Window.IsTopMost(videos) + ' + RATINGS_ON):
+                watch.tick()
+        else:
+            away += TICK
+            if away > 3:
+                break
+        if monitor.waitForAbort(TICK):
+            break
+    if home.getProperty(VIDEOS_TOKEN) == token:
+        home.clearProperty(VIDEOS_TOKEN)
+
+
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == 'videos':
+        videos()
+    else:
+        main()

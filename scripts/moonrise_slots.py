@@ -6,6 +6,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
+  migrate:rating              add the Kodi source to a ratings order saved before it existed
   osdpill:<n>                 move / show / hide pill n of the video OSD
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
@@ -27,8 +28,8 @@ SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'trakt', 'letterboxd', 'metacriticuser',
-                  'rogerebert', 'myanimelist', 'oscar', 'globe', 'bafta', 'emmy']
-RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+                  'rogerebert', 'myanimelist', 'kodi', 'oscar', 'globe', 'bafta', 'emmy']
+RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'kodi', 'globe', 'bafta', 'emmy')
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
@@ -142,9 +143,19 @@ def probe():
 
 def rating_order():
     order = [skin_string('moonrise.rating.%d' % i) for i in range(1, len(RATING_DEFAULT) + 1)]
-    if sorted(order) != sorted(RATING_DEFAULT):
-        return list(RATING_DEFAULT)
-    return order
+    if sorted(order) == sorted(RATING_DEFAULT):
+        return order
+    # an order saved before the Kodi source existed: keep it, "kodi" goes in front of the Oscars
+    older = [key for key in order if key]
+    if sorted(older + ['kodi']) == sorted(RATING_DEFAULT):
+        older.insert(older.index('oscar'), 'kodi')
+        return older
+    return list(RATING_DEFAULT)
+
+
+def migrate_rating():
+    for i, key in enumerate(rating_order(), 1):
+        builtin('Skin.SetString(moonrise.rating.%d,%s)' % (i, key))
 
 
 def rating_bool(key):
@@ -279,6 +290,8 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
+    elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] == 'rating':
+        migrate_rating()
     elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] in ORDER_KINDS:
         migrate(parts[1])
     elif parts[0] in ORDER_KINDS and len(parts) == 2:

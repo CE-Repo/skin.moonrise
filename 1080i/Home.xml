@@ -4,6 +4,8 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
+	<!-- ratings order saved before the Kodi source existed: put "kodi" in front of the Oscars -->
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.1)) + String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.corner.3))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:corner)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload condition="$EXP[MR_ArtColourOn] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
@@ -14,15 +16,16 @@
 	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(fanart)||Art(tvshow.fanart)||Art(poster)||Art(tvshow.poster)||Art(thumb),home)</onload>
 	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
-	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
-	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
+	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
+	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
+	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">RunScript(special://skin/scripts/moonrise_heroawards.py)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
-	<onload condition="$EXP[Home_HeroRotateOn]">RunScript(special://skin/scripts/moonrise_hero.py)</onload>
+	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
+	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
 	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
 	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),2) + $EXP[CustomMenu2On]">SetFocus(9012)</onload>
 	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),3) + $EXP[CustomMenu3On]">SetFocus(9013)</onload>
@@ -110,7 +113,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1"/>
 			<focusedlayout width="1" height="1"/>
-			<content target="videos" limit="1">$VAR[Home_TrailerPath]</content>
+			<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
 		</control>
 		<include>Home_GridCounters</include>
 		<control type="group">
