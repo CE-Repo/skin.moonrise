@@ -408,7 +408,14 @@
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
-	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
+	<!-- the Kodi (library) rating is there for this context -->
+	<expression name="VidInfo_KodiHasValue">[[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
+	<!-- TMDb has not answered yet for this item: the Kodi fallback waits instead of popping up for a moment -->
+	<expression name="VidInfo_TmdbPending">[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroList] + !$EXP[VidInfo_RatingsCurrent]] | [$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + [!String.IsEmpty(Window(Home).Property(moonrise.player.token)) | Container(9102).IsUpdating]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsCurrent]]</expression>
+	<!-- in the TMDb slot: the Kodi rating only when TMDb has no rating of its own (and the Kodi source is not shown by itself) -->
+	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(moonrise.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]</expression>
+	<!-- the Kodi rating as a source of its own (off by default) -->
+	<expression name="VidInfo_Has_kodiown">Skin.HasSetting(moonrise.rating.show.kodi) + $EXP[VidInfo_RatingsOn] + $EXP[VidInfo_KodiHasValue]</expression>
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_ROSD]">$INFO[VideoPlayer.Rating]</value>
@@ -497,7 +504,7 @@
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_nominated)]</value>
 	</variable>
 	<expression name="VidInfo_AwardShields">$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</expression>
-	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
+	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_kodiown] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
 	<variable name="VidInfo_HeroChip">
@@ -2633,11 +2640,12 @@
 	<expression name="VidInfo_RIs1_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.1),metacriticuser)</expression>
 	<expression name="VidInfo_RIs1_rogerebert">String.IsEqual(Skin.String(moonrise.rating.1),rogerebert)</expression>
 	<expression name="VidInfo_RIs1_myanimelist">String.IsEqual(Skin.String(moonrise.rating.1),myanimelist)</expression>
+	<expression name="VidInfo_RIs1_kodi">String.IsEqual(Skin.String(moonrise.rating.1),kodi)</expression>
 	<expression name="VidInfo_RIs1_oscar">String.IsEqual(Skin.String(moonrise.rating.1),oscar)</expression>
 	<expression name="VidInfo_RIs1_globe">String.IsEqual(Skin.String(moonrise.rating.1),globe)</expression>
 	<expression name="VidInfo_RIs1_bafta">String.IsEqual(Skin.String(moonrise.rating.1),bafta)</expression>
 	<expression name="VidInfo_RIs1_emmy">String.IsEqual(Skin.String(moonrise.rating.1),emmy)</expression>
-	<expression name="VidInfo_RShow1">[$EXP[VidInfo_RIs1_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs1_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs1_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs1_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs1_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs1_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs1_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs1_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs1_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs1_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs1_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs1_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs1_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs1_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow1">[$EXP[VidInfo_RIs1_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs1_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs1_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs1_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs1_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs1_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs1_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs1_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs1_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs1_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs1_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs1_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs1_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs1_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs1_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide1">$EXP[VidInfo_RIs1_imdb] | $EXP[VidInfo_RIs1_myanimelist]</expression>
 	<expression name="VidInfo_RDim1">[$EXP[VidInfo_RIs1_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs1_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs1_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs1_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon1">
@@ -2652,6 +2660,7 @@
 		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs1_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs1_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -2689,6 +2698,7 @@
 		<value condition="$EXP[VidInfo_RIs1_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs1_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs1_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs1_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs1_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -2713,6 +2723,7 @@
 		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs1_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs1_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs1_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs1_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta]">BAFTA</value>
@@ -2729,6 +2740,7 @@
 		<value condition="$EXP[VidInfo_RIs1_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -2745,11 +2757,12 @@
 	<expression name="VidInfo_RIs2_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.2),metacriticuser)</expression>
 	<expression name="VidInfo_RIs2_rogerebert">String.IsEqual(Skin.String(moonrise.rating.2),rogerebert)</expression>
 	<expression name="VidInfo_RIs2_myanimelist">String.IsEqual(Skin.String(moonrise.rating.2),myanimelist)</expression>
+	<expression name="VidInfo_RIs2_kodi">String.IsEqual(Skin.String(moonrise.rating.2),kodi)</expression>
 	<expression name="VidInfo_RIs2_oscar">String.IsEqual(Skin.String(moonrise.rating.2),oscar)</expression>
 	<expression name="VidInfo_RIs2_globe">String.IsEqual(Skin.String(moonrise.rating.2),globe)</expression>
 	<expression name="VidInfo_RIs2_bafta">String.IsEqual(Skin.String(moonrise.rating.2),bafta)</expression>
 	<expression name="VidInfo_RIs2_emmy">String.IsEqual(Skin.String(moonrise.rating.2),emmy)</expression>
-	<expression name="VidInfo_RShow2">[$EXP[VidInfo_RIs2_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs2_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs2_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs2_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs2_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs2_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs2_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs2_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs2_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs2_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs2_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs2_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs2_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs2_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow2">[$EXP[VidInfo_RIs2_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs2_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs2_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs2_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs2_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs2_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs2_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs2_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs2_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs2_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs2_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs2_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs2_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs2_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs2_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide2">$EXP[VidInfo_RIs2_imdb] | $EXP[VidInfo_RIs2_myanimelist]</expression>
 	<expression name="VidInfo_RDim2">[$EXP[VidInfo_RIs2_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs2_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs2_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs2_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon2">
@@ -2764,6 +2777,7 @@
 		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs2_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs2_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -2801,6 +2815,7 @@
 		<value condition="$EXP[VidInfo_RIs2_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs2_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs2_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs2_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs2_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -2825,6 +2840,7 @@
 		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs2_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs2_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs2_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs2_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta]">BAFTA</value>
@@ -2841,6 +2857,7 @@
 		<value condition="$EXP[VidInfo_RIs2_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -2857,11 +2874,12 @@
 	<expression name="VidInfo_RIs3_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.3),metacriticuser)</expression>
 	<expression name="VidInfo_RIs3_rogerebert">String.IsEqual(Skin.String(moonrise.rating.3),rogerebert)</expression>
 	<expression name="VidInfo_RIs3_myanimelist">String.IsEqual(Skin.String(moonrise.rating.3),myanimelist)</expression>
+	<expression name="VidInfo_RIs3_kodi">String.IsEqual(Skin.String(moonrise.rating.3),kodi)</expression>
 	<expression name="VidInfo_RIs3_oscar">String.IsEqual(Skin.String(moonrise.rating.3),oscar)</expression>
 	<expression name="VidInfo_RIs3_globe">String.IsEqual(Skin.String(moonrise.rating.3),globe)</expression>
 	<expression name="VidInfo_RIs3_bafta">String.IsEqual(Skin.String(moonrise.rating.3),bafta)</expression>
 	<expression name="VidInfo_RIs3_emmy">String.IsEqual(Skin.String(moonrise.rating.3),emmy)</expression>
-	<expression name="VidInfo_RShow3">[$EXP[VidInfo_RIs3_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs3_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs3_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs3_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs3_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs3_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs3_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs3_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs3_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs3_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs3_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs3_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs3_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs3_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow3">[$EXP[VidInfo_RIs3_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs3_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs3_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs3_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs3_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs3_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs3_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs3_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs3_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs3_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs3_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs3_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs3_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs3_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs3_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide3">$EXP[VidInfo_RIs3_imdb] | $EXP[VidInfo_RIs3_myanimelist]</expression>
 	<expression name="VidInfo_RDim3">[$EXP[VidInfo_RIs3_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs3_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs3_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs3_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon3">
@@ -2876,6 +2894,7 @@
 		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs3_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs3_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -2913,6 +2932,7 @@
 		<value condition="$EXP[VidInfo_RIs3_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs3_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs3_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs3_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs3_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -2937,6 +2957,7 @@
 		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs3_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs3_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs3_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs3_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta]">BAFTA</value>
@@ -2953,6 +2974,7 @@
 		<value condition="$EXP[VidInfo_RIs3_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -2969,11 +2991,12 @@
 	<expression name="VidInfo_RIs4_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.4),metacriticuser)</expression>
 	<expression name="VidInfo_RIs4_rogerebert">String.IsEqual(Skin.String(moonrise.rating.4),rogerebert)</expression>
 	<expression name="VidInfo_RIs4_myanimelist">String.IsEqual(Skin.String(moonrise.rating.4),myanimelist)</expression>
+	<expression name="VidInfo_RIs4_kodi">String.IsEqual(Skin.String(moonrise.rating.4),kodi)</expression>
 	<expression name="VidInfo_RIs4_oscar">String.IsEqual(Skin.String(moonrise.rating.4),oscar)</expression>
 	<expression name="VidInfo_RIs4_globe">String.IsEqual(Skin.String(moonrise.rating.4),globe)</expression>
 	<expression name="VidInfo_RIs4_bafta">String.IsEqual(Skin.String(moonrise.rating.4),bafta)</expression>
 	<expression name="VidInfo_RIs4_emmy">String.IsEqual(Skin.String(moonrise.rating.4),emmy)</expression>
-	<expression name="VidInfo_RShow4">[$EXP[VidInfo_RIs4_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs4_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs4_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs4_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs4_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs4_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs4_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs4_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs4_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs4_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs4_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs4_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs4_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs4_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow4">[$EXP[VidInfo_RIs4_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs4_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs4_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs4_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs4_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs4_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs4_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs4_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs4_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs4_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs4_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs4_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs4_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs4_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs4_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide4">$EXP[VidInfo_RIs4_imdb] | $EXP[VidInfo_RIs4_myanimelist]</expression>
 	<expression name="VidInfo_RDim4">[$EXP[VidInfo_RIs4_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs4_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs4_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs4_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon4">
@@ -2988,6 +3011,7 @@
 		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs4_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs4_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3025,6 +3049,7 @@
 		<value condition="$EXP[VidInfo_RIs4_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs4_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs4_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs4_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs4_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3049,6 +3074,7 @@
 		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs4_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs4_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs4_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs4_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta]">BAFTA</value>
@@ -3065,6 +3091,7 @@
 		<value condition="$EXP[VidInfo_RIs4_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3081,11 +3108,12 @@
 	<expression name="VidInfo_RIs5_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.5),metacriticuser)</expression>
 	<expression name="VidInfo_RIs5_rogerebert">String.IsEqual(Skin.String(moonrise.rating.5),rogerebert)</expression>
 	<expression name="VidInfo_RIs5_myanimelist">String.IsEqual(Skin.String(moonrise.rating.5),myanimelist)</expression>
+	<expression name="VidInfo_RIs5_kodi">String.IsEqual(Skin.String(moonrise.rating.5),kodi)</expression>
 	<expression name="VidInfo_RIs5_oscar">String.IsEqual(Skin.String(moonrise.rating.5),oscar)</expression>
 	<expression name="VidInfo_RIs5_globe">String.IsEqual(Skin.String(moonrise.rating.5),globe)</expression>
 	<expression name="VidInfo_RIs5_bafta">String.IsEqual(Skin.String(moonrise.rating.5),bafta)</expression>
 	<expression name="VidInfo_RIs5_emmy">String.IsEqual(Skin.String(moonrise.rating.5),emmy)</expression>
-	<expression name="VidInfo_RShow5">[$EXP[VidInfo_RIs5_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs5_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs5_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs5_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs5_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs5_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs5_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs5_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs5_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs5_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs5_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs5_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs5_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs5_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow5">[$EXP[VidInfo_RIs5_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs5_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs5_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs5_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs5_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs5_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs5_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs5_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs5_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs5_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs5_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs5_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs5_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs5_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs5_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide5">$EXP[VidInfo_RIs5_imdb] | $EXP[VidInfo_RIs5_myanimelist]</expression>
 	<expression name="VidInfo_RDim5">[$EXP[VidInfo_RIs5_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs5_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs5_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs5_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon5">
@@ -3100,6 +3128,7 @@
 		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs5_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs5_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3137,6 +3166,7 @@
 		<value condition="$EXP[VidInfo_RIs5_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs5_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs5_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs5_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs5_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3161,6 +3191,7 @@
 		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs5_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs5_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs5_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs5_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta]">BAFTA</value>
@@ -3177,6 +3208,7 @@
 		<value condition="$EXP[VidInfo_RIs5_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3193,11 +3225,12 @@
 	<expression name="VidInfo_RIs6_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.6),metacriticuser)</expression>
 	<expression name="VidInfo_RIs6_rogerebert">String.IsEqual(Skin.String(moonrise.rating.6),rogerebert)</expression>
 	<expression name="VidInfo_RIs6_myanimelist">String.IsEqual(Skin.String(moonrise.rating.6),myanimelist)</expression>
+	<expression name="VidInfo_RIs6_kodi">String.IsEqual(Skin.String(moonrise.rating.6),kodi)</expression>
 	<expression name="VidInfo_RIs6_oscar">String.IsEqual(Skin.String(moonrise.rating.6),oscar)</expression>
 	<expression name="VidInfo_RIs6_globe">String.IsEqual(Skin.String(moonrise.rating.6),globe)</expression>
 	<expression name="VidInfo_RIs6_bafta">String.IsEqual(Skin.String(moonrise.rating.6),bafta)</expression>
 	<expression name="VidInfo_RIs6_emmy">String.IsEqual(Skin.String(moonrise.rating.6),emmy)</expression>
-	<expression name="VidInfo_RShow6">[$EXP[VidInfo_RIs6_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs6_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs6_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs6_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs6_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs6_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs6_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs6_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs6_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs6_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs6_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs6_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs6_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs6_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow6">[$EXP[VidInfo_RIs6_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs6_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs6_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs6_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs6_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs6_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs6_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs6_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs6_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs6_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs6_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs6_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs6_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs6_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs6_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide6">$EXP[VidInfo_RIs6_imdb] | $EXP[VidInfo_RIs6_myanimelist]</expression>
 	<expression name="VidInfo_RDim6">[$EXP[VidInfo_RIs6_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs6_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs6_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs6_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon6">
@@ -3212,6 +3245,7 @@
 		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs6_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs6_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3249,6 +3283,7 @@
 		<value condition="$EXP[VidInfo_RIs6_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs6_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs6_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs6_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs6_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3273,6 +3308,7 @@
 		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs6_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs6_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs6_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs6_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta]">BAFTA</value>
@@ -3289,6 +3325,7 @@
 		<value condition="$EXP[VidInfo_RIs6_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3305,11 +3342,12 @@
 	<expression name="VidInfo_RIs7_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.7),metacriticuser)</expression>
 	<expression name="VidInfo_RIs7_rogerebert">String.IsEqual(Skin.String(moonrise.rating.7),rogerebert)</expression>
 	<expression name="VidInfo_RIs7_myanimelist">String.IsEqual(Skin.String(moonrise.rating.7),myanimelist)</expression>
+	<expression name="VidInfo_RIs7_kodi">String.IsEqual(Skin.String(moonrise.rating.7),kodi)</expression>
 	<expression name="VidInfo_RIs7_oscar">String.IsEqual(Skin.String(moonrise.rating.7),oscar)</expression>
 	<expression name="VidInfo_RIs7_globe">String.IsEqual(Skin.String(moonrise.rating.7),globe)</expression>
 	<expression name="VidInfo_RIs7_bafta">String.IsEqual(Skin.String(moonrise.rating.7),bafta)</expression>
 	<expression name="VidInfo_RIs7_emmy">String.IsEqual(Skin.String(moonrise.rating.7),emmy)</expression>
-	<expression name="VidInfo_RShow7">[$EXP[VidInfo_RIs7_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs7_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs7_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs7_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs7_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs7_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs7_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs7_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs7_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs7_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs7_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs7_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs7_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs7_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow7">[$EXP[VidInfo_RIs7_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs7_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs7_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs7_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs7_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs7_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs7_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs7_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs7_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs7_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs7_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs7_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs7_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs7_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs7_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide7">$EXP[VidInfo_RIs7_imdb] | $EXP[VidInfo_RIs7_myanimelist]</expression>
 	<expression name="VidInfo_RDim7">[$EXP[VidInfo_RIs7_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs7_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs7_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs7_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon7">
@@ -3324,6 +3362,7 @@
 		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs7_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs7_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3361,6 +3400,7 @@
 		<value condition="$EXP[VidInfo_RIs7_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs7_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs7_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs7_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs7_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3385,6 +3425,7 @@
 		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs7_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs7_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs7_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs7_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta]">BAFTA</value>
@@ -3401,6 +3442,7 @@
 		<value condition="$EXP[VidInfo_RIs7_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3417,11 +3459,12 @@
 	<expression name="VidInfo_RIs8_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.8),metacriticuser) | String.IsEmpty(Skin.String(moonrise.rating.8))</expression>
 	<expression name="VidInfo_RIs8_rogerebert">String.IsEqual(Skin.String(moonrise.rating.8),rogerebert)</expression>
 	<expression name="VidInfo_RIs8_myanimelist">String.IsEqual(Skin.String(moonrise.rating.8),myanimelist)</expression>
+	<expression name="VidInfo_RIs8_kodi">String.IsEqual(Skin.String(moonrise.rating.8),kodi)</expression>
 	<expression name="VidInfo_RIs8_oscar">String.IsEqual(Skin.String(moonrise.rating.8),oscar)</expression>
 	<expression name="VidInfo_RIs8_globe">String.IsEqual(Skin.String(moonrise.rating.8),globe)</expression>
 	<expression name="VidInfo_RIs8_bafta">String.IsEqual(Skin.String(moonrise.rating.8),bafta)</expression>
 	<expression name="VidInfo_RIs8_emmy">String.IsEqual(Skin.String(moonrise.rating.8),emmy)</expression>
-	<expression name="VidInfo_RShow8">[$EXP[VidInfo_RIs8_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs8_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs8_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs8_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs8_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs8_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs8_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs8_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs8_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs8_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs8_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs8_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs8_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs8_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow8">[$EXP[VidInfo_RIs8_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs8_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs8_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs8_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs8_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs8_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs8_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs8_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs8_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs8_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs8_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs8_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs8_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs8_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs8_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide8">$EXP[VidInfo_RIs8_imdb] | $EXP[VidInfo_RIs8_myanimelist]</expression>
 	<expression name="VidInfo_RDim8">[$EXP[VidInfo_RIs8_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs8_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs8_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs8_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon8">
@@ -3436,6 +3479,7 @@
 		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs8_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs8_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3473,6 +3517,7 @@
 		<value condition="$EXP[VidInfo_RIs8_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs8_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs8_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs8_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs8_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3497,6 +3542,7 @@
 		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs8_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs8_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs8_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs8_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta]">BAFTA</value>
@@ -3513,6 +3559,7 @@
 		<value condition="$EXP[VidInfo_RIs8_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3529,11 +3576,12 @@
 	<expression name="VidInfo_RIs9_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.9),metacriticuser)</expression>
 	<expression name="VidInfo_RIs9_rogerebert">String.IsEqual(Skin.String(moonrise.rating.9),rogerebert) | String.IsEmpty(Skin.String(moonrise.rating.9))</expression>
 	<expression name="VidInfo_RIs9_myanimelist">String.IsEqual(Skin.String(moonrise.rating.9),myanimelist)</expression>
+	<expression name="VidInfo_RIs9_kodi">String.IsEqual(Skin.String(moonrise.rating.9),kodi)</expression>
 	<expression name="VidInfo_RIs9_oscar">String.IsEqual(Skin.String(moonrise.rating.9),oscar)</expression>
 	<expression name="VidInfo_RIs9_globe">String.IsEqual(Skin.String(moonrise.rating.9),globe)</expression>
 	<expression name="VidInfo_RIs9_bafta">String.IsEqual(Skin.String(moonrise.rating.9),bafta)</expression>
 	<expression name="VidInfo_RIs9_emmy">String.IsEqual(Skin.String(moonrise.rating.9),emmy)</expression>
-	<expression name="VidInfo_RShow9">[$EXP[VidInfo_RIs9_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs9_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs9_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs9_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs9_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs9_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs9_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs9_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs9_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs9_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs9_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs9_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs9_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs9_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow9">[$EXP[VidInfo_RIs9_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs9_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs9_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs9_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs9_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs9_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs9_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs9_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs9_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs9_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs9_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs9_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs9_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs9_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs9_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide9">$EXP[VidInfo_RIs9_imdb] | $EXP[VidInfo_RIs9_myanimelist]</expression>
 	<expression name="VidInfo_RDim9">[$EXP[VidInfo_RIs9_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs9_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs9_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs9_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon9">
@@ -3548,6 +3596,7 @@
 		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs9_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs9_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3585,6 +3634,7 @@
 		<value condition="$EXP[VidInfo_RIs9_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs9_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs9_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs9_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs9_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3609,6 +3659,7 @@
 		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs9_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs9_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs9_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs9_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta]">BAFTA</value>
@@ -3625,6 +3676,7 @@
 		<value condition="$EXP[VidInfo_RIs9_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3641,11 +3693,12 @@
 	<expression name="VidInfo_RIs10_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.10),metacriticuser)</expression>
 	<expression name="VidInfo_RIs10_rogerebert">String.IsEqual(Skin.String(moonrise.rating.10),rogerebert)</expression>
 	<expression name="VidInfo_RIs10_myanimelist">String.IsEqual(Skin.String(moonrise.rating.10),myanimelist) | String.IsEmpty(Skin.String(moonrise.rating.10))</expression>
+	<expression name="VidInfo_RIs10_kodi">String.IsEqual(Skin.String(moonrise.rating.10),kodi)</expression>
 	<expression name="VidInfo_RIs10_oscar">String.IsEqual(Skin.String(moonrise.rating.10),oscar)</expression>
 	<expression name="VidInfo_RIs10_globe">String.IsEqual(Skin.String(moonrise.rating.10),globe)</expression>
 	<expression name="VidInfo_RIs10_bafta">String.IsEqual(Skin.String(moonrise.rating.10),bafta)</expression>
 	<expression name="VidInfo_RIs10_emmy">String.IsEqual(Skin.String(moonrise.rating.10),emmy)</expression>
-	<expression name="VidInfo_RShow10">[$EXP[VidInfo_RIs10_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs10_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs10_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs10_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs10_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs10_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs10_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs10_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs10_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs10_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs10_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs10_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs10_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs10_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow10">[$EXP[VidInfo_RIs10_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs10_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs10_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs10_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs10_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs10_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs10_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs10_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs10_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs10_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs10_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs10_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs10_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs10_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs10_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide10">$EXP[VidInfo_RIs10_imdb] | $EXP[VidInfo_RIs10_myanimelist]</expression>
 	<expression name="VidInfo_RDim10">[$EXP[VidInfo_RIs10_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs10_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs10_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs10_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon10">
@@ -3660,6 +3713,7 @@
 		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs10_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs10_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3697,6 +3751,7 @@
 		<value condition="$EXP[VidInfo_RIs10_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs10_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs10_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs10_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs10_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3721,6 +3776,7 @@
 		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs10_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs10_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs10_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs10_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta]">BAFTA</value>
@@ -3737,6 +3793,7 @@
 		<value condition="$EXP[VidInfo_RIs10_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3753,11 +3810,12 @@
 	<expression name="VidInfo_RIs11_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.11),metacriticuser)</expression>
 	<expression name="VidInfo_RIs11_rogerebert">String.IsEqual(Skin.String(moonrise.rating.11),rogerebert)</expression>
 	<expression name="VidInfo_RIs11_myanimelist">String.IsEqual(Skin.String(moonrise.rating.11),myanimelist)</expression>
-	<expression name="VidInfo_RIs11_oscar">String.IsEqual(Skin.String(moonrise.rating.11),oscar) | String.IsEmpty(Skin.String(moonrise.rating.11))</expression>
+	<expression name="VidInfo_RIs11_kodi">String.IsEqual(Skin.String(moonrise.rating.11),kodi) | String.IsEmpty(Skin.String(moonrise.rating.11))</expression>
+	<expression name="VidInfo_RIs11_oscar">String.IsEqual(Skin.String(moonrise.rating.11),oscar)</expression>
 	<expression name="VidInfo_RIs11_globe">String.IsEqual(Skin.String(moonrise.rating.11),globe)</expression>
 	<expression name="VidInfo_RIs11_bafta">String.IsEqual(Skin.String(moonrise.rating.11),bafta)</expression>
 	<expression name="VidInfo_RIs11_emmy">String.IsEqual(Skin.String(moonrise.rating.11),emmy)</expression>
-	<expression name="VidInfo_RShow11">[$EXP[VidInfo_RIs11_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs11_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs11_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs11_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs11_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs11_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs11_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs11_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs11_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs11_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs11_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs11_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs11_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs11_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow11">[$EXP[VidInfo_RIs11_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs11_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs11_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs11_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs11_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs11_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs11_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs11_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs11_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs11_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs11_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs11_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs11_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs11_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs11_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide11">$EXP[VidInfo_RIs11_imdb] | $EXP[VidInfo_RIs11_myanimelist]</expression>
 	<expression name="VidInfo_RDim11">[$EXP[VidInfo_RIs11_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs11_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs11_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs11_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon11">
@@ -3772,6 +3830,7 @@
 		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs11_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs11_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3809,6 +3868,7 @@
 		<value condition="$EXP[VidInfo_RIs11_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs11_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs11_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs11_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs11_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3833,6 +3893,7 @@
 		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs11_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs11_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs11_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs11_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta]">BAFTA</value>
@@ -3849,6 +3910,7 @@
 		<value condition="$EXP[VidInfo_RIs11_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3865,11 +3927,12 @@
 	<expression name="VidInfo_RIs12_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.12),metacriticuser)</expression>
 	<expression name="VidInfo_RIs12_rogerebert">String.IsEqual(Skin.String(moonrise.rating.12),rogerebert)</expression>
 	<expression name="VidInfo_RIs12_myanimelist">String.IsEqual(Skin.String(moonrise.rating.12),myanimelist)</expression>
-	<expression name="VidInfo_RIs12_oscar">String.IsEqual(Skin.String(moonrise.rating.12),oscar)</expression>
-	<expression name="VidInfo_RIs12_globe">String.IsEqual(Skin.String(moonrise.rating.12),globe) | String.IsEmpty(Skin.String(moonrise.rating.12))</expression>
+	<expression name="VidInfo_RIs12_kodi">String.IsEqual(Skin.String(moonrise.rating.12),kodi)</expression>
+	<expression name="VidInfo_RIs12_oscar">String.IsEqual(Skin.String(moonrise.rating.12),oscar) | String.IsEmpty(Skin.String(moonrise.rating.12))</expression>
+	<expression name="VidInfo_RIs12_globe">String.IsEqual(Skin.String(moonrise.rating.12),globe)</expression>
 	<expression name="VidInfo_RIs12_bafta">String.IsEqual(Skin.String(moonrise.rating.12),bafta)</expression>
 	<expression name="VidInfo_RIs12_emmy">String.IsEqual(Skin.String(moonrise.rating.12),emmy)</expression>
-	<expression name="VidInfo_RShow12">[$EXP[VidInfo_RIs12_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs12_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs12_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs12_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs12_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs12_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs12_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs12_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs12_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs12_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs12_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs12_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs12_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs12_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow12">[$EXP[VidInfo_RIs12_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs12_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs12_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs12_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs12_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs12_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs12_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs12_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs12_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs12_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs12_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs12_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs12_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs12_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs12_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide12">$EXP[VidInfo_RIs12_imdb] | $EXP[VidInfo_RIs12_myanimelist]</expression>
 	<expression name="VidInfo_RDim12">[$EXP[VidInfo_RIs12_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs12_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs12_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs12_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon12">
@@ -3884,6 +3947,7 @@
 		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs12_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs12_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -3921,6 +3985,7 @@
 		<value condition="$EXP[VidInfo_RIs12_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs12_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs12_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs12_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs12_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -3945,6 +4010,7 @@
 		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs12_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs12_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs12_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs12_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta]">BAFTA</value>
@@ -3961,6 +4027,7 @@
 		<value condition="$EXP[VidInfo_RIs12_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -3977,11 +4044,12 @@
 	<expression name="VidInfo_RIs13_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.13),metacriticuser)</expression>
 	<expression name="VidInfo_RIs13_rogerebert">String.IsEqual(Skin.String(moonrise.rating.13),rogerebert)</expression>
 	<expression name="VidInfo_RIs13_myanimelist">String.IsEqual(Skin.String(moonrise.rating.13),myanimelist)</expression>
+	<expression name="VidInfo_RIs13_kodi">String.IsEqual(Skin.String(moonrise.rating.13),kodi)</expression>
 	<expression name="VidInfo_RIs13_oscar">String.IsEqual(Skin.String(moonrise.rating.13),oscar)</expression>
-	<expression name="VidInfo_RIs13_globe">String.IsEqual(Skin.String(moonrise.rating.13),globe)</expression>
-	<expression name="VidInfo_RIs13_bafta">String.IsEqual(Skin.String(moonrise.rating.13),bafta) | String.IsEmpty(Skin.String(moonrise.rating.13))</expression>
+	<expression name="VidInfo_RIs13_globe">String.IsEqual(Skin.String(moonrise.rating.13),globe) | String.IsEmpty(Skin.String(moonrise.rating.13))</expression>
+	<expression name="VidInfo_RIs13_bafta">String.IsEqual(Skin.String(moonrise.rating.13),bafta)</expression>
 	<expression name="VidInfo_RIs13_emmy">String.IsEqual(Skin.String(moonrise.rating.13),emmy)</expression>
-	<expression name="VidInfo_RShow13">[$EXP[VidInfo_RIs13_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs13_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs13_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs13_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs13_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs13_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs13_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs13_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs13_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs13_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs13_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs13_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs13_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs13_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow13">[$EXP[VidInfo_RIs13_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs13_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs13_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs13_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs13_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs13_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs13_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs13_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs13_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs13_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs13_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs13_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs13_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs13_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs13_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide13">$EXP[VidInfo_RIs13_imdb] | $EXP[VidInfo_RIs13_myanimelist]</expression>
 	<expression name="VidInfo_RDim13">[$EXP[VidInfo_RIs13_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs13_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs13_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs13_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon13">
@@ -3996,6 +4064,7 @@
 		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs13_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs13_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -4033,6 +4102,7 @@
 		<value condition="$EXP[VidInfo_RIs13_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs13_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs13_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs13_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs13_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -4057,6 +4127,7 @@
 		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs13_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs13_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs13_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs13_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta]">BAFTA</value>
@@ -4073,6 +4144,7 @@
 		<value condition="$EXP[VidInfo_RIs13_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
@@ -4089,11 +4161,12 @@
 	<expression name="VidInfo_RIs14_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.14),metacriticuser)</expression>
 	<expression name="VidInfo_RIs14_rogerebert">String.IsEqual(Skin.String(moonrise.rating.14),rogerebert)</expression>
 	<expression name="VidInfo_RIs14_myanimelist">String.IsEqual(Skin.String(moonrise.rating.14),myanimelist)</expression>
+	<expression name="VidInfo_RIs14_kodi">String.IsEqual(Skin.String(moonrise.rating.14),kodi)</expression>
 	<expression name="VidInfo_RIs14_oscar">String.IsEqual(Skin.String(moonrise.rating.14),oscar)</expression>
 	<expression name="VidInfo_RIs14_globe">String.IsEqual(Skin.String(moonrise.rating.14),globe)</expression>
-	<expression name="VidInfo_RIs14_bafta">String.IsEqual(Skin.String(moonrise.rating.14),bafta)</expression>
-	<expression name="VidInfo_RIs14_emmy">String.IsEqual(Skin.String(moonrise.rating.14),emmy) | String.IsEmpty(Skin.String(moonrise.rating.14))</expression>
-	<expression name="VidInfo_RShow14">[$EXP[VidInfo_RIs14_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs14_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs14_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs14_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs14_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs14_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs14_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs14_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs14_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs14_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs14_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs14_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs14_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs14_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RIs14_bafta">String.IsEqual(Skin.String(moonrise.rating.14),bafta) | String.IsEmpty(Skin.String(moonrise.rating.14))</expression>
+	<expression name="VidInfo_RIs14_emmy">String.IsEqual(Skin.String(moonrise.rating.14),emmy)</expression>
+	<expression name="VidInfo_RShow14">[$EXP[VidInfo_RIs14_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs14_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs14_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs14_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs14_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs14_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs14_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs14_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs14_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs14_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs14_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs14_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs14_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs14_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs14_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
 	<expression name="VidInfo_RWide14">$EXP[VidInfo_RIs14_imdb] | $EXP[VidInfo_RIs14_myanimelist]</expression>
 	<expression name="VidInfo_RDim14">[$EXP[VidInfo_RIs14_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs14_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs14_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs14_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon14">
@@ -4108,6 +4181,7 @@
 		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs14_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
 		<value condition="$EXP[VidInfo_RIs14_globe]">moonrise/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta]">moonrise/ratings/award_bafta_m.png</value>
@@ -4145,6 +4219,7 @@
 		<value condition="$EXP[VidInfo_RIs14_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs14_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
 		<value condition="$EXP[VidInfo_RIs14_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi]">$VAR[VidInfo_KodiRating]</value>
 		<value condition="$EXP[VidInfo_RIs14_oscar]">$VAR[VidInfo_Aw_oscar]</value>
 		<value condition="$EXP[VidInfo_RIs14_globe]">$VAR[VidInfo_Aw_globe]</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta]">$VAR[VidInfo_Aw_bafta]</value>
@@ -4169,6 +4244,7 @@
 		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">$LOCALIZE[31885]</value>
 		<value condition="$EXP[VidInfo_RIs14_rogerebert]">Roger Ebert</value>
 		<value condition="$EXP[VidInfo_RIs14_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi]">Kodi</value>
 		<value condition="$EXP[VidInfo_RIs14_oscar]">Oscar</value>
 		<value condition="$EXP[VidInfo_RIs14_globe]">Golden Globe</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta]">BAFTA</value>
@@ -4185,10 +4261,128 @@
 		<value condition="$EXP[VidInfo_RIs14_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[VidInfo_RIs14_emmy] + !Skin.HasSetting(moonrise.rating.show.emmy)">$LOCALIZE[31005]</value>
+		<value>$LOCALIZE[31004]</value>
+	</variable>
+	<expression name="VidInfo_RIs15_imdb">String.IsEqual(Skin.String(moonrise.rating.15),imdb)</expression>
+	<expression name="VidInfo_RIs15_tmdb">String.IsEqual(Skin.String(moonrise.rating.15),tmdb)</expression>
+	<expression name="VidInfo_RIs15_metacritic">String.IsEqual(Skin.String(moonrise.rating.15),metacritic)</expression>
+	<expression name="VidInfo_RIs15_rottentomatoes">String.IsEqual(Skin.String(moonrise.rating.15),rottentomatoes)</expression>
+	<expression name="VidInfo_RIs15_popcorn">String.IsEqual(Skin.String(moonrise.rating.15),popcorn)</expression>
+	<expression name="VidInfo_RIs15_trakt">String.IsEqual(Skin.String(moonrise.rating.15),trakt)</expression>
+	<expression name="VidInfo_RIs15_letterboxd">String.IsEqual(Skin.String(moonrise.rating.15),letterboxd)</expression>
+	<expression name="VidInfo_RIs15_metacriticuser">String.IsEqual(Skin.String(moonrise.rating.15),metacriticuser)</expression>
+	<expression name="VidInfo_RIs15_rogerebert">String.IsEqual(Skin.String(moonrise.rating.15),rogerebert)</expression>
+	<expression name="VidInfo_RIs15_myanimelist">String.IsEqual(Skin.String(moonrise.rating.15),myanimelist)</expression>
+	<expression name="VidInfo_RIs15_kodi">String.IsEqual(Skin.String(moonrise.rating.15),kodi)</expression>
+	<expression name="VidInfo_RIs15_oscar">String.IsEqual(Skin.String(moonrise.rating.15),oscar)</expression>
+	<expression name="VidInfo_RIs15_globe">String.IsEqual(Skin.String(moonrise.rating.15),globe)</expression>
+	<expression name="VidInfo_RIs15_bafta">String.IsEqual(Skin.String(moonrise.rating.15),bafta)</expression>
+	<expression name="VidInfo_RIs15_emmy">String.IsEqual(Skin.String(moonrise.rating.15),emmy) | String.IsEmpty(Skin.String(moonrise.rating.15))</expression>
+	<expression name="VidInfo_RShow15">[$EXP[VidInfo_RIs15_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs15_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs15_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs15_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs15_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs15_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs15_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs15_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs15_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs15_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs15_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs15_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs15_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs15_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs15_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RWide15">$EXP[VidInfo_RIs15_imdb] | $EXP[VidInfo_RIs15_myanimelist]</expression>
+	<expression name="VidInfo_RDim15">[$EXP[VidInfo_RIs15_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs15_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs15_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs15_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
+	<variable name="VidInfo_RIcon15">
+		<value condition="$EXP[VidInfo_RIs15_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">moonrise/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">moonrise/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar]">$VAR[VidInfo_RatingDir]oscars.png</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">moonrise/ratings/award_globe_m.png</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">moonrise/ratings/award_bafta_m.png</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">moonrise/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RValue15">
+		<value condition="$EXP[VidInfo_RIs15_imdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.imdb_rating))">$INFO[Window(Home).Property(moonrise.rt.imdb_rating)]$VAR[VidInfo_Top250]</value>
+		<value condition="$EXP[VidInfo_RIs15_imdb] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
+		<value condition="$EXP[VidInfo_RIs15_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_KodiRating]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))">$INFO[Window(Home).Property(moonrise.rt.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))">$INFO[Container(9102).ListItem.Property(tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacritic_rating))">$INFO[Window(Home).Property(moonrise.rt.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))">$INFO[Container(9102).ListItem.Property(metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_rating))">$INFO[Window(Home).Property(moonrise.rt.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_rating))">$INFO[Container(9102).ListItem.Property(rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_usermeter))">$INFO[Window(Home).Property(moonrise.rt.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_usermeter))">$INFO[Container(9102).ListItem.Property(rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.trakt_rating))">$INFO[Window(Home).Property(moonrise.rt.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(trakt_rating))">$INFO[Container(9102).ListItem.Property(trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.letterboxd_rating))">$INFO[Window(Home).Property(moonrise.rt.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(letterboxd_rating))">$INFO[Container(9102).ListItem.Property(letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacriticuser_rating))">$INFO[Window(Home).Property(moonrise.rt.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacriticuser_rating))">$INFO[Container(9102).ListItem.Property(metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rogerebert_rating))">$INFO[Window(Home).Property(moonrise.rt.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))">$INFO[Container(9102).ListItem.Property(rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist] + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))">$INFO[Window(Home).Property(moonrise.rt.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist] + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))">$INFO[Container(9102).ListItem.Property(myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi]">$VAR[VidInfo_KodiRating]</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar]">$VAR[VidInfo_Aw_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">$VAR[VidInfo_Aw_globe]</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">$VAR[VidInfo_Aw_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">$VAR[VidInfo_Aw_emmy]</value>
+	</variable>
+	<variable name="VidInfo_RTint15">
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">$VAR[MR_Body]</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">$VAR[MR_Body]</value>
+		<value>$VAR[VidInfo_RatingTint]</value>
+	</variable>
+	<variable name="Dlg_RName15">
+		<value condition="$EXP[VidInfo_RIs15_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd]">Letterboxd</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi]">Kodi</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar]">Oscar</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">Golden Globe</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">BAFTA</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">Emmy</value>
+	</variable>
+	<variable name="Dlg_RState15">
+		<value condition="$EXP[VidInfo_RIs15_imdb] + Skin.HasSetting(moonrise.rating.hide.imdb)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb] + Skin.HasSetting(moonrise.rating.hide.tmdb)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic] + !Skin.HasSetting(moonrise.rating.show.metacritic)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes] + Skin.HasSetting(moonrise.rating.hide.rottentomatoes)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn] + Skin.HasSetting(moonrise.rating.hide.popcorn)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt] + Skin.HasSetting(moonrise.rating.hide.trakt)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd] + !Skin.HasSetting(moonrise.rating.show.letterboxd)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser] + !Skin.HasSetting(moonrise.rating.show.metacriticuser)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert] + !Skin.HasSetting(moonrise.rating.show.rogerebert)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist] + Skin.HasSetting(moonrise.rating.hide.myanimelist)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi] + !Skin.HasSetting(moonrise.rating.show.kodi)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar] + Skin.HasSetting(moonrise.rating.hide.oscar)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_globe] + !Skin.HasSetting(moonrise.rating.show.globe)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta] + !Skin.HasSetting(moonrise.rating.show.bafta)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy] + !Skin.HasSetting(moonrise.rating.show.emmy)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
 	<variable name="VidInfo_RInk">

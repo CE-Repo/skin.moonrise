@@ -465,9 +465,19 @@ def player_item():
 
 
 def player_main():
+    """The OSD sets moonrise.player.token to "pending" before starting this; while the token is set
+    the skin's Kodi-rating fallback waits (no flash before TMDb answers)."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(PLAYER_TOKEN, token)
+    try:
+        _player(home, token)
+    finally:
+        if home.getProperty(PLAYER_TOKEN) == token:
+            home.clearProperty(PLAYER_TOKEN)
+
+
+def _player(home, token):
     monitor = xbmc.Monitor()
 
     # awards (movies with a TMDb id)
@@ -512,8 +522,6 @@ def player_main():
             break
     if fetch.busy:
         fetch.stop()
-    if home.getProperty(PLAYER_TOKEN) == token:
-        home.clearProperty(PLAYER_TOKEN)
 
 
 if __name__ == '__main__':
