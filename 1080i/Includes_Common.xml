@@ -1345,6 +1345,19 @@
 		</definition>
 	</include>
 	<!-- info pills in the user order: row 1 moonrise.pill.1-4, row 2 moonrise.pill2.1-3 after the fixed stars (moonrise_slots.py pill:<n> / pill2:<n>); pass lbl_/vis_ only for the pills a row shows -->
+	<!-- year pill: plain year, or the full premiere date (formatted by Kodi's region settings) -->
+	<variable name="MR_YearLI">
+		<value condition="Skin.HasSetting(moonrise.pill.fulldate) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<variable name="MR_YearHero">
+		<value condition="Skin.HasSetting(moonrise.pill.fulldate) + !String.IsEmpty(Container(9101).ListItem.Premiered)">$INFO[Container(9101).ListItem.Premiered]</value>
+		<value>$INFO[Container(9101).ListItem.Year]</value>
+	</variable>
+	<variable name="MR_YearPlayer">
+		<value condition="Skin.HasSetting(moonrise.pill.fulldate) + !String.IsEmpty(VideoPlayer.Premiered)">$INFO[VideoPlayer.Premiered]</value>
+		<value>$INFO[VideoPlayer.Year]</value>
+	</variable>
 	<include name="MR_PillSlots">
 		<param name="lbl_res"></param>
 		<param name="vis_res">false</param>
