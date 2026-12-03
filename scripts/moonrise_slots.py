@@ -8,6 +8,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   osdpill:<n>                 move / show / hide pill n of the video OSD
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
+  panelA|panelB|panelC:<n>    move / show / hide pill n of row 1 / 2 / 3 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
 import sys
@@ -37,6 +38,10 @@ ORDER_KINDS = {
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
     'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
+    # grid / list panel: own order and switches, three rows
+    'panelA': ('moonrise.panelA', ['res', 'hdr'], 'moonrise.panel.hide', 9571, 31159),
+    'panelB': ('moonrise.panelB', ['audio', 'atmos'], 'moonrise.panel.hide', 9572, 31160),
+    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31161, 1),
 }
 
 
