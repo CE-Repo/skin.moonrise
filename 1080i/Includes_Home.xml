@@ -711,15 +711,27 @@
 							<height>13</height>
 							<width>10</width>
 							<texture/>
-							<visible>$PARAM[btns]</visible>
+							<visible>[$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="image">
+							<height>7</height>
+							<width>10</width>
+							<texture/>
+							<visible>[$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="image">
 							<height>23</height>
 							<width>10</width>
 							<texture/>
-							<visible>![$PARAM[btns]]</visible>
+							<visible>![$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
-						<!-- tagline above the plot: it takes one plot line (26 px; the glyphs may overhang the box) and every plot variant is one line shorter -->
+						<control type="image">
+							<height>15</height>
+							<width>10</width>
+							<texture/>
+							<visible>![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<!-- tagline above the plot (26 px; the glyphs may overhang the box): with the buttons every plot variant is one line shorter, the card hero has room for the full plot -->
 						<control type="label">
 							<width>620</width>
 							<height>26</height>
@@ -728,6 +740,19 @@
 							<textcolor>$VAR[MR_Ink]</textcolor>
 							<label>$INFO[$PARAM[li].Tagline]</label>
 							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<!-- the tagline sits a few px above the plot: the gap above gives them up (6 / 8) -->
+						<control type="image">
+							<height>6</height>
+							<width>10</width>
+							<texture/>
+							<visible>[$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="image">
+							<height>8</height>
+							<width>10</width>
+							<texture/>
+							<visible>![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>620</width>
@@ -760,7 +785,7 @@
 						</control>
 						<control type="textbox">
 							<width>620</width>
-							<height>135</height>
+							<height>162</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -796,7 +821,7 @@
 						</control>
 						<control type="textbox">
 							<width>620</width>
-							<height>109</height>
+							<height>135</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
