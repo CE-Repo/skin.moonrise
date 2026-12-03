@@ -35,7 +35,7 @@ ORDER_KINDS = {
     'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9577, 31129),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
-    'corner': ('moonrise.corner', ['director', 'genre', 'age', 'year'], 'moonrise.corner.hide', 9578, 31137),
+    'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
 }
 
 
@@ -181,11 +181,17 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
+SLOT_SCAN = 12  # saved orders may hold keys that were dropped later (corner: age, year)
+
+
 def kind_order(kind):
     prefix, default = ORDER_KINDS[kind][:2]
-    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, len(default) + 1)]
-    order = [k for k in stored if k]
-    if not order or len(set(order)) != len(order) or any(k not in default for k in order):
+    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, SLOT_SCAN + 1)]
+    order = []
+    for k in stored:
+        if k in default and k not in order:
+            order.append(k)
+    if not order:
         return list(default)
     # keys added after the order was saved go right after their neighbour in the default order
     for i, k in enumerate(default):
@@ -195,14 +201,21 @@ def kind_order(kind):
     return order
 
 
+def save_order(kind, order):
+    prefix = ORDER_KINDS[kind][0]
+    for i in range(1, SLOT_SCAN + 1):
+        if i <= len(order):
+            builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, order[i - 1]))
+        elif skin_string('%s.%d' % (prefix, i)):
+            builtin('Skin.Reset(%s.%d)' % (prefix, i))
+
+
 def migrate(kind):
-    """write a saved order that lacks newer keys back with them in place (pill:atmos after audio)"""
-    prefix, default = ORDER_KINDS[kind][:2]
-    stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, len(default) + 1)]
-    if not stored[0] or all(stored):
+    """rewrite a saved order: add newer keys in place, drop keys that no longer exist"""
+    prefix = ORDER_KINDS[kind][0]
+    if not skin_string('%s.1' % prefix):
         return
-    for i, k in enumerate(kind_order(kind), 1):
-        builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, k))
+    save_order(kind, kind_order(kind))
 
 
 def order_item(kind, pos):
@@ -233,8 +246,7 @@ def order_item(kind, pos):
         return
     other = pos - 1 if action == 'up' else pos + 1
     order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
-    for i, k in enumerate(order, 1):
-        builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, k))
+    save_order(kind, order)
     builtin('SetFocus(%d,%d,absolute)' % (list_id, other - 1))
 
 
