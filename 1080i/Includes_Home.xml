@@ -430,7 +430,8 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<visible>$EXP[Home_HasHero] + [!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre)]</visible>
+				<visible>$EXP[Home_HasHero] + [!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre) | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]]</visible>
+				<itemgap>8</itemgap>
 				<control type="button">
 					<width>auto</width>
 					<height>40</height>
@@ -441,6 +442,152 @@
 					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
 					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
 					<enable>false</enable>
+					<visible>!String.IsEmpty(Container(9101).ListItem.Director) | !String.IsEmpty(Container(9101).ListItem.Genre)</visible>
+				</control>
+				<!-- FSK / Jahr as chips, in the order of the "Info pills" settings -->
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill1_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill1_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill2_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill2_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill3_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill3_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill4_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill4_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill5_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill5_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[Home_HeroAge]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill6_age] + !Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)</visible>
+				</control>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$INFO[Container(9101).ListItem.Year]</label>
+					<font>small_20</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+					<visible>$EXP[MR_Pill6_year] + !Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)</visible>
 				</control>
 			</control>
 			<control type="group">
@@ -523,7 +670,7 @@
 						<orientation>horizontal</orientation>
 						<itemgap>8</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]</visible>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
 						<include content="MR_PillSlots">
 							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
 							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
@@ -533,10 +680,6 @@
 							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
 							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
 							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
-							<param name="lbl_age" value="$VAR[Home_HeroAge]"/>
-							<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"/>
-							<param name="lbl_year" value="$INFO[Container(9101).ListItem.Year]"/>
-							<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)"/>
 						</include>
 					</control>
 					<control type="image">
