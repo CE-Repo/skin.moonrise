@@ -335,7 +335,7 @@
 	</variable>
 	<!-- online ratings + awards -->
 	<expression name="VidInfo_ROSD">Window.IsActive(videoosd) | Window.IsActive(fullscreeninfo)</expression>
-	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD]</expression>
+	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
 	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + [$EXP[VidInfo_RHero] | $EXP[VidInfo_ROSD]] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
@@ -500,6 +500,15 @@
 		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
+	<!-- grid / list panel: short "DV" for Dolby Vision -->
+	<variable name="VidInfo_HDRShort">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
+		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
+	</variable>
 	<!-- media + meta pills -->
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
@@ -603,7 +612,7 @@
 				<include content="MR_PanelSlotsT">
 					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
 					<param name="vis_res" value="$EXP[VidPan_Res]"/>
-					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRShort]"/>
 					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
 					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
 					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
