@@ -27,10 +27,13 @@ import xbmcvfs
 HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
 SOURCE = 'TMDbHelper.ListItem.Colors.Main'
+# TMDb Helper writes the finished colour here at once and only then fades Colors.Main over ~1 s;
+# reading the target directly lets this loop do one short fade of its own
+TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
 TICK = 0.1
 # palette changes are eased in by this loop: FADE seconds, FRAME seconds per step
-FADE = 0.9
+FADE = 0.4
 FRAME = 0.04
 PLAYING = 'Player.HasVideo'
 PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
@@ -263,7 +266,7 @@ def main():
             rgb = player_rgb
         else:
             played = player_rgb = None
-        rgb = rgb or clean(home.getProperty(SOURCE))
+        rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE))
         if rgb != last:
             last = rgb
             if rgb:
