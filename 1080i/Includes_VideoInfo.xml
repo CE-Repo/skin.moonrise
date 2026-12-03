@@ -492,6 +492,15 @@
 	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</expression>
+	<variable name="VidInfo_FlagResShort">
+		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
+		<value>$VAR[VidInfo_FlagRes]</value>
+	</variable>
+	<variable name="VidInfo_HDRShort">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value>$VAR[VidInfo_HDRName]</value>
+	</variable>
 	<variable name="VidInfo_HDRName">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
@@ -524,6 +533,7 @@
 	<include name="VidInfo_PillRows">
 		<param name="rating">false</param>
 		<param name="split">false</param>
+		<param name="durvar"></param>
 		<param name="visible">true</param>
 		<param name="gap">8</param>
 		<definition>
@@ -545,36 +555,20 @@
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 				</include>
 			</control>
-			<!-- split = narrow panels (grid / list): picture and sound on their own lines so long names fit -->
+			<!-- split = narrow panels (grid / list): one codec row with short names (4K, DV, TrueHD, DD+ ...) so it fits -->
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + [$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]]</visible>
+				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidInfo_HasMedia]</visible>
 				<include content="MR_PillSlots">
-					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="lbl_res" value="$VAR[VidInfo_FlagResShort]"/>
 					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
-					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRShort]"/>
 					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
-				</include>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>$PARAM[gap]</height>
-				<texture/>
-				<visible>[$PARAM[visible]] + $PARAM[split] + [$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]] + [$EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]]</visible>
-			</control>
-			<control type="grouplist">
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + [$EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]]</visible>
-				<include content="MR_PillSlots">
-					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodecShort]$VAR[VidInfo_AudioChannels]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 					<param name="lbl_atmos" value="Atmos"/>
 					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
@@ -612,7 +606,7 @@
 				<include content="MR_PillSlots">
 					<param name="src_stars" value="ListItem"/>
 					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
-					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
+					<param name="lbl_runtime" value="$VAR[MR_DurItem$PARAM[durvar]]"/>
 					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
 					<param name="lbl_age" value="$VAR[VidInfo_Age]"/>
 					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
@@ -666,6 +660,47 @@
 		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,ogg)">Ogg Vorbis</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wmapro)">WMA Pro</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wmav2)">WMA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aif) | String.IsEqual(ListItem.AudioCodec,aiff)">AIFF</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aifc)">AIFF-C</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,avc)">AVC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,cdda)">CD Audio</value>
+		<value>$INFO[ListItem.AudioCodec]</value>
+	</variable>
+	<variable name="VidInfo_AudioCodecShort">
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac) | String.IsEqual(ListItem.AudioCodec,aac_latm)">AAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_lc)">AAC-LC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac)">HE-AAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac_v2)">HE-AAC v2</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ssr)">AAC-SSR</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ltp)">AAC-LTP</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ac3) | String.IsEqual(ListItem.AudioCodec,dolbydigital)">DD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">DD+</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">DD+</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos)">TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dca) | String.IsEqual(ListItem.AudioCodec,dts)">DTS</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_96_24)">DTS 96/24</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_es)">DTS-ES</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts_express)">DTS-E</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd)">DTS-HD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x) | String.IsEqual(ListItem.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,alac)">ALAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,pcm) | String.IsEqual(ListItem.AudioCodec,pcm_s16le) | String.IsEqual(ListItem.AudioCodec,pcm_s24le)">PCM</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,pcm_bluray)">LPCM</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wav)">WAV</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,wavpack)">WavPack</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ape)">APE</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp1)">MP1</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ogg)">Vorbis</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,wmapro)">WMA Pro</value>
