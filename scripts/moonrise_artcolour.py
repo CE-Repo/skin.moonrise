@@ -4,7 +4,8 @@ TMDb Helper writes the main colour of the focused artwork to
 Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
 the neutral tokens of both moods (ground, surfaces, lines, ink tints, panels) and stores them as
 Window(Home).Property(moonrise.art.<e|n>.<token>); Includes_Moonrise.xml picks them up while
-$EXP[MR_ArtPalette] is true. The accent colour stays the user's own.
+$EXP[MR_ArtPalette] is true. The accent (buttons, accent text, halo, glow) takes the film's hue
+too, at the lightness and saturation of the mood's own accent.
 
 One instance at a time: a new start takes over and the old loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
@@ -42,7 +43,11 @@ BASE = {
 # saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens
 # (text) keep their saturation so text stays near-white
-SAT = {'e': 1.35, 'n': 1.0}
+SAT = {'e': 2.6, 'n': 1.4}
+# the mood's own accent: its lightness and saturation are kept, only the hue follows the film
+ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
+# alpha of the accent-derived tokens (colors/defaults.xml)
+ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'n': {'halo': '4d', 'glowa': '1f'}}
 
 
 def _hls(rgb):
@@ -51,6 +56,17 @@ def _hls(rgb):
 
 def _hex(h, l, s):
     return ''.join('%02x' % int(round(max(0.0, min(1.0, c)) * 255)) for c in colorsys.hls_to_rgb(h % 1.0, l, s))
+
+
+def _luminance(rgb):
+    def lin(c):
+        c = int(c, 16) / 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(rgb[i:i + 2]) for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent']
 
 
 def palette(mood, rgb):
@@ -63,6 +79,13 @@ def palette(mood, rgb):
         h, l, s = _hls(argb[2:])
         out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0)))
     out['paneltint'] = out['surface']
+    _h, al, as_ = _hls(ACCENT[mood])
+    accent = _hex(hue, al, as_)
+    out['accent'] = 'ff' + accent
+    out['accenttext'] = 'ff' + accent
+    out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
+    out['glowa'] = ACCENT_ALPHA[mood]['glowa'] + accent
+    out['onaccent'] = 'ff' + (out['ground'][2:] if _luminance(accent) > 0.18 else out['ink'][2:])
     return out
 
 
@@ -80,8 +103,8 @@ def clean(value):
 
 
 def clear(home):
-    for mood, base in BASE.items():
-        for name in list(base) + ['paneltint']:
+    for mood in BASE:
+        for name in TOKENS:
             home.clearProperty('%s%s.%s' % (PREFIX, mood, name))
 
 
