@@ -164,13 +164,36 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,] (Atmos)</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,]</value>
 	</variable>
-	<!-- order: HDR · Audio · Laufzeit · FSK · Jahr -->
+	<variable name="Home_HeroRes">
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,8K)">8K</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,4K)">4K</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,1080)">Full HD</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">HD</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
+	</variable>
+	<!-- order: Auflösung · HDR · Tonspur · Laufzeit · FSK · Jahr; each part can be hidden (moonrise.hero.hide.*) -->
 	<variable name="Home_HeroMeta">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)">$VAR[Home_HeroHDR]$VAR[Home_HeroAudio,  ·  ,]$VAR[Home_HeroRuntime,  ·  ,]$VAR[Home_HeroAge,  ·  ,]$INFO[Container(9101).ListItem.Year,  ·  ,]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudio]$VAR[Home_HeroRuntime,  ·  ,]$VAR[Home_HeroAge,  ·  ,]$INFO[Container(9101).ListItem.Year,  ·  ,]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]$VAR[Home_HeroAge,  ·  ,]$INFO[Container(9101).ListItem.Year,  ·  ,]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)">$VAR[Home_HeroAge]$INFO[Container(9101).ListItem.Year,  ·  ,]</value>
-		<value>$INFO[Container(9101).ListItem.Year]</value>
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)">$VAR[Home_HeroRes]$VAR[Home_HeroMetaHDR,  ·  ,]</value>
+		<value>$VAR[Home_HeroMetaHDR]</value>
+	</variable>
+	<variable name="Home_HeroMetaHDR">
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]">$VAR[Home_HeroHDR]$VAR[Home_HeroMetaAudio,  ·  ,]</value>
+		<value>$VAR[Home_HeroMetaAudio]</value>
+	</variable>
+	<variable name="Home_HeroMetaAudio">
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudio]$VAR[Home_HeroMetaRuntime,  ·  ,]</value>
+		<value>$VAR[Home_HeroMetaRuntime]</value>
+	</variable>
+	<variable name="Home_HeroMetaRuntime">
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)">$VAR[Home_HeroRuntime]$VAR[Home_HeroMetaAge,  ·  ,]</value>
+		<value>$VAR[Home_HeroMetaAge]</value>
+	</variable>
+	<variable name="Home_HeroMetaAge">
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)">$VAR[Home_HeroAge]$VAR[Home_HeroMetaYear,  ·  ,]</value>
+		<value>$VAR[Home_HeroMetaYear]</value>
+	</variable>
+	<variable name="Home_HeroMetaYear">
+		<value condition="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)">$INFO[Container(9101).ListItem.Year]</value>
 	</variable>
 	<variable name="Home_HeroChip">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
@@ -518,13 +541,13 @@
 						<texture/>
 					</control>
 					<control type="grouplist">
-						<width>620</width>
+						<width>760</width>
 						<height>30</height>
 						<orientation>horizontal</orientation>
 						<itemgap>10</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<control type="label">
-							<width max="620">auto</width>
+							<width max="760">auto</width>
 							<height>30</height>
 							<font>ui_24</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
