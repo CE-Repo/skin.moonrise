@@ -163,6 +163,11 @@
 	<variable name="Home_HeroAudio">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,]</value>
 	</variable>
+	<!-- star rating: the user's own Kodi rating wins over the scraped one -->
+	<variable name="Home_HeroStars">
+		<value condition="Integer.IsGreater(Container(9101).ListItem.UserRating,0)">$INFO[Container(9101).ListItem.UserRating]</value>
+		<value>$INFO[Container(9101).ListItem.Rating]</value>
+	</variable>
 	<variable name="Home_HeroRes">
 		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,8K)">8K</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,4K) | String.IsEqual(Container(9101).ListItem.VideoResolution,2160)">4K</value>
@@ -501,7 +506,7 @@
 						<height>8</height>
 						<width>10</width>
 						<texture/>
-						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] + [[!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]]</visible>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] + [[!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]]</visible>
 					</control>
 					<!-- meta pills, row 2: everything else -->
 					<control type="grouplist">
@@ -510,7 +515,7 @@
 						<orientation>horizontal</orientation>
 						<itemgap>8</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>[!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]</visible>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)]</visible>
 						<include content="MR_PillSlots">
 							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
 							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
@@ -518,6 +523,8 @@
 							<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"/>
 							<param name="lbl_year" value="$INFO[Container(9101).ListItem.Year]"/>
 							<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)"/>
+							<param name="lbl_stars" value="$VAR[Home_HeroStars]"/>
+							<param name="vis_stars" value="!Skin.HasSetting(moonrise.hero.hide.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]"/>
 						</include>
 					</control>
 					<control type="image">

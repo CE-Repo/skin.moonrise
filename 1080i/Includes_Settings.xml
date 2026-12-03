@@ -1237,46 +1237,72 @@
 		<value condition="$EXP[MR_Pill4_atmos] + Skin.HasSetting(moonrise.hero.hide.atmos)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<expression name="MR_PillB1_runtime">String.IsEqual(Skin.String(moonrise.pill2.1),runtime) | String.IsEmpty(Skin.String(moonrise.pill2.1))</expression>
+	<expression name="MR_PillB1_stars">String.IsEqual(Skin.String(moonrise.pill2.1),stars) | [String.IsEmpty(Skin.String(moonrise.pill2.1))]</expression>
+	<expression name="MR_PillB1_runtime">String.IsEqual(Skin.String(moonrise.pill2.1),runtime)</expression>
 	<expression name="MR_PillB1_age">String.IsEqual(Skin.String(moonrise.pill2.1),age)</expression>
 	<expression name="MR_PillB1_year">String.IsEqual(Skin.String(moonrise.pill2.1),year)</expression>
-	<expression name="MR_PillB2_runtime">String.IsEqual(Skin.String(moonrise.pill2.2),runtime)</expression>
-	<expression name="MR_PillB2_age">String.IsEqual(Skin.String(moonrise.pill2.2),age) | String.IsEmpty(Skin.String(moonrise.pill2.2))</expression>
+	<expression name="MR_PillB2_stars">String.IsEqual(Skin.String(moonrise.pill2.2),stars)</expression>
+	<expression name="MR_PillB2_runtime">String.IsEqual(Skin.String(moonrise.pill2.2),runtime) | [String.IsEmpty(Skin.String(moonrise.pill2.2)) + String.IsEmpty(Skin.String(moonrise.pill2.1))]</expression>
+	<expression name="MR_PillB2_age">String.IsEqual(Skin.String(moonrise.pill2.2),age)</expression>
 	<expression name="MR_PillB2_year">String.IsEqual(Skin.String(moonrise.pill2.2),year)</expression>
+	<expression name="MR_PillB3_stars">String.IsEqual(Skin.String(moonrise.pill2.3),stars)</expression>
 	<expression name="MR_PillB3_runtime">String.IsEqual(Skin.String(moonrise.pill2.3),runtime)</expression>
-	<expression name="MR_PillB3_age">String.IsEqual(Skin.String(moonrise.pill2.3),age)</expression>
-	<expression name="MR_PillB3_year">String.IsEqual(Skin.String(moonrise.pill2.3),year) | String.IsEmpty(Skin.String(moonrise.pill2.3))</expression>
+	<expression name="MR_PillB3_age">String.IsEqual(Skin.String(moonrise.pill2.3),age) | [String.IsEmpty(Skin.String(moonrise.pill2.3)) + String.IsEmpty(Skin.String(moonrise.pill2.1))]</expression>
+	<expression name="MR_PillB3_year">String.IsEqual(Skin.String(moonrise.pill2.3),year)</expression>
+	<expression name="MR_PillB4_stars">String.IsEqual(Skin.String(moonrise.pill2.4),stars) | [String.IsEmpty(Skin.String(moonrise.pill2.4)) + !String.IsEmpty(Skin.String(moonrise.pill2.1))]</expression>
+	<expression name="MR_PillB4_runtime">String.IsEqual(Skin.String(moonrise.pill2.4),runtime)</expression>
+	<expression name="MR_PillB4_age">String.IsEqual(Skin.String(moonrise.pill2.4),age)</expression>
+	<expression name="MR_PillB4_year">String.IsEqual(Skin.String(moonrise.pill2.4),year) | [String.IsEmpty(Skin.String(moonrise.pill2.4)) + String.IsEmpty(Skin.String(moonrise.pill2.1))]</expression>
 	<variable name="Dlg_PillBName1">
+		<value condition="$EXP[MR_PillB1_stars]">$LOCALIZE[31154]</value>
 		<value condition="$EXP[MR_PillB1_runtime]">$LOCALIZE[31134]</value>
 		<value condition="$EXP[MR_PillB1_age]">$LOCALIZE[31135]</value>
 		<value condition="$EXP[MR_PillB1_year]">$LOCALIZE[31136]</value>
 	</variable>
 	<variable name="Dlg_PillBState1">
+		<value condition="$EXP[MR_PillB1_stars] + Skin.HasSetting(moonrise.hero.hide.stars)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB1_runtime] + Skin.HasSetting(moonrise.hero.hide.runtime)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB1_age] + Skin.HasSetting(moonrise.hero.hide.age)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB1_year] + Skin.HasSetting(moonrise.hero.hide.year)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
 	<variable name="Dlg_PillBName2">
+		<value condition="$EXP[MR_PillB2_stars]">$LOCALIZE[31154]</value>
 		<value condition="$EXP[MR_PillB2_runtime]">$LOCALIZE[31134]</value>
 		<value condition="$EXP[MR_PillB2_age]">$LOCALIZE[31135]</value>
 		<value condition="$EXP[MR_PillB2_year]">$LOCALIZE[31136]</value>
 	</variable>
 	<variable name="Dlg_PillBState2">
+		<value condition="$EXP[MR_PillB2_stars] + Skin.HasSetting(moonrise.hero.hide.stars)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB2_runtime] + Skin.HasSetting(moonrise.hero.hide.runtime)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB2_age] + Skin.HasSetting(moonrise.hero.hide.age)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB2_year] + Skin.HasSetting(moonrise.hero.hide.year)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
 	<variable name="Dlg_PillBName3">
+		<value condition="$EXP[MR_PillB3_stars]">$LOCALIZE[31154]</value>
 		<value condition="$EXP[MR_PillB3_runtime]">$LOCALIZE[31134]</value>
 		<value condition="$EXP[MR_PillB3_age]">$LOCALIZE[31135]</value>
 		<value condition="$EXP[MR_PillB3_year]">$LOCALIZE[31136]</value>
 	</variable>
 	<variable name="Dlg_PillBState3">
+		<value condition="$EXP[MR_PillB3_stars] + Skin.HasSetting(moonrise.hero.hide.stars)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB3_runtime] + Skin.HasSetting(moonrise.hero.hide.runtime)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB3_age] + Skin.HasSetting(moonrise.hero.hide.age)">$LOCALIZE[31005]</value>
 		<value condition="$EXP[MR_PillB3_year] + Skin.HasSetting(moonrise.hero.hide.year)">$LOCALIZE[31005]</value>
+		<value>$LOCALIZE[31004]</value>
+	</variable>
+	<variable name="Dlg_PillBName4">
+		<value condition="$EXP[MR_PillB4_stars]">$LOCALIZE[31154]</value>
+		<value condition="$EXP[MR_PillB4_runtime]">$LOCALIZE[31134]</value>
+		<value condition="$EXP[MR_PillB4_age]">$LOCALIZE[31135]</value>
+		<value condition="$EXP[MR_PillB4_year]">$LOCALIZE[31136]</value>
+	</variable>
+	<variable name="Dlg_PillBState4">
+		<value condition="$EXP[MR_PillB4_stars] + Skin.HasSetting(moonrise.hero.hide.stars)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[MR_PillB4_runtime] + Skin.HasSetting(moonrise.hero.hide.runtime)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[MR_PillB4_age] + Skin.HasSetting(moonrise.hero.hide.age)">$LOCALIZE[31005]</value>
+		<value condition="$EXP[MR_PillB4_year] + Skin.HasSetting(moonrise.hero.hide.year)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
 	<expression name="MR_Corner1_director">String.IsEqual(Skin.String(moonrise.corner.1),director) | String.IsEmpty(Skin.String(moonrise.corner.1))</expression>
