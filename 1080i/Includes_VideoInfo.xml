@@ -89,6 +89,13 @@
 		<value condition="$EXP[VidInfo_On_tcast]">plugin://plugin.video.themoviedb.helper/?info=cast&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_crew">!Skin.HasSetting(moonrise.info.hide.crew) + [$EXP[VidInfo_HasTmdb]]</expression>
+	<!-- details card: credits from TMDb when the item has none (not in the library) -->
+	<variable name="VidInfo_Path_fact_dir">
+		<value condition="String.IsEmpty(ListItem.Director) + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=2&amp;filter_key=job&amp;filter_operator=eq&amp;filter_value=Director&amp;$VAR[VidInfo_TmdbIdent]</value>
+	</variable>
+	<variable name="VidInfo_Path_fact_wri">
+		<value condition="String.IsEmpty(ListItem.Writer) + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=3&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[VidInfo_TmdbIdent]</value>
+	</variable>
 	<variable name="VidInfo_Path_crew_dir">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
@@ -1732,7 +1739,7 @@
 	<expression name="VidInfo_Fact_budget">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.budget))</expression>
 	<expression name="VidInfo_Fact_revenue">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.revenue))</expression>
 	<expression name="VidInfo_FitsKicker">!String.IsEmpty(ListItem.Duration) + $EXP[MR_ItemFits]</expression>
-	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | !String.IsEmpty(ListItem.Writer) | !String.IsEmpty(ListItem.Director) | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
+	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | $EXP[VidInfo_Fact_wri] | $EXP[VidInfo_Fact_dir] | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
 	<!-- audio tracks: names for the common codes, repeated languages (several tracks in English) once -->
 	<expression name="VidInfo_ALangProps">!String.IsEmpty(ListItem.Property(AudioLanguage.1))</expression>
 	<expression name="VidInfo_Fact_audio">$EXP[VidInfo_ALangProps] | [!String.IsEmpty(ListItem.AudioLanguage) + !String.IsEqual(ListItem.AudioLanguage,und)]</expression>
@@ -1827,88 +1834,116 @@
 	<variable name="VidInfo_ALangSep4">
 		<value condition="$EXP[VidInfo_ALangNew4]">, $VAR[VidInfo_ALang4]</value>
 	</variable>
-	<expression name="VidInfo_Facts3">[!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Writer) + $EXP[VidInfo_Fact_orig]] | [!String.IsEmpty(ListItem.Country) + !String.IsEmpty(ListItem.Studio) + $EXP[VidInfo_Fact_audio]] | [$EXP[VidInfo_Fact_aired] + $EXP[VidInfo_Fact_budget] + $EXP[VidInfo_Fact_revenue]]</expression>
+	<expression name="VidInfo_Fact_dir">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(Container(9457).ListItemAbsolute(0).Label)</expression>
+	<expression name="VidInfo_Fact_wri">!String.IsEmpty(ListItem.Writer) | !String.IsEmpty(Container(9458).ListItemAbsolute(0).Label)</expression>
+	<variable name="VidInfo_FactDirector">
+		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director]</value>
+		<value>$INFO[Container(9457).ListItemAbsolute(0).Label]$VAR[VidInfo_FactSep_9457_1]</value>
+	</variable>
+	<variable name="VidInfo_FactWriter">
+		<value condition="!String.IsEmpty(ListItem.Writer)">$INFO[ListItem.Writer]</value>
+		<value>$INFO[Container(9458).ListItemAbsolute(0).Label]$VAR[VidInfo_FactSep_9458_1]$VAR[VidInfo_FactSep_9458_2]</value>
+	</variable>
+	<variable name="VidInfo_FactSep_9457_1">
+		<value condition="!String.IsEmpty(Container(9457).ListItemAbsolute(1).Label) + !String.IsEqual(Container(9457).ListItemAbsolute(1).Label,Container(9457).ListItemAbsolute(0).Label)">, $INFO[Container(9457).ListItemAbsolute(1).Label]</value>
+	</variable>
+	<variable name="VidInfo_FactSep_9458_1">
+		<value condition="!String.IsEmpty(Container(9458).ListItemAbsolute(1).Label) + !String.IsEqual(Container(9458).ListItemAbsolute(1).Label,Container(9458).ListItemAbsolute(0).Label)">, $INFO[Container(9458).ListItemAbsolute(1).Label]</value>
+	</variable>
+	<variable name="VidInfo_FactSep_9458_2">
+		<value condition="!String.IsEmpty(Container(9458).ListItemAbsolute(2).Label) + !String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Container(9458).ListItemAbsolute(0).Label) + !String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Container(9458).ListItemAbsolute(1).Label)">, $INFO[Container(9458).ListItemAbsolute(2).Label]</value>
+	</variable>
+	<expression name="VidInfo_FactCol1">$EXP[VidInfo_Fact_dir] | $EXP[VidInfo_Fact_wri] | $EXP[VidInfo_Fact_orig]</expression>
+	<expression name="VidInfo_FactCol2">!String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | $EXP[VidInfo_Fact_audio]</expression>
+	<expression name="VidInfo_FactCol3">$EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]</expression>
+	<expression name="VidInfo_Facts3">[$EXP[VidInfo_Fact_dir] + $EXP[VidInfo_Fact_wri] + $EXP[VidInfo_Fact_orig]] | [!String.IsEmpty(ListItem.Country) + !String.IsEmpty(ListItem.Studio) + $EXP[VidInfo_Fact_audio]] | [$EXP[VidInfo_Fact_aired] + $EXP[VidInfo_Fact_budget] + $EXP[VidInfo_Fact_revenue]]</expression>
 	<include name="VidInfo_FactCols">
 		<definition>
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
+				<!-- empty columns drop out and the others move left -->
 				<control type="grouplist">
 					<left>40</left>
 					<top>$PARAM[top]</top>
-					<width>300</width>
+					<width>960</width>
 					<height>200</height>
-					<orientation>vertical</orientation>
-					<itemgap>$PARAM[gap]</itemgap>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31966]"/>
-						<param name="value" value="$INFO[ListItem.Director]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.Director)"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31962]"/>
-						<param name="value" value="$INFO[ListItem.Writer]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.Writer)"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31959]"/>
-						<param name="value" value="$INFO[ListItem.OriginalTitle]"/>
-						<param name="visible" value="$EXP[VidInfo_Fact_orig]"/>
-						<param name="width" value="300"/>
-					</include>
-				</control>
-				<control type="grouplist">
-					<left>360</left>
-					<top>$PARAM[top]</top>
-					<width>300</width>
-					<height>200</height>
-					<orientation>vertical</orientation>
-					<itemgap>$PARAM[gap]</itemgap>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31960]"/>
-						<param name="value" value="$INFO[ListItem.Country]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.Country)"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31961]"/>
-						<param name="value" value="$INFO[ListItem.Studio]"/>
-						<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31967]"/>
-						<param name="value" value="$VAR[VidInfo_AudioLangs]"/>
-						<param name="visible" value="$EXP[VidInfo_Fact_audio]"/>
-						<param name="width" value="300"/>
-					</include>
-				</control>
-				<control type="grouplist">
-					<left>680</left>
-					<top>$PARAM[top]</top>
-					<width>300</width>
-					<height>200</height>
-					<orientation>vertical</orientation>
-					<itemgap>$PARAM[gap]</itemgap>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31965]"/>
-						<param name="value" value="$INFO[ListItem.Premiered]"/>
-						<param name="visible" value="$EXP[VidInfo_Fact_aired]"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31963]"/>
-						<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]"/>
-						<param name="visible" value="$EXP[VidInfo_Fact_budget]"/>
-						<param name="width" value="300"/>
-					</include>
-					<include content="VidInfo_Fact">
-						<param name="name" value="$LOCALIZE[31964]"/>
-						<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]"/>
-						<param name="visible" value="$EXP[VidInfo_Fact_revenue]"/>
-						<param name="width" value="300"/>
-					</include>
+					<orientation>horizontal</orientation>
+					<itemgap>30</itemgap>
+					<control type="grouplist">
+						<width>300</width>
+						<height>200</height>
+						<orientation>vertical</orientation>
+						<visible>$EXP[VidInfo_FactCol1]</visible>
+						<itemgap>$PARAM[gap]</itemgap>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31966]"/>
+							<param name="value" value="$VAR[VidInfo_FactDirector]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_dir]"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31962]"/>
+							<param name="value" value="$VAR[VidInfo_FactWriter]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_wri]"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31959]"/>
+							<param name="value" value="$INFO[ListItem.OriginalTitle]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_orig]"/>
+							<param name="width" value="300"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>300</width>
+						<height>200</height>
+						<orientation>vertical</orientation>
+						<visible>$EXP[VidInfo_FactCol2]</visible>
+						<itemgap>$PARAM[gap]</itemgap>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31960]"/>
+							<param name="value" value="$INFO[ListItem.Country]"/>
+							<param name="visible" value="!String.IsEmpty(ListItem.Country)"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31961]"/>
+							<param name="value" value="$INFO[ListItem.Studio]"/>
+							<param name="visible" value="!String.IsEmpty(ListItem.Studio)"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31967]"/>
+							<param name="value" value="$VAR[VidInfo_AudioLangs]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_audio]"/>
+							<param name="width" value="300"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>300</width>
+						<height>200</height>
+						<orientation>vertical</orientation>
+						<visible>$EXP[VidInfo_FactCol3]</visible>
+						<itemgap>$PARAM[gap]</itemgap>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31965]"/>
+							<param name="value" value="$INFO[ListItem.Premiered]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_aired]"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31963]"/>
+							<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_budget]"/>
+							<param name="width" value="300"/>
+						</include>
+						<include content="VidInfo_Fact">
+							<param name="name" value="$LOCALIZE[31964]"/>
+							<param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]"/>
+							<param name="visible" value="$EXP[VidInfo_Fact_revenue]"/>
+							<param name="width" value="300"/>
+						</include>
+					</control>
 				</control>
 			</control>
 		</definition>
