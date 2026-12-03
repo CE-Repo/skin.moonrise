@@ -466,6 +466,7 @@
 				<top>340</top>
 				<width>1000</width>
 				<height>64</height>
+				<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + $EXP[Home_HasHero]">Conditional</animation>
 				<control type="button" id="9110">
 					<left>0</left>
 					<top>0</top>
@@ -584,6 +585,37 @@
 			<control type="group">
 				<visible>$PARAM[on]</visible>
 				<include>Anim_HeroFaceSwap</include>
+				<!-- poster like on the info page (setting moonrise.hero.hideposter) -->
+				<control type="group">
+					<left>28</left>
+					<top>33</top>
+					<width>244</width>
+					<height>366</height>
+					<visible>$EXP[Home_HeroPosterOn] + [$PARAM[has]]</visible>
+					<control type="image">
+						<left>-24</left>
+						<top>-12</top>
+						<right>-24</right>
+						<bottom>-30</bottom>
+						<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<right>0</right>
+						<bottom>0</bottom>
+						<texture diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<right>0</right>
+						<bottom>0</bottom>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<fadetime>200</fadetime>
+						<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPoster$PARAM[v]]</texture>
+					</control>
+				</control>
 				<control type="grouplist">
 					<left>700</left>
 					<top>362</top>
@@ -612,6 +644,7 @@
 					<width>620</width>
 					<height>352</height>
 					<visible>$PARAM[has]</visible>
+					<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<control type="grouplist">
 						<left>0</left>
 						<top>6</top>
@@ -731,6 +764,7 @@
 					<top>340</top>
 					<width>1000</width>
 					<height>64</height>
+					<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<!-- buttons: rotating hero only; the card hero uses the row for plot and ratings -->
 					<visible>$PARAM[btns]</visible>
 					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
@@ -896,6 +930,7 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$PARAM[ratings]</visible>
+					<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<include>Anim_FadeVisible</include>
 					<include content="VidInfo_RatingSlot">
 						<param name="n" value="1"/>
@@ -995,6 +1030,20 @@
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath],resume)</value>
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
+	</variable>
+	<!-- hero poster (on by default) -->
+	<expression name="Home_HeroPosterOn">!Skin.HasSetting(moonrise.hero.hideposter)</expression>
+	<variable name="Home_HeroPoster">
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(tvshow.poster))">$INFO[Container(9101).ListItem.Art(tvshow.poster)]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(poster))">$INFO[Container(9101).ListItem.Art(poster)]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(tvshow.poster))">$INFO[Container(9101).ListItem.Art(tvshow.poster)]</value>
+		<value>$INFO[Container(9101).ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="Home_HeroPosterLI">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
 	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>
