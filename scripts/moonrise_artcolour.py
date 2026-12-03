@@ -69,10 +69,30 @@ def _luminance(rgb):
 TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent']
 
 
+def warp(hue):
+    """Pull crimson/magenta hues (300-360 deg) halfway towards red: dark tints of them read mauve
+    and bright ones pink, while the film's colour is usually a red."""
+    deg = hue * 360.0
+    if deg > 300.0:
+        deg = 360.0 - (360.0 - deg) * 0.5
+    return (deg % 360.0) / 360.0
+
+
+def redness(hue):
+    """1.0 at pure red, falling to 0.0 at 40 deg either side."""
+    deg = hue * 360.0
+    dist = min(deg, 360.0 - deg)
+    return max(0.0, 1.0 - dist / 40.0)
+
+
+# how much darker a red accent gets than the mood's own accent: a red as light as amber reads pink
+RED_DARKEN = {'e': 0.10, 'n': 0.14}
+
+
 def palette(mood, rgb):
     """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays."""
     base = BASE[mood]
-    hue = _hls(rgb)[0]
+    hue = warp(_hls(rgb)[0])
     shift = hue - _hls(base['ground'][2:])[0]
     out = {}
     for name, argb in base.items():
@@ -80,7 +100,7 @@ def palette(mood, rgb):
         out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0)))
     out['paneltint'] = out['surface']
     _h, al, as_ = _hls(ACCENT[mood])
-    accent = _hex(hue, al, as_)
+    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_)
     out['accent'] = 'ff' + accent
     out['accenttext'] = 'ff' + accent
     out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
