@@ -191,13 +191,18 @@
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
+	<!-- caption below the posters of the two cards: default (runtime / date) or title (moonrise.caption.A / .C) -->
+	<expression name="Home_CaptionTitleA">String.IsEqual(Skin.String(moonrise.caption.A),title)</expression>
+	<expression name="Home_CaptionTitleC">String.IsEqual(Skin.String(moonrise.caption.C),title)</expression>
 	<variable name="Home_PosterCaption">
+		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="Home_PosterCaptionC">
+		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[MR_DurItem]</value>
 	</variable>
@@ -1202,6 +1207,7 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<scroll>$PARAM[focused]</scroll>
 			</control>
 		</definition>
 	</include>
@@ -1258,6 +1264,7 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<scroll>$PARAM[focused]</scroll>
 			</control>
 		</definition>
 	</include>
