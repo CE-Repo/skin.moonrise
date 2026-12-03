@@ -7,20 +7,31 @@ Window(Home).Property(moonrise.art.<e|n>.<token>); Includes_Moonrise.xml picks t
 $EXP[MR_ArtPalette] is true. The accent (buttons, accent text, halo, glow) takes the film's hue
 too, at the lightness and saturation of the mood's own accent.
 
+During video playback the colour comes from the playing video's own fanart instead (TMDb Helper
+sits idle in fullscreen and keeps the last focused item's colour), so the OSD matches the film
+even after autoplay, a playlist or a start from outside the library. That needs PIL
+(script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
+
 One instance at a time: a new start takes over and the old loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
 import colorsys
+import io
 import time
+from urllib.parse import quote
 
 import xbmc
 import xbmcgui
+import xbmcvfs
 
 HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
 SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
 TICK = 0.1
+PLAYING = 'Player.HasVideo'
+PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
+              'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
 ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
@@ -124,6 +135,40 @@ def clean(value):
     return value
 
 
+def _open(path):
+    """Read an artwork path through Kodi's texture cache (as TMDb Helper does)."""
+    from PIL import Image
+    if not path.startswith('image://'):
+        path = 'image://%s/' % quote(path, safe='')
+    with xbmcvfs.File(path, 'rb') as handle:
+        data = handle.readBytes()
+    return Image.open(io.BytesIO(bytes(data)))
+
+
+def image_colour(path):
+    """Average colour of an image as rrggbb, or None."""
+    try:
+        img = _open(path)
+        img.thumbnail((128, 128))
+        img = img.convert('RGB')
+        pixels = img.getdata()
+        count = float(len(pixels)) or 1.0
+        rgb = [sum(p[i] for p in pixels) / count for i in range(3)]
+        img.close()
+        return ''.join('%02x' % int(max(0, min(255, c))) for c in rgb)
+    except Exception as exc:  # no PIL, unreadable image, ...
+        xbmc.log('moonrise_artcolour: no colour from %s (%s)' % (path, exc), xbmc.LOGDEBUG)
+        return None
+
+
+def player_art():
+    for label in PLAYER_ART:
+        art = xbmc.getInfoLabel(label)
+        if art:
+            return art
+    return ''
+
+
 def clear(home):
     for mood in BASE:
         for name in TOKENS:
@@ -136,12 +181,26 @@ def main():
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
     last = None
+    played = None      # artwork of the playing video that player_rgb belongs to
+    player_rgb = None
+    cache = {}
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
         if not xbmc.getCondVisibility(ENABLED):
             break
-        rgb = clean(home.getProperty(SOURCE))
+        rgb = None
+        if xbmc.getCondVisibility(PLAYING):
+            art = player_art()
+            if art != played:
+                played = art
+                if art and art not in cache:
+                    cache[art] = image_colour(art)
+                player_rgb = cache.get(art) if art else None
+            rgb = player_rgb
+        else:
+            played = player_rgb = None
+        rgb = rgb or clean(home.getProperty(SOURCE))
         if rgb != last:
             last = rgb
             if rgb:
