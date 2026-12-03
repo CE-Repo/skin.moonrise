@@ -85,7 +85,7 @@ def _luminance(rgb):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent']
+TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'main']
 
 
 def warp(hue):
@@ -125,6 +125,7 @@ def palette(mood, rgb):
     out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
     out['glowa'] = ACCENT_ALPHA[mood]['glowa'] + accent
     out['onaccent'] = 'ff' + (out['ground'][2:] if _luminance(accent) > 0.18 else out['ink'][2:])
+    out['main'] = 'ff' + rgb  # the film's colour itself, for the glows behind the page
     return out
 
 
