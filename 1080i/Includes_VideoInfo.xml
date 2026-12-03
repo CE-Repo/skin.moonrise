@@ -335,7 +335,7 @@
 	</variable>
 	<!-- online ratings + awards -->
 	<expression name="VidInfo_ROSD">Window.IsActive(videoosd) | Window.IsActive(fullscreeninfo)</expression>
-	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD]</expression>
+	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
 	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + [$EXP[VidInfo_RHero] | $EXP[VidInfo_ROSD]] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>

@@ -1,5 +1,7 @@
 """Advance the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds.
 
+Paused while a card below (9120/9140) has focus: the hero then shows that card's item.
+
 RunScript(special://skin/scripts/moonrise_hero.py)
 """
 import time
@@ -16,7 +18,7 @@ READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisi
          ' + !Skin.HasSetting(HideMenu.Movies)'
          ' + Integer.IsGreater(Container(9101).NumItems,1)'
          ' + !Control.HasFocus(9110) + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
-         ' + !Control.HasFocus(9101)')
+         ' + !Control.HasFocus(9101) + !Control.HasFocus(9120) + !Control.HasFocus(9140)')
 
 
 def interval():
