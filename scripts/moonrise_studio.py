@@ -1,7 +1,7 @@
 """Info dialog helper loop.
 
 - Writes the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first),
-  the first writer to Window(Home).Property(moonrise.writer.first) (each with a .src property: the full label).
+  the first writer / director to Window(Home).Property(moonrise.writer.first / moonrise.director.first) (each with a .src property: the full label).
 - Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
   (20 titles) at once; the next page is only asked for (Window(Home).Property(moonrise.lazy.<row>))
   once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
@@ -109,14 +109,14 @@ def main():
             away = 0.0
             # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
             topmost = xbmc.getCondVisibility('Window.IsTopMost(movieinformation)')
-            labels = (xbmc.getInfoLabel('ListItem.Studio'), xbmc.getInfoLabel('ListItem.Writer')) if topmost else last
+            labels = tuple(xbmc.getInfoLabel('ListItem.' + name) for name in ('Studio', 'Writer', 'Director')) if topmost else last
             if topmost:
                 lazy_pages(home)
                 if xbmc.getCondVisibility(RATINGS_ON):
                     watch.tick()
             if labels != last:
                 last = labels
-                for key, value in zip(('studio', 'writer'), labels or ('', '')):
+                for key, value in zip(('studio', 'writer', 'director'), labels or ('', '', '')):
                     if value:
                         home.setProperty('moonrise.%s.first' % key, first_studio(value))
                         home.setProperty('moonrise.%s.src' % key, value)
