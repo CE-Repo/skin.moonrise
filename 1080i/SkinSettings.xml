@@ -18,12 +18,12 @@
 				<param name="label" value="$LOCALIZE[31753]"/>
 				<param name="key" value="time"/>
 				<param name="onright" value="9510"/>
-				<param name="onup" value="9549"/>
+				<param name="onup" value="9548"/>
 				<param name="ondown" value="9551"/>
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9551"/>
-				<param name="top" value="252"/>
+				<param name="top" value="246"/>
 				<param name="label" value="$LOCALIZE[31754]"/>
 				<param name="key" value="look"/>
 				<param name="onright" value="9520"/>
@@ -32,7 +32,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9552"/>
-				<param name="top" value="328"/>
+				<param name="top" value="316"/>
 				<param name="label" value="$LOCALIZE[31755]"/>
 				<param name="key" value="playback"/>
 				<param name="onright" value="9530"/>
@@ -41,7 +41,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9553"/>
-				<param name="top" value="404"/>
+				<param name="top" value="386"/>
 				<param name="label" value="$LOCALIZE[31756]"/>
 				<param name="key" value="motion"/>
 				<param name="onright" value="9540"/>
@@ -50,7 +50,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9554"/>
-				<param name="top" value="480"/>
+				<param name="top" value="456"/>
 				<param name="label" value="$LOCALIZE[31330]"/>
 				<param name="key" value="menu"/>
 				<param name="onright" value="9560"/>
@@ -59,7 +59,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9555"/>
-				<param name="top" value="556"/>
+				<param name="top" value="526"/>
 				<param name="label" value="$LOCALIZE[31940]"/>
 				<param name="key" value="rows"/>
 				<param name="onright" value="9580"/>
@@ -68,7 +68,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9556"/>
-				<param name="top" value="632"/>
+				<param name="top" value="596"/>
 				<param name="label" value="$LOCALIZE[31980]"/>
 				<param name="key" value="menuitems"/>
 				<param name="onright" value="9590"/>
@@ -77,7 +77,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9557"/>
-				<param name="top" value="708"/>
+				<param name="top" value="666"/>
 				<param name="label" value="$LOCALIZE[31780]"/>
 				<param name="key" value="rowart"/>
 				<param name="onright" value="9570"/>
@@ -86,7 +86,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9558"/>
-				<param name="top" value="784"/>
+				<param name="top" value="736"/>
 				<param name="label" value="$LOCALIZE[31828]"/>
 				<param name="key" value="inforows"/>
 				<param name="onright" value="9575"/>
@@ -95,7 +95,7 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9559"/>
-				<param name="top" value="860"/>
+				<param name="top" value="806"/>
 				<param name="label" value="$LOCALIZE[31886]"/>
 				<param name="key" value="ratings"/>
 				<param name="onright" value="9576"/>
@@ -104,11 +104,20 @@
 			</include>
 			<include content="Dlg_SkinCategory">
 				<param name="id" value="9549"/>
-				<param name="top" value="936"/>
+				<param name="top" value="876"/>
 				<param name="label" value="$LOCALIZE[31129]"/>
 				<param name="key" value="hero"/>
 				<param name="onright" value="9577"/>
 				<param name="onup" value="9559"/>
+				<param name="ondown" value="9548"/>
+			</include>
+			<include content="Dlg_SkinCategory">
+				<param name="id" value="9548"/>
+				<param name="top" value="946"/>
+				<param name="label" value="$LOCALIZE[31137]"/>
+				<param name="key" value="herocorner"/>
+				<param name="onright" value="9578"/>
+				<param name="onup" value="9549"/>
 				<param name="ondown" value="9550"/>
 			</include>
 		</control>
@@ -1736,6 +1745,55 @@
 						<label>$VAR[Dlg_PillName6]</label>
 						<label2>$VAR[Dlg_PillState6]</label2>
 						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:6)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+		<control type="group">
+			<left>600</left>
+			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),herocorner)</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="list" id="9578">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9548)</onleft>
+				<onright>noop</onright>
+				<onback>9548</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="false"/>
+						<param name="list" value="9578"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="908" height="88">
+					<include content="Dlg_MenuOrderItem">
+						<param name="focused" value="true"/>
+						<param name="list" value="9578"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$VAR[Dlg_CornerName1]</label>
+						<label2>$VAR[Dlg_CornerState1]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:1)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_CornerName2]</label>
+						<label2>$VAR[Dlg_CornerState2]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:2)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_CornerName3]</label>
+						<label2>$VAR[Dlg_CornerState3]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:3)</onclick>
+					</item>
+					<item>
+						<label>$VAR[Dlg_CornerName4]</label>
+						<label2>$VAR[Dlg_CornerState4]</label2>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:4)</onclick>
 					</item>
 				</content>
 			</control>
