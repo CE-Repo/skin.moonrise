@@ -1,6 +1,7 @@
 """Info dialog helper loop.
 
-- Writes the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first).
+- Writes the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first),
+  the first writer to Window(Home).Property(moonrise.writer.first) (each with a .src property: the full label).
 - Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
   (20 titles) at once; the next page is only asked for (Window(Home).Property(moonrise.lazy.<row>))
   once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
@@ -108,19 +109,20 @@ def main():
             away = 0.0
             # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
             topmost = xbmc.getCondVisibility('Window.IsTopMost(movieinformation)')
-            studio = xbmc.getInfoLabel('ListItem.Studio') if topmost else last
+            labels = (xbmc.getInfoLabel('ListItem.Studio'), xbmc.getInfoLabel('ListItem.Writer')) if topmost else last
             if topmost:
                 lazy_pages(home)
                 if xbmc.getCondVisibility(RATINGS_ON):
                     watch.tick()
-            if studio != last:
-                last = studio
-                if studio:
-                    home.setProperty('moonrise.studio.first', first_studio(studio))
-                    home.setProperty('moonrise.studio.src', studio)
-                else:
-                    home.clearProperty('moonrise.studio.first')
-                    home.clearProperty('moonrise.studio.src')
+            if labels != last:
+                last = labels
+                for key, value in zip(('studio', 'writer'), labels or ('', '')):
+                    if value:
+                        home.setProperty('moonrise.%s.first' % key, first_studio(value))
+                        home.setProperty('moonrise.%s.src' % key, value)
+                    else:
+                        home.clearProperty('moonrise.%s.first' % key)
+                        home.clearProperty('moonrise.%s.src' % key)
         else:
             away += TICK
             if away > 3:
