@@ -6,6 +6,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
   pill:<n>                    move / show / hide info pill n (home hero, library, info page, OSD)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
+  osdpill:<n>                 move / show / hide pill n of the video OSD
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
   probe                       check which plugin custom rows have their add-on installed
 """
@@ -32,6 +33,8 @@ RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string)
 ORDER_KINDS = {
     'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9577, 31129),
+    'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
+                                      'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
     'corner': ('moonrise.corner', ['director', 'genre', 'age', 'year'], 'moonrise.corner.hide', 9578, 31137),
 }
 
