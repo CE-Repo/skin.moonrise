@@ -12,6 +12,11 @@ sits idle in fullscreen and keeps the last focused item's colour), so the OSD ma
 even after autoplay, a playlist or a start from outside the library. That needs PIL
 (script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
 
+The last colour stays everywhere (settings included) until another film brings a new one: when
+TMDb Helper clears its colour, the palette keeps the last one. It is also saved in
+Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it comes back after
+a restart.
+
 One instance at a time: a new start takes over and the old loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
@@ -32,6 +37,8 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
 TICK = 0.1
+LAST = 'moonrise.art.last'
+SAVE_AFTER = 3.0
 # palette changes are eased in by this loop: FADE seconds, FRAME seconds per step
 FADE = 0.4
 FRAME = 0.04
@@ -246,11 +253,14 @@ def main():
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
-    last = None
     played = None      # artwork of the playing video that player_rgb belongs to
     player_rgb = None
     cache = {}
     fader = Fader(home)
+    saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+    changed = 0.0
+    if last:  # restore the last film's colour at once (after a restart)
+        fader.go(full_palette(last))
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
@@ -267,14 +277,15 @@ def main():
             rgb = player_rgb
         else:
             played = player_rgb = None
-        rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE))
-        if rgb != last:
+        # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
+        rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE)) or last
+        if rgb and rgb != last:
             last = rgb
-            if rgb:
-                fader.go(full_palette(rgb))
-            else:
-                fader.reset()
-                clear(home)
+            changed = time.time()
+            fader.go(full_palette(rgb))
+        if last and last != saved and time.time() - changed > SAVE_AFTER:
+            saved = last
+            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
         fader.step()
         if monitor.waitForAbort(FRAME if fader.busy else TICK):
             break

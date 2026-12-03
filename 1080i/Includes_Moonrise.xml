@@ -254,16 +254,16 @@
 		<value>0.52</value>
 	</variable>
 	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour)</expression>
-	<expression name="MR_InSettings">Window.IsActive(skinsettings) | Window.IsActive(settings) | Window.IsActive(systemsettings) | Window.IsActive(interfacesettings) | Window.IsActive(playersettings) | Window.IsActive(mediasettings) | Window.IsActive(servicesettings) | Window.IsActive(pvrsettings) | Window.IsActive(gamesettings) | Window.IsActive(profiles) | Window.IsActive(systeminfo) | Window.IsActive(screencalibration)</expression>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
 	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour)</expression>
-	<!-- the film's colour for the page glows: the script's eased copy, else TMDb Helper's own -->
+	<!-- the film's colour for the page glows (the script's eased copy) -->
 	<variable name="MR_ArtMain">
-		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.e.main)]</value>
-		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]</value>
+		<value>$INFO[Window(Home).Property(moonrise.art.e.main)]</value>
 	</variable>
-	<expression name="MR_ArtPalette">$EXP[MR_HasArtColour] + !String.IsEmpty(Window(Home).Property(moonrise.art.e.ground))</expression>
-	<expression name="MR_HasArtColour">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !$EXP[MR_InSettings]</expression>
+	<!-- the last film's colour stays everywhere, settings included: the script keeps it when TMDb Helper
+	     clears its own and restores it after a restart -->
+	<expression name="MR_ArtPalette">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(moonrise.art.e.ground))</expression>
+	<expression name="MR_HasArtColour">$EXP[MR_ArtPalette]</expression>
 	<!-- real clock (words, rows) -->
 	<expression name="MR_TimeMorning">System.Time(05:00,12:00)</expression>
 	<expression name="MR_TimeAfternoon">System.Time(12:00,17:00)</expression>
