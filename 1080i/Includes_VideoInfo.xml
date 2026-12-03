@@ -484,20 +484,21 @@
 	<variable name="VidInfo_FlagRes">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
 		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">1080p</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">720p</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,576) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,480)">SD</value>
-		<value>$INFO[ListItem.VideoResolution]</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">Full HD</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
 	</variable>
 	<expression name="VidInfo_HasRes">!String.IsEmpty(ListItem.VideoResolution)</expression>
-	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType)</expression>
+	<expression name="VidInfo_HasHdr">!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_HasAud">!String.IsEmpty(ListItem.AudioCodec)</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | !String.IsEmpty(ListItem.VideoCodec) | $EXP[VidInfo_HasAud]</expression>
 	<variable name="VidInfo_HDRName">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
-		<value>$INFO[ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
 	<variable name="VidInfo_VideoCodec">
 		<value condition="String.IsEqual(ListItem.VideoCodec,3iv2)">3ivx</value>
@@ -571,12 +572,8 @@
 					<param name="visible" value="$EXP[VidInfo_HasVCodec]"/>
 				</include>
 				<include content="MR_Pill">
-					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
+					<param name="label" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]$VAR[VidInfo_AudioAtmos]"/>
 					<param name="visible" value="$EXP[VidInfo_HasAud]"/>
-				</include>
-				<include content="MR_Pill">
-					<param name="label" value="Atmos"/>
-					<param name="visible" value="$EXP[VidInfo_IsAtmos]"/>
 				</include>
 			</control>
 			<control type="image">
@@ -681,9 +678,13 @@
 		<value condition="String.IsEqual(ListItem.AudioCodec,cdda)">CD Audio</value>
 		<value>$INFO[ListItem.AudioCodec]</value>
 	</variable>
+	<variable name="VidInfo_AudioAtmos">
+		<value condition="$EXP[VidInfo_IsAtmos]"> (Atmos)</value>
+	</variable>
 	<variable name="VidInfo_AudioChannels">
 		<value condition="String.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,3)"> 2.1</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,4)"> 4.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,5)"> 5.0</value>
 		<value condition="String.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
