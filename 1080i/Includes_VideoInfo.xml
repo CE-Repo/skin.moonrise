@@ -1209,14 +1209,45 @@
 					<height>10</height>
 					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
 				</control>
-				<control type="label">
+				<!-- kicker + "fits before midnight" in one line -->
+				<control type="grouplist">
 					<left>20</left>
 					<top>0</top>
-					<width>420</width>
+					<width>1100</width>
 					<height>28</height>
-					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$VAR[VidInfo_Kicker]</label>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width max="560">auto</width>
+						<height>28</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$VAR[VidInfo_Kicker]</label>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>28</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>  ·  </label>
+						<visible>$EXP[VidInfo_FitsKicker]</visible>
+					</control>
+					<control type="image">
+						<top>3</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/22/check.png</texture>
+						<visible>$EXP[VidInfo_FitsKicker]</visible>
+					</control>
+					<control type="label">
+						<width max="400">auto</width>
+						<height>28</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>  $LOCALIZE[31521] $VAR[MR_BedWord]</label>
+						<visible>$EXP[VidInfo_FitsKicker]</visible>
+					</control>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
@@ -1246,34 +1277,6 @@
 						<label>$INFO[ListItem.Genre]</label>
 						<visible>!String.IsEqual(ListItem.DBType,movie)</visible>
 					</control>
-					<control type="image">
-						<width>10</width>
-						<height>8</height>
-						<texture/>
-					</control>
-					<control type="grouplist">
-						<width>700</width>
-						<height>30</height>
-						<orientation>horizontal</orientation>
-						<itemgap>10</itemgap>
-						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(ListItem.Duration) + $EXP[MR_ItemFits]</visible>
-						<control type="image">
-							<top>4</top>
-							<width>22</width>
-							<height>22</height>
-							<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/22/check.png</texture>
-							<visible>$EXP[MR_ItemFits]</visible>
-						</control>
-						<control type="label">
-							<width max="300">auto</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_AccentText]</textcolor>
-							<label>$LOCALIZE[31521] $VAR[MR_BedWord]</label>
-							<visible>$EXP[MR_ItemFits]</visible>
-						</control>
-					</control>
 					<!-- tagline + short plot: the lower left card shows the facts instead. The grouplist only draws
 					     what fits whole, so with a long title / more pills the plot (then the tagline) drops out;
 					     OK on the facts card opens the full plot. -->
@@ -1291,9 +1294,15 @@
 						<label>$INFO[ListItem.Tagline]</label>
 						<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
 					</control>
+					<control type="image">
+						<width>10</width>
+						<height>4</height>
+						<texture/>
+						<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
+					</control>
 					<control type="textbox">
 						<width>700</width>
-						<height>54</height>
+						<height>52</height>
 						<font>small_20</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
@@ -1767,6 +1776,7 @@
 	<expression name="VidInfo_Fact_aired">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Premiered)</expression>
 	<expression name="VidInfo_Fact_budget">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.budget))</expression>
 	<expression name="VidInfo_Fact_revenue">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.revenue))</expression>
+	<expression name="VidInfo_FitsKicker">!String.IsEmpty(ListItem.Duration) + $EXP[MR_ItemFits]</expression>
 	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | !String.IsEmpty(ListItem.Writer) | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
 	<include name="VidInfo_Fact">
 		<param name="width">450</param>
