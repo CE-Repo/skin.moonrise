@@ -490,7 +490,7 @@
 					<left>0</left>
 					<top>26</top>
 					<width>1000</width>
-					<height>262</height>
+					<height>268</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -502,14 +502,14 @@
 						<width>10</width>
 						<texture/>
 					</control>
-					<!-- meta pills: order and visibility from the "Info pills" settings (moonrise.pill.*, moonrise.hero.hide.*) -->
+					<!-- meta pills, row 1: codecs (order/visibility from "Info pills": moonrise.pill.*, moonrise.hero.hide.*) -->
 					<control type="grouplist">
 						<width>1000</width>
 						<height>32</height>
 						<orientation>horizontal</orientation>
 						<itemgap>8</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]</visible>
 						<include content="MR_PillSlots">
 							<param name="lbl_res" value="$VAR[Home_HeroRes]"/>
 							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)"/>
@@ -517,14 +517,31 @@
 							<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]"/>
 							<param name="lbl_audio" value="$VAR[Home_HeroAudio]"/>
 							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)"/>
-							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
-							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
 							<param name="lbl_atmos" value="Atmos"/>
 							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]"/>
 						</include>
 					</control>
 					<control type="image">
-						<height>9</height>
+						<height>8</height>
+						<width>10</width>
+						<texture/>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]] + [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
+					</control>
+					<!-- meta pills, row 2: everything else -->
+					<control type="grouplist">
+						<width>1000</width>
+						<height>32</height>
+						<orientation>horizontal</orientation>
+						<itemgap>8</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>[!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)]</visible>
+						<include content="MR_PillSlots">
+							<param name="lbl_runtime" value="$VAR[Home_HeroRuntime]"/>
+							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)"/>
+						</include>
+					</control>
+					<control type="image">
+						<height>6</height>
 						<width>10</width>
 						<texture/>
 					</control>
