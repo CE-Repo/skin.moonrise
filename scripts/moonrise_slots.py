@@ -4,7 +4,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
-  pill:<n>                    move / show / hide info pill n (home hero, library, info page, OSD)
+  pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   osdpill:<n>                 move / show / hide pill n of the video OSD
   corner:<n>                  move / show / hide entry n at the bottom right of the home hero
@@ -32,7 +32,8 @@ RATING_LIST = 9576
 RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string)
 ORDER_KINDS = {
-    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos', 'runtime', 'age', 'year'], 'moonrise.hero.hide', 9577, 31129),
+    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.hero.hide', 9577, 31152),
+    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
     'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
@@ -184,8 +185,7 @@ def rating(pos):
 SLOT_SCAN = 12  # saved orders may hold keys that were dropped later (corner: age, year)
 
 
-def kind_order(kind):
-    prefix, default = ORDER_KINDS[kind][:2]
+def kind_order_from(prefix, default):
     stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, SLOT_SCAN + 1)]
     order = []
     for k in stored:
@@ -199,6 +199,11 @@ def kind_order(kind):
             prev = [d for d in default[:i] if d in order]
             order.insert(order.index(prev[-1]) + 1 if prev else 0, k)
     return order
+
+
+def kind_order(kind):
+    prefix, default = ORDER_KINDS[kind][:2]
+    return kind_order_from(prefix, default)
 
 
 def save_order(kind, order):
@@ -215,6 +220,9 @@ def migrate(kind):
     prefix = ORDER_KINDS[kind][0]
     if not skin_string('%s.1' % prefix):
         return
+    if kind == 'pill' and not skin_string('moonrise.pill2.1'):
+        # one 7-pill order from before the two rows: its runtime / age / year part becomes row 2
+        save_order('pill2', kind_order_from('moonrise.pill', ORDER_KINDS['pill2'][1]))
     save_order(kind, kind_order(kind))
 
 
