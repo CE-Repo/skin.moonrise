@@ -78,9 +78,16 @@ fonts/       Fonts (Fraunces/Figtree, OFL)
 language/    Translations (de_de, en_gb)
 media/       Graphics
 playlists/   Smart playlists for Home
-scripts/     Python helpers (accent colour, spotlight, menu order)
+scripts/     Python helpers (accent colour, borrowed colour, Home service, menu order)
 shortcuts/   Configuration for script.skinvariables
+tools/       Release build (packs media/ into Textures.xbt)
 ```
+
+## Performance notes
+
+- **TMDb cache:** ratings and trailers from TMDb Helper for the Home spotlight and the Video OSD are cached in memory and in `special://profile/addon_data/skin.moonrise/tmdbcache.json` (ratings 3 days, trailers 30 days, "nothing found" 12 hours). A title already seen starts no TMDb Helper call until its entry expires; a new one is fetched only once the spotlight has stood still for a moment. Delete the file to empty the cache.
+- **One Home loop:** spotlight rotation, award counts and the cache run in one script (`scripts/moonrise_home.py`).
+- **Packed textures:** release ZIPs carry all images in `media/Textures.xbt` (one compressed file instead of ~400 PNGs). Build one with `tools/build_release.sh` (needs `kodi-tools-texturepacker`) or the *Release ZIP* GitHub workflow. A ZIP made with *Code → Download ZIP* works too, just without the packed textures.
 
 ## License
 

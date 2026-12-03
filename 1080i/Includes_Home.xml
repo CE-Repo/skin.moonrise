@@ -14,16 +14,16 @@
 	<constant name="home_pad">14</constant>
 	<!-- expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
-	<expression name="Home_HeroRotateOn">!String.IsEqual(Skin.String(moonrise.herorotate),0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
-	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | Integer.IsGreater(Container(9157).NumItems,0)]</expression>
-	<variable name="Home_TrailerPath">
-		<value condition="$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + String.IsEmpty(Container(9101).ListItem.Trailer) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Container(9101).ListItem.DBType,tvshow)">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]</value>
-		<value condition="$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + String.IsEmpty(Container(9101).ListItem.Trailer) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Container(9101).ListItem.DBType,movie)">plugin://plugin.video.themoviedb.helper/?info=videos&amp;nextpage=false&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]</value>
+	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | [!String.IsEmpty(Window(Home).Property(moonrise.tr.url)) + String.IsEqual(Window(Home).Property(moonrise.tr.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]</expression>
+	<!-- the trailer comes from the TMDb cache (scripts/moonrise_home.py): Home_TrailerFetch is only set for an
+	     item that is not cached yet and has stood still for a moment -->
+	<variable name="Home_TrailerFetch">
+		<value>$INFO[Window(Home).Property(moonrise.tr.path)]</value>
 	</variable>
 	<variable name="Home_TrailerAction">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Trailer)">PlayMedia($ESCINFO[Container(9101).ListItem.Trailer],playlist_type_hint=1)</value>
-		<value>PlayMedia($ESCINFO[Container(9157).ListItemAbsolute(0).FileNameAndPath],playlist_type_hint=1)</value>
+		<value>PlayMedia($ESCINFO[Window(Home).Property(moonrise.tr.url)],playlist_type_hint=1)</value>
 	</variable>
 	<expression name="Home_HasA">Integer.IsGreater(Container(9120).NumItems,0)</expression>
 	<expression name="Home_HasB">Integer.IsGreater(Container(9130).NumItems,0)</expression>
@@ -86,13 +86,12 @@
 	<variable name="Home_HeroRuntime">
 		<value>$VAR[MR_DurHero]</value>
 	</variable>
+	<!-- ratings: only an item missing from the TMDb cache is fetched (scripts/moonrise_home.py) -->
 	<variable name="Home_HeroRatingsPath">
-		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,movie) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
-		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem.DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem.UniqueID(tmdb)]&amp;ratings=true</value>
+		<value>$INFO[Window(Home).Property(moonrise.rt.path)]</value>
 	</variable>
 	<variable name="Home_HeroRatingsPathNext">
-		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,movie) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=movie&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
-		<value condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings) + String.IsEqual(Container(9101).ListItem(1).DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem(1).UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=details&amp;tmdb_type=tv&amp;tmdb_id=$INFO[Container(9101).ListItem(1).UniqueID(tmdb)]&amp;ratings=true</value>
+		<value>$INFO[Window(Home).Property(moonrise.rt.nextpath)]</value>
 	</variable>
 	<variable name="Home_PlayLine2">
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
