@@ -500,6 +500,15 @@
 		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
+	<!-- grid / list panel: short "DV" for Dolby Vision -->
+	<variable name="VidInfo_HDRShort">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
+		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
+	</variable>
 	<!-- media + meta pills -->
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
@@ -603,7 +612,7 @@
 				<include content="MR_PanelSlotsT">
 					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
 					<param name="vis_res" value="$EXP[VidPan_Res]"/>
-					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
+					<param name="lbl_hdr" value="$VAR[VidInfo_HDRShort]"/>
 					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
 					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
 					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
