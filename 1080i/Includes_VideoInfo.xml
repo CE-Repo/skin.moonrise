@@ -516,10 +516,6 @@
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">!Skin.HasSetting(moonrise.hero.hide.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
-	<variable name="VidMeta_StarsLabel">
-		<value condition="Integer.IsGreater(ListItem.UserRating,0)">$INFO[ListItem.UserRating]</value>
-		<value>$INFO[ListItem.Rating]</value>
-	</variable>
 	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Premiered] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<variable name="VidMeta_EpisodeCount">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
@@ -578,7 +574,7 @@
 					<param name="visible" value="$EXP[VidMeta_Premiered]"/>
 				</include>
 				<include content="MR_PillSlots">
-					<param name="lbl_stars" value="$VAR[VidMeta_StarsLabel]"/>
+					<param name="src_stars" value="ListItem"/>
 					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
 					<param name="lbl_runtime" value="$VAR[MR_DurItem]"/>
 					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
