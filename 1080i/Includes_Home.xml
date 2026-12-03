@@ -711,13 +711,48 @@
 							<height>13</height>
 							<width>10</width>
 							<texture/>
-							<visible>$PARAM[btns]</visible>
+							<visible>[$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="image">
+							<height>7</height>
+							<width>10</width>
+							<texture/>
+							<visible>[$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="image">
 							<height>23</height>
 							<width>10</width>
 							<texture/>
-							<visible>![$PARAM[btns]]</visible>
+							<visible>![$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="image">
+							<height>15</height>
+							<width>10</width>
+							<texture/>
+							<visible>![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<!-- tagline above the plot (26 px; the glyphs may overhang the box): every plot variant is one line shorter (a 6th line in the card hero would run into the ratings) -->
+						<control type="label">
+							<width>620</width>
+							<height>26</height>
+							<aligny>center</aligny>
+							<font>serif_28</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$INFO[$PARAM[li].Tagline]</label>
+							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<!-- the tagline sits a few px above the plot: the gap above gives them up (6 / 8); in the card hero the plot sits 6 px lower still, midway between tagline and ratings -->
+						<control type="image">
+							<height>6</height>
+							<width>10</width>
+							<texture/>
+							<visible>[$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="image">
+							<height>14</height>
+							<width>10</width>
+							<texture/>
+							<visible>![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>620</width>
@@ -726,10 +761,19 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>83</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<!-- plot heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
-					     4 / 6 lines, 2 / 5 lines below a wrapped title -->
+					     4 / 6 lines, 2 / 5 lines below a wrapped title; one line less each below a tagline -->
 						<control type="textbox">
 							<width>620</width>
 							<height>162</height>
@@ -737,16 +781,7 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]]</visible>
-						</control>
-						<control type="textbox">
-							<width>620</width>
-							<height>56</height>
-							<font>ui_22_reg</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$INFO[$PARAM[li].Plot]</label>
-							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>620</width>
@@ -755,7 +790,43 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>56</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>30</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + [$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>135</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+						</control>
+						<control type="textbox">
+							<width>620</width>
+							<height>109</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + ![$PARAM[btns]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 					</control>
 					<control type="group">
