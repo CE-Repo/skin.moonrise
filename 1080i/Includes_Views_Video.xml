@@ -1550,6 +1550,21 @@
 					<height>12</height>
 					<texture/>
 				</control>
+				<!-- tagline above the plot; the plot gives up one line for it (body_24 = 36 px per line) -->
+				<control type="label">
+					<width>vv_panel_w</width>
+					<height>34</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$INFO[ListItem.Tagline]</label>
+					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
+				<control type="image">
+					<width>10</width>
+					<height>6</height>
+					<texture/>
+					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
 				<control type="textbox">
 					<width>vv_panel_w</width>
 					<height>180</height>
@@ -1557,7 +1572,16 @@
 					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot)</visible>
+					<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
+				<control type="textbox">
+					<width>vv_panel_w</width>
+					<height>144</height>
+					<font>body_24</font>
+					<textcolor>$VAR[MR_Body]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+					<visible>!String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.Tagline)</visible>
 				</control>
 				<control type="image">
 					<width>10</width>
@@ -2092,6 +2116,21 @@
 					<height>10</height>
 					<texture/>
 				</control>
+				<!-- tagline above the plot; the "Genre:" line below makes room for it -->
+				<control type="label">
+					<width>720</width>
+					<height>34</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$INFO[ListItem.Tagline]</label>
+					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
+				<control type="image">
+					<width>10</width>
+					<height>4</height>
+					<texture/>
+					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
 				<control type="textbox">
 					<width>720</width>
 					<height>72</height>
@@ -2124,7 +2163,7 @@
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$INFO[ListItem.Genre][/COLOR]</label>
-					<visible>!String.IsEmpty(ListItem.Genre)</visible>
+					<visible>!String.IsEmpty(ListItem.Genre) + String.IsEmpty(ListItem.Tagline)</visible>
 				</control>
 			</control>
 			<control type="group">
