@@ -871,16 +871,7 @@
 								<top>0</top>
 								<right>0</right>
 								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-								<visible>Control.HasFocus(9110)</visible>
-							</control>
-							<control type="image">
-								<left>0</left>
-								<top>0</top>
-								<right>0</right>
-								<bottom>0</bottom>
 								<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-								<visible>!Control.HasFocus(9110)</visible>
 							</control>
 							<include content="MR_PlayBlockFace">
 								<param name="id" value="9110"/>
@@ -909,16 +900,7 @@
 								<top>0</top>
 								<right>0</right>
 								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-								<visible>Control.HasFocus(9110)</visible>
-							</control>
-							<control type="image">
-								<left>0</left>
-								<top>0</top>
-								<right>0</right>
-								<bottom>0</bottom>
 								<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-								<visible>!Control.HasFocus(9110)</visible>
 							</control>
 							<include content="MR_PlayBlockFace">
 								<param name="id" value="9110"/>
@@ -949,16 +931,7 @@
 							<top>0</top>
 							<right>0</right>
 							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-							<visible>Control.HasFocus(9111)</visible>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
 							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-							<visible>!Control.HasFocus(9111)</visible>
 						</control>
 						<include content="MR_IconPillFace">
 							<param name="id" value="9111"/>
@@ -984,16 +957,7 @@
 							<top>0</top>
 							<right>0</right>
 							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-							<visible>Control.HasFocus(9112)</visible>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
 							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-							<visible>!Control.HasFocus(9112)</visible>
 						</control>
 						<include content="MR_IconPillFace">
 							<param name="id" value="9112"/>
@@ -1337,6 +1301,18 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>home_pad</left>
+				<top>242</top>
+				<width>home_poster_w</width>
+				<height>26</height>
+				<font>small_20_semibold</font>
+				<align>center</align>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$PARAM[caption]</label>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 		</definition>
 	</include>
@@ -1393,6 +1369,18 @@
 				<align>center</align>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$PARAM[caption]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>home_pad</left>
+				<top>242</top>
+				<width>368</width>
+				<height>26</height>
+				<font>small_20_semibold</font>
+				<align>center</align>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$PARAM[caption]</label>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 		</definition>
 	</include>
@@ -1509,7 +1497,7 @@
 					<left>0</left>
 					<top>-4</top>
 					<height>40</height>
-					<font>serif_30</font>
+					<font>serif_28</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
 					<scroll>true</scroll>

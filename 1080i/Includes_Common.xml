@@ -1062,12 +1062,13 @@
 		</definition>
 	</include>
 	<!-- action buttons -->
+	<!-- both faces raised: the accent fill comes from MR_PlayBlockFace / MR_IconPillFace and fades in -->
 	<include name="MR_Tex_PlayBlock">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
 	<include name="MR_Tex_IconCircle">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
 	<include name="MR_PlayBlockGlow">
@@ -1090,12 +1091,22 @@
 		<param name="progress_visible">false</param>
 		<definition>
 			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
+			</control>
+			<control type="image">
 				<left>22</left>
 				<top>21</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>22</left>
@@ -1104,6 +1115,7 @@
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="group">
 				<visible>![$PARAM[line2_visible]]</visible>
@@ -1116,6 +1128,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1126,6 +1139,7 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 			<control type="group">
@@ -1139,6 +1153,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1149,6 +1164,7 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1159,6 +1175,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[line2]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1169,6 +1186,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[line2]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
 					<left>58</left>
@@ -1179,6 +1197,7 @@
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
 					<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
 					<left>58</left>
@@ -1189,6 +1208,7 @@
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
 					<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 		</definition>
@@ -1196,12 +1216,22 @@
 	<include name="MR_IconPillFace">
 		<definition>
 			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
+			</control>
+			<control type="image">
 				<left>22</left>
 				<top>21</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>22</left>
@@ -1210,6 +1240,7 @@
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="label">
 				<left>56</left>
@@ -1220,6 +1251,7 @@
 				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="label">
 				<left>56</left>
@@ -1230,6 +1262,7 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 		</definition>
 	</include>
@@ -1340,7 +1373,7 @@
 			<control type="button">
 				<width max="$PARAM[max]">auto</width>
 				<height>32</height>
-				<font>small_19_semibold</font>
+				<font>small_20_semibold</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<disabledcolor>$VAR[MR_Body]</disabledcolor>
 				<textoffsetx>11</textoffsetx>
