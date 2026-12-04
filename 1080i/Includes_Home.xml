@@ -445,6 +445,7 @@
 				<param name="tid" value="773"/>
 				<param name="btns" value="true"/>
 				<param name="ratings_y" value="292"/>
+				<param name="ratings_dy" value="74"/>
 				<param name="trailer" value="$EXP[Home_TrailerOn]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
@@ -456,6 +457,7 @@
 				<param name="tid" value="779"/>
 				<param name="btns" value="false"/>
 				<param name="ratings_y" value="366"/>
+				<param name="ratings_dy" value="0"/>
 				<param name="trailer" value="$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
@@ -465,7 +467,7 @@
 				<top>340</top>
 				<width>1000</width>
 				<height>64</height>
-				<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + $EXP[Home_HasHero]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="234,-48" time="0" condition="$EXP[Home_HeroPosterOn] + $EXP[Home_HasHero]">Conditional</animation>
 				<control type="button" id="9110">
 					<left>0</left>
 					<top>0</top>
@@ -580,16 +582,17 @@
 	</include>
 	<include name="Home_HeroFace">
 		<param name="v"/>
+		<param name="ratings_dy">0</param>
 		<definition>
 			<control type="group">
 				<visible>$PARAM[on]</visible>
 				<include>Anim_HeroFaceSwap</include>
-				<!-- poster like on the info page (setting moonrise.hero.hideposter) -->
+				<!-- poster like on the info page (setting moonrise.hero.hideposter); 206x309 so the ratings row fits underneath (366) -->
 				<control type="group">
 					<left>28</left>
 					<top>33</top>
-					<width>244</width>
-					<height>366</height>
+					<width>206</width>
+					<height>309</height>
 					<visible>$EXP[Home_HeroPosterOn] + [$PARAM[has]]</visible>
 					<control type="image">
 						<left>-24</left>
@@ -644,7 +647,7 @@
 					<height>352</height>
 					<visible>$PARAM[has]</visible>
 					<!-- with the poster: title cap line level with the poster top (33) -->
-					<animation effect="slide" start="0,0" end="272,6" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="234,6" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<control type="grouplist">
 						<left>0</left>
 						<top>6</top>
@@ -857,7 +860,8 @@
 					<top>340</top>
 					<width>1000</width>
 					<height>64</height>
-					<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<!-- with the poster the ratings sit under it, so the buttons move up into the ratings line (340 -> 292) -->
+					<animation effect="slide" start="0,0" end="234,-48" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<!-- buttons: rotating hero only; the card hero uses the row for plot and ratings -->
 					<visible>$PARAM[btns]</visible>
 					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
@@ -987,7 +991,8 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$PARAM[ratings]</visible>
-					<animation effect="slide" start="0,0" end="272,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<!-- with the poster: bottom left, under the poster (ratings_y + ratings_dy = 366) -->
+					<animation effect="slide" start="0,0" end="0,$PARAM[ratings_dy]" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<include>Anim_FadeVisible</include>
 					<include content="VidInfo_RatingSlot">
 						<param name="n" value="1"/>
