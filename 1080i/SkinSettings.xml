@@ -893,7 +893,7 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),artwork)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- TMDb Helper image functions (scripts in TMDb Helper, needs script.module.pil): crop, blur, desaturate.
+			<!-- TMDb Helper image functions (scripts in TMDb Helper, needs script.module.pil): crop and desaturate.
 			     Home.xml keeps TMDbHelper.Enable* in step with these settings on every load -->
 			<control type="group">
 				<top>208</top>
@@ -905,7 +905,7 @@
 				<control type="button" id="9500">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9502</onup>
-					<ondown>9501</ondown>
+					<ondown>9502</ondown>
 					<onback>9548</onback>
 					<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onclick>
 					<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
@@ -939,56 +939,13 @@
 			<control type="group">
 				<top>324</top>
 				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9501"/>
-					<param name="label" value="$LOCALIZE[31030]"/>
-					<param name="hint" value="$LOCALIZE[31031]"/>
-				</include>
-				<control type="button" id="9501">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9500</onup>
-					<ondown>9502</ondown>
-					<onback>9548</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.bg.blur)">Skin.SetBool(moonrise.bg.blur)</onclick>
-					<onclick condition="!Skin.HasSetting(moonrise.bg.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart)||Art(landscape)||Art(thumb),home)</onclick>
-					<onclick condition="!Skin.HasSetting(moonrise.bg.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.bg.blur)">Skin.SetBool(moonrise.bg.blur)</onright>
-					<onright condition="!Skin.HasSetting(moonrise.bg.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart)||Art(landscape)||Art(thumb),home)</onright>
-					<onright condition="!Skin.HasSetting(moonrise.bg.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.bg.blur)">SetFocus(9548)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(moonrise.bg.blur)</onclick>
-					<onclick condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(moonrise.bg.blur)</onleft>
-					<onleft condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="620"/>
-					<param name="width" value="100"/>
-					<param name="label" value="$LOCALIZE[31032]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.bg.blur)"/>
-					<param name="row" value="9501"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="720"/>
-					<param name="width" value="140"/>
-					<param name="label" value="$LOCALIZE[31033]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.bg.blur)"/>
-					<param name="row" value="9501"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="620"/>
-					<param name="width" value="240"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>440</top>
-				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9502"/>
 					<param name="label" value="$LOCALIZE[31034]"/>
 					<param name="hint" value="$LOCALIZE[31036]"/>
 				</include>
 				<control type="button" id="9502">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9501</onup>
+					<onup>9500</onup>
 					<ondown>9500</ondown>
 					<onback>9548</onback>
 					<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(moonrise.hero.desat)</onclick>
