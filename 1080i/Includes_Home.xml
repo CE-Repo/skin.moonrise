@@ -663,7 +663,8 @@
 							<texture/>
 						</control>
 						<!-- meta pills, one row: codecs on the left (order/visibility from "Info pills": moonrise.pill.*, moonrise.hero.hide.*),
-						     a hairline, then stars (off unless moonrise.hero.show.stars) / runtime / age / year; filled badges -->
+						     a hairline, then stars (off unless moonrise.hero.show.stars) / runtime / age / year;
+						     soft-filled rounded badges in capitals (chip_32_soft.png: a loose PNG next to Textures.xbt) -->
 						<control type="grouplist">
 							<width>1000</width>
 							<height>32</height>
@@ -672,20 +673,20 @@
 							<usecontrolcoords>true</usecontrolcoords>
 							<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]] | [Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)]</visible>
 							<include content="MR_PillSlots">
-								<param name="lbl_res" value="$VAR[Home_HeroRes$PARAM[v]]"/>
+								<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroRes$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
-								<param name="lbl_hdr" value="$VAR[Home_HeroHDR$PARAM[v]]"/>
+								<param name="lbl_hdr" value="[UPPERCASE]$VAR[Home_HeroHDR$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
-								<param name="lbl_audio" value="$VAR[Home_HeroAudio$PARAM[v]]"/>
+								<param name="lbl_audio" value="[UPPERCASE]$VAR[Home_HeroAudio$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
-								<param name="lbl_atmos" value="Atmos"/>
+								<param name="lbl_atmos" value="ATMOS"/>
 								<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
-								<param name="tex" value="moonrise/pill_32.png"/>
-								<param name="texborder" value="16,0,16,0"/>
-								<param name="texcol" value="$VAR[MR_Raised]"/>
+								<param name="tex" value="moonrise/chip_32_soft.png"/>
+								<param name="texborder" value="8"/>
+								<param name="texcol" value="$VAR[MR_Ink]"/>
 								<param name="font" value="small_20_bold"/>
 								<param name="txtcol" value="$VAR[MR_Ink]"/>
-								<param name="pad" value="14"/>
+								<param name="pad" value="12"/>
 							</include>
 							<!-- hairline between the codecs and the rest, only when both sides show -->
 							<control type="group">
@@ -701,20 +702,20 @@
 								</control>
 							</control>
 							<include content="MR_PillSlots">
-								<param name="lbl_runtime" value="$VAR[Home_HeroRuntime$PARAM[v]]"/>
+								<param name="lbl_runtime" value="[UPPERCASE]$VAR[Home_HeroRuntime$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
-								<param name="lbl_age" value="$VAR[Home_HeroAge$PARAM[v]]"/>
+								<param name="lbl_age" value="[UPPERCASE]$VAR[Home_HeroAge$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
-								<param name="lbl_year" value="$VAR[Home_HeroYear$PARAM[v]]"/>
+								<param name="lbl_year" value="[UPPERCASE]$VAR[Home_HeroYear$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
 								<param name="src_stars" value="$PARAM[li]"/>
 								<param name="vis_stars" value="Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
-								<param name="tex" value="moonrise/pill_32.png"/>
-								<param name="texborder" value="16,0,16,0"/>
-								<param name="texcol" value="$VAR[MR_Raised]"/>
+								<param name="tex" value="moonrise/chip_32_soft.png"/>
+								<param name="texborder" value="8"/>
+								<param name="texcol" value="$VAR[MR_Ink]"/>
 								<param name="font" value="small_20_bold"/>
 								<param name="txtcol" value="$VAR[MR_Ink]"/>
-								<param name="pad" value="14"/>
+								<param name="pad" value="12"/>
 							</include>
 						</control>
 						<!-- gap above the plot: the card hero (no buttons) sits the plot midway between the pills and the ratings row -->
