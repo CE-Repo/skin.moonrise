@@ -525,11 +525,6 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_kodiown] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<variable name="VidInfo_HeroChip">
-		<value condition="$EXP[VidInfo_FactsOn]">$INFO[ListItem.Genre]</value>
-		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
-		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
-	</variable>
 	<variable name="VidInfo_Age">
 		<value condition="$EXP[VidInfo_IsFSK]">FSK $VAR[VidInfo_FSKLevel]</value>
 		<value condition="$EXP[VidInfo_IsMPA]">$VAR[VidInfo_MPALevel]</value>
@@ -1343,6 +1338,15 @@
 					<param name="width" value="700"/>
 					<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]"/>
 					<param name="studio" value="false"/>
+					<param name="flat" value="true"/>
+					<param name="uo" value="[UPPERCASE]"/>
+					<param name="uc" value="[/UPPERCASE]"/>
+					<param name="tex" value="moonrise/chip_32_soft.png"/>
+					<param name="texborder" value="8"/>
+					<param name="texcol" value="$VAR[MR_Ink]"/>
+					<param name="font" value="small_20_bold"/>
+					<param name="txtcol" value="$VAR[MR_Ink]"/>
+					<param name="pad" value="12"/>
 				</include>
 				<!-- tagline + short plot: the lower left card shows the facts instead. The grouplist only draws
 				     what fits whole, so with a long title / more pills the plot (then the tagline) drops out;
@@ -1353,17 +1357,26 @@
 					<texture/>
 					<visible>$EXP[VidInfo_FactsOn]</visible>
 				</control>
+				<!-- tagline like the home hero: the plot's font and colour, only bold, the plot right under it.
+				     It keeps its 38 px in the height sums (VidInfo_HS_*): 6 above + 30 + 2 below. -->
+				<control type="image">
+					<width>10</width>
+					<height>6</height>
+					<texture/>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
+				</control>
 				<control type="label">
 					<width>700</width>
-					<height>34</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Tagline]</label>
 					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
 				</control>
 				<control type="image">
 					<width>10</width>
-					<height>4</height>
+					<height>2</height>
 					<texture/>
 					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
 				</control>
@@ -1526,26 +1539,6 @@
 				<width>1140</width>
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
-			</control>
-			<control type="grouplist">
-				<left>715</left>
-				<top>455</top>
-				<width>940</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<visible>!String.IsEmpty(ListItem.Genre) | [!$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Director)]</visible>
-				<control type="button">
-					<width>auto</width>
-					<height>40</height>
-					<label>$VAR[VidInfo_HeroChip]</label>
-					<font>small_20</font>
-					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
-					<enable>false</enable>
-				</control>
 			</control>
 			<control type="group">
 				<left>40</left>
