@@ -169,6 +169,17 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">720p</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
 	</variable>
+	<!-- bottom-right chip while the focus is outside the hero: Regie · Genre -->
+	<variable name="Home_HeroCorner">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
+		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
+	</variable>
+	<variable name="Home_HeroCornerLI">
+		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
+		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
+	</variable>
+	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
+	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
@@ -765,6 +776,28 @@
 						</include>
 					</control>
 				</control>
+				<!-- bottom right where the buttons sit (right edge 1640, bottom 399): Regie · Genre while the focus is outside the hero -->
+				<control type="grouplist">
+					<left>700</left>
+					<top>359</top>
+					<width>940</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre)]</visible>
+					<include>Anim_FadeVisible</include>
+					<control type="button">
+						<width>auto</width>
+						<height>40</height>
+						<label>$VAR[Home_HeroCorner$PARAM[v]]</label>
+						<font>small_20</font>
+						<textoffsetx>18</textoffsetx>
+						<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+						<texturenofocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturenofocus>
+						<texturefocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturefocus>
+						<enable>false</enable>
+					</control>
+				</control>
 				<control type="group">
 					<!-- bottom right like the hit areas (buttons 9110-9112 above): right edge 1640 -->
 					<left>1000</left>
@@ -773,8 +806,9 @@
 					<height>64</height>
 					<animation effect="slide" start="0,0" end="60,0" time="0" condition="!$PARAM[li].IsResumable">Conditional</animation>
 					<animation effect="slide" start="0,0" end="180,0" time="0" condition="![$PARAM[trailer]]">Conditional</animation>
-					<!-- buttons: rotating hero only; the card hero uses the row for plot and ratings -->
-					<visible>$PARAM[btns]</visible>
+					<!-- buttons: rotating hero only and only while the hero has the focus; otherwise the Regie/Genre chip below -->
+					<visible>$PARAM[btns] + $EXP[Home_HeroFocused]</visible>
+					<include>Anim_FadeVisible</include>
 					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
 					<control type="group">
 						<left>0</left>
