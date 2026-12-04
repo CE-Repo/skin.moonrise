@@ -1404,20 +1404,27 @@
 		<value>$INFO[VideoPlayer.Year]</value>
 	</variable>
 	<!-- small outlined chip for the technical info in narrow panels -->
+	<!-- style params: the outlined chip by default; MR_ChipFlat_* (see MR_PillSlots) gives the filled hero badge -->
 	<include name="MR_Chip">
 		<param name="visible">true</param>
 		<param name="max">520</param>
+		<param name="tex">moonrise/chip_28_line.png</param>
+		<param name="texborder">10</param>
+		<param name="texcol">$VAR[MR_Ink2]</param>
+		<param name="font">small_20_semibold</param>
+		<param name="txtcol">$VAR[MR_Body]</param>
+		<param name="pad">11</param>
 		<definition>
 			<control type="button">
 				<width max="$PARAM[max]">auto</width>
 				<height>32</height>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
-				<disabledcolor>$VAR[MR_Body]</disabledcolor>
-				<textoffsetx>11</textoffsetx>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[txtcol]</textcolor>
+				<disabledcolor>$PARAM[txtcol]</disabledcolor>
+				<textoffsetx>$PARAM[pad]</textoffsetx>
 				<aligny>center</aligny>
-				<texturefocus border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texturefocus>
-				<texturenofocus border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texturenofocus>
+				<texturefocus border="$PARAM[texborder]" colordiffuse="$PARAM[texcol]">$PARAM[tex]</texturefocus>
+				<texturenofocus border="$PARAM[texborder]" colordiffuse="$PARAM[texcol]">$PARAM[tex]</texturenofocus>
 				<label>$PARAM[label]</label>
 				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
@@ -1429,6 +1436,9 @@
 	<include name="MR_StarsChip">
 		<param name="src">ListItem</param>
 		<param name="visible">true</param>
+		<param name="tex">moonrise/chip_28_line.png</param>
+		<param name="texborder">10</param>
+		<param name="texcol">$VAR[MR_Ink2]</param>
 		<definition>
 			<control type="group">
 				<width>148</width>
@@ -1437,7 +1447,7 @@
 				<control type="image">
 					<width>148</width>
 					<height>32</height>
-					<texture border="10" colordiffuse="$VAR[MR_Ink2]">moonrise/chip_28_line.png</texture>
+					<texture border="$PARAM[texborder]" colordiffuse="$PARAM[texcol]">$PARAM[tex]</texture>
 				</control>
 				<control type="group">
 					<left>13</left>
@@ -1594,111 +1604,270 @@
 		<param name="vis_age">false</param>
 		<param name="lbl_year"></param>
 		<param name="vis_year">false</param>
+		<param name="tex">moonrise/chip_28_line.png</param>
+		<param name="texborder">10</param>
+		<param name="texcol">$VAR[MR_Ink2]</param>
+		<param name="font">small_20_semibold</param>
+		<param name="txtcol">$VAR[MR_Body]</param>
+		<param name="pad">11</param>
 		<definition>
 			<!-- stars always lead row 2 (not part of the order) -->
 			<include content="MR_StarsChip">
 				<param name="src" value="$PARAM[src_stars]"/>
 				<param name="visible" value="$PARAM[vis_stars]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_Pill1_res] + [$PARAM[vis_res]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_Pill1_hdr] + [$PARAM[vis_hdr]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_Pill1_audio] + [$PARAM[vis_audio]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_Pill1_atmos] + [$PARAM[vis_atmos]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_Pill2_res] + [$PARAM[vis_res]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_Pill2_hdr] + [$PARAM[vis_hdr]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_Pill2_audio] + [$PARAM[vis_audio]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_Pill2_atmos] + [$PARAM[vis_atmos]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_Pill3_res] + [$PARAM[vis_res]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_Pill3_hdr] + [$PARAM[vis_hdr]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_Pill3_audio] + [$PARAM[vis_audio]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_Pill3_atmos] + [$PARAM[vis_atmos]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_res]"/>
 				<param name="visible" value="$EXP[MR_Pill4_res] + [$PARAM[vis_res]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_hdr]"/>
 				<param name="visible" value="$EXP[MR_Pill4_hdr] + [$PARAM[vis_hdr]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_audio]"/>
 				<param name="visible" value="$EXP[MR_Pill4_audio] + [$PARAM[vis_audio]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_atmos]"/>
 				<param name="visible" value="$EXP[MR_Pill4_atmos] + [$PARAM[vis_atmos]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_runtime]"/>
 				<param name="visible" value="$EXP[MR_PillB1_runtime] + [$PARAM[vis_runtime]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_age]"/>
 				<param name="visible" value="$EXP[MR_PillB1_age] + [$PARAM[vis_age]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_year]"/>
 				<param name="visible" value="$EXP[MR_PillB1_year] + [$PARAM[vis_year]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_runtime]"/>
 				<param name="visible" value="$EXP[MR_PillB2_runtime] + [$PARAM[vis_runtime]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_age]"/>
 				<param name="visible" value="$EXP[MR_PillB2_age] + [$PARAM[vis_age]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_year]"/>
 				<param name="visible" value="$EXP[MR_PillB2_year] + [$PARAM[vis_year]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_runtime]"/>
 				<param name="visible" value="$EXP[MR_PillB3_runtime] + [$PARAM[vis_runtime]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_age]"/>
 				<param name="visible" value="$EXP[MR_PillB3_age] + [$PARAM[vis_age]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 			<include content="MR_Chip">
 				<param name="label" value="$PARAM[lbl_year]"/>
 				<param name="visible" value="$EXP[MR_PillB3_year] + [$PARAM[vis_year]]"/>
+				<param name="tex" value="$PARAM[tex]"/>
+				<param name="texborder" value="$PARAM[texborder]"/>
+				<param name="texcol" value="$PARAM[texcol]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="txtcol" value="$PARAM[txtcol]"/>
+				<param name="pad" value="$PARAM[pad]"/>
 			</include>
 		</definition>
 	</include>
