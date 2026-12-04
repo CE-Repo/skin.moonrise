@@ -1,6 +1,7 @@
 """Derive the Evening palette from one accent colour and store it as Skin.String(moonrise.eve.<token>).
 
-RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|RRGGBB>)
+RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|refresh|RRGGBB>)
+refresh re-derives a stored custom palette when PALETTE_VERSION has changed (run from Startup.xml).
 """
 import colorsys
 import re
@@ -10,14 +11,16 @@ import xbmc
 import xbmcgui
 
 AMBER = 'f2a65a'
+# bump when EVENING changes, so palettes stored for a custom accent are derived again
+PALETTE_VERSION = '2'
 EVENING = {
-    'ground': 'ff2a2220', 'surface': 'ff3a2e2a', 'raised': 'ff4a3a33',
-    'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffbbaa9e', 'ink3': 'ffad9b8f',
-    'disabled': 'ff6e5d54', 'line': 'ff44362f', 'line2': 'ff5a483f',
+    'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
+    'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffc5b6ac', 'ink3': 'ffa49183',
+    'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
     'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
-    'glowb': '29d67680', 'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f03a2e2a',
+    'glowb': '29d67680', 'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
 }
-TOKENS = list(EVENING) + ['accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'paneltint']
+TOKENS = list(EVENING) + ['accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'paneltint', 'version']
 
 
 def _hls(rgb):
@@ -121,6 +124,7 @@ def apply(accent, label=''):
         return
     for name, value in palette(accent).items():
         builtin('Skin.SetString(moonrise.eve.%s,%s)' % (name, value))
+    builtin('Skin.SetString(moonrise.eve.version,%s)' % PALETTE_VERSION)
     builtin('Skin.SetString(moonrise.eveningaccent,%s)' % accent)
     if label:
         builtin('Skin.SetString(moonrise.eveningaccentname,"%s")' % label.replace('"', ''))
@@ -175,6 +179,15 @@ def pick():
         apply(rgb, '' if rgb == AMBER else known[rgb])
 
 
+def refresh():
+    accent = clean(xbmc.getInfoLabel('Skin.String(moonrise.eveningaccent)'))
+    if not accent or accent.lower() == AMBER:
+        return
+    if xbmc.getInfoLabel('Skin.String(moonrise.eve.version)') == PALETTE_VERSION:
+        return
+    apply(accent, xbmc.getInfoLabel('Skin.String(moonrise.eveningaccentname)'))
+
+
 def main(args):
     arg = args[0] if args else 'pick'
     if arg == 'pick':
@@ -183,6 +196,8 @@ def main(args):
         ask()
     elif arg == 'reset':
         reset()
+    elif arg == 'refresh':
+        refresh()
     else:
         accent = clean(arg)
         if accent:

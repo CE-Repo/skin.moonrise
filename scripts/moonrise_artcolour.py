@@ -1,6 +1,6 @@
-"""Tint the whole skin with the focused film's colour ("Borrowed colour").
+"""Tint the whole skin with the focused film's colour ("Borrowed colour"), taken from its poster.
 
-TMDb Helper writes the main colour of the focused artwork to
+TMDb Helper writes the main colour of the focused artwork (poster, else fanart) to
 Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
 the neutral tokens of the mood shown now (ground, surfaces, lines, ink tints, panels) and stores
 them as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks them up while
@@ -8,7 +8,7 @@ $EXP[MR_ArtPalette] is true. Only the active mood is written (half the property 
 mood changes (22:00 / 06:00 or a pinned mood) the palette is rewritten for the new one. The accent (buttons, accent text, halo, glow) takes the film's hue
 too, at the lightness and saturation of the mood's own accent.
 
-During video playback the colour comes from the playing video's own fanart instead (TMDb Helper
+During video playback the colour comes from the playing video's own poster (else fanart) instead (TMDb Helper
 sits idle in fullscreen and keeps the last focused item's colour), so the OSD matches the film
 even after autoplay, a playlist or a start from outside the library. That needs PIL
 (script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
@@ -41,36 +41,47 @@ PREFIX = 'moonrise.art.'
 TICK = 0.25
 LAST = 'moonrise.art.last'
 SAVE_AFTER = 3.0
-# palette changes are eased in by this loop: FADE seconds, FRAME seconds per step
-# (5 steps instead of 10: every step rewrites ~23 properties and makes Kodi re-resolve every
-# colour variable on screen); no fade at all with "Reduce motion"
+# The page background (ground colour and glows) is not stepped by this loop: MR_Background has two
+# backdrops, a and b. The new colours go to the hidden one and moonrise.art.slot flips, so Kodi
+# crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
+SLOT = PREFIX + 'slot'
+BACKDROP = ('ground', 'glowa', 'main')
+CROSSFADE = 0.4
+# the other tokens (cards, lines, text, accent) are eased in by this loop: FADE seconds, FRAME seconds
+# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps
 FADE = 0.4
-FRAME = 0.08
+FRAME = 0.1
+# tokens only the backdrop uses: not stepped at all
+BACKDROP_ONLY = ('glowa', 'main')
+# a focused film's colour must stand this long before the palette follows it: scrolling through a
+# row recolours once, when it stops, instead of once per film passed
+SETTLE = 0.3
 NOFADE = 'Skin.HasSetting(moonrise.reducemotion)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
          ' + System.Time(22:00,06:00)]')
 PLAYING = 'Player.HasVideo'
-PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
-              'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
+# poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
+PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
+              'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
 ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
     'e': {
-        'ground': 'ff2a2220', 'surface': 'ff3a2e2a', 'raised': 'ff4a3a33',
-        'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffbbaa9e', 'ink3': 'ffad9b8f',
-        'disabled': 'ff6e5d54', 'line': 'ff44362f', 'line2': 'ff5a483f',
+        'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
+        'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffc5b6ac', 'ink3': 'ffa49183',
+        'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
         'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
-        'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f03a2e2a',
+        'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
     },
     'n': {
-        'ground': 'ff0e1424', 'surface': 'ff151d31', 'raised': 'ff1f2a47',
-        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff8a96ad', 'ink3': 'ff7e8aa2',
-        'disabled': 'ff3d4864', 'line': 'ff1b2440', 'line2': 'ff2a3556',
+        'ground': 'ff0e1424', 'surface': 'ff1d2843', 'raised': 'ff27355a',
+        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff9ca6ba', 'ink3': 'ff78849e',
+        'disabled': 'ff596991', 'line': 'ff2e3d6d', 'line2': 'ff3f4f81',
         'scrimtrack': 'cc0e1424', 'dimdialog': 'cc070a14', 'shadow': '8c02040a',
-        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f0151d31',
+        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f01d2843',
     },
 }
 # saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
@@ -205,8 +216,39 @@ def mood():
 
 
 def full_palette(rgb, mood_key):
-    """{property name: argb} for the given mood."""
-    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb).items())
+    """{property name: argb} for the given mood, without the backdrop-only tokens."""
+    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb).items()
+                if name not in BACKDROP_ONLY)
+
+
+class Backdrop(object):
+    """Paints the hidden backdrop of MR_Background and flips to it; Kodi does the crossfade."""
+
+    def __init__(self, home):
+        self.home = home
+        self.slot = home.getProperty(SLOT) if home.getProperty(SLOT) in ('a', 'b') else ''
+        self.flipped = 0.0
+
+    def _paint(self, slot, colours):
+        for name in BACKDROP:
+            self.home.setProperty('%s%s.%s' % (PREFIX, slot, name), colours[name])
+
+    @property
+    def busy(self):
+        return time.time() - self.flipped < CROSSFADE
+
+    def go(self, rgb, mood_key, instant=False):
+        colours = palette(mood_key, rgb)
+        if not self.slot or instant:
+            self.slot = self.slot or 'a'
+            self._paint(self.slot, colours)
+            self.home.setProperty(SLOT, self.slot)
+            return
+        new = 'b' if self.slot == 'a' else 'a'
+        self._paint(new, colours)
+        self.home.setProperty(SLOT, new)
+        self.slot = new
+        self.flipped = time.time()
 
 
 class Fader(object):
@@ -258,6 +300,10 @@ class Fader(object):
 def clear(home):
     for name in TOKENS:
         home.clearProperty('%s%s' % (PREFIX, name))
+    for slot in ('a', 'b'):
+        for name in BACKDROP:
+            home.clearProperty('%s%s.%s' % (PREFIX, slot, name))
+    home.clearProperty(SLOT)
     for mood_key in BASE:  # properties of older versions (both moods)
         for name in TOKENS:
             home.clearProperty('%s%s.%s' % (PREFIX, mood_key, name))
@@ -272,17 +318,25 @@ def main():
     player_rgb = None
     cache = {}
     fader = Fader(home)
+    backdrop = Backdrop(home)
     saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
     changed = 0.0
+    pending, pending_since = None, 0.0  # a focused colour waiting for SETTLE
     current_mood = mood()
+
+    def show(rgb, mood_key, instant=False):
+        backdrop.go(rgb, mood_key, instant)
+        fader.go(full_palette(rgb, mood_key), instant=instant)
+
     if last:  # restore the last film's colour at once (after a restart)
-        fader.go(full_palette(last, current_mood))
+        show(last, current_mood, instant=True)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
         if not xbmc.getCondVisibility(ENABLED):
             break
         rgb = None
+        from_player = False
         if xbmc.getCondVisibility(PLAYING):
             art = player_art()
             if art != played:
@@ -291,24 +345,32 @@ def main():
                     cache[art] = image_colour(art)
                 player_rgb = cache.get(art) if art else None
             rgb = player_rgb
+            from_player = bool(rgb)
         else:
             played = player_rgb = None
         # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
         rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE)) or last
         new_mood = mood()
+        now = time.time()
         if rgb and rgb != last:
-            last = rgb
-            changed = time.time()
-            current_mood = new_mood
-            fader.go(full_palette(rgb, current_mood), instant=xbmc.getCondVisibility(NOFADE))
-        elif last and new_mood != current_mood:
-            current_mood = new_mood
-            fader.go(full_palette(last, current_mood), instant=True)
+            if rgb != pending:  # a new colour: wait until it has stood SETTLE seconds
+                pending, pending_since = rgb, now
+            # the player's colour needs no wait; a running crossfade is let finish first
+            if (from_player or now - pending_since >= SETTLE) and not backdrop.busy:
+                last, pending = rgb, None
+                changed = now
+                current_mood = new_mood
+                show(rgb, current_mood, instant=xbmc.getCondVisibility(NOFADE))
+        else:
+            pending = None
+            if last and new_mood != current_mood:
+                current_mood = new_mood
+                show(last, current_mood, instant=True)
         if last and last != saved and time.time() - changed > SAVE_AFTER:
             saved = last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
         fader.step()
-        if monitor.waitForAbort(FRAME if fader.busy else TICK):
+        if monitor.waitForAbort(FRAME if fader.busy or pending else TICK):
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)

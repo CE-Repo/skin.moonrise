@@ -2,6 +2,8 @@
 <window>
 	<!-- bedtime countdown and OSD marker (Window(Home).Property(moonrise.bed.*)) -->
 	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
+	<!-- palettes stored for a custom accent by an older version are derived again -->
+	<onload condition="!$EXP[MR_EveAccentAmber] + !String.IsEqual(Skin.String(moonrise.eve.version),2)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
 	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
 	<controls>
 		<include>MR_Background</include>

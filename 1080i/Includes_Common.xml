@@ -5,44 +5,50 @@
 	<include name="MR_Background">
 		<control type="group">
 			<description>MR_Background</description>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>screen_w</width>
-				<height>screen_h</height>
-				<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
-			</control>
-			<control type="image">
-				<left>-985</left>
-				<top>-726</top>
-				<width>2200</width>
-				<height>1280</height>
-				<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
-			</control>
-			<control type="image">
-				<left>790</left>
-				<top>-196</top>
-				<width>1800</width>
-				<height>1040</height>
-				<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
-				<visible>!$EXP[MR_HasArtColour]</visible>
-			</control>
 			<control type="group">
-				<visible>$EXP[MR_HasArtColour]</visible>
-				<include>Anim_FadeVisible</include>
+				<visible>!$EXP[MR_HasArtColour]</visible>
 				<control type="image">
-					<left>120</left>
-					<top>-814</top>
-					<width>2600</width>
-					<height>1800</height>
-					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex]</texture>
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
 				</control>
 				<control type="image">
-					<left>-654</left>
-					<top>466</top>
-					<width>2000</width>
-					<height>1400</height>
-					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex2]</texture>
+					<left>-985</left>
+					<top>-726</top>
+					<width>2200</width>
+					<height>1280</height>
+					<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
+				</control>
+				<control type="image">
+					<left>790</left>
+					<top>-196</top>
+					<width>1800</width>
+					<height>1040</height>
+					<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
+				</control>
+			</control>
+			<!-- "Borrowed colour": two backdrops, a and b (scripts/moonrise_artcolour.py). The script paints the
+			     hidden one and flips moonrise.art.slot; b fades in over a, or out to reveal a, so the
+			     change is one GPU crossfade instead of many property writes. a hides once b covers it. -->
+			<control type="group">
+				<visible>$EXP[MR_HasArtColour]</visible>
+				<control type="group">
+					<visible>!String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
+					<animation type="Hidden">
+						<effect type="fade" start="100" end="100" time="400"/>
+					</animation>
+					<include content="MR_ArtBackdrop">
+						<param name="slot" value="a"/>
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
+					<include>Anim_ArtCrossfade</include>
+					<include content="MR_ArtBackdrop">
+						<param name="slot" value="b"/>
+					</include>
 				</control>
 			</control>
 			<control type="image">
@@ -54,6 +60,38 @@
 			</control>
 			<include>MR_RainOverlay</include>
 		</control>
+	</include>
+	<include name="MR_ArtBackdrop">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].ground)]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>-985</left>
+				<top>-726</top>
+				<width>2200</width>
+				<height>1280</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].glowa)]">moonrise/glow.png</texture>
+			</control>
+			<control type="image">
+				<left>120</left>
+				<top>-814</top>
+				<width>2600</width>
+				<height>1800</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex]</texture>
+			</control>
+			<control type="image">
+				<left>-654</left>
+				<top>466</top>
+				<width>2000</width>
+				<height>1400</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex2]</texture>
+			</control>
+		</definition>
 	</include>
 	<include name="MR_RainOverlay">
 		<control type="group">
@@ -573,7 +611,7 @@
 					<!-- unfocused, the "more" arrows are hidden: the pills move into the arrow's room, so the
 					     gap to the divider matches the bar's left edge -->
 					<animation type="Conditional" condition="!ControlGroup($PARAM[gid]).HasFocus + !$EXP[ReduceMotion]" reversible="true">
-						<effect type="slide" start="0,0" end="24,0" time="160" tween="cubic" easing="out"/>
+						<effect type="slide" start="0,0" end="24,0" time="180" tween="cubic" easing="out"/>
 					</animation>
 					<animation type="Conditional" condition="!ControlGroup($PARAM[gid]).HasFocus + $EXP[ReduceMotion]" reversible="true">
 						<effect type="slide" start="0,0" end="24,0" time="0"/>
@@ -1004,7 +1042,7 @@
 				<right>0</right>
 				<bottom>0</bottom>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>200</fadetime>
+				<fadetime>180</fadetime>
 				<texture background="true" diffuse="$PARAM[mask_round]" colordiffuse="$VAR[MR_ArtDim]">$PARAM[art]</texture>
 			</control>
 		</definition>
@@ -1062,12 +1100,13 @@
 		</definition>
 	</include>
 	<!-- action buttons -->
+	<!-- both faces raised: the accent fill comes from MR_PlayBlockFace / MR_IconPillFace and fades in -->
 	<include name="MR_Tex_PlayBlock">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
 	<include name="MR_Tex_IconCircle">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
 	</include>
 	<include name="MR_PlayBlockGlow">
@@ -1090,12 +1129,22 @@
 		<param name="progress_visible">false</param>
 		<definition>
 			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
+			</control>
+			<control type="image">
 				<left>22</left>
 				<top>21</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>22</left>
@@ -1104,6 +1153,7 @@
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="group">
 				<visible>![$PARAM[line2_visible]]</visible>
@@ -1116,6 +1166,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1126,6 +1177,7 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 			<control type="group">
@@ -1139,6 +1191,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1149,6 +1202,7 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1159,6 +1213,7 @@
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[line2]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
 					<left>58</left>
@@ -1169,6 +1224,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[line2]</label>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
 					<left>58</left>
@@ -1179,6 +1235,7 @@
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
 					<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
 					<left>58</left>
@@ -1189,6 +1246,7 @@
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
 					<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 		</definition>
@@ -1196,12 +1254,22 @@
 	<include name="MR_IconPillFace">
 		<definition>
 			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
+			</control>
+			<control type="image">
 				<left>22</left>
 				<top>21</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>22</left>
@@ -1210,6 +1278,7 @@
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="label">
 				<left>56</left>
@@ -1220,6 +1289,7 @@
 				<textcolor>$VAR[MR_OnAccent]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="label">
 				<left>56</left>
@@ -1230,6 +1300,7 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 		</definition>
 	</include>
@@ -1259,7 +1330,7 @@
 				<height>button_h</height>
 				<visible>$PARAM[visible]</visible>
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="160" tween="cubic" easing="out"/>
+					<effect type="zoom" start="100" end="105" center="auto" time="180" tween="cubic" easing="out"/>
 				</animation>
 				<control type="group">
 					<visible>Control.HasFocus($PARAM[id]) | $PARAM[focus_also]</visible>
@@ -1340,7 +1411,7 @@
 			<control type="button">
 				<width max="$PARAM[max]">auto</width>
 				<height>32</height>
-				<font>small_19_semibold</font>
+				<font>small_20_semibold</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<disabledcolor>$VAR[MR_Body]</disabledcolor>
 				<textoffsetx>11</textoffsetx>

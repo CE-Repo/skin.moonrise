@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Animations. Every animation has a Reduce motion variant. -->
+<!-- Animations. Every animation has a Reduce motion variant.
+     Durations (ms): 120 fast (focus, small fades), 180 normal (panels, rows), 240 slow (dialogs, hero),
+     300-350 full-screen moves and background crossfades, 80 the short fades of Reduce motion. -->
 <includes>
 	<include name="Anim_WindowOpenClose">
 		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out"/>
-			<effect type="zoom" start="98" end="100" center="auto" time="200" tween="cubic" easing="out"/>
+			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
+			<effect type="zoom" start="98" end="100" center="auto" time="180" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
 		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
+			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
 		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_DialogOpenClose">
@@ -28,31 +30,31 @@
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
 		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_SidePanel">
 		<param name="offset" default="80"/>
 		<definition>
 			<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
-				<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out"/>
-				<effect type="slide" start="$PARAM[offset],0" end="0,0" time="200" tween="cubic" easing="out"/>
+				<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
+				<effect type="slide" start="$PARAM[offset],0" end="0,0" time="180" tween="cubic" easing="out"/>
 			</animation>
 			<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
 			<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
-				<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
-				<effect type="slide" start="0,0" end="$PARAM[offset],0" time="140" tween="cubic" easing="in"/>
+				<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+				<effect type="slide" start="0,0" end="$PARAM[offset],0" time="120" tween="cubic" easing="in"/>
 			</animation>
 			<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-				<effect type="fade" start="100" end="0" time="60"/>
+				<effect type="fade" start="100" end="0" time="80"/>
 			</animation>
 		</definition>
 	</include>
 	<include name="Anim_Toast">
 		<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="0" end="100" time="160" tween="cubic" easing="out"/>
+			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80"/>
@@ -61,7 +63,7 @@
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
 		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_OSDSlideUp">
@@ -73,11 +75,11 @@
 			<effect type="fade" start="0" end="100" time="80"/>
 		</animation>
 		<animation type="WindowClose" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="140" tween="cubic" easing="in"/>
-			<effect type="slide" start="0,0" end="0,40" time="140" tween="cubic" easing="in"/>
+			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+			<effect type="slide" start="0,0" end="0,40" time="120" tween="cubic" easing="in"/>
 		</animation>
 		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_TopStrip">
@@ -103,7 +105,7 @@
 			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 		</animation>
 		<animation type="WindowClose" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_FadeVisible">
@@ -120,43 +122,61 @@
 	<!-- home hero: rotating spotlight <-> focused card item; the old face leaves first, the new one follows -->
 	<include name="Anim_HeroFaceSwap">
 		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="0" end="100" time="220" delay="110" tween="sine" easing="out"/>
+			<effect type="fade" start="0" end="100" time="240" delay="120" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 			<effect type="fade" start="0" end="100" time="80" delay="60"/>
 		</animation>
 		<animation type="Hidden" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="110" tween="sine" easing="in"/>
+			<effect type="fade" start="100" end="0" time="120" tween="sine" easing="in"/>
 		</animation>
 		<animation type="Hidden" condition="Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_RowStagger">
 		<param name="delay" default="0"/>
 		<definition>
 			<animation type="WindowOpen" condition="!Skin.HasSetting(moonrise.reducemotion)">
-				<effect type="fade" start="0" end="100" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
-				<effect type="slide" start="0,12" end="0,0" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="fade" start="0" end="100" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="slide" start="0,12" end="0,0" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 			</animation>
 			<animation type="WindowOpen" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
 			<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
-				<effect type="fade" start="0" end="100" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
-				<effect type="slide" start="0,12" end="0,0" time="200" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="fade" start="0" end="100" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="slide" start="0,12" end="0,0" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
 			</animation>
 			<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
 				<effect type="fade" start="0" end="100" time="80"/>
 			</animation>
 			<animation type="Hidden">
-				<effect type="fade" start="100" end="0" time="100" tween="cubic" easing="in"/>
+				<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
 			</animation>
 		</definition>
 	</include>
+	<!-- accent fill of a standalone button: fades in over its raised face instead of switching -->
+	<include name="Anim_FocusFill">
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="0" end="100" time="120" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		</animation>
+	</include>
+	<!-- borrowed-colour backdrop b (MR_Background): 400 ms, as moonrise_artcolour.py's CROSSFADE; none with Reduce motion -->
+	<include name="Anim_ArtCrossfade">
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="0" end="100" time="400" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="100" end="0" time="400" tween="sine" easing="inout"/>
+		</animation>
+	</include>
 	<include name="Anim_FocusZoom">
 		<animation type="Focus" reversible="true" condition="!Skin.HasSetting(moonrise.reducemotion)">
-			<effect type="zoom" start="100" end="105" center="auto" time="150" tween="cubic" easing="out"/>
+			<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
 		</animation>
 	</include>
 	<include name="Anim_BackgroundCrossfade">
@@ -169,7 +189,7 @@
 			<effect type="fade" start="0" end="100" time="120"/>
 		</animation>
 		<animation type="Hidden">
-			<effect type="fade" start="100" end="0" time="250" tween="cubic" easing="in"/>
+			<effect type="fade" start="100" end="0" time="240" tween="cubic" easing="in"/>
 		</animation>
 	</include>
 	<include name="Anim_BackgroundCrossfade_Normal">
