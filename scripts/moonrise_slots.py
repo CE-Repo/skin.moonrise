@@ -8,7 +8,6 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   migrate:rating              add the Kodi source to a ratings order saved before it existed
   osdpill:<n>                 move / show / hide pill n of the video OSD
-  corner:<n>                  move / show / hide entry n at the bottom right of the home hero
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
@@ -38,7 +37,6 @@ ORDER_KINDS = {
     'pill2': ('moonrise.pill2', ['runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153, 1),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
-    'corner': ('moonrise.corner', ['director', 'genre'], 'moonrise.corner.hide', 9578, 31137),
     # grid / list panel: own order and switches; row 1 after the fixed stars, row 2 the technical chips
     'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31159, 1),
     'panelT': ('moonrise.panelT', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.panel.hide', 9571, 31160),
@@ -197,7 +195,7 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
-SLOT_SCAN = 12  # saved orders may hold keys that were dropped later (corner: age, year)
+SLOT_SCAN = 12  # saved orders may hold keys that were dropped later
 
 
 def kind_order_from(prefix, default):
@@ -250,7 +248,7 @@ def migrate(kind):
 
 
 def order_item(kind, pos):
-    """move / show / hide entry pos of an ordered on/off list (info pills, hero corner)"""
+    """move / show / hide entry pos of an ordered on/off list (info pills)"""
     prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind][:5]
     offset = ORDER_KINDS[kind][5] if len(ORDER_KINDS[kind]) > 5 else 0
     order = kind_order(kind)
