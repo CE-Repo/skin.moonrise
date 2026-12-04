@@ -51,6 +51,18 @@
 					</include>
 				</control>
 			</control>
+			<!-- "Blurred backdrop" (Artwork): the focused title's fanart, blurred by TMDb Helper, faint over the mood's colour -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>400</fadetime>
+				<texture background="true" colordiffuse="$VAR[MR_BlurTint]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
+				<visible>$EXP[MR_BlurOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</visible>
+				<include>Anim_FadeVisible</include>
+			</control>
 			<control type="image">
 				<left>-440</left>
 				<top>710</top>

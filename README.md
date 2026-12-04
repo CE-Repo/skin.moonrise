@@ -27,8 +27,15 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
 - **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources). The Video OSD and the fullscreen info show the same ratings under the plot (skin setting *In the player* under the ratings); the media flags sit as text at the start of the line under the title.
 - **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
+- **Show status** in the line above the title: "New episode tomorrow", "New episode on …", or whether a show continues, ended or was cancelled (TMDb Helper). The Home spotlight shows it in its corner chip.
+- **More** on the info page, via TMDb Helper: *Play with…* (choose a player, also for titles outside the library), *Seasons* of a show outside the library, *Trakt & lists*, *Change artwork* and *Refresh details*.
 - **Search** also finds films, TV shows and people on TMDb, below the library results.
 - **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).
+
+### Artwork (TMDb Helper image functions)
+- **Titles as text or clearlogo** (*Skin settings → Artwork*, text by default): Home spotlight and info page show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
+- **Blurred backdrop:** the focused title's fanart, blurred, lies faintly over the mood's colour behind the pages (off by default).
+- **Watched in greyscale:** watched titles in the Home spotlight lose their colour (off by default).
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
@@ -67,6 +74,7 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
 - **Time & mood** – mood, accent colour, bedtime, weather row
 - **Rows** – main menu, custom rows and custom menu items
 - **Playback** – trailer button, watched indicators, OSD auto-hide
+- **Artwork** – titles as text or clearlogo, blurred backdrop, watched in greyscale
 - **Motion & reset** – reduce motion, reset all skin settings
 
 ## Project structure

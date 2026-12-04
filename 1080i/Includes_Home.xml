@@ -79,6 +79,8 @@
 	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
 	<!-- variables -->
 	<variable name="Home_HeroArt">
+		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
+		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(landscape))">$INFO[Container(9101).ListItem.Art(landscape)]</value>
 		<value>$INFO[Container(9101).ListItem.Art(poster)]</value>
@@ -170,11 +172,42 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
 	</variable>
 	<!-- bottom-right chip while the focus is outside the hero: Regie · Genre -->
+	<!-- show status for TV shows in the corner chip: next episode / runs on / ended (TMDb Helper's service while it holds this show) -->
+	<expression name="Home_HeroStatusSvc">String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]</expression>
+	<expression name="Home_HeroHasStatus">[$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
+	<variable name="Home_HeroStatus">
+		<value condition="$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)">$LOCALIZE[31050]</value>
+		<value condition="$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)">$LOCALIZE[31051]</value>
+		<value condition="$EXP[Home_HeroStatusSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))">$LOCALIZE[31052] $INFO[Window(Home).Property(TMDbHelper.ListItem.next_aired)]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]">$LOCALIZE[31053]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]">$LOCALIZE[31056]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]">$LOCALIZE[31057]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]">$LOCALIZE[31057]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
+	</variable>
+	<expression name="Home_HeroStatusSvcLI">String.IsEqual(ListItem.DBType,tvshow) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
+	<expression name="Home_HeroHasStatusLI">[$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvcLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
+	<variable name="Home_HeroStatusLI">
+		<value condition="$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)">$LOCALIZE[31050]</value>
+		<value condition="$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)">$LOCALIZE[31051]</value>
+		<value condition="$EXP[Home_HeroStatusSvcLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))">$LOCALIZE[31052] $INFO[Window(Home).Property(TMDbHelper.ListItem.next_aired)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]">$LOCALIZE[31053]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]">$LOCALIZE[31056]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]">$LOCALIZE[31057]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]">$LOCALIZE[31057]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
+	</variable>
 	<variable name="Home_HeroCorner">
+		<value condition="$EXP[Home_HeroHasStatus] + !String.IsEmpty(Container(9101).ListItem.Genre)">$VAR[Home_HeroStatus]  ·  $INFO[Container(9101).ListItem.Genre]</value>
+		<value condition="$EXP[Home_HeroHasStatus]">$VAR[Home_HeroStatus]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
 		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
 	</variable>
 	<variable name="Home_HeroCornerLI">
+		<value condition="$EXP[Home_HeroHasStatusLI] + !String.IsEmpty(ListItem.Genre)">$VAR[Home_HeroStatusLI]  ·  $INFO[ListItem.Genre]</value>
+		<value condition="$EXP[Home_HeroHasStatusLI]">$VAR[Home_HeroStatusLI]</value>
 		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
@@ -634,6 +667,7 @@
 						<include content="T_HomeHero_Measure">
 							<param name="tid" value="$PARAM[tid]"/>
 							<param name="label" value="$INFO[$PARAM[li].Label]"/>
+							<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
 						</include>
 						<control type="image">
 							<height>10</height>
@@ -735,7 +769,7 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -744,7 +778,7 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -753,7 +787,7 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -762,7 +796,7 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 					</control>
 					<control type="group">
@@ -772,6 +806,8 @@
 						<include content="T_HomeHero_Title">
 							<param name="tid" value="$PARAM[tid]"/>
 							<param name="label" value="$INFO[$PARAM[li].Label]"/>
+							<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
+							<param name="logoimg" value="$VAR[MR_LogoImgHero$PARAM[v]]"/>
 							<param name="color" value="$VAR[MR_Ink]"/>
 						</include>
 					</control>
@@ -784,7 +820,7 @@
 					<height>40</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
-					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre)]</visible>
+					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre) | $EXP[Home_HeroHasStatus$PARAM[v]]]</visible>
 					<include>Anim_FadeVisible</include>
 					<control type="button">
 						<width>auto</width>
@@ -1055,6 +1091,8 @@
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
 	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>
 	<variable name="Home_HeroArtLI">
+		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
+		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>

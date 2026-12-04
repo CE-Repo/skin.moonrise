@@ -236,6 +236,15 @@
 	</variable>
 	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour)</expression>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
+	<!-- Artwork settings: blurred backdrop behind every page, watched heroes in greyscale (TMDb Helper image functions) -->
+	<expression name="MR_BlurOn">Skin.HasSetting(moonrise.bg.blur)</expression>
+	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>
+	<variable name="MR_BlurTint">
+		<value condition="$EXP[MR_IsNight]">38FFFFFF</value>
+		<value>59FFFFFF</value>
+	</variable>
+	<!-- TMDb Helper's service (focus monitor): online ratings, borrowed colour, clearlogos (TMDb id check) and the show status -->
+	<expression name="MR_ServiceWanted">!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn] | $EXP[MR_LogoOn]</expression>
 	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour)</expression>
 	<!-- the film's colour for the page glows (the script's eased copy) -->
 	<!-- the last film's colour stays everywhere, settings included: the script keeps it when TMDb Helper

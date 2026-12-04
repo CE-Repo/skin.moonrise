@@ -15,11 +15,21 @@
 	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
 	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<onload condition="$EXP[MR_LogoOn] | $EXP[MR_BlurOn] | $EXP[MR_DesatOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos, blur for the backdrop, desaturate for watched heroes -->
+	<onload condition="$EXP[MR_LogoOn] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_LogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart)||Art(landscape)||Art(thumb),home)</onload>
+	<onload condition="$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
-	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
-	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
-	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
-	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
+	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
+	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
