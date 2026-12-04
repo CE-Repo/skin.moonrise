@@ -59,18 +59,18 @@ ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
     'e': {
-        'ground': 'ff2a2220', 'surface': 'ff3a2e2a', 'raised': 'ff4a3a33',
-        'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffbbaa9e', 'ink3': 'ffad9b8f',
-        'disabled': 'ff6e5d54', 'line': 'ff44362f', 'line2': 'ff5a483f',
+        'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
+        'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffc5b6ac', 'ink3': 'ffa49183',
+        'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
         'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
-        'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f03a2e2a',
+        'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
     },
     'n': {
-        'ground': 'ff0e1424', 'surface': 'ff151d31', 'raised': 'ff1f2a47',
-        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff8a96ad', 'ink3': 'ff7e8aa2',
-        'disabled': 'ff3d4864', 'line': 'ff1b2440', 'line2': 'ff2a3556',
+        'ground': 'ff0e1424', 'surface': 'ff1d2843', 'raised': 'ff27355a',
+        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff9ca6ba', 'ink3': 'ff78849e',
+        'disabled': 'ff596991', 'line': 'ff2e3d6d', 'line2': 'ff3f4f81',
         'scrimtrack': 'cc0e1424', 'dimdialog': 'cc070a14', 'shadow': '8c02040a',
-        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f0151d31',
+        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f01d2843',
     },
 }
 # saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
