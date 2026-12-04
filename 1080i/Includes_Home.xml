@@ -507,6 +507,7 @@
 					<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPosterNow]</texture>
 				</control>
 			</control>
+			<include>Home_SkeletonHero</include>
 			<include content="Home_HeroFace">
 				<param name="li" value="Container(9101).ListItem"/>
 				<param name="on" value="!$EXP[Home_CardHero]"/>
@@ -1411,6 +1412,189 @@
 			</control>
 		</definition>
 	</include>
+	<!-- loading placeholder of a poster card: the shapes of the items to come, pulsing until the list has loaded -->
+	<include name="Home_SkeletonRow">
+		<definition>
+			<control type="group">
+				<left>28</left>
+				<top>78</top>
+				<width>766</width>
+				<height>250</height>
+				<visible>$PARAM[visible]</visible>
+				<include>Anim_FadeVisible</include>
+				<include>Anim_SkeletonPulse</include>
+				<control type="group">
+					<visible>!$PARAM[land]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>140</width>
+						<height>210</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>25</left>
+						<top>234</top>
+						<width>90</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>170</left>
+						<top>0</top>
+						<width>140</width>
+						<height>210</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>195</left>
+						<top>234</top>
+						<width>90</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>340</left>
+						<top>0</top>
+						<width>140</width>
+						<height>210</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>365</left>
+						<top>234</top>
+						<width>90</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>510</left>
+						<top>0</top>
+						<width>140</width>
+						<height>210</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>535</left>
+						<top>234</top>
+						<width>90</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$PARAM[land]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>368</width>
+						<height>207</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>109</left>
+						<top>234</top>
+						<width>150</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>396</left>
+						<top>0</top>
+						<width>368</width>
+						<height>207</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>505</left>
+						<top>234</top>
+						<width>150</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- loading placeholder of the hero: poster, title, info lines and the play button, pulsing until the spotlight has loaded -->
+	<include name="Home_SkeletonHero">
+		<control type="group">
+			<visible>!$EXP[Home_HasHero] + Container(9101).IsUpdating + !$EXP[Home_CardHero]</visible>
+			<include>Anim_FadeVisible</include>
+			<include>Anim_SkeletonPulse</include>
+			<control type="group">
+				<visible>$EXP[Home_HeroPosterOn]</visible>
+				<control type="image">
+					<left>28</left>
+					<top>33</top>
+					<width>206</width>
+					<height>309</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>0</top>
+				<animation effect="slide" start="0,0" end="234,0" time="0" condition="$EXP[Home_HeroPosterOn]">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>40</top>
+					<width>460</width>
+					<height>52</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>116</top>
+					<width>96</width>
+					<height>30</height>
+					<texture border="15" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>108</left>
+					<top>116</top>
+					<width>96</width>
+					<height>30</height>
+					<texture border="15" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>216</left>
+					<top>116</top>
+					<width>120</width>
+					<height>30</height>
+					<texture border="15" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>176</top>
+					<width>620</width>
+					<height>18</height>
+					<texture border="9" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>210</top>
+					<width>580</width>
+					<height>18</height>
+					<texture border="9" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>244</top>
+					<width>420</width>
+					<height>18</height>
+					<texture border="9" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+			</control>
+			<control type="image">
+				<left>1400</left>
+				<top>335</top>
+				<width>240</width>
+				<height>64</height>
+				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+			</control>
+		</control>
+	</include>
 	<include name="Home_PosterCard">
 		<param name="sortby">none</param>
 		<param name="sortorder">descending</param>
@@ -1443,6 +1627,10 @@
 					<label>$PARAM[empty]</label>
 					<visible>!$PARAM[has] + !Container($PARAM[id]).IsUpdating</visible>
 				</control>
+				<include content="Home_SkeletonRow">
+					<param name="visible" value="!$PARAM[has] + Container($PARAM[id]).IsUpdating"/>
+					<param name="land" value="$PARAM[land]"/>
+				</include>
 				<control type="list" id="$PARAM[id]">
 					<left>14</left>
 					<top>64</top>
