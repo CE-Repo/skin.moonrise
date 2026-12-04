@@ -905,7 +905,7 @@
 				<control type="button" id="9500">
 					<include>Dlg_SkinRowButton</include>
 					<onup>9502</onup>
-					<ondown>9502</ondown>
+					<ondown>9501</ondown>
 					<onback>9548</onback>
 					<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onclick>
 					<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
@@ -913,9 +913,9 @@
 					<onright condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onright>
 					<onleft condition="!Skin.HasSetting(moonrise.title.logo)">SetFocus(9548)</onleft>
 					<onclick condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(moonrise.title.logo)</onclick>
-					<onclick condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onclick>
+					<onclick condition="Skin.HasSetting(moonrise.title.logo) + !Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onclick>
 					<onleft condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(moonrise.title.logo)</onleft>
-					<onleft condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onleft>
+					<onleft condition="Skin.HasSetting(moonrise.title.logo) + !Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onleft>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="640"/>
@@ -936,8 +936,50 @@
 					<param name="width" value="220"/>
 				</include>
 			</control>
+			<!-- Video OSD / fullscreen info: own switch, text by default -->
 			<control type="group">
 				<top>324</top>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="9501"/>
+					<param name="label" value="$LOCALIZE[31030]"/>
+					<param name="hint" value="$LOCALIZE[31031]"/>
+				</include>
+				<control type="button" id="9501">
+					<include>Dlg_SkinRowButton</include>
+					<onup>9500</onup>
+					<ondown>9502</ondown>
+					<onback>9548</onback>
+					<onclick condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(moonrise.osd.logo)</onclick>
+					<onclick condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
+					<onright condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(moonrise.osd.logo)</onright>
+					<onright condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onright>
+					<onleft condition="!Skin.HasSetting(moonrise.osd.logo)">SetFocus(9548)</onleft>
+					<onclick condition="Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(moonrise.osd.logo)</onclick>
+					<onclick condition="Skin.HasSetting(moonrise.osd.logo) + !Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onclick>
+					<onleft condition="Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(moonrise.osd.logo)</onleft>
+					<onleft condition="Skin.HasSetting(moonrise.osd.logo) + !Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="640"/>
+					<param name="width" value="90"/>
+					<param name="label" value="$LOCALIZE[31028]"/>
+					<param name="selected" value="!Skin.HasSetting(moonrise.osd.logo)"/>
+					<param name="row" value="9501"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="730"/>
+					<param name="width" value="130"/>
+					<param name="label" value="$LOCALIZE[31029]"/>
+					<param name="selected" value="Skin.HasSetting(moonrise.osd.logo)"/>
+					<param name="row" value="9501"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="640"/>
+					<param name="width" value="220"/>
+				</include>
+			</control>
+			<control type="group">
+				<top>440</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9502"/>
 					<param name="label" value="$LOCALIZE[31034]"/>
@@ -945,7 +987,7 @@
 				</include>
 				<control type="button" id="9502">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9500</onup>
+					<onup>9501</onup>
 					<ondown>9500</ondown>
 					<onback>9548</onback>
 					<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(moonrise.hero.desat)</onclick>

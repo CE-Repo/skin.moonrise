@@ -16,9 +16,9 @@
 	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<onload condition="$EXP[MR_LogoOn] | $EXP[MR_DesatOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos, desaturate for watched heroes -->
-	<onload condition="$EXP[MR_LogoOn] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
-	<onload condition="!$EXP[MR_LogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
+	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<!-- the blurred backdrop was removed again: switch off what an earlier version may have turned on -->
 	<onload condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(moonrise.bg.blur)</onload>
 	<onload condition="Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>

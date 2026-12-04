@@ -380,6 +380,8 @@
 		</definition>
 	</include>
 	<include name="T_VidView_Title">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
 		<param name="color">$VAR[MR_Ink]</param>
 		<definition>
 			<control type="textbox" id="7741">
@@ -408,7 +410,7 @@
 				<font>display_60</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!Integer.IsGreater(Container(7741).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7741).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -418,7 +420,7 @@
 				<font>display_48</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7741).NumPages,1) + !Integer.IsGreater(Container(7742).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7741).NumPages,1) + !Integer.IsGreater(Container(7742).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -428,11 +430,24 @@
 				<font>display_40</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7741).NumPages,1) + Integer.IsGreater(Container(7742).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7741).NumPages,1) + Integer.IsGreater(Container(7742).NumPages,1)</visible>
+			</control>
+			<!-- "Titles: Clearlogo": the logo in place of the text, top edge where the title starts -->
+			<control type="image">
+				<left>0</left>
+				<top>8</top>
+				<width>400</width>
+				<height>100</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>200</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
 	<include name="T_VidView_Measure">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
 		<definition>
 			<control type="textbox">
 				<width>500</width>
@@ -440,7 +455,7 @@
 				<font>display_60</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!Integer.IsGreater(Container(7741).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7741).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<width>500</width>
@@ -448,7 +463,7 @@
 				<font>display_48</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7741).NumPages,1) + !Integer.IsGreater(Container(7742).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7741).NumPages,1) + !Integer.IsGreater(Container(7742).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<width>500</width>
@@ -456,7 +471,13 @@
 				<font>display_40</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7741).NumPages,1) + Integer.IsGreater(Container(7742).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7741).NumPages,1) + Integer.IsGreater(Container(7742).NumPages,1)</visible>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>112</height>
+				<texture/>
+				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
@@ -568,6 +589,8 @@
 		</definition>
 	</include>
 	<include name="T_OSD_Title">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
 		<param name="color">$VAR[MR_Ink]</param>
 		<definition>
 			<control type="textbox" id="7771">
@@ -587,7 +610,7 @@
 				<font>display_48</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!Integer.IsGreater(Container(7771).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7771).NumPages,1)</visible>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -597,11 +620,24 @@
 				<font>display_40</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7771).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7771).NumPages,1)</visible>
+			</control>
+			<!-- "Title in the player: Clearlogo" (moonrise.osd.logo): the logo in the 72 px title slot -->
+			<control type="image">
+				<left>0</left>
+				<top>4</top>
+				<width>480</width>
+				<height>64</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>200</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
 	<include name="T_Spot_Title">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
 		<param name="color">$VAR[MR_Ink]</param>
 		<definition>
 			<control type="textbox" id="7781">
@@ -630,7 +666,7 @@
 				<font>display_52</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!Integer.IsGreater(Container(7781).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7781).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -640,7 +676,7 @@
 				<font>display_40</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7781).NumPages,1) + !Integer.IsGreater(Container(7782).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7781).NumPages,1) + !Integer.IsGreater(Container(7782).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -650,11 +686,24 @@
 				<font>serif_28</font>
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7781).NumPages,1) + Integer.IsGreater(Container(7782).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7781).NumPages,1) + Integer.IsGreater(Container(7782).NumPages,1)</visible>
+			</control>
+			<!-- "Titles: Clearlogo": the logo in place of the text, top edge where the title starts -->
+			<control type="image">
+				<left>0</left>
+				<top>8</top>
+				<width>400</width>
+				<height>96</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>200</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
 	<include name="T_Spot_Measure">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
 		<definition>
 			<control type="textbox">
 				<width>760</width>
@@ -662,7 +711,7 @@
 				<font>display_52</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!Integer.IsGreater(Container(7781).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7781).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<width>760</width>
@@ -670,7 +719,7 @@
 				<font>display_40</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7781).NumPages,1) + !Integer.IsGreater(Container(7782).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7781).NumPages,1) + !Integer.IsGreater(Container(7782).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<width>760</width>
@@ -678,11 +727,17 @@
 				<font>serif_28</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>Integer.IsGreater(Container(7781).NumPages,1) + Integer.IsGreater(Container(7782).NumPages,1)</visible>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7781).NumPages,1) + Integer.IsGreater(Container(7782).NumPages,1)</visible>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>108</height>
+				<texture/>
+				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
-	<!-- "Titles" (Skin settings > Artwork): text by default, or the clearlogo. TMDb Helper crops the logo to its
+	<!-- "Titles" (Skin settings > Artwork): text by default, or the clearlogo (Home spotlight, info page, video library views). TMDb Helper crops the logo to its
 	     visible edges (TMDbHelper.EnableCrop) and, when the library has none, finds one online; its crop is
 	     only used while it belongs to the item shown (same source logo or same TMDb id), else the raw logo -->
 	<expression name="MR_LogoOn">Skin.HasSetting(moonrise.title.logo)</expression>
@@ -703,5 +758,14 @@
 	<variable name="MR_LogoImgInfo">
 		<value condition="$EXP[MR_CropOKInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
+	</variable>
+	<!-- Video OSD / fullscreen info: own switch (moonrise.osd.logo). TMDb Helper's player monitor crops the playing
+	     item's logo (TMDbHelper.Player.CropImage, also found online); else the show's or film's own clearlogo -->
+	<expression name="MR_OsdLogoOn">Skin.HasSetting(moonrise.osd.logo)</expression>
+	<expression name="MR_LogoOSD">$EXP[MR_OsdLogoOn] + Player.HasVideo + !$EXP[MROSD_IsPVR] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage)) | !String.IsEmpty(Player.Art(tvshow.clearlogo)) | !String.IsEmpty(Player.Art(clearlogo))]</expression>
+	<variable name="MR_LogoImgOSD">
+		<value condition="!String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
+		<value condition="!String.IsEmpty(Player.Art(tvshow.clearlogo))">$INFO[Player.Art(tvshow.clearlogo)]</value>
+		<value>$INFO[Player.Art(clearlogo)]</value>
 	</variable>
 </includes>

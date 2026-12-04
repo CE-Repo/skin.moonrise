@@ -33,7 +33,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).
 
 ### Artwork (TMDb Helper image functions)
-- **Titles as text or clearlogo** (*Skin settings → Artwork*, text by default): Home spotlight and info page show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
+- **Titles as text or clearlogo** (*Skin settings → Artwork*, text by default): Home spotlight, info page and the video library views show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
+- **Title in the player** – its own switch for the Video OSD and the info during playback: text (default) or the playing title's clearlogo.
 - **Watched in greyscale:** watched titles in the Home spotlight lose their colour (off by default).
 
 ### Also
@@ -73,7 +74,7 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
 - **Time & mood** – mood, accent colour, bedtime, weather row
 - **Rows** – main menu, custom rows and custom menu items
 - **Playback** – trailer button, watched indicators, OSD auto-hide
-- **Artwork** – titles as text or clearlogo, watched in greyscale
+- **Artwork** – titles as text or clearlogo (library and player separately), watched in greyscale
 - **Motion & reset** – reduce motion, reset all skin settings
 
 ## Project structure
