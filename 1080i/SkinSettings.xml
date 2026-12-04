@@ -5,8 +5,7 @@
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
 	<onload condition="String.IsEmpty(Skin.String(moonrise.panelT.1)) + [!String.IsEmpty(Skin.String(moonrise.panelA.1)) | !String.IsEmpty(Skin.String(moonrise.panelB.1))]">RunScript(special://skin/scripts/moonrise_slots.py,migrate:panelT)</onload>
 	<!-- ratings order saved before the Kodi source existed: put "kodi" in front of the Oscars -->
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.1)) + String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.corner.3))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:corner)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
@@ -149,21 +148,6 @@
 				<param name="key" value="rowart"/>
 				<param name="onright" value="9570"/>
 				<param name="onup" value="9555"/>
-				<param name="ondown" value="9548"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9548"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31137]"/>
-				<param name="key" value="herocorner"/>
-				<param name="onright" value="9578"/>
-				<param name="onup" value="9557"/>
 				<param name="ondown" value="9549"/>
 				<param name="h" value="56"/>
 			</include>
@@ -194,7 +178,7 @@
 				<param name="label" value="$LOCALIZE[31129]"/>
 				<param name="key" value="hero"/>
 				<param name="onright" value="9574"/>
-				<param name="onup" value="9548"/>
+				<param name="onup" value="9557"/>
 				<param name="ondown" value="9546"/>
 				<param name="h" value="56"/>
 			</include>
@@ -1905,12 +1889,6 @@
 						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
 					</item>
 					<item>
-						<label>$VAR[Dlg_RName15]</label>
-						<label2>$VAR[Dlg_RState15]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:15)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
 						<label>$LOCALIZE[31884]</label>
 						<label2>$VAR[Dlg_Rating_top250]</label2>
 						<onclick>Skin.ToggleSetting(moonrise.rating.hide.top250)</onclick>
@@ -2016,7 +1994,7 @@
 					<item>
 						<label>$LOCALIZE[31154]</label>
 						<label2>$VAR[Dlg_PillStarsState]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.hero.hide.stars)</onclick>
+						<onclick>Skin.ToggleSetting(moonrise.hero.show.stars)</onclick>
 					</item>
 					<item>
 						<label>$VAR[Dlg_PillBName1]</label>
@@ -2082,7 +2060,7 @@
 					<item>
 						<label>$LOCALIZE[31154]</label>
 						<label2>$VAR[Dlg_PanStarsState]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.panel.hide.stars)</onclick>
+						<onclick>Skin.ToggleSetting(moonrise.panel.show.stars)</onclick>
 					</item>
 					<item>
 						<label>$VAR[Dlg_PanCName1]</label>
@@ -2243,45 +2221,6 @@
 						<label>$VAR[Dlg_OsdPillName12]</label>
 						<label2>$VAR[Dlg_OsdPillState12]</label2>
 						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:12)</onclick>
-					</item>
-				</content>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),herocorner)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9578">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9548)</onleft>
-				<onright>noop</onright>
-				<onback>9548</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9578"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9578"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_CornerName1]</label>
-						<label2>$VAR[Dlg_CornerState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_CornerName2]</label>
-						<label2>$VAR[Dlg_CornerState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,corner:2)</onclick>
 					</item>
 				</content>
 			</control>
