@@ -6,86 +6,89 @@
 	<views>50</views>
 	<!-- empty folder: Kodi can't focus an empty view -->
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="MR_TopBar">
-			<param name="title" value="$VAR[Music_QueueTitle]"/>
-			<param name="sub" value="$VAR[PL_Container_NumItems_Item]$INFO[Container.TotalTime,  ·  ,]"/>
-		</include>
-		<control type="grouplist" id="9000">
-			<left>subnav_left</left>
-			<top>below_bar_top</top>
-			<width>1300</width>
-			<height>subnav_h</height>
-			<orientation>horizontal</orientation>
-			<itemgap>28</itemgap>
-			<onup>noop</onup>
-			<ondown>50</ondown>
-			<onleft>noop</onleft>
-			<onright>noop</onright>
-			<onback>50</onback>
-			<include content="MR_SubNavButton">
-				<param name="id" value="20"/>
-				<param name="label" value="$VAR[Music_QueueShuffleLabel]"/>
-				<param name="w" value="160"/>
-				<param name="align" value="center"/>
-			</include>
-			<include content="MR_SubNavButton">
-				<param name="id" value="26"/>
-				<param name="label" value="$LOCALIZE[595]"/>
-			</include>
-			<include content="MR_SubNavButton">
-				<param name="id" value="21"/>
-				<param name="label" value="$LOCALIZE[190]"/>
-				<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
-			</include>
-			<include content="MR_SubNavButton">
-				<param name="id" value="22"/>
-				<param name="label" value="$LOCALIZE[192]"/>
-				<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
-			</include>
-		</control>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<visible>Control.IsVisible(50)</visible>
-			<control type="list" id="50">
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_TopBar">
+				<param name="title" value="$VAR[Music_QueueTitle]"/>
+				<param name="sub" value="$VAR[PL_Container_NumItems_Item]$INFO[Container.TotalTime,  ·  ,]"/>
+			</include>
+			<control type="grouplist" id="9000">
+				<left>subnav_left</left>
+				<top>below_bar_top</top>
+				<width>1300</width>
+				<height>subnav_h</height>
+				<orientation>horizontal</orientation>
+				<itemgap>28</itemgap>
+				<onup>noop</onup>
+				<ondown>50</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>50</onback>
+				<include content="MR_SubNavButton">
+					<param name="id" value="20"/>
+					<param name="label" value="$VAR[Music_QueueShuffleLabel]"/>
+					<param name="w" value="160"/>
+					<param name="align" value="center"/>
+				</include>
+				<include content="MR_SubNavButton">
+					<param name="id" value="26"/>
+					<param name="label" value="$LOCALIZE[595]"/>
+				</include>
+				<include content="MR_SubNavButton">
+					<param name="id" value="21"/>
+					<param name="label" value="$LOCALIZE[190]"/>
+					<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
+				</include>
+				<include content="MR_SubNavButton">
+					<param name="id" value="22"/>
+					<param name="label" value="$LOCALIZE[192]"/>
+					<param name="visible" value="Integer.IsGreater(Container.NumItems,0)"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>Control.IsVisible(50)</visible>
+				<control type="list" id="50">
+					<left>page_margin</left>
+					<top>list_top</top>
+					<width>list_w</width>
+					<height>726</height>
+					<onup>9000</onup>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>60</onright>
+					<pagecontrol>60</pagecontrol>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<viewtype label="535">list</viewtype>
+					<include content="Music_SongLayout">
+						<param name="number" value="$INFO[ListItem.CurrentItem]"/>
+					</include>
+				</control>
+				<include content="MR_Scrollbar">
+					<param name="id" value="60"/>
+					<param name="left" value="1196"/>
+					<param name="top" value="200"/>
+					<param name="height" value="726"/>
+					<param name="onleft" value="50"/>
+					<param name="onright" value="50"/>
+				</include>
+				<include content="Music_ListPanel">
+					<param name="top" value="list_top"/>
+				</include>
+			</control>
+			<control type="label">
 				<left>page_margin</left>
 				<top>list_top</top>
 				<width>list_w</width>
-				<height>726</height>
-				<onup>9000</onup>
-				<ondown>noop</ondown>
-				<onleft>noop</onleft>
-				<onright>60</onright>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<viewtype label="535">list</viewtype>
-				<include content="Music_SongLayout">
-					<param name="number" value="$INFO[ListItem.CurrentItem]"/>
-				</include>
+				<height>66</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$LOCALIZE[31251]</label>
+				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
 			</control>
-			<include content="MR_Scrollbar">
-				<param name="id" value="60"/>
-				<param name="left" value="1196"/>
-				<param name="top" value="200"/>
-				<param name="height" value="726"/>
-				<param name="onleft" value="50"/>
-				<param name="onright" value="50"/>
-			</include>
-			<include content="Music_ListPanel">
-				<param name="top" value="list_top"/>
-			</include>
+			<include>Music_NowPlayingBar</include>
 		</control>
-		<control type="label">
-			<left>page_margin</left>
-			<top>list_top</top>
-			<width>list_w</width>
-			<height>66</height>
-			<font>cap_20</font>
-			<textcolor>$VAR[MR_Ink3]</textcolor>
-			<label>$LOCALIZE[31251]</label>
-			<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
-		</control>
-		<include>Music_NowPlayingBar</include>
 	</controls>
 </window>

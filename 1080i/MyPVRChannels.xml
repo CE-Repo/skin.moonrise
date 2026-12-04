@@ -4,20 +4,23 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>50</views>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="Misc_PVRFrame">
-			<param name="title" value="$LOCALIZE[19019]"/>
-			<param name="show_group" value="true"/>
-			<param name="options" value="Misc_PVROptions_Channels"/>
-		</include>
-		<include content="Misc_PVRList">
-			<param name="number" value="$INFO[ListItem.ChannelNumberLabel]"/>
-			<param name="text_x" value="120"/>
-			<param name="label2" value="$INFO[ListItem.Title]"/>
-			<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording"/>
-			<param name="empty_label" value="$LOCALIZE[31721]."/>
-		</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="Misc_PVRFrame">
+				<param name="title" value="$LOCALIZE[19019]"/>
+				<param name="show_group" value="true"/>
+				<param name="options" value="Misc_PVROptions_Channels"/>
+			</include>
+			<include content="Misc_PVRList">
+				<param name="number" value="$INFO[ListItem.ChannelNumberLabel]"/>
+				<param name="text_x" value="120"/>
+				<param name="label2" value="$INFO[ListItem.Title]"/>
+				<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording"/>
+				<param name="empty_label" value="$LOCALIZE[31721]."/>
+			</include>
+		</control>
 	</controls>
 </window>

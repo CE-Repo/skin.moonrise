@@ -14,78 +14,81 @@
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(thumb)||Art(album.thumb)||Art(fanart),home)</onload>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>504,508,507,50</views>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<left>vv_card_x</left>
-			<top>vv_top</top>
-			<width>vv_card_w</width>
-			<height>vv_card_h</height>
-			<visible>!$EXP[MusicView_Wide]</visible>
-			<include>MR_Card</include>
-		</control>
-		<control type="group">
-			<left>page_margin</left>
-			<top>vv_top</top>
-			<width>page_width</width>
-			<height>vv_card_h</height>
-			<visible>$EXP[MusicView_Wide]</visible>
-			<include>MR_Card</include>
-		</control>
-		<include>MusicView_Detail</include>
-		<include>Music_View_504</include>
-		<include>Music_View_508</include>
-		<include>Music_View_507</include>
-		<include>Music_View_50</include>
-		<control type="image">
-			<left>vv_card_x</left>
-			<top>866</top>
-			<width>vv_card_w</width>
-			<height>150</height>
-			<texture diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
-			<visible>!$EXP[MusicView_Wide]</visible>
-		</control>
-		<control type="image">
-			<left>page_margin</left>
-			<top>866</top>
-			<width>page_width</width>
-			<height>150</height>
-			<texture diffuse="moonrise/mask_fade_wide.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
-			<visible>Control.IsVisible(508)</visible>
-		</control>
-		<control type="group">
-			<left>720</left>
-			<top>300</top>
-			<width>1040</width>
-			<height>120</height>
-			<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
-			<animation effect="slide" start="0,0" end="0,90" time="0" condition="Container.HasParent + Control.IsVisible(50)">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,300" time="0" condition="Container.HasParent + Control.IsVisible(504)">Conditional</animation>
-			<control type="label">
-				<left>0</left>
-				<top>0</top>
-				<width>1040</width>
-				<height>48</height>
-				<font>serif_34</font>
-				<label>$LOCALIZE[31230]</label>
+			<include>Anim_WindowOpenClose</include>
+			<control type="group">
+				<left>vv_card_x</left>
+				<top>vv_top</top>
+				<width>vv_card_w</width>
+				<height>vv_card_h</height>
+				<visible>!$EXP[MusicView_Wide]</visible>
+				<include>MR_Card</include>
 			</control>
-			<control type="label">
-				<left>0</left>
-				<top>60</top>
-				<width>1040</width>
-				<height>34</height>
-				<font>ui_24</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31248]</label>
+			<control type="group">
+				<left>page_margin</left>
+				<top>vv_top</top>
+				<width>page_width</width>
+				<height>vv_card_h</height>
+				<visible>$EXP[MusicView_Wide]</visible>
+				<include>MR_Card</include>
 			</control>
+			<include>MusicView_Detail</include>
+			<include>Music_View_504</include>
+			<include>Music_View_508</include>
+			<include>Music_View_507</include>
+			<include>Music_View_50</include>
+			<control type="image">
+				<left>vv_card_x</left>
+				<top>866</top>
+				<width>vv_card_w</width>
+				<height>150</height>
+				<texture diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
+				<visible>!$EXP[MusicView_Wide]</visible>
+			</control>
+			<control type="image">
+				<left>page_margin</left>
+				<top>866</top>
+				<width>page_width</width>
+				<height>150</height>
+				<texture diffuse="moonrise/mask_fade_wide.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
+				<visible>Control.IsVisible(508)</visible>
+			</control>
+			<control type="group">
+				<left>720</left>
+				<top>300</top>
+				<width>1040</width>
+				<height>120</height>
+				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
+				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Container.HasParent + Control.IsVisible(50)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,300" time="0" condition="Container.HasParent + Control.IsVisible(504)">Conditional</animation>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>1040</width>
+					<height>48</height>
+					<font>serif_34</font>
+					<label>$LOCALIZE[31230]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>60</top>
+					<width>1040</width>
+					<height>34</height>
+					<font>ui_24</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31248]</label>
+				</control>
+			</control>
+			<include>MusicView_Header</include>
+			<include content="MR_LibraryTopLine">
+				<param name="gid" value="9400"/>
+				<param name="p" value="940"/>
+				<param name="ondown" value="9000"/>
+				<param name="options" value="true"/>
+			</include>
 		</control>
-		<include>MusicView_Header</include>
-		<include content="MR_LibraryTopLine">
-			<param name="gid" value="9400"/>
-			<param name="p" value="940"/>
-			<param name="ondown" value="9000"/>
-			<param name="options" value="true"/>
-		</include>
 	</controls>
 </window>

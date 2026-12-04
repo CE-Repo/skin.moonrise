@@ -2,116 +2,119 @@
 <window>
 	<defaultcontrol always="true">52</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="MR_TopBar">
-			<param name="title" value="$LOCALIZE[31719]?"/>
-		</include>
-		<control type="list" id="52">
-			<left>page_margin</left>
-			<top>260</top>
-			<width>page_width</width>
-			<height>360</height>
-			<orientation>horizontal</orientation>
-			<onleft>noop</onleft>
-			<onright>noop</onright>
-			<onup>20</onup>
-			<ondown>20</ondown>
-			<scrolltime tween="cubic" easing="out">200</scrolltime>
-			<itemlayout width="300" height="360" infoupdate="100">
-				<control type="group">
-					<left>14</left>
-					<top>14</top>
-					<width>240</width>
-					<height>240</height>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_TopBar">
+				<param name="title" value="$LOCALIZE[31719]?"/>
+			</include>
+			<control type="list" id="52">
+				<left>page_margin</left>
+				<top>260</top>
+				<width>page_width</width>
+				<height>360</height>
+				<orientation>horizontal</orientation>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onup>20</onup>
+				<ondown>20</ondown>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="300" height="360" infoupdate="100">
+					<control type="group">
+						<left>14</left>
+						<top>14</top>
 						<width>240</width>
 						<height>240</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>240</width>
+							<height>240</height>
+							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>240</width>
+							<height>240</height>
+							<aspectratio>scale</aspectratio>
+							<texture background="true" colordiffuse="$VAR[MR_DimArt2]">$INFO[ListItem.Icon]</texture>
+						</control>
 					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
+					<control type="label">
+						<left>14</left>
+						<top>276</top>
+						<width>240</width>
+						<height>40</height>
+						<font>ui_22</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="300" height="360" infoupdate="100">
+					<control type="group">
+						<left>14</left>
+						<top>14</top>
 						<width>240</width>
 						<height>240</height>
-						<aspectratio>scale</aspectratio>
-						<texture background="true" colordiffuse="$VAR[MR_DimArt2]">$INFO[ListItem.Icon]</texture>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>240</width>
+							<height>240</height>
+							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>240</width>
+							<height>240</height>
+							<aspectratio>scale</aspectratio>
+							<texture background="true">$INFO[ListItem.Icon]</texture>
+						</control>
+						<include content="MR_FocusFrameAlways">
+							<param name="visible" value="Control.HasFocus(52)"/>
+						</include>
 					</control>
-				</control>
-				<control type="label">
-					<left>14</left>
-					<top>276</top>
-					<width>240</width>
-					<height>40</height>
-					<font>ui_22</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[ListItem.Label]</label>
-				</control>
-			</itemlayout>
-			<focusedlayout width="300" height="360" infoupdate="100">
-				<control type="group">
-					<left>14</left>
-					<top>14</top>
-					<width>240</width>
-					<height>240</height>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
+					<control type="label">
+						<left>14</left>
+						<top>276</top>
 						<width>240</width>
-						<height>240</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+						<height>40</height>
+						<font>ui_22_bold</font>
+						<label>$INFO[ListItem.Label]</label>
 					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>240</width>
-						<height>240</height>
-						<aspectratio>scale</aspectratio>
-						<texture background="true">$INFO[ListItem.Icon]</texture>
-					</control>
-					<include content="MR_FocusFrameAlways">
-						<param name="visible" value="Control.HasFocus(52)"/>
-					</include>
-				</control>
-				<control type="label">
-					<left>14</left>
-					<top>276</top>
-					<width>240</width>
-					<height>40</height>
-					<font>ui_22_bold</font>
-					<label>$INFO[ListItem.Label]</label>
-				</control>
-			</focusedlayout>
-		</control>
-		<control type="label">
-			<left>page_margin</left>
-			<top>660</top>
-			<width>page_width</width>
-			<height>30</height>
-			<font>cap_20</font>
-			<textcolor>$VAR[MR_Ink3]</textcolor>
-			<label>$INFO[Container(52).ListItem.Label2,$LOCALIZE[31718]  ,]</label>
-		</control>
-		<control type="button" id="20">
-			<description>Power menu</description>
-			<left>page_margin</left>
-			<top>900</top>
-			<width>260</width>
-			<height>dialog_row_h</height>
-			<label>$LOCALIZE[31022]</label>
-			<font>button_22_semibold</font>
-			<align>center</align>
-			<textoffsetx>16</textoffsetx>
-			<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
-			<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
-			<onclick>ActivateWindow(ShutdownMenu)</onclick>
-			<onup>52</onup>
-			<ondown>52</ondown>
-			<onleft>noop</onleft>
-			<onright>noop</onright>
+				</focusedlayout>
+			</control>
+			<control type="label">
+				<left>page_margin</left>
+				<top>660</top>
+				<width>page_width</width>
+				<height>30</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$INFO[Container(52).ListItem.Label2,$LOCALIZE[31718]  ,]</label>
+			</control>
+			<control type="button" id="20">
+				<description>Power menu</description>
+				<left>page_margin</left>
+				<top>900</top>
+				<width>260</width>
+				<height>dialog_row_h</height>
+				<label>$LOCALIZE[31022]</label>
+				<font>button_22_semibold</font>
+				<align>center</align>
+				<textoffsetx>16</textoffsetx>
+				<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
+				<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
+				<onclick>ActivateWindow(ShutdownMenu)</onclick>
+				<onup>52</onup>
+				<ondown>52</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+			</control>
 		</control>
 	</controls>
 </window>

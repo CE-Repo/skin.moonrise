@@ -462,14 +462,11 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>MR_Card</include>
+			<!-- one image for spotlight and focused card: it crossfades straight from the old art to the new
+			     (two images faded out and in left a dark dip, even when both showed the same art) -->
 			<include content="Home_HeroArtFace">
-				<param name="li" value="Container(9101).ListItem"/>
-				<param name="on" value="$EXP[Home_HasHero] + !$EXP[Home_CardHero]"/>
-			</include>
-			<include content="Home_HeroArtFace">
-				<param name="li" value="ListItem"/>
-				<param name="v" value="LI"/>
-				<param name="on" value="$EXP[Home_CardHero]"/>
+				<param name="v" value="Now"/>
+				<param name="on" value="$EXP[Home_HasHero] | $EXP[Home_CardHero]"/>
 			</include>
 			<control type="image">
 				<left>540</left>
@@ -477,6 +474,38 @@
 				<width>1140</width>
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
+			</control>
+			<!-- one poster for both faces, so it crossfades like the art; poster like on the info page (setting moonrise.hero.hideposter); 206x309 so the ratings row fits underneath (366) -->
+			<control type="group">
+				<left>28</left>
+				<top>33</top>
+				<width>206</width>
+				<height>309</height>
+				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="image">
+					<left>-24</left>
+					<top>-12</top>
+					<right>-24</right>
+					<bottom>-30</bottom>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>180</fadetime>
+					<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPosterNow]</texture>
+				</control>
 			</control>
 			<include content="Home_HeroFace">
 				<param name="li" value="Container(9101).ListItem"/>
@@ -629,37 +658,6 @@
 			<control type="group">
 				<visible>$PARAM[on]</visible>
 				<include>Anim_HeroFaceSwap</include>
-				<!-- poster like on the info page (setting moonrise.hero.hideposter); 206x309 so the ratings row fits underneath (366) -->
-				<control type="group">
-					<left>28</left>
-					<top>33</top>
-					<width>206</width>
-					<height>309</height>
-					<visible>$EXP[Home_HeroPosterOn] + [$PARAM[has]]</visible>
-					<control type="image">
-						<left>-24</left>
-						<top>-12</top>
-						<right>-24</right>
-						<bottom>-30</bottom>
-						<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
-					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<bottom>0</bottom>
-						<texture diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
-					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<bottom>0</bottom>
-						<aspectratio scalediffuse="false">scale</aspectratio>
-						<fadetime>180</fadetime>
-						<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPoster$PARAM[v]]</texture>
-					</control>
-				</control>
 				<control type="group">
 					<left>28</left>
 					<top>home_hero_text_y</top>
@@ -1123,6 +1121,14 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="Home_HeroArtNow">
+		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
+		<value>$VAR[Home_HeroArt]</value>
+	</variable>
+	<variable name="Home_HeroPosterNow">
+		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroPosterLI]</value>
+		<value>$VAR[Home_HeroPoster]</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
 	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>

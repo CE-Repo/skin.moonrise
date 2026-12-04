@@ -2,31 +2,34 @@
 <window>
 	<defaultcontrol/>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<control type="visualisation" id="2">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<visible>Player.HasAudio + Visualisation.Enabled</visible>
-		</control>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<visible>Visualisation.Enabled + [Player.ShowInfo | Window.IsVisible(musicosd)]</visible>
-			<include>Anim_FadeVisible</include>
-			<include>MR_Background</include>
+			<include>Anim_WindowOpenClose</include>
+			<control type="visualisation" id="2">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<visible>Player.HasAudio + Visualisation.Enabled</visible>
+			</control>
+			<control type="group">
+				<visible>Visualisation.Enabled + [Player.ShowInfo | Window.IsVisible(musicosd)]</visible>
+				<include>Anim_FadeVisible</include>
+				<include>MR_Background</include>
+			</control>
+			<control type="group">
+				<visible>!Visualisation.Enabled | Player.ShowInfo | Window.IsVisible(musicosd)</visible>
+				<include>Anim_FadeVisible</include>
+				<include>MR_MoodLine</include>
+				<include>MR_ClockOnly</include>
+				<include>NP_Cover</include>
+				<include>NP_TextColumn</include>
+				<include>NP_Progress</include>
+				<include>NP_UpNext</include>
+			</control>
+			<include>NP_VisCard</include>
 		</control>
-		<control type="group">
-			<visible>!Visualisation.Enabled | Player.ShowInfo | Window.IsVisible(musicosd)</visible>
-			<include>Anim_FadeVisible</include>
-			<include>MR_MoodLine</include>
-			<include>MR_ClockOnly</include>
-			<include>NP_Cover</include>
-			<include>NP_TextColumn</include>
-			<include>NP_Progress</include>
-			<include>NP_UpNext</include>
-		</control>
-		<include>NP_VisCard</include>
 	</controls>
 </window>

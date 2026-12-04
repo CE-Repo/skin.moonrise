@@ -2,205 +2,208 @@
 <window>
 	<defaultcontrol>9000</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="MR_TopBar">
-			<param name="title" value="$LOCALIZE[5]"/>
-		</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<left>page_margin</left>
-			<top>content_top</top>
-			<width>900</width>
-			<height>848</height>
-			<include>MR_Card</include>
-		</control>
-		<control type="list" id="9000">
-			<left>138</left>
-			<top>188</top>
-			<width>864</width>
-			<height>808</height>
-			<onup>9000</onup>
-			<ondown>9000</ondown>
-			<onleft>noop</onleft>
-			<onright>noop</onright>
-			<scrolltime tween="cubic" easing="out">200</scrolltime>
-			<include content="Dlg_IndexListLayout">
-				<param name="width" value="860"/>
-				<param name="height" value="72"/>
-				<param name="list_id" value="9000"/>
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_TopBar">
+				<param name="title" value="$LOCALIZE[5]"/>
 			</include>
-			<content>
-				<item>
-					<label>$LOCALIZE[31200]</label>
-					<label2>$LOCALIZE[31255]</label2>
-					<property name="help">$LOCALIZE[31735].</property>
-					<onclick>ActivateWindow(skinsettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[14200]</label>
-					<label2>$LOCALIZE[31256]</label2>
-					<property name="help">$LOCALIZE[31736].</property>
-					<onclick>ActivateWindow(PlayerSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[14211]</label>
-					<label2>$LOCALIZE[31257]</label2>
-					<property name="help">$LOCALIZE[31737].</property>
-					<onclick>ActivateWindow(MediaSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[14206]</label>
-					<label2>$LOCALIZE[31258]</label2>
-					<property name="help">$LOCALIZE[31738].</property>
-					<onclick>ActivateWindow(InterfaceSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[24001]</label>
-					<label2>$LOCALIZE[31259]</label2>
-					<property name="help">$LOCALIZE[31739].</property>
-					<onclick>ActivateWindow(addonbrowser)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[14036]</label>
-					<label2>$LOCALIZE[31260]</label2>
-					<property name="help">$LOCALIZE[31740].</property>
-					<onclick>ActivateWindow(ServiceSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[13000]</label>
-					<label2>$LOCALIZE[31261]</label2>
-					<property name="help">$LOCALIZE[31741].</property>
-					<onclick>ActivateWindow(SystemSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[10003]</label>
-					<label2>$LOCALIZE[31262]</label2>
-					<property name="help">$LOCALIZE[31742].</property>
-					<onclick>ActivateWindow(filemanager)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[138]</label>
-					<label2>$LOCALIZE[31263]</label2>
-					<property name="help">$LOCALIZE[31743].</property>
-					<onclick>ActivateWindow(systeminfo)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[31264]</label>
-					<label2>$LOCALIZE[31265]</label2>
-					<property name="help">$LOCALIZE[31744].</property>
-					<onclick>ActivateWindow(eventlog)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[13200]</label>
-					<label2>$LOCALIZE[31266]</label2>
-					<property name="help">$LOCALIZE[31745].</property>
-					<onclick>ActivateWindow(Profiles)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[14204]</label>
-					<label2>$LOCALIZE[31267]</label2>
-					<property name="help">$LOCALIZE[31746].</property>
-					<onclick>ActivateWindow(PVRSettings)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[15016]</label>
-					<label2>$LOCALIZE[31268]</label2>
-					<property name="help">$LOCALIZE[31747].</property>
-					<onclick>ActivateWindow(GameSettings)</onclick>
-					<visible>System.GetBool(gamesgeneral.enable)</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[31068]</label>
-					<label2>$LOCALIZE[31039]</label2>
-					<property name="help">$LOCALIZE[31049].</property>
-					<onclick>RunAddon(service.coreelec.settings)</onclick>
-					<visible>System.HasAddon(service.coreelec.settings)</visible>
-				</item>
-			</content>
-		</control>
-		<!-- right column: what the entry holds + this box -->
-		<control type="group">
-			<left>1060</left>
-			<top>content_top</top>
-			<width>740</width>
-			<height>380</height>
-			<include>MR_Card</include>
-			<control type="image">
-				<left>40</left>
-				<top>40</top>
-				<width>28</width>
-				<height>28</height>
-				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/28/settings.png</texture>
+			<control type="group">
+				<left>page_margin</left>
+				<top>content_top</top>
+				<width>900</width>
+				<height>848</height>
+				<include>MR_Card</include>
 			</control>
-			<control type="label">
-				<left>82</left>
-				<top>38</top>
-				<width>620</width>
-				<height>32</height>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
-				<label>$INFO[Container(9000).ListItem.Label2]</label>
+			<control type="list" id="9000">
+				<left>138</left>
+				<top>188</top>
+				<width>864</width>
+				<height>808</height>
+				<onup>9000</onup>
+				<ondown>9000</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<include content="Dlg_IndexListLayout">
+					<param name="width" value="860"/>
+					<param name="height" value="72"/>
+					<param name="list_id" value="9000"/>
+				</include>
+				<content>
+					<item>
+						<label>$LOCALIZE[31200]</label>
+						<label2>$LOCALIZE[31255]</label2>
+						<property name="help">$LOCALIZE[31735].</property>
+						<onclick>ActivateWindow(skinsettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[14200]</label>
+						<label2>$LOCALIZE[31256]</label2>
+						<property name="help">$LOCALIZE[31736].</property>
+						<onclick>ActivateWindow(PlayerSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[14211]</label>
+						<label2>$LOCALIZE[31257]</label2>
+						<property name="help">$LOCALIZE[31737].</property>
+						<onclick>ActivateWindow(MediaSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[14206]</label>
+						<label2>$LOCALIZE[31258]</label2>
+						<property name="help">$LOCALIZE[31738].</property>
+						<onclick>ActivateWindow(InterfaceSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[24001]</label>
+						<label2>$LOCALIZE[31259]</label2>
+						<property name="help">$LOCALIZE[31739].</property>
+						<onclick>ActivateWindow(addonbrowser)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[14036]</label>
+						<label2>$LOCALIZE[31260]</label2>
+						<property name="help">$LOCALIZE[31740].</property>
+						<onclick>ActivateWindow(ServiceSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[13000]</label>
+						<label2>$LOCALIZE[31261]</label2>
+						<property name="help">$LOCALIZE[31741].</property>
+						<onclick>ActivateWindow(SystemSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[10003]</label>
+						<label2>$LOCALIZE[31262]</label2>
+						<property name="help">$LOCALIZE[31742].</property>
+						<onclick>ActivateWindow(filemanager)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[138]</label>
+						<label2>$LOCALIZE[31263]</label2>
+						<property name="help">$LOCALIZE[31743].</property>
+						<onclick>ActivateWindow(systeminfo)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31264]</label>
+						<label2>$LOCALIZE[31265]</label2>
+						<property name="help">$LOCALIZE[31744].</property>
+						<onclick>ActivateWindow(eventlog)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[13200]</label>
+						<label2>$LOCALIZE[31266]</label2>
+						<property name="help">$LOCALIZE[31745].</property>
+						<onclick>ActivateWindow(Profiles)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[14204]</label>
+						<label2>$LOCALIZE[31267]</label2>
+						<property name="help">$LOCALIZE[31746].</property>
+						<onclick>ActivateWindow(PVRSettings)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[15016]</label>
+						<label2>$LOCALIZE[31268]</label2>
+						<property name="help">$LOCALIZE[31747].</property>
+						<onclick>ActivateWindow(GameSettings)</onclick>
+						<visible>System.GetBool(gamesgeneral.enable)</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31068]</label>
+						<label2>$LOCALIZE[31039]</label2>
+						<property name="help">$LOCALIZE[31049].</property>
+						<onclick>RunAddon(service.coreelec.settings)</onclick>
+						<visible>System.HasAddon(service.coreelec.settings)</visible>
+					</item>
+				</content>
 			</control>
-			<control type="label">
-				<left>40</left>
-				<top>86</top>
-				<width>660</width>
-				<height>64</height>
-				<font>display_48</font>
-				<label>$INFO[Container(9000).ListItem.Label]</label>
-			</control>
-			<control type="textbox">
-				<left>40</left>
-				<top>170</top>
-				<width>660</width>
-				<height>170</height>
-				<font>body_24</font>
-				<label>$INFO[Container(9000).ListItem.Property(help)]</label>
-			</control>
-		</control>
-		<control type="group">
-			<left>1060</left>
-			<top>588</top>
-			<width>740</width>
-			<height>428</height>
-			<include>MR_Card</include>
-			<control type="label">
-				<left>40</left>
-				<top>34</top>
-				<width>660</width>
-				<height>40</height>
-				<font>serif_28</font>
-				<label>$LOCALIZE[31269]</label>
+			<!-- right column: what the entry holds + this box -->
+			<control type="group">
+				<left>1060</left>
+				<top>content_top</top>
+				<width>740</width>
+				<height>380</height>
+				<include>MR_Card</include>
+				<control type="image">
+					<left>40</left>
+					<top>40</top>
+					<width>28</width>
+					<height>28</height>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/28/settings.png</texture>
+				</control>
+				<control type="label">
+					<left>82</left>
+					<top>38</top>
+					<width>620</width>
+					<height>32</height>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$INFO[Container(9000).ListItem.Label2]</label>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<top>86</top>
+					<width>660</width>
+					<height>64</height>
+					<font>display_48</font>
+					<label>$INFO[Container(9000).ListItem.Label]</label>
+				</control>
+				<control type="textbox">
+					<left>40</left>
+					<top>170</top>
+					<width>660</width>
+					<height>170</height>
+					<font>body_24</font>
+					<label>$INFO[Container(9000).ListItem.Property(help)]</label>
+				</control>
 			</control>
 			<control type="group">
-				<left>40</left>
-				<top>100</top>
-				<include content="Dlg_FactRow">
-					<param name="top" value="0"/>
-					<param name="label" value="Kodi"/>
-					<param name="value" value="$INFO[System.BuildVersionShort]"/>
-				</include>
-				<include content="Dlg_FactRow">
-					<param name="top" value="54"/>
-					<param name="label" value="$LOCALIZE[31748]"/>
-					<param name="value" value="Moonrise $INFO[System.AddonVersion(skin.moonrise)]"/>
-				</include>
-				<include content="Dlg_FactRow">
-					<param name="top" value="108"/>
-					<param name="label" value="$LOCALIZE[31749]"/>
-					<param name="value" value="$INFO[Network.IPAddress]"/>
-				</include>
-				<include content="Dlg_FactRow">
-					<param name="top" value="162"/>
-					<param name="label" value="$LOCALIZE[31750]"/>
-					<param name="value" value="$INFO[System.ScreenResolution]"/>
-				</include>
-				<include content="Dlg_FactRow">
-					<param name="top" value="216"/>
-					<param name="label" value="$LOCALIZE[31751]"/>
-					<param name="value" value="$INFO[System.Uptime]"/>
-				</include>
+				<left>1060</left>
+				<top>588</top>
+				<width>740</width>
+				<height>428</height>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>40</left>
+					<top>34</top>
+					<width>660</width>
+					<height>40</height>
+					<font>serif_28</font>
+					<label>$LOCALIZE[31269]</label>
+				</control>
+				<control type="group">
+					<left>40</left>
+					<top>100</top>
+					<include content="Dlg_FactRow">
+						<param name="top" value="0"/>
+						<param name="label" value="Kodi"/>
+						<param name="value" value="$INFO[System.BuildVersionShort]"/>
+					</include>
+					<include content="Dlg_FactRow">
+						<param name="top" value="54"/>
+						<param name="label" value="$LOCALIZE[31748]"/>
+						<param name="value" value="Moonrise $INFO[System.AddonVersion(skin.moonrise)]"/>
+					</include>
+					<include content="Dlg_FactRow">
+						<param name="top" value="108"/>
+						<param name="label" value="$LOCALIZE[31749]"/>
+						<param name="value" value="$INFO[Network.IPAddress]"/>
+					</include>
+					<include content="Dlg_FactRow">
+						<param name="top" value="162"/>
+						<param name="label" value="$LOCALIZE[31750]"/>
+						<param name="value" value="$INFO[System.ScreenResolution]"/>
+					</include>
+					<include content="Dlg_FactRow">
+						<param name="top" value="216"/>
+						<param name="label" value="$LOCALIZE[31751]"/>
+						<param name="value" value="$INFO[System.Uptime]"/>
+					</include>
+				</control>
 			</control>
 		</control>
 	</controls>

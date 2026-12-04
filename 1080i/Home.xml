@@ -42,7 +42,6 @@
 	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 		<control type="list" id="9102">
@@ -110,28 +109,32 @@
 			<content target="videos" limit="1" browse="never">$VAR[MR_Probe_NextUp]</content>
 		</control>
 		<include>MR_Background</include>
-		<include>Home_DataLists</include>
-		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
-		<control type="list" id="9157">
-			<left>-20</left>
-			<top>-20</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
-		</control>
-		<include>Home_GridCounters</include>
-		<include>CustomMenu_Data</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<include>Home_CustomRowsPageAnim</include>
-			<include>Home_TopLine</include>
-			<include>Home_Greeting</include>
-			<include>Home_NowPlaying</include>
-			<include>Home_Hero</include>
-			<include>Home_NextPeek</include>
-			<include>Home_Cards</include>
-			<include>Home_CustomRows</include>
+			<include>Anim_WindowOpenClose</include>
+			<include>Home_DataLists</include>
+			<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+			<control type="list" id="9157">
+				<left>-20</left>
+				<top>-20</top>
+				<width>1</width>
+				<height>1</height>
+				<itemlayout width="1" height="1"/>
+				<focusedlayout width="1" height="1"/>
+				<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
+			</control>
+			<include>Home_GridCounters</include>
+			<include>CustomMenu_Data</include>
+			<control type="group">
+				<include>Home_CustomRowsPageAnim</include>
+				<include>Home_TopLine</include>
+				<include>Home_Greeting</include>
+				<include>Home_NowPlaying</include>
+				<include>Home_Hero</include>
+				<include>Home_NextPeek</include>
+				<include>Home_Cards</include>
+				<include>Home_CustomRows</include>
+			</control>
 		</control>
 	</controls>
 </window>
