@@ -6,7 +6,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
-  migrate:rating              add the Kodi source to a ratings order saved before it existed
+  migrate:rating              drop the old Kodi source from a saved ratings order
   osdpill:<n>                 move / show / hide pill n of the video OSD
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
@@ -26,9 +26,10 @@ NAV_BOOL = {
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
 MENU_LIST = 9560
-RATING_DEFAULT = ['imdb', 'tmdb', 'metacritic', 'rottentomatoes', 'popcorn', 'trakt', 'letterboxd', 'metacriticuser',
-                  'rogerebert', 'myanimelist', 'kodi', 'oscar', 'globe', 'bafta', 'emmy']
-RATING_OFF = ('metacritic', 'letterboxd', 'metacriticuser', 'rogerebert', 'kodi', 'globe', 'bafta', 'emmy')
+RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
+                  'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
+RATING_OFF = ('metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
@@ -140,20 +141,25 @@ def probe():
 
 
 def rating_order():
-    order = [skin_string('moonrise.rating.%d' % i) for i in range(1, len(RATING_DEFAULT) + 1)]
+    # the own Kodi rating is no source of its own any more (TMDb / Kodi covers it): drop it from saved orders
+    order = [skin_string('moonrise.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
+    order = [key for key in order if key and key != 'kodi']
     if sorted(order) == sorted(RATING_DEFAULT):
         return order
-    # an order saved before the Kodi source existed: keep it, "kodi" goes in front of the Oscars
-    older = [key for key in order if key]
-    if sorted(older + ['kodi']) == sorted(RATING_DEFAULT):
-        older.insert(older.index('oscar'), 'kodi')
-        return older
     return list(RATING_DEFAULT)
 
 
 def migrate_rating():
-    for i, key in enumerate(rating_order(), 1):
+    """a 15-slot order (with "kodi"): drop it, Metacritic and Letterboxd go in front of the Oscars"""
+    order = rating_order()
+    for key in ('metacritic', 'letterboxd'):
+        order.remove(key)
+    at = order.index('oscar')
+    order[at:at] = ['metacritic', 'letterboxd']
+    for i, key in enumerate(order, 1):
         builtin('Skin.SetString(moonrise.rating.%d,%s)' % (i, key))
+    for i in range(len(order) + 1, RATING_SLOTS + 1):
+        builtin('Skin.Reset(moonrise.rating.%d)' % i)
 
 
 def rating_bool(key):
