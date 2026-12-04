@@ -169,22 +169,6 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">720p</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
 	</variable>
-	<!-- bottom-right chip text, built slot by slot (moonrise.corner.1-2) -->
-	<variable name="Home_CornerPart1">
-		<value condition="$EXP[MR_Corner1_director]">$INFO[Container(9101).ListItem.Director]</value>
-		<value condition="$EXP[MR_Corner1_genre]">$INFO[Container(9101).ListItem.Genre]</value>
-	</variable>
-	<variable name="Home_CornerFrom1">
-		<value condition="[$EXP[MR_Corner1_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(Container(9101).ListItem.Director)] | [$EXP[MR_Corner1_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)]">$VAR[Home_CornerPart1]$VAR[Home_CornerFrom2,  ·  ,]</value>
-		<value>$VAR[Home_CornerFrom2]</value>
-	</variable>
-	<variable name="Home_CornerPart2">
-		<value condition="$EXP[MR_Corner2_director]">$INFO[Container(9101).ListItem.Director]</value>
-		<value condition="$EXP[MR_Corner2_genre]">$INFO[Container(9101).ListItem.Genre]</value>
-	</variable>
-	<variable name="Home_CornerFrom2">
-		<value condition="[$EXP[MR_Corner2_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(Container(9101).ListItem.Director)] | [$EXP[MR_Corner2_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)]">$VAR[Home_CornerPart2]</value>
-	</variable>
 	<variable name="Home_EmptyHero">
 		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
 		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
@@ -620,29 +604,6 @@
 						<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPoster$PARAM[v]]</texture>
 					</control>
 				</control>
-				<!-- top right: the buttons took the bottom right corner -->
-				<control type="grouplist">
-					<left>700</left>
-					<top>33</top>
-					<width>940</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<visible>$PARAM[has] + [[!Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty($PARAM[li].Director)] | [!Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty($PARAM[li].Genre)]]</visible>
-					<itemgap>8</itemgap>
-					<!-- one chip: Regie · Genre in the order of the "Hero bottom right" settings (moonrise.corner.*) -->
-					<control type="button">
-						<width>auto</width>
-						<height>40</height>
-						<label>$VAR[Home_CornerFrom1$PARAM[v]]</label>
-						<font>small_20</font>
-						<textoffsetx>18</textoffsetx>
-						<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
-						<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturenofocus>
-						<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Chip]">moonrise/pill_40.png</texturefocus>
-						<enable>false</enable>
-					</control>
-				</control>
 				<control type="group">
 					<left>28</left>
 					<top>home_hero_text_y</top>
@@ -837,7 +798,7 @@
 								<top>0</top>
 								<right>0</right>
 								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+								<texture border="20" colordiffuse="$VAR[MR_Chip]">moonrise/card16.png</texture>
 							</control>
 							<include content="MR_PlayBlockFace">
 								<param name="id" value="9110"/>
@@ -866,7 +827,7 @@
 								<top>0</top>
 								<right>0</right>
 								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+								<texture border="20" colordiffuse="$VAR[MR_Chip]">moonrise/card16.png</texture>
 							</control>
 							<include content="MR_PlayBlockFace">
 								<param name="id" value="9110"/>
@@ -897,7 +858,7 @@
 							<top>0</top>
 							<right>0</right>
 							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+							<texture border="20" colordiffuse="$VAR[MR_Chip]">moonrise/card16.png</texture>
 						</control>
 						<include content="MR_IconPillFace">
 							<param name="id" value="9111"/>
@@ -923,7 +884,7 @@
 							<top>0</top>
 							<right>0</right>
 							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+							<texture border="20" colordiffuse="$VAR[MR_Chip]">moonrise/card16.png</texture>
 						</control>
 						<include content="MR_IconPillFace">
 							<param name="id" value="9112"/>
@@ -1135,21 +1096,6 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">1080p</value>
 		<value condition="String.IsEqual(ListItem.VideoResolution,720)">720p</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
-	</variable>
-	<variable name="Home_CornerPart1LI">
-		<value condition="$EXP[MR_Corner1_director]">$INFO[ListItem.Director]</value>
-		<value condition="$EXP[MR_Corner1_genre]">$INFO[ListItem.Genre]</value>
-	</variable>
-	<variable name="Home_CornerFrom1LI">
-		<value condition="[$EXP[MR_Corner1_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(ListItem.Director)] | [$EXP[MR_Corner1_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(ListItem.Genre)]">$VAR[Home_CornerPart1LI]$VAR[Home_CornerFrom2LI,  ·  ,]</value>
-		<value>$VAR[Home_CornerFrom2LI]</value>
-	</variable>
-	<variable name="Home_CornerPart2LI">
-		<value condition="$EXP[MR_Corner2_director]">$INFO[ListItem.Director]</value>
-		<value condition="$EXP[MR_Corner2_genre]">$INFO[ListItem.Genre]</value>
-	</variable>
-	<variable name="Home_CornerFrom2LI">
-		<value condition="[$EXP[MR_Corner2_director] + !Skin.HasSetting(moonrise.corner.hide.director) + !String.IsEmpty(ListItem.Director)] | [$EXP[MR_Corner2_genre] + !Skin.HasSetting(moonrise.corner.hide.genre) + !String.IsEmpty(ListItem.Genre)]">$VAR[Home_CornerPart2LI]</value>
 	</variable>
 	<variable name="Home_PlayLine2LI">
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
