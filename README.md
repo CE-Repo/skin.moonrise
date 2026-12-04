@@ -18,8 +18,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
 - **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
-- **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
-- **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
+- **Up to 18 custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images. Add rows with *+ Add row*; removing one moves the rows below up. Home scrolls when there are more rows than fit on the screen.
+- **Freely ordered main menu:** move, show or hide items, plus as many custom menu items as you like (add-ons, favourites, library folders), kept by Skin Variables. From the fifth item on, they scroll inside the menu bar.
 - **Borrowed colour:** the focused film's poster colour (read by TMDb Helper; fanart when there is no poster) tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones, the accent and the glows behind the page. During playback the OSD follows the playing video's own poster. The last colour stays everywhere, settings included, and comes back after a restart.
 
 ### Info page
@@ -27,8 +27,15 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - Films and shows in these rows open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
 - **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources). The Video OSD and the fullscreen info show the same ratings under the plot (skin setting *In the player* under the ratings); the media flags sit as text at the start of the line under the title.
 - **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
+- **Show status** in the line above the title: "New episode tomorrow", "New episode on …", or whether a show continues, ended or was cancelled (TMDb Helper). The Home spotlight shows it in its corner chip.
+- **More** on the info page, via TMDb Helper: *Play with…* (choose a player, also for titles outside the library), *Seasons* of a show outside the library, *Trakt & lists*, *Change artwork* and *Refresh details*.
 - **Search** also finds films, TV shows and people on TMDb, below the library results.
 - **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Playback*; never for passwords).
+
+### Artwork (TMDb Helper image functions)
+- **Titles as text or clearlogo** (*Skin settings → Artwork*, text by default): Home spotlight, info page and the video library views show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
+- **Title in the player** – its own switch for the Video OSD and the info during playback: text (default) or the playing title's clearlogo.
+- **Watched in greyscale:** watched titles in the Home spotlight lose their colour (off by default).
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
@@ -67,6 +74,7 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
 - **Time & mood** – mood, accent colour, bedtime, weather row
 - **Rows** – main menu, custom rows and custom menu items
 - **Playback** – trailer button, watched indicators, OSD auto-hide
+- **Artwork** – titles as text or clearlogo (library and player separately), watched in greyscale
 - **Motion & reset** – reduce motion, reset all skin settings
 
 ## Project structure

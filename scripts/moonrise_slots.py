@@ -3,7 +3,13 @@
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   rating:<n>                  move / show / hide rating source n
-  move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow | CustomMenu)
+  move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
+  remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
+  cmenu:add                   add an item to the own main menu items (a list of any length)
+  cmenu:edit:<i>              options of own menu item i (0-based)
+  cmenu:commit:<i|new>        store the shortcut just picked into CustomMenu.Tmp as item i / a new item
+  cmenu:focus:<i>             focus own menu item i in the main menu once its list has loaded
+  cmenu:migrate               move the old CustomMenu.1-8 slots into the list
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
   migrate:rating              drop the old Kodi source from a saved ratings order
@@ -11,10 +17,14 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
+import json
+import re
 import sys
+import time
 
 import xbmc
 import xbmcgui
+import xbmcvfs
 
 NAV_DEFAULT = ['home', 'films', 'search', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
 NAV_BOOL = {
@@ -24,7 +34,8 @@ NAV_BOOL = {
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
-KIND_SLOTS = {'CustomRow': 6, 'CustomMenu': 8}
+KIND_SLOTS = {'CustomRow': 18}
+ROWS_LIST = 9580  # settings: one item per used row, packed from slot 1
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
@@ -119,16 +130,44 @@ def menu(pos):
     builtin('SetFocus(%d,%d,absolute)' % (MENU_LIST, other - 1))
 
 
+def read_slot(kind, num):
+    return dict((f, skin_string('%s.%d.%s' % (kind, num, f))) for f in SLOT_FIELDS)
+
+
+def write_slot(kind, num, values):
+    for f in SLOT_FIELDS:
+        set_string('%s.%d.%s' % (kind, num, f), values.get(f, ''))
+
+
 def move(kind, num, direction):
     other = num - 1 if direction == 'up' else num + 1
     slots = KIND_SLOTS.get(kind, 0)
     if not (1 <= num <= slots and 1 <= other <= slots):
         return
-    a = dict((f, skin_string('%s.%d.%s' % (kind, num, f))) for f in SLOT_FIELDS)
-    b = dict((f, skin_string('%s.%d.%s' % (kind, other, f))) for f in SLOT_FIELDS)
-    for f in SLOT_FIELDS:
-        set_string('%s.%d.%s' % (kind, num, f), b[f])
-        set_string('%s.%d.%s' % (kind, other, f), a[f])
+    a, b = read_slot(kind, num), read_slot(kind, other)
+    if not a['Path'] or not b['Path']:
+        return  # rows stay packed: never move into an empty slot
+    write_slot(kind, num, b)
+    write_slot(kind, other, a)
+    if kind == 'CustomRow':
+        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, other - 1))
+
+
+def remove(kind, num):
+    """clear slot num; the used slots after it move up, so the rows stay packed"""
+    slots = KIND_SLOTS.get(kind, 0)
+    if not 1 <= num <= slots:
+        return
+    for n in range(num, slots):
+        nxt = read_slot(kind, n + 1)
+        write_slot(kind, n, nxt)
+        if not nxt['Path']:
+            break
+    else:
+        write_slot(kind, slots, {})
+    if kind == 'CustomRow':
+        used = sum(1 for n in range(1, slots + 1) if skin_string('CustomRow.%d.Path' % n))
+        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, min(num, max(used, 1)) - 1))
 
 
 def probe():
@@ -138,6 +177,237 @@ def probe():
         ok = bool(addon) and xbmc.getCondVisibility('System.HasAddon(%s) + System.AddonIsEnabled(%s)' % (addon, addon))
         home.setProperty('moonrise.customrow.%d.addon' % n, addon if ok else '')
         home.setProperty('moonrise.customrow.%d.probed' % n, addon)
+
+
+# own main menu items: a list of any length, kept in the shortcut file script.skinvariables reads
+# (plugin://script.skinvariables/?info=get_shortcuts_node&menu=custommenu&skin=skin.moonrise)
+CMENU_SKIN = 'skin.moonrise'
+CMENU_FILE = 'skinvariables-shortcut-custommenu.json'
+CMENU_DIR = 'special://profile/addon_data/script.skinvariables/nodes/%s/' % CMENU_SKIN
+CMENU_PROP = 'SkinVariables.ShortcutsNode.%s-%s' % (CMENU_SKIN, CMENU_FILE)
+CMENU_RELOAD = 'SkinVariables.ShortcutsNode.Reload'
+CMENU_LIST = 9591  # settings list of the items
+CMENU_TMP = 'CustomMenu.Tmp'
+CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
+OLD_MENU_SLOTS = 8
+
+
+def cmenu_load():
+    try:
+        f = xbmcvfs.File(CMENU_DIR + CMENU_FILE)
+        data = f.read()
+        f.close()
+        items = json.loads(data) if data else []
+    except Exception:
+        items = []
+    return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+
+
+def cmenu_save(items, focus=None):
+    if not xbmcvfs.exists(CMENU_DIR):
+        xbmcvfs.mkdirs(CMENU_DIR)
+    f = xbmcvfs.File(CMENU_DIR + CMENU_FILE, 'w')
+    f.write(json.dumps(items, indent=4))
+    f.close()
+    home = xbmcgui.Window(10000)
+    home.clearProperty(CMENU_PROP)  # skinvariables caches the file here: read it again
+    home.setProperty(CMENU_RELOAD, str(time.time()))
+    if focus is not None and items:
+        xbmc.sleep(300)
+        builtin('SetFocus(%d,%d,absolute)' % (CMENU_LIST, max(0, min(focus, len(items) - 1))))
+
+
+def addon_of(path):
+    m = re.search(r'plugin://([^/?"\s,)]+)', path or '')
+    if m:
+        return m.group(1)
+    m = re.match(r'(?is)\s*run(?:addon|script)\(\s*"?([^",)/\s]+)/?"?\s*[,)]', path or '')
+    if m and m.group(1) != 'script.skinvariables' and not re.search(r'[/:]', m.group(1)):
+        return m.group(1)
+    return ''
+
+
+def cmenu_item(path, label, target='', icon='', addon=''):
+    addon = addon or addon_of(path)
+    if not label and addon:
+        label = xbmc.getInfoLabel('System.AddonTitle(%s)' % addon)
+    return {'label': label or loc(31987), 'icon': icon or '', 'path': path, 'target': target or '', 'addon': addon}
+
+
+def cmenu_pick(index):
+    """choose a shortcut with script.skinvariables, then store it via cmenu:commit"""
+    for f in CMENU_FIELDS:
+        builtin('Skin.Reset(%s.%s)' % (CMENU_TMP, f))
+    chain = '||'.join([
+        'route=set_shortcut=%s' % CMENU_TMP,
+        'sleep=0.5',
+        'route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&use_rules=True&item=Tmp',
+        'RunScript(special://skin/scripts/moonrise_slots.py,cmenu:commit:%s)' % index])
+    xbmc.executebuiltin('RunScript(script.skinvariables,run_executebuiltin=%s)' % chain)
+
+
+def cmenu_commit(index):
+    tmp = dict((f, skin_string('%s.%s' % (CMENU_TMP, f))) for f in CMENU_FIELDS)
+    for f in CMENU_FIELDS:
+        builtin('Skin.Reset(%s.%s)' % (CMENU_TMP, f))
+    if not tmp['Path']:
+        return
+    item = cmenu_item(tmp['Path'], tmp['Label'], tmp['Target'], tmp['Icon'], tmp['Addon'])
+    items = cmenu_load()
+    if index == 'new' or not index.isdigit() or int(index) >= len(items):
+        items.append(item)
+        cmenu_save(items, len(items) - 1)
+        return
+    items[int(index)] = item
+    cmenu_save(items, int(index))
+
+
+def favourites():
+    query = {'jsonrpc': '2.0', 'id': 1, 'method': 'Favourites.GetFavourites',
+             'params': {'properties': ['window', 'windowparameter', 'path', 'thumbnail']}}
+    try:
+        result = json.loads(xbmc.executeJSONRPC(json.dumps(query)))
+        return result.get('result', {}).get('favourites') or []
+    except Exception:
+        return []
+
+
+def favourite_item(fav):
+    kind, title, icon = fav.get('type'), fav.get('title', ''), fav.get('thumbnail', '')
+    if kind == 'window':
+        window, param = fav.get('window', ''), fav.get('windowparameter', '')
+        if param:
+            return cmenu_item(param, title, window, icon)
+        return cmenu_item('ActivateWindow(%s)' % window, title, '', icon)
+    path = fav.get('path', '')
+    if not path:
+        return None
+    if kind == 'media':
+        return cmenu_item('PlayMedia("%s")' % path, title, '', icon)
+    if kind == 'script':
+        return cmenu_item('RunScript("%s")' % path, title, '', icon)
+    if kind == 'androidapp':
+        return cmenu_item('StartAndroidActivity("%s")' % path, title, '', icon)
+    return cmenu_item(path, title, '', icon)
+
+
+def cmenu_favourite(index):
+    favs = favourites()
+    if not favs:
+        return
+    rows = []
+    for fav in favs:
+        li = xbmcgui.ListItem(fav.get('title', ''))
+        li.setArt({'icon': fav.get('thumbnail', ''), 'thumb': fav.get('thumbnail', '')})
+        rows.append(li)
+    choice = xbmcgui.Dialog().select(loc(1036), rows, useDetails=True)
+    if choice < 0:
+        return
+    item = favourite_item(favs[choice])
+    if not item:
+        return
+    if item['addon'] and not xbmc.getCondVisibility('System.HasAddon(%s)' % item['addon']):
+        xbmcgui.Dialog().notification(item['label'], loc(31956))
+    items = cmenu_load()
+    if index is None or index >= len(items):
+        items.append(item)
+        cmenu_save(items, len(items) - 1)
+        return
+    items[index] = item
+    cmenu_save(items, index)
+
+
+def cmenu_add():
+    options, actions = [loc(31945)], ['pick']
+    if favourites():
+        options.append(loc(31946))
+        actions.append('fav')
+    choice = xbmcgui.Dialog().select(loc(31021), options)
+    if choice < 0:
+        return
+    if actions[choice] == 'pick':
+        cmenu_pick('new')
+    else:
+        cmenu_favourite(None)
+
+
+def cmenu_edit(index):
+    items = cmenu_load()
+    if not 0 <= index < len(items):
+        return
+    item = items[index]
+    options, actions = [loc(31945)], ['pick']
+    if favourites():
+        options.append(loc(31946))
+        actions.append('fav')
+    options += [loc(31947), loc(31032)]
+    actions += ['rename', 'remove']
+    if index > 0:
+        options.append(loc(31001))
+        actions.append('up')
+    if index < len(items) - 1:
+        options.append(loc(31002))
+        actions.append('down')
+    choice = xbmcgui.Dialog().select(item.get('label') or loc(31987), options)
+    if choice < 0:
+        return
+    action = actions[choice]
+    if action == 'pick':
+        cmenu_pick(str(index))
+    elif action == 'fav':
+        cmenu_favourite(index)
+    elif action == 'rename':
+        label = xbmcgui.Dialog().input(loc(31947), item.get('label', ''))
+        if label:
+            item['label'] = label
+            cmenu_save(items, index)
+    elif action == 'remove':
+        items.pop(index)
+        cmenu_save(items, index)
+    else:
+        other = index - 1 if action == 'up' else index + 1
+        items[index], items[other] = items[other], items[index]
+        cmenu_save(items, other)
+
+
+def cmenu_focus(index):
+    """back on Home from an own menu item: focus it again once the bar's list has loaded (up to 3 s)"""
+    monitor = xbmc.Monitor()
+    for _ in range(60):
+        if not xbmc.getCondVisibility('Window.IsActive(home)'):
+            return
+        count = xbmc.getInfoLabel('Container(9098).NumItems')
+        if count.isdigit() and int(count) > 0:
+            break
+        if monitor.waitForAbort(0.05):
+            return
+    else:
+        return
+    count = int(count)
+    list_id = 9014 if count > 3 else 9010 + count
+    if index >= count:
+        return
+    for _ in range(40):
+        if xbmc.getInfoLabel('Container(%d).NumItems' % list_id) == str(count):
+            builtin('SetFocus(%d,%d,absolute)' % (list_id, index))
+            return
+        if monitor.waitForAbort(0.05):
+            return
+
+
+def cmenu_migrate():
+    """the eight fixed CustomMenu slots of older versions become the first items of the list"""
+    old = []
+    for n in range(1, OLD_MENU_SLOTS + 1):
+        slot = dict((f, skin_string('CustomMenu.%d.%s' % (n, f))) for f in CMENU_FIELDS)
+        if slot['Path']:
+            old.append(cmenu_item(slot['Path'], slot['Label'], slot['Target'], slot['Icon'], slot['Addon']))
+    if old:
+        cmenu_save(old + cmenu_load())
+    for n in range(1, OLD_MENU_SLOTS + 1):
+        for f in CMENU_FIELDS:
+            if skin_string('CustomMenu.%d.%s' % (n, f)):
+                builtin('Skin.Reset(CustomMenu.%d.%s)' % (n, f))
 
 
 def rating_order():
@@ -304,6 +574,19 @@ def main(args):
         probe()
     elif parts[0] == 'move' and len(parts) == 4:
         move(parts[1], int(parts[2]), parts[3])
+    elif parts[0] == 'remove' and len(parts) == 3:
+        remove(parts[1], int(parts[2]))
+    elif parts[0] == 'cmenu' and len(parts) >= 2:
+        if parts[1] == 'add':
+            cmenu_add()
+        elif parts[1] == 'edit' and len(parts) == 3 and parts[2].isdigit():
+            cmenu_edit(int(parts[2]))
+        elif parts[1] == 'commit' and len(parts) == 3:
+            cmenu_commit(parts[2])
+        elif parts[1] == 'focus' and len(parts) == 3 and parts[2].isdigit():
+            cmenu_focus(int(parts[2]))
+        elif parts[1] == 'migrate':
+            cmenu_migrate()
 
 
 if __name__ == '__main__':

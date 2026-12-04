@@ -1,138 +1,141 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol>5</defaultcontrol>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<!-- header: mono index + add-on name (Kodi writes label 2) -->
-		<control type="grouplist">
-			<left>page_margin</left>
-			<top>topbar_item_top</top>
-			<width>1300</width>
-			<height>topbar_item_h</height>
-			<orientation>horizontal</orientation>
-			<itemgap>20</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<control type="label">
-				<top>14</top>
-				<width>auto</width>
-				<height>30</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[MR_Accent]</textcolor>
-				<label>$LOCALIZE[31207]</label>
-			</control>
-			<control type="label" id="2">
-				<description>heading (Kodi)</description>
-				<width max="1100">auto</width>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<!-- header: mono index + add-on name (Kodi writes label 2) -->
+			<control type="grouplist">
+				<left>page_margin</left>
+				<top>topbar_item_top</top>
+				<width>1300</width>
 				<height>topbar_item_h</height>
-				<font>serif_34</font>
+				<orientation>horizontal</orientation>
+				<itemgap>20</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="label">
+					<top>14</top>
+					<width>auto</width>
+					<height>30</height>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Accent]</textcolor>
+					<label>$LOCALIZE[31207]</label>
+				</control>
+				<control type="label" id="2">
+					<description>heading (Kodi)</description>
+					<width max="1100">auto</width>
+					<height>topbar_item_h</height>
+					<font>serif_34</font>
+				</control>
 			</control>
-		</control>
-		<include>MR_Clock</include>
-		<include>MR_TopRule</include>
-		<!-- categories + level -->
-		<control type="grouplist" id="3">
-			<description>categories</description>
-			<left>page_margin</left>
-			<top>content_top</top>
-			<width>settings_cat_w</width>
-			<height>576</height>
-			<orientation>vertical</orientation>
-			<onleft>noop</onleft>
-			<onright>5</onright>
-			<onup>20</onup>
-			<ondown>20</ondown>
-		</control>
-		<include content="MR_SettingCategoryTemplate">
-			<param name="width" value="settings_cat_w"/>
-		</include>
-		<control type="group">
-			<left>page_margin</left>
-			<top>760</top>
-			<include content="MR_SettingLevelButton">
+			<include>MR_Clock</include>
+			<include>MR_TopRule</include>
+			<!-- categories + level -->
+			<control type="grouplist" id="3">
+				<description>categories</description>
+				<left>page_margin</left>
+				<top>content_top</top>
+				<width>settings_cat_w</width>
+				<height>576</height>
+				<orientation>vertical</orientation>
+				<onleft>noop</onleft>
+				<onright>5</onright>
+				<onup>20</onup>
+				<ondown>20</ondown>
+			</control>
+			<include content="MR_SettingCategoryTemplate">
 				<param name="width" value="settings_cat_w"/>
-				<param name="onleft" value="noop"/>
 			</include>
-		</control>
-		<!-- settings list -->
-		<control type="grouplist" id="5">
-			<description>control area</description>
-			<left>settings_list_x</left>
-			<top>content_top</top>
-			<width>860</width>
-			<height>864</height>
-			<pagecontrol>60</pagecontrol>
-			<onleft>3</onleft>
-			<onright>9000</onright>
-			<onup>5</onup>
-			<ondown>5</ondown>
-		</control>
-		<include content="MR_SettingTemplates">
-			<param name="width" value="860"/>
-		</include>
-		<include content="MR_Scrollbar">
-			<param name="id" value="60"/>
-			<param name="left" value="1440"/>
-			<param name="top" value="content_top"/>
-			<param name="height" value="864"/>
-			<param name="onleft" value="5"/>
-			<param name="onright" value="9000"/>
-		</include>
-		<!-- aside: buttons + description -->
-		<control type="grouplist" id="9000">
-			<left>1500</left>
-			<top>content_top</top>
-			<width>324</width>
-			<height>216</height>
-			<orientation>vertical</orientation>
-			<itemgap>12</itemgap>
-			<onleft>5</onleft>
-			<onright>noop</onright>
-			<onup>9000</onup>
-			<ondown>9000</ondown>
-			<include content="MR_DialogButton">
-				<param name="id" value="28"/>
-				<param name="width" value="324"/>
-				<param name="height" value="dlg_btn_h"/>
-			</include>
-			<include content="MR_DialogButton">
-				<param name="id" value="29"/>
-				<param name="width" value="324"/>
-				<param name="height" value="dlg_btn_h"/>
-			</include>
-			<include content="MR_DialogButton">
-				<param name="id" value="30"/>
-				<param name="width" value="324"/>
-				<param name="height" value="dlg_btn_h"/>
-			</include>
-		</control>
-		<control type="group">
-			<left>1500</left>
-			<top>420</top>
-			<width>324</width>
-			<control type="label">
-				<left>0</left>
-				<top>0</top>
-				<width>324</width>
-				<height>20</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[MR_Ink3]</textcolor>
-				<label>$LOCALIZE[31208]</label>
+			<control type="group">
+				<left>page_margin</left>
+				<top>760</top>
+				<include content="MR_SettingLevelButton">
+					<param name="width" value="settings_cat_w"/>
+					<param name="onleft" value="noop"/>
+				</include>
 			</control>
-			<include content="MR_Rule">
-				<param name="top" value="32"/>
-				<param name="left" value="0"/>
-				<param name="width" value="324"/>
+			<!-- settings list -->
+			<control type="grouplist" id="5">
+				<description>control area</description>
+				<left>settings_list_x</left>
+				<top>content_top</top>
+				<width>860</width>
+				<height>864</height>
+				<pagecontrol>60</pagecontrol>
+				<onleft>3</onleft>
+				<onright>9000</onright>
+				<onup>5</onup>
+				<ondown>5</ondown>
+			</control>
+			<include content="MR_SettingTemplates">
+				<param name="width" value="860"/>
 			</include>
-			<control type="textbox" id="6">
-				<description>description (Kodi)</description>
-				<left>0</left>
-				<top>52</top>
+			<include content="MR_Scrollbar">
+				<param name="id" value="60"/>
+				<param name="left" value="1440"/>
+				<param name="top" value="content_top"/>
+				<param name="height" value="864"/>
+				<param name="onleft" value="5"/>
+				<param name="onright" value="9000"/>
+			</include>
+			<!-- aside: buttons + description -->
+			<control type="grouplist" id="9000">
+				<left>1500</left>
+				<top>content_top</top>
 				<width>324</width>
-				<height>549</height>
-				<font>small_20</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<autoscroll time="3000" delay="6000" repeat="6000">true</autoscroll>
+				<height>216</height>
+				<orientation>vertical</orientation>
+				<itemgap>12</itemgap>
+				<onleft>5</onleft>
+				<onright>noop</onright>
+				<onup>9000</onup>
+				<ondown>9000</ondown>
+				<include content="MR_DialogButton">
+					<param name="id" value="28"/>
+					<param name="width" value="324"/>
+					<param name="height" value="dlg_btn_h"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="29"/>
+					<param name="width" value="324"/>
+					<param name="height" value="dlg_btn_h"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="30"/>
+					<param name="width" value="324"/>
+					<param name="height" value="dlg_btn_h"/>
+				</include>
+			</control>
+			<control type="group">
+				<left>1500</left>
+				<top>420</top>
+				<width>324</width>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>324</width>
+					<height>20</height>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$LOCALIZE[31208]</label>
+				</control>
+				<include content="MR_Rule">
+					<param name="top" value="32"/>
+					<param name="left" value="0"/>
+					<param name="width" value="324"/>
+				</include>
+				<control type="textbox" id="6">
+					<description>description (Kodi)</description>
+					<left>0</left>
+					<top>52</top>
+					<width>324</width>
+					<height>549</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<autoscroll time="3000" delay="6000" repeat="6000">true</autoscroll>
+				</control>
 			</control>
 		</control>
 	</controls>

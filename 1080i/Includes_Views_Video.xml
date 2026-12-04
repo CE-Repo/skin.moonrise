@@ -1527,6 +1527,7 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<include content="T_VidView_Measure">
+					<param name="logo" value="$EXP[MR_LogoInfo]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
 				</include>
 				<control type="image">
@@ -1636,6 +1637,8 @@
 				<top>42</top>
 				<width>vv_panel_w</width>
 				<include content="T_VidView_Title">
+					<param name="logo" value="$EXP[MR_LogoInfo]"/>
+					<param name="logoimg" value="$VAR[MR_LogoImgInfo]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
 					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
@@ -2108,6 +2111,7 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<include content="T_Spot_Measure">
+					<param name="logo" value="$EXP[MR_LogoInfo]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
 				</include>
 				<control type="image">
@@ -2189,6 +2193,8 @@
 				<top>140</top>
 				<width>760</width>
 				<include content="T_Spot_Title">
+					<param name="logo" value="$EXP[MR_LogoInfo]"/>
+					<param name="logoimg" value="$VAR[MR_LogoImgInfo]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
 					<param name="color" value="$VAR[MR_Ink]"/>
 				</include>
@@ -2952,24 +2958,28 @@
 	<!-- window composition -->
 	<include name="VidView_Window">
 		<include>MR_Background</include>
-		<include>VidView_Card</include>
-		<include>VidView_Detail</include>
-		<include>VidView_500_Grid</include>
-		<include>VidView_501_Wall</include>
-		<include>VidView_502_Spotlight</include>
-		<include>VidView_503_Episodes</include>
-		<include>VidView_509_Rows</include>
-		<include>VidView_505_Wide</include>
-		<include>VidView_506_Time</include>
-		<include>VidView_50_List</include>
-		<include>VidView_CardFade</include>
-		<include>VidView_Empty</include>
-		<include>VidView_CardHeader</include>
-		<include content="MR_LibraryTopLine">
-			<param name="gid" value="9400"/>
-			<param name="p" value="940"/>
-			<param name="ondown" value="9000"/>
-			<param name="options" value="true"/>
-		</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include>VidView_Card</include>
+			<include>VidView_Detail</include>
+			<include>VidView_500_Grid</include>
+			<include>VidView_501_Wall</include>
+			<include>VidView_502_Spotlight</include>
+			<include>VidView_503_Episodes</include>
+			<include>VidView_509_Rows</include>
+			<include>VidView_505_Wide</include>
+			<include>VidView_506_Time</include>
+			<include>VidView_50_List</include>
+			<include>VidView_CardFade</include>
+			<include>VidView_Empty</include>
+			<include>VidView_CardHeader</include>
+			<include content="MR_LibraryTopLine">
+				<param name="gid" value="9400"/>
+				<param name="p" value="940"/>
+				<param name="ondown" value="9000"/>
+				<param name="options" value="true"/>
+			</include>
+		</control>
 	</include>
 </includes>

@@ -4,17 +4,20 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>50</views>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="Misc_PVRFrame">
-			<param name="title" value="$LOCALIZE[137]"/>
-			<param name="group_label" value="$INFO[Control.GetLabel(29)]$INFO[Control.GetLabel(30), ,]"/>
-		</include>
-		<include content="Misc_PVRList">
-			<param name="label" value="$VAR[Misc_PVRSearchLabel]"/>
-			<param name="label2" value="$INFO[ListItem.Date]"/>
-			<param name="empty_label" value="$LOCALIZE[31724]."/>
-		</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="Misc_PVRFrame">
+				<param name="title" value="$LOCALIZE[137]"/>
+				<param name="group_label" value="$INFO[Control.GetLabel(29)]$INFO[Control.GetLabel(30), ,]"/>
+			</include>
+			<include content="Misc_PVRList">
+				<param name="label" value="$VAR[Misc_PVRSearchLabel]"/>
+				<param name="label2" value="$INFO[ListItem.Date]"/>
+				<param name="empty_label" value="$LOCALIZE[31724]."/>
+			</include>
+		</control>
 	</controls>
 </window>

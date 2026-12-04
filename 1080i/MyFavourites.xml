@@ -6,11 +6,14 @@
 	<views>50</views>
 	<!-- empty folder: Kodi can't focus an empty view -->
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="Misc_MediaWindow">
-			<param name="title" value="$LOCALIZE[1036]"/>
-		</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="Misc_MediaWindow">
+				<param name="title" value="$LOCALIZE[1036]"/>
+			</include>
+		</control>
 	</controls>
 </window>

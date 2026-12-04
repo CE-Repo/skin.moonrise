@@ -15,11 +15,21 @@
 	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
 	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<onload condition="$EXP[MR_LogoOn] | $EXP[MR_DesatOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
+	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<!-- the blurred backdrop was removed again: switch off what an earlier version may have turned on -->
+	<onload condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(moonrise.bg.blur)</onload>
+	<onload condition="Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onload condition="$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
-	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
-	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
-	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
-	<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn]] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
+	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
+	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
@@ -27,17 +37,11 @@
 	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
 	<!-- bedtime arithmetic; ends at once when it already runs (started by Startup.xml) -->
 	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),2) + $EXP[CustomMenu2On]">SetFocus(9012)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),3) + $EXP[CustomMenu3On]">SetFocus(9013)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),4) + $EXP[CustomMenu4On]">SetFocus(9014)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),5) + $EXP[CustomMenu5On]">SetFocus(9015)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),6) + $EXP[CustomMenu6On]">SetFocus(9016)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),7) + $EXP[CustomMenu7On]">SetFocus(9017)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),8) + $EXP[CustomMenu8On]">SetFocus(9018)</onload>
+	<onload condition="$EXP[CustomMenu_Migrate]">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:migrate)</onload>
+	<!-- back from an own menu item: focus it again once the list has loaded -->
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 		<control type="list" id="9102">
@@ -105,27 +109,32 @@
 			<content target="videos" limit="1" browse="never">$VAR[MR_Probe_NextUp]</content>
 		</control>
 		<include>MR_Background</include>
-		<include>Home_DataLists</include>
-		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
-		<control type="list" id="9157">
-			<left>-20</left>
-			<top>-20</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
-		</control>
-		<include>Home_GridCounters</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<include>Home_CustomRowsPageAnim</include>
-			<include>Home_TopLine</include>
-			<include>Home_Greeting</include>
-			<include>Home_NowPlaying</include>
-			<include>Home_Hero</include>
-			<include>Home_NextPeek</include>
-			<include>Home_Cards</include>
-			<include>Home_CustomRows</include>
+			<include>Anim_WindowOpenClose</include>
+			<include>Home_DataLists</include>
+			<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+			<control type="list" id="9157">
+				<left>-20</left>
+				<top>-20</top>
+				<width>1</width>
+				<height>1</height>
+				<itemlayout width="1" height="1"/>
+				<focusedlayout width="1" height="1"/>
+				<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
+			</control>
+			<include>Home_GridCounters</include>
+			<include>CustomMenu_Data</include>
+			<control type="group">
+				<include>Home_CustomRowsPageAnim</include>
+				<include>Home_TopLine</include>
+				<include>Home_Greeting</include>
+				<include>Home_NowPlaying</include>
+				<include>Home_Hero</include>
+				<include>Home_NextPeek</include>
+				<include>Home_Cards</include>
+				<include>Home_CustomRows</include>
+			</control>
 		</control>
 	</controls>
 </window>

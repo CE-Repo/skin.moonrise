@@ -1,106 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Custom main-menu items (Skin settings > Custom menu items). -->
+<!-- Own main-menu items (Skin settings > Custom menu items): a list of any length.
+     The items live in script.skinvariables' shortcut file (scripts/moonrise_slots.py, cmenu:*). -->
 <includes>
-	<expression name="CustomMenu1On">!String.IsEmpty(Skin.String(CustomMenu.1.Path)) + [String.IsEmpty(Skin.String(CustomMenu.1.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))]</expression>
-	<expression name="CustomMenu2On">!String.IsEmpty(Skin.String(CustomMenu.2.Path)) + [String.IsEmpty(Skin.String(CustomMenu.2.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.2.Addon)))]</expression>
-	<expression name="CustomMenu3On">!String.IsEmpty(Skin.String(CustomMenu.3.Path)) + [String.IsEmpty(Skin.String(CustomMenu.3.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.3.Addon)))]</expression>
-	<expression name="CustomMenu4On">!String.IsEmpty(Skin.String(CustomMenu.4.Path)) + [String.IsEmpty(Skin.String(CustomMenu.4.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.4.Addon)))]</expression>
-	<expression name="CustomMenu5On">!String.IsEmpty(Skin.String(CustomMenu.5.Path)) + [String.IsEmpty(Skin.String(CustomMenu.5.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.5.Addon)))]</expression>
-	<expression name="CustomMenu6On">!String.IsEmpty(Skin.String(CustomMenu.6.Path)) + [String.IsEmpty(Skin.String(CustomMenu.6.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.6.Addon)))]</expression>
-	<expression name="CustomMenu7On">!String.IsEmpty(Skin.String(CustomMenu.7.Path)) + [String.IsEmpty(Skin.String(CustomMenu.7.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.7.Addon)))]</expression>
-	<expression name="CustomMenu8On">!String.IsEmpty(Skin.String(CustomMenu.8.Path)) + [String.IsEmpty(Skin.String(CustomMenu.8.Addon)) | !String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.8.Addon)))]</expression>
-	<variable name="CustomMenu_Label1">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Label))">$INFO[Skin.String(CustomMenu.1.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.1.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
+	<variable name="CustomMenu_Path">
+		<value>plugin://script.skinvariables/?info=get_shortcuts_node&amp;menu=custommenu&amp;skin=skin.moonrise&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</value>
 	</variable>
-	<variable name="CustomMenu_Label2">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.2.Label))">$INFO[Skin.String(CustomMenu.2.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.2.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.2.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label3">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.3.Label))">$INFO[Skin.String(CustomMenu.3.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.3.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.3.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label4">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.4.Label))">$INFO[Skin.String(CustomMenu.4.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.4.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.4.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label5">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.5.Label))">$INFO[Skin.String(CustomMenu.5.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.5.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.5.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label6">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.6.Label))">$INFO[Skin.String(CustomMenu.6.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.6.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.6.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label7">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.7.Label))">$INFO[Skin.String(CustomMenu.7.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.7.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.7.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Label8">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.8.Label))">$INFO[Skin.String(CustomMenu.8.Label)]</value>
-		<value condition="!String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.8.Addon)))">$INFO[System.AddonTitle(Skin.String(CustomMenu.8.Addon))]</value>
-		<value>$LOCALIZE[31987]</value>
-	</variable>
-	<variable name="CustomMenu_Value1">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Path)) + !String.IsEmpty(Skin.String(CustomMenu.1.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.1.Addon)))">$VAR[CustomMenu_Label1] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.1.Path))">$VAR[CustomMenu_Label1]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value2">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.2.Path)) + !String.IsEmpty(Skin.String(CustomMenu.2.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.2.Addon)))">$VAR[CustomMenu_Label2] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.2.Path))">$VAR[CustomMenu_Label2]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value3">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.3.Path)) + !String.IsEmpty(Skin.String(CustomMenu.3.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.3.Addon)))">$VAR[CustomMenu_Label3] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.3.Path))">$VAR[CustomMenu_Label3]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value4">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.4.Path)) + !String.IsEmpty(Skin.String(CustomMenu.4.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.4.Addon)))">$VAR[CustomMenu_Label4] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.4.Path))">$VAR[CustomMenu_Label4]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value5">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.5.Path)) + !String.IsEmpty(Skin.String(CustomMenu.5.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.5.Addon)))">$VAR[CustomMenu_Label5] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.5.Path))">$VAR[CustomMenu_Label5]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value6">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.6.Path)) + !String.IsEmpty(Skin.String(CustomMenu.6.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.6.Addon)))">$VAR[CustomMenu_Label6] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.6.Path))">$VAR[CustomMenu_Label6]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value7">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.7.Path)) + !String.IsEmpty(Skin.String(CustomMenu.7.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.7.Addon)))">$VAR[CustomMenu_Label7] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.7.Path))">$VAR[CustomMenu_Label7]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
-	<variable name="CustomMenu_Value8">
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.8.Path)) + !String.IsEmpty(Skin.String(CustomMenu.8.Addon)) + String.IsEmpty(System.AddonTitle(Skin.String(CustomMenu.8.Addon)))">$VAR[CustomMenu_Label8] ($LOCALIZE[31988])</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomMenu.8.Path))">$VAR[CustomMenu_Label8]</value>
-		<value>$LOCALIZE[31944]</value>
-	</variable>
+	<!-- the bar holds one list; its width follows the number of items (up to four pills, then it scrolls) -->
+	<expression name="CustomMenu_Has">Integer.IsGreater(Container(9098).NumItems,0)</expression>
+	<expression name="CustomMenu_N1">Integer.IsEqual(Container(9098).NumItems,1)</expression>
+	<expression name="CustomMenu_N2">Integer.IsEqual(Container(9098).NumItems,2)</expression>
+	<expression name="CustomMenu_N3">Integer.IsEqual(Container(9098).NumItems,3)</expression>
+	<expression name="CustomMenu_N4">Integer.IsGreater(Container(9098).NumItems,3)</expression>
+	<expression name="CustomMenu_Migrate">!String.IsEmpty(Skin.String(CustomMenu.1.Path)) | !String.IsEmpty(Skin.String(CustomMenu.2.Path)) | !String.IsEmpty(Skin.String(CustomMenu.3.Path)) | !String.IsEmpty(Skin.String(CustomMenu.4.Path)) | !String.IsEmpty(Skin.String(CustomMenu.5.Path)) | !String.IsEmpty(Skin.String(CustomMenu.6.Path)) | !String.IsEmpty(Skin.String(CustomMenu.7.Path)) | !String.IsEmpty(Skin.String(CustomMenu.8.Path))</expression>
+	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+	<include name="CustomMenu_Data">
+		<control type="list" id="9098">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content>$VAR[CustomMenu_Path]</content>
+		</control>
+	</include>
 	<include name="CustomMenu_OnClick">
 		<definition>
-			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Target))">ActivateWindow($INFO[Skin.String(CustomMenu.$PARAM[item].Target)],"$INFO[Skin.String(CustomMenu.$PARAM[item].Path)]",return)</onclick>
-			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Target))">$INFO[Skin.String(CustomMenu.$PARAM[item].Path)]</onclick>
+			<onclick>SetProperty(moonrise.custommenu,$INFO[Container($PARAM[id]).ListItem.Property(item)],home)</onclick>
+			<onclick condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(target))">ActivateWindow($INFO[Container($PARAM[id]).ListItem.Property(target)],"$INFO[Container($PARAM[id]).ListItem.Property(path)]",return)</onclick>
+			<onclick condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(target))">$INFO[Container($PARAM[id]).ListItem.Property(path)]</onclick>
 		</definition>
 	</include>
-	<include name="CustomMenu_SettingsClick">
+	<include name="MR_CustomMenuPillItem">
 		<definition>
-			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomMenu.$PARAM[item]||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&amp;use_rules=True&amp;item=$PARAM[item],executebuiltin_1=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:up),executebuiltin_2=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:down))</onclick>
-			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Path)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomMenu.$PARAM[item]||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&amp;use_rules=True&amp;item=$PARAM[item],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/custommenu-favourite.json,use_rules,item=$PARAM[item],list=9889,index={{x}},heading=$PARAM[heading],msgaddon=$LOCALIZE[31956])),executebuiltin_2=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:up),executebuiltin_3=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:down))</onclick>
-			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Path)) + !Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31947]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomMenu.$PARAM[item]||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&amp;use_rules=True&amp;item=$PARAM[item],executebuiltin_1=Skin.SetString(CustomMenu.$PARAM[item].Label),executebuiltin_2=Skin.Reset(CustomMenu.$PARAM[item].Path)||Skin.Reset(CustomMenu.$PARAM[item].Label)||Skin.Reset(CustomMenu.$PARAM[item].Target)||Skin.Reset(CustomMenu.$PARAM[item].Icon)||Skin.Reset(CustomMenu.$PARAM[item].Addon),executebuiltin_3=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:up),executebuiltin_4=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:down))</onclick>
-			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[item].Path)) + Integer.IsGreater(Container(9889).NumItems,0)">RunScript(script.skinvariables,run_dialog=select,heading=$PARAM[heading],separator=|,"list=$LOCALIZE[31945]|$LOCALIZE[31946]|$LOCALIZE[31947]|$LOCALIZE[31948]|$LOCALIZE[31001]|$LOCALIZE[31002]",executebuiltin_0=route=set_shortcut=CustomMenu.$PARAM[item]||sleep=0.5||route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&amp;use_rules=True&amp;item=$PARAM[item],executebuiltin_1=RunScript(script.skinvariables,run_dialog=select,heading=$LOCALIZE[1036],separator=|,"list=$VAR[CustomRows_FavList]",executebuiltin=RunScript(script.skinvariables,run_executebuiltin=special://skin/shortcuts/custommenu-favourite.json,use_rules,item=$PARAM[item],list=9889,index={{x}},heading=$PARAM[heading],msgaddon=$LOCALIZE[31956])),executebuiltin_2=Skin.SetString(CustomMenu.$PARAM[item].Label),executebuiltin_3=Skin.Reset(CustomMenu.$PARAM[item].Path)||Skin.Reset(CustomMenu.$PARAM[item].Label)||Skin.Reset(CustomMenu.$PARAM[item].Target)||Skin.Reset(CustomMenu.$PARAM[item].Icon)||Skin.Reset(CustomMenu.$PARAM[item].Addon),executebuiltin_4=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:up),executebuiltin_5=RunScript(special://skin/scripts/moonrise_slots.py,move:CustomMenu:$PARAM[item]:down))</onclick>
+			<control type="image">
+				<left>12</left>
+				<width>dl_nav_pill_w</width>
+				<height>52</height>
+				<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texture>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>28</left>
+				<width>106</width>
+				<height>52</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<left>28</left>
+				<width>106</width>
+				<height>52</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_CustomMenuList">
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<width>$PARAM[w]</width>
+				<height>52</height>
+				<orientation>horizontal</orientation>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<ondown>$PARAM[ondown]</ondown>
+				<itemlayout width="150" height="52">
+					<include content="MR_CustomMenuPillItem">
+						<param name="id" value="$PARAM[id]"/>
+						<param name="focused" value="false"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="150" height="52">
+					<include content="MR_CustomMenuPillItem">
+						<param name="id" value="$PARAM[id]"/>
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+				<include content="CustomMenu_OnClick">
+					<param name="id" value="$PARAM[id]"/>
+				</include>
+				<content>$VAR[CustomMenu_Path]</content>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_CustomMenuLists">
+		<definition>
+			<!-- a slot is the gap (12) and the pill (138): the list holds whole slots only, else it scrolls
+			     to bring the last pill in. From four items on, three show and the list scrolls. -->
+			<include content="MR_CustomMenuList">
+				<param name="id" value="9011"/>
+				<param name="w" value="150"/>
+				<param name="ondown" value="$PARAM[ondown]"/>
+				<param name="visible" value="$EXP[CustomMenu_N1]"/>
+			</include>
+			<include content="MR_CustomMenuList">
+				<param name="id" value="9012"/>
+				<param name="w" value="300"/>
+				<param name="ondown" value="$PARAM[ondown]"/>
+				<param name="visible" value="$EXP[CustomMenu_N2]"/>
+			</include>
+			<include content="MR_CustomMenuList">
+				<param name="id" value="9013"/>
+				<param name="w" value="450"/>
+				<param name="ondown" value="$PARAM[ondown]"/>
+				<param name="visible" value="$EXP[CustomMenu_N3]"/>
+			</include>
+			<include content="MR_CustomMenuList">
+				<param name="id" value="9014"/>
+				<param name="w" value="450"/>
+				<param name="ondown" value="$PARAM[ondown]"/>
+				<param name="visible" value="$EXP[CustomMenu_N4]"/>
+			</include>
+		</definition>
+	</include>
+	<!-- settings: the items, in their order -->
+	<include name="CustomMenu_SettingsItem">
+		<definition>
+			<include content="Dlg_MenuOrderItem">
+				<param name="list" value="9591"/>
+				<param name="focused" value="$PARAM[focused]"/>
+			</include>
 		</definition>
 	</include>
 </includes>

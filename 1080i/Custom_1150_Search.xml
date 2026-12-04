@@ -3,7 +3,6 @@
 <window type="window" id="1150">
 	<defaultcontrol always="true">9099</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<include>Anim_WindowOpenClose</include>
 	<onunload>ClearProperty(Moonrise.Search.Encoded,home)</onunload>
 	<controls>
 		<control type="list" id="9710">
@@ -27,12 +26,16 @@
 			<visible allowhiddenfocus="true">false</visible>
 		</control>
 		<include>MR_Background</include>
-		<include content="MR_LibraryTopLine">
-			<param name="gid" value="9400"/>
-			<param name="p" value="940"/>
-			<param name="ondown" value="9001"/>
-		</include>
-		<include>Search_Query</include>
-		<include>Search_Results</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_LibraryTopLine">
+				<param name="gid" value="9400"/>
+				<param name="p" value="940"/>
+				<param name="ondown" value="9001"/>
+			</include>
+			<include>Search_Query</include>
+			<include>Search_Results</include>
+		</control>
 	</controls>
 </window>

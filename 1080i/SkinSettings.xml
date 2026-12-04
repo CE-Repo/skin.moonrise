@@ -9,2243 +9,2064 @@
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
-	<include>Anim_WindowOpenClose</include>
 	<controls>
 		<include>MR_Background</include>
-		<include content="MR_TopBar">
-			<param name="title" value="$LOCALIZE[31200]"/>
-		</include>
-		<!-- category column: scrolls with the focus -->
-		<control type="grouplist">
-			<left>page_margin</left>
-			<top>168</top>
-			<width>360</width>
-			<height>848</height>
-			<orientation>vertical</orientation>
-			<itemgap>0</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<scrolltime tween="cubic" easing="out">200</scrolltime>
-			<control type="label">
-				<left>28</left>
-				<top>0</top>
-				<width>320</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31141]</label>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9550"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31753]"/>
-				<param name="key" value="time"/>
-				<param name="onright" value="9510"/>
-				<param name="onup" value="9553"/>
-				<param name="ondown" value="9551"/>
-				<param name="h" value="56"/>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_TopBar">
+				<param name="title" value="$LOCALIZE[31200]"/>
 			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9551"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31754]"/>
-				<param name="key" value="look"/>
-				<param name="onright" value="9520"/>
-				<param name="onup" value="9550"/>
-				<param name="ondown" value="9552"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9552"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31755]"/>
-				<param name="key" value="playback"/>
-				<param name="onright" value="9530"/>
-				<param name="onup" value="9551"/>
-				<param name="ondown" value="9554"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="group">
+			<!-- category column: scrolls with the focus -->
+			<control type="grouplist">
+				<left>page_margin</left>
+				<top>168</top>
 				<width>360</width>
-				<height>44</height>
-				<control type="image">
-					<left>28</left>
-					<top>21</top>
-					<width>304</width>
-					<height>2</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
-				</control>
-			</control>
-			<control type="label">
-				<left>28</left>
-				<top>0</top>
-				<width>320</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31142]</label>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9554"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31330]"/>
-				<param name="key" value="menu"/>
-				<param name="onright" value="9560"/>
-				<param name="onup" value="9552"/>
-				<param name="ondown" value="9556"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9556"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31980]"/>
-				<param name="key" value="menuitems"/>
-				<param name="onright" value="9590"/>
-				<param name="onup" value="9554"/>
-				<param name="ondown" value="9555"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9555"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31940]"/>
-				<param name="key" value="rows"/>
-				<param name="onright" value="9580"/>
-				<param name="onup" value="9556"/>
-				<param name="ondown" value="9557"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9557"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31780]"/>
-				<param name="key" value="rowart"/>
-				<param name="onright" value="9570"/>
-				<param name="onup" value="9555"/>
-				<param name="ondown" value="9549"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="group">
-				<width>360</width>
-				<height>44</height>
-				<control type="image">
-					<left>28</left>
-					<top>21</top>
-					<width>304</width>
-					<height>2</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
-				</control>
-			</control>
-			<control type="label">
-				<left>28</left>
-				<top>0</top>
-				<width>320</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31143]</label>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9549"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31129]"/>
-				<param name="key" value="hero"/>
-				<param name="onright" value="9574"/>
-				<param name="onup" value="9557"/>
-				<param name="ondown" value="9546"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9546"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31158]"/>
-				<param name="key" value="panelpills"/>
-				<param name="onright" value="9573"/>
-				<param name="onup" value="9549"/>
-				<param name="ondown" value="9547"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9547"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31145]"/>
-				<param name="key" value="osdpills"/>
-				<param name="onright" value="9579"/>
-				<param name="onup" value="9546"/>
-				<param name="ondown" value="9559"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9559"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31886]"/>
-				<param name="key" value="ratings"/>
-				<param name="onright" value="9576"/>
-				<param name="onup" value="9547"/>
-				<param name="ondown" value="9558"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9558"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31828]"/>
-				<param name="key" value="inforows"/>
-				<param name="onright" value="9575"/>
-				<param name="onup" value="9559"/>
-				<param name="ondown" value="9553"/>
-				<param name="h" value="56"/>
-			</include>
-			<control type="group">
-				<width>360</width>
-				<height>44</height>
-				<control type="image">
-					<left>28</left>
-					<top>21</top>
-					<width>304</width>
-					<height>2</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
-				</control>
-			</control>
-			<control type="label">
-				<left>28</left>
-				<top>0</top>
-				<width>320</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31144]</label>
-			</control>
-			<include content="Dlg_SkinCategory">
-				<param name="id" value="9553"/>
-				<param name="top" value="0"/>
-				<param name="label" value="$LOCALIZE[31756]"/>
-				<param name="key" value="motion"/>
-				<param name="onright" value="9541"/>
-				<param name="onup" value="9558"/>
-				<param name="ondown" value="9550"/>
-				<param name="h" value="56"/>
-			</include>
-		</control>
-		<control type="group">
-			<left>540</left>
-			<top>168</top>
-			<width>980</width>
-			<height>848</height>
-			<include>MR_Card</include>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),time)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>208</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9510"/>
-					<param name="label" value="$LOCALIZE[31598]"/>
-					<param name="hint" value="$VAR[MR_MoodHint]"/>
-				</include>
-				<control type="button" id="9510">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9513</onup>
-					<ondown>9511</ondown>
-					<onback>9550</onback>
-					<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
-					<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
-					<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="613"/>
-					<param name="width" value="82"/>
-					<param name="label" value="$LOCALIZE[31757]"/>
-					<param name="selected" value="$EXP[MR_MoodAuto]"/>
-					<param name="row" value="9510"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="695"/>
-					<param name="width" value="76"/>
-					<param name="label" value="$LOCALIZE[31410]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),evening)"/>
-					<param name="row" value="9510"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="771"/>
-					<param name="width" value="89"/>
-					<param name="label" value="$LOCALIZE[31409]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),night)"/>
-					<param name="row" value="9510"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="613"/>
-					<param name="width" value="247"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>324</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9511"/>
-					<param name="label" value="$LOCALIZE[31613]"/>
-					<param name="hint" value="$LOCALIZE[31758]"/>
-				</include>
-				<control type="button" id="9511">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9510</onup>
-					<ondown>9512</ondown>
-					<onback>9550</onback>
-					<onclick>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onclick>
-					<onright>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onright>
-					<onleft>Skin.SetString(moonrise.bedtime,$VAR[MR_PrevBedtime])</onleft>
-				</control>
-				<include content="Dlg_StepValue">
-					<param name="row" value="9511"/>
-					<param name="label" value="$VAR[MR_BedtimeLabelLong]"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>440</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9512"/>
-					<param name="label" value="$LOCALIZE[31759]"/>
-					<param name="hint" value="$VAR[MR_WeatherHint]"/>
-				</include>
-				<control type="button" id="9512">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9511</onup>
-					<ondown>9513</ondown>
-					<onback>9550</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.noweather)">SetFocus(9550)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.noweather)"/>
-					<param name="row" value="9512"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.noweather)"/>
-					<param name="row" value="9512"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>556</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9513"/>
-					<param name="label" value="$LOCALIZE[31996]"/>
-					<param name="hint" value="$LOCALIZE[31997]"/>
-				</include>
-				<control type="button" id="9513">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9512</onup>
-					<ondown>9510</ondown>
-					<onback>9550</onback>
-					<onleft>SetFocus(9550)</onleft>
-					<onright>noop</onright>
-					<onclick>RunScript(special://skin/scripts/moonrise_accent.py,pick)</onclick>
-				</control>
-				<include>Dlg_EveAccentSwatch</include>
-				<include content="Dlg_TextValue">
-					<param name="row" value="9513"/>
-					<param name="label" value="$VAR[MR_EveAccentName]"/>
-				</include>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),look)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>208</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9520"/>
-					<param name="label" value="$LOCALIZE[31760]"/>
-					<param name="hint" value="$LOCALIZE[31023]"/>
-				</include>
-				<!-- On: the whole palette follows the film (scripts/moonrise_artcolour.py) -->
-				<control type="button" id="9520">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9524</onup>
-					<ondown>9521</ondown>
-					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
-					<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onright>
-					<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.noartcolour)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onclick>
-					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-					<onclick condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
-					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
-					<onleft condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour)"/>
-					<param name="row" value="9520"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.noartcolour)"/>
-					<param name="row" value="9520"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>324</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9521"/>
-					<param name="label" value="$LOCALIZE[31055]"/>
-					<param name="hint" value="$LOCALIZE[31762]"/>
-				</include>
-				<control type="button" id="9521">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9520</onup>
-					<ondown>9522</ondown>
-					<onback>9551</onback>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">SetFocus(9551)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,watched)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,both)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="428"/>
-					<param name="width" value="148"/>
-					<param name="label" value="$LOCALIZE[31691]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)"/>
-					<param name="row" value="9521"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="576"/>
-					<param name="width" value="125"/>
-					<param name="label" value="$LOCALIZE[31301]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)"/>
-					<param name="row" value="9521"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="701"/>
-					<param name="width" value="91"/>
-					<param name="label" value="$LOCALIZE[31080]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]"/>
-					<param name="row" value="9521"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)"/>
-					<param name="row" value="9521"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="428"/>
-					<param name="width" value="432"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>440</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9522"/>
-					<param name="label" value="$LOCALIZE[31054]"/>
-					<param name="hint" value="$LOCALIZE[31763]"/>
-				</include>
-				<control type="button" id="9522">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9521</onup>
-					<ondown>9523</ondown>
-					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.hidetrailer)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="592"/>
-					<param name="width" value="124"/>
-					<param name="label" value="$LOCALIZE[31340]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.hidetrailer)"/>
-					<param name="row" value="9522"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="716"/>
-					<param name="width" value="144"/>
-					<param name="label" value="$LOCALIZE[31341]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.hidetrailer)"/>
-					<param name="row" value="9522"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="592"/>
-					<param name="width" value="268"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>556</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9523"/>
-					<param name="label" value="$LOCALIZE[31091]"/>
-					<param name="hint" value="$LOCALIZE[31092]"/>
-				</include>
-				<control type="button" id="9523">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9522</onup>
-					<ondown>9540</ondown>
-					<onback>9551</onback>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">SetFocus(9551)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,0)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,5)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,10)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,0)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,15)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="482"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),0)"/>
-					<param name="row" value="9523"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="550"/>
-					<param name="width" value="70"/>
-					<param name="label" value="5 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),5)"/>
-					<param name="row" value="9523"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="620"/>
-					<param name="width" value="80"/>
-					<param name="label" value="10 $LOCALIZE[31093]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]"/>
-					<param name="row" value="9523"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="700"/>
-					<param name="width" value="80"/>
-					<param name="label" value="15 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),15)"/>
-					<param name="row" value="9523"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="780"/>
-					<param name="width" value="80"/>
-					<param name="label" value="30 $LOCALIZE[31093]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),30)"/>
-					<param name="row" value="9523"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="482"/>
-					<param name="width" value="378"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>672</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9540"/>
-					<param name="label" value="$LOCALIZE[31058]"/>
-					<param name="hint" value="$LOCALIZE[31770]"/>
-				</include>
-				<control type="button" id="9540">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9523</onup>
-					<ondown>9524</ondown>
-					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion)"/>
-					<param name="row" value="9540"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="798"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.reducemotion)"/>
-					<param name="row" value="9540"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>788</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9524"/>
-					<param name="label" value="$LOCALIZE[31009]"/>
-					<param name="hint" value="$LOCALIZE[31018]"/>
-				</include>
-				<control type="button" id="9524">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9540</onup>
-					<ondown>9520</ondown>
-					<onback>9551</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.hero.hideposter)">SetFocus(9551)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.hero.hideposter)">Skin.Reset(moonrise.hero.hideposter)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.hero.hideposter)">Skin.Reset(moonrise.hero.hideposter)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.hero.hideposter)"/>
-					<param name="row" value="9524"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.hero.hideposter)"/>
-					<param name="row" value="9524"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),playback)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>208</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9530"/>
-					<param name="label" value="$LOCALIZE[31764]"/>
-					<param name="hint" value="$LOCALIZE[31765]"/>
-				</include>
-				<control type="button" id="9530">
-					<include>Dlg_SkinRowButton</include>
-					<onup condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</onup>
-					<onup condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9532</onup>
-					<ondown>9531</ondown>
-					<onback>9552</onback>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">SetFocus(9552)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onclick>
-					<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onright>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,off)</onleft>
-					<onclick condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,3)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,off)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,5)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="601"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),off)"/>
-					<param name="row" value="9530"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="669"/>
-					<param name="width" value="59"/>
-					<param name="label" value="3 s"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),3)"/>
-					<param name="row" value="9530"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="728"/>
-					<param name="width" value="60"/>
-					<param name="label" value="5 s"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]"/>
-					<param name="row" value="9530"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="788"/>
-					<param name="width" value="72"/>
-					<param name="label" value="10 s"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),10)"/>
-					<param name="row" value="9530"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="601"/>
-					<param name="width" value="259"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>324</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9531"/>
-					<param name="label" value="$LOCALIZE[31766]"/>
-					<param name="hint" value="$LOCALIZE[31767]"/>
-				</include>
-				<control type="button" id="9531">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9530</onup>
-					<ondown>9532</ondown>
-					<onback>9552</onback>
-					<onclick condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onclick>
-					<onright condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onright>
-					<onleft condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">SetFocus(9552)</onleft>
-					<onclick condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onclick>
-					<onleft condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="671"/>
-					<param name="width" value="80"/>
-					<param name="label" value="$LOCALIZE[31768]"/>
-					<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]"/>
-					<param name="row" value="9531"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="751"/>
-					<param name="width" value="109"/>
-					<param name="label" value="$LOCALIZE[31769]"/>
-					<param name="selected" value="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)"/>
-					<param name="row" value="9531"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="671"/>
-					<param name="width" value="189"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>440</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9532"/>
-					<param name="label" value="$LOCALIZE[31778]"/>
-					<param name="hint" value="$LOCALIZE[31779]"/>
-				</include>
-				<control type="button" id="9532">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9531</onup>
-					<ondown condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</ondown>
-					<ondown condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9530</ondown>
-					<onback>9552</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.search.nokeyboard)">SetFocus(9552)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onleft>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.search.nokeyboard)"/>
-					<param name="row" value="9532"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.search.nokeyboard)"/>
-					<param name="row" value="9532"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-			<control type="group">
-				<top>540</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9533"/>
-					<param name="label" value="$LOCALIZE[31862]"/>
-					<param name="hint" value="$LOCALIZE[31863]"/>
-					<param name="enable" value="System.AddonIsEnabled(plugin.program.autocompletion)"/>
-				</include>
-				<control type="button" id="9533">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9532</onup>
-					<ondown>9530</ondown>
-					<onback>9552</onback>
-					<onclick condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onclick>
-					<onright condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onright>
-					<onleft condition="!Skin.HasSetting(moonrise.kb.nosuggest)">SetFocus(9552)</onleft>
-					<onclick condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onclick>
-					<onleft condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onleft>
-					<enable>System.AddonIsEnabled(plugin.program.autocompletion)</enable>
-				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="730"/>
-					<param name="width" value="62"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="!Skin.HasSetting(moonrise.kb.nosuggest) + System.AddonIsEnabled(plugin.program.autocompletion)"/>
-					<param name="row" value="9533"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="792"/>
-					<param name="width" value="68"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="Skin.HasSetting(moonrise.kb.nosuggest) | !System.AddonIsEnabled(plugin.program.autocompletion)"/>
-					<param name="row" value="9533"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="730"/>
-					<param name="width" value="130"/>
-				</include>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),motion)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>208</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9541"/>
-					<param name="label" value="$LOCALIZE[31059]"/>
-					<param name="hint" value="$LOCALIZE[31771]"/>
-				</include>
-				<control type="button" id="9541">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9541</onup>
-					<ondown>9541</ondown>
-					<onback>9553</onback>
-					<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">SetProperty(moonrise.resetarmed,1,home)</onclick>
-					<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">Skin.ResetSettings</onclick>
-					<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">ReloadSkin()</onclick>
-					<onleft>SetFocus(9553)</onleft>
-					<onunfocus>ClearProperty(moonrise.resetarmed,home)</onunfocus>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31316]</label>
-					<visible>String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_bold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$LOCALIZE[31317]</label>
-					<visible>!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
-				</control>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menu)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9560">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9554)</onleft>
-				<onright>noop</onright>
-				<onback>9554</onback>
+				<height>848</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[MR_NavName1]</label>
-						<label2>$VAR[MR_NavState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName2]</label>
-						<label2>$VAR[MR_NavState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName3]</label>
-						<label2>$VAR[MR_NavState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:3)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName4]</label>
-						<label2>$VAR[MR_NavState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:4)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName5]</label>
-						<label2>$VAR[MR_NavState5]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:5)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName6]</label>
-						<label2>$VAR[MR_NavState6]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:6)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName7]</label>
-						<label2>$VAR[MR_NavState7]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:7)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName8]</label>
-						<label2>$VAR[MR_NavState8]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:8)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_NavName9]</label>
-						<label2>$VAR[MR_NavState9]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:9)</onclick>
-					</item>
-				</content>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rows)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>196</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9580"/>
-					<param name="label" value="$LOCALIZE[31000] 1"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>320</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31141]</label>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9550"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31753]"/>
+					<param name="key" value="time"/>
+					<param name="onright" value="9510"/>
+					<param name="onup" value="9553"/>
+					<param name="ondown" value="9551"/>
+					<param name="h" value="56"/>
 				</include>
-				<control type="button" id="9580">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9585</onup>
-					<ondown>9581</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="1"/>
-						<param name="heading" value="$LOCALIZE[31000] 1"/>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9551"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31754]"/>
+					<param name="key" value="look"/>
+					<param name="onright" value="9520"/>
+					<param name="onup" value="9550"/>
+					<param name="ondown" value="9552"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9552"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31755]"/>
+					<param name="key" value="playback"/>
+					<param name="onright" value="9530"/>
+					<param name="onup" value="9551"/>
+					<param name="ondown" value="9548"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9548"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31025]"/>
+					<param name="key" value="artwork"/>
+					<param name="onright" value="9500"/>
+					<param name="onup" value="9552"/>
+					<param name="ondown" value="9554"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="group">
+					<width>360</width>
+					<height>44</height>
+					<control type="image">
+						<left>28</left>
+						<top>21</top>
+						<width>304</width>
+						<height>2</height>
+						<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>320</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31142]</label>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9554"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31330]"/>
+					<param name="key" value="menu"/>
+					<param name="onright" value="9560"/>
+					<param name="onup" value="9548"/>
+					<param name="ondown" value="9556"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9556"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31980]"/>
+					<param name="key" value="menuitems"/>
+					<param name="onright" value="9590"/>
+					<param name="onup" value="9554"/>
+					<param name="ondown" value="9555"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9555"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31940]"/>
+					<param name="key" value="rows"/>
+					<param name="onright" value="9580"/>
+					<param name="onup" value="9556"/>
+					<param name="ondown" value="9557"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9557"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31780]"/>
+					<param name="key" value="rowart"/>
+					<param name="onright" value="9570"/>
+					<param name="onup" value="9555"/>
+					<param name="ondown" value="9549"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="group">
+					<width>360</width>
+					<height>44</height>
+					<control type="image">
+						<left>28</left>
+						<top>21</top>
+						<width>304</width>
+						<height>2</height>
+						<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>320</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31143]</label>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9549"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31129]"/>
+					<param name="key" value="hero"/>
+					<param name="onright" value="9574"/>
+					<param name="onup" value="9557"/>
+					<param name="ondown" value="9546"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9546"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31158]"/>
+					<param name="key" value="panelpills"/>
+					<param name="onright" value="9573"/>
+					<param name="onup" value="9549"/>
+					<param name="ondown" value="9547"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9547"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31145]"/>
+					<param name="key" value="osdpills"/>
+					<param name="onright" value="9579"/>
+					<param name="onup" value="9546"/>
+					<param name="ondown" value="9559"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9559"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31886]"/>
+					<param name="key" value="ratings"/>
+					<param name="onright" value="9576"/>
+					<param name="onup" value="9547"/>
+					<param name="ondown" value="9558"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9558"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31828]"/>
+					<param name="key" value="inforows"/>
+					<param name="onright" value="9575"/>
+					<param name="onup" value="9559"/>
+					<param name="ondown" value="9553"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="group">
+					<width>360</width>
+					<height>44</height>
+					<control type="image">
+						<left>28</left>
+						<top>21</top>
+						<width>304</width>
+						<height>2</height>
+						<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>320</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31144]</label>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9553"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31756]"/>
+					<param name="key" value="motion"/>
+					<param name="onright" value="9541"/>
+					<param name="onup" value="9558"/>
+					<param name="ondown" value="9550"/>
+					<param name="h" value="56"/>
+				</include>
+			</control>
+			<control type="group">
+				<left>540</left>
+				<top>168</top>
+				<width>980</width>
+				<height>848</height>
+				<include>MR_Card</include>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),time)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<top>208</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9510"/>
+						<param name="label" value="$LOCALIZE[31598]"/>
+						<param name="hint" value="$VAR[MR_MoodHint]"/>
 					</include>
+					<control type="button" id="9510">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9513</onup>
+						<ondown>9511</ondown>
+						<onback>9550</onback>
+						<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
+						<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
+						<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="613"/>
+						<param name="width" value="82"/>
+						<param name="label" value="$LOCALIZE[31757]"/>
+						<param name="selected" value="$EXP[MR_MoodAuto]"/>
+						<param name="row" value="9510"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="695"/>
+						<param name="width" value="76"/>
+						<param name="label" value="$LOCALIZE[31410]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),evening)"/>
+						<param name="row" value="9510"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="771"/>
+						<param name="width" value="89"/>
+						<param name="label" value="$LOCALIZE[31409]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),night)"/>
+						<param name="row" value="9510"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="613"/>
+						<param name="width" value="247"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>324</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9511"/>
+						<param name="label" value="$LOCALIZE[31613]"/>
+						<param name="hint" value="$LOCALIZE[31758]"/>
+					</include>
+					<control type="button" id="9511">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9510</onup>
+						<ondown>9512</ondown>
+						<onback>9550</onback>
+						<onclick>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onclick>
+						<onright>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onright>
+						<onleft>Skin.SetString(moonrise.bedtime,$VAR[MR_PrevBedtime])</onleft>
+					</control>
+					<include content="Dlg_StepValue">
+						<param name="row" value="9511"/>
+						<param name="label" value="$VAR[MR_BedtimeLabelLong]"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>440</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9512"/>
+						<param name="label" value="$LOCALIZE[31759]"/>
+						<param name="hint" value="$VAR[MR_WeatherHint]"/>
+					</include>
+					<control type="button" id="9512">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9511</onup>
+						<ondown>9513</ondown>
+						<onback>9550</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.noweather)">SetFocus(9550)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.noweather)">Skin.Reset(moonrise.noweather)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.noweather)"/>
+						<param name="row" value="9512"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.noweather)"/>
+						<param name="row" value="9512"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>556</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9513"/>
+						<param name="label" value="$LOCALIZE[31996]"/>
+						<param name="hint" value="$LOCALIZE[31997]"/>
+					</include>
+					<control type="button" id="9513">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9512</onup>
+						<ondown>9510</ondown>
+						<onback>9550</onback>
+						<onleft>SetFocus(9550)</onleft>
+						<onright>noop</onright>
+						<onclick>RunScript(special://skin/scripts/moonrise_accent.py,pick)</onclick>
+					</control>
+					<include>Dlg_EveAccentSwatch</include>
+					<include content="Dlg_TextValue">
+						<param name="row" value="9513"/>
+						<param name="label" value="$VAR[MR_EveAccentName]"/>
+					</include>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),look)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<top>208</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9520"/>
+						<param name="label" value="$LOCALIZE[31760]"/>
+						<param name="hint" value="$LOCALIZE[31023]"/>
+					</include>
+					<!-- On: the whole palette follows the film (scripts/moonrise_artcolour.py) -->
+					<control type="button" id="9520">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9524</onup>
+						<ondown>9521</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.noartcolour)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour)"/>
+						<param name="row" value="9520"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.noartcolour)"/>
+						<param name="row" value="9520"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>324</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9521"/>
+						<param name="label" value="$LOCALIZE[31055]"/>
+						<param name="hint" value="$LOCALIZE[31762]"/>
+					</include>
+					<control type="button" id="9521">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9520</onup>
+						<ondown>9522</ondown>
+						<onback>9551</onback>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">SetFocus(9551)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,both)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onleft>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,off)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]">Skin.SetString(moonrise.watchedmarkers,watched)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,unwatched)</onclick>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)">Skin.SetString(moonrise.watchedmarkers,both)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="428"/>
+						<param name="width" value="148"/>
+						<param name="label" value="$LOCALIZE[31691]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)"/>
+						<param name="row" value="9521"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="576"/>
+						<param name="width" value="125"/>
+						<param name="label" value="$LOCALIZE[31301]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)"/>
+						<param name="row" value="9521"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="701"/>
+						<param name="width" value="91"/>
+						<param name="label" value="$LOCALIZE[31080]"/>
+						<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both)]"/>
+						<param name="row" value="9521"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.watchedmarkers),off)"/>
+						<param name="row" value="9521"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="428"/>
+						<param name="width" value="432"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>440</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9522"/>
+						<param name="label" value="$LOCALIZE[31054]"/>
+						<param name="hint" value="$LOCALIZE[31763]"/>
+					</include>
+					<control type="button" id="9522">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9521</onup>
+						<ondown>9523</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.hidetrailer)">Skin.SetBool(moonrise.hidetrailer)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.hidetrailer)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.hidetrailer)">Skin.Reset(moonrise.hidetrailer)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="592"/>
+						<param name="width" value="124"/>
+						<param name="label" value="$LOCALIZE[31340]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.hidetrailer)"/>
+						<param name="row" value="9522"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="716"/>
+						<param name="width" value="144"/>
+						<param name="label" value="$LOCALIZE[31341]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.hidetrailer)"/>
+						<param name="row" value="9522"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="592"/>
+						<param name="width" value="268"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>556</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9523"/>
+						<param name="label" value="$LOCALIZE[31091]"/>
+						<param name="hint" value="$LOCALIZE[31092]"/>
+					</include>
+					<control type="button" id="9523">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9522</onup>
+						<ondown>9540</ondown>
+						<onback>9551</onback>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">SetFocus(9551)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,10)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),5)">Skin.SetString(moonrise.herorotate,0)</onleft>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,15)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]">Skin.SetString(moonrise.herorotate,5)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,30)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),15)">Skin.SetString(moonrise.herorotate,10)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,0)</onclick>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.herorotate),30)">Skin.SetString(moonrise.herorotate,15)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="482"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),0)"/>
+						<param name="row" value="9523"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="550"/>
+						<param name="width" value="70"/>
+						<param name="label" value="5 $LOCALIZE[31093]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),5)"/>
+						<param name="row" value="9523"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="620"/>
+						<param name="width" value="80"/>
+						<param name="label" value="10 $LOCALIZE[31093]"/>
+						<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.herorotate)) | String.IsEqual(Skin.String(moonrise.herorotate),10)]"/>
+						<param name="row" value="9523"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="700"/>
+						<param name="width" value="80"/>
+						<param name="label" value="15 $LOCALIZE[31093]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),15)"/>
+						<param name="row" value="9523"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="780"/>
+						<param name="width" value="80"/>
+						<param name="label" value="30 $LOCALIZE[31093]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.herorotate),30)"/>
+						<param name="row" value="9523"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="482"/>
+						<param name="width" value="378"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>672</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9540"/>
+						<param name="label" value="$LOCALIZE[31058]"/>
+						<param name="hint" value="$LOCALIZE[31770]"/>
+					</include>
+					<control type="button" id="9540">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9523</onup>
+						<ondown>9524</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion)"/>
+						<param name="row" value="9540"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="798"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.reducemotion)"/>
+						<param name="row" value="9540"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>788</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9524"/>
+						<param name="label" value="$LOCALIZE[31009]"/>
+						<param name="hint" value="$LOCALIZE[31018]"/>
+					</include>
+					<control type="button" id="9524">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9540</onup>
+						<ondown>9520</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.hideposter)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.hero.hideposter)">Skin.Reset(moonrise.hero.hideposter)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.hero.hideposter)">Skin.Reset(moonrise.hero.hideposter)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.hero.hideposter)"/>
+						<param name="row" value="9524"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.hero.hideposter)"/>
+						<param name="row" value="9524"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),playback)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<top>208</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9530"/>
+						<param name="label" value="$LOCALIZE[31764]"/>
+						<param name="hint" value="$LOCALIZE[31765]"/>
+					</include>
+					<control type="button" id="9530">
+						<include>Dlg_SkinRowButton</include>
+						<onup condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</onup>
+						<onup condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9532</onup>
+						<ondown>9531</ondown>
+						<onback>9552</onback>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">Skin.SetString(moonrise.osdhide,3)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),off)">SetFocus(9552)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,5)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),3)">Skin.SetString(moonrise.osdhide,off)</onleft>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,10)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]">Skin.SetString(moonrise.osdhide,3)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,off)</onclick>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.osdhide),10)">Skin.SetString(moonrise.osdhide,5)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="601"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),off)"/>
+						<param name="row" value="9530"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="669"/>
+						<param name="width" value="59"/>
+						<param name="label" value="3 s"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),3)"/>
+						<param name="row" value="9530"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="728"/>
+						<param name="width" value="60"/>
+						<param name="label" value="5 s"/>
+						<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.osdhide)) | String.IsEqual(Skin.String(moonrise.osdhide),5)]"/>
+						<param name="row" value="9530"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="788"/>
+						<param name="width" value="72"/>
+						<param name="label" value="10 s"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.osdhide),10)"/>
+						<param name="row" value="9530"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="601"/>
+						<param name="width" value="259"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>324</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9531"/>
+						<param name="label" value="$LOCALIZE[31766]"/>
+						<param name="hint" value="$LOCALIZE[31767]"/>
+					</include>
+					<control type="button" id="9531">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9530</onup>
+						<ondown>9532</ondown>
+						<onback>9552</onback>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">Skin.SetString(moonrise.offsetbar,bottom)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]">SetFocus(9552)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onclick>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)">Skin.SetString(moonrise.offsetbar,top)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="671"/>
+						<param name="width" value="80"/>
+						<param name="label" value="$LOCALIZE[31768]"/>
+						<param name="selected" value="[String.IsEmpty(Skin.String(moonrise.offsetbar)) | String.IsEqual(Skin.String(moonrise.offsetbar),top)]"/>
+						<param name="row" value="9531"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="751"/>
+						<param name="width" value="109"/>
+						<param name="label" value="$LOCALIZE[31769]"/>
+						<param name="selected" value="String.IsEqual(Skin.String(moonrise.offsetbar),bottom)"/>
+						<param name="row" value="9531"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="671"/>
+						<param name="width" value="189"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>440</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9532"/>
+						<param name="label" value="$LOCALIZE[31778]"/>
+						<param name="hint" value="$LOCALIZE[31779]"/>
+					</include>
+					<control type="button" id="9532">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9531</onup>
+						<ondown condition="System.AddonIsEnabled(plugin.program.autocompletion)">9533</ondown>
+						<ondown condition="!System.AddonIsEnabled(plugin.program.autocompletion)">9530</ondown>
+						<onback>9552</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.search.nokeyboard)">Skin.SetBool(moonrise.search.nokeyboard)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.search.nokeyboard)">SetFocus(9552)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.search.nokeyboard)">Skin.Reset(moonrise.search.nokeyboard)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.search.nokeyboard)"/>
+						<param name="row" value="9532"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.search.nokeyboard)"/>
+						<param name="row" value="9532"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>540</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9533"/>
+						<param name="label" value="$LOCALIZE[31862]"/>
+						<param name="hint" value="$LOCALIZE[31863]"/>
+						<param name="enable" value="System.AddonIsEnabled(plugin.program.autocompletion)"/>
+					</include>
+					<control type="button" id="9533">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9532</onup>
+						<ondown>9530</ondown>
+						<onback>9552</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.kb.nosuggest)">Skin.SetBool(moonrise.kb.nosuggest)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.kb.nosuggest)">SetFocus(9552)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.kb.nosuggest)">Skin.Reset(moonrise.kb.nosuggest)</onleft>
+						<enable>System.AddonIsEnabled(plugin.program.autocompletion)</enable>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.kb.nosuggest) + System.AddonIsEnabled(plugin.program.autocompletion)"/>
+						<param name="row" value="9533"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.kb.nosuggest) | !System.AddonIsEnabled(plugin.program.autocompletion)"/>
+						<param name="row" value="9533"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),artwork)</visible>
+				<include>Anim_FadeVisible</include>
+				<!-- TMDb Helper image functions (scripts in TMDb Helper, needs script.module.pil): crop and desaturate.
+				     Home.xml keeps TMDbHelper.Enable* in step with these settings on every load -->
+				<control type="group">
+					<top>208</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9500"/>
+						<param name="label" value="$LOCALIZE[31026]"/>
+						<param name="hint" value="$LOCALIZE[31027]"/>
+					</include>
+					<control type="button" id="9500">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9502</onup>
+						<ondown>9501</ondown>
+						<onback>9548</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.title.logo)">SetFocus(9548)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(moonrise.title.logo)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.title.logo) + !Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.title.logo)">Skin.Reset(moonrise.title.logo)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.title.logo) + !Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="640"/>
+						<param name="width" value="90"/>
+						<param name="label" value="$LOCALIZE[31028]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.title.logo)"/>
+						<param name="row" value="9500"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+						<param name="label" value="$LOCALIZE[31029]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.title.logo)"/>
+						<param name="row" value="9500"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="640"/>
+						<param name="width" value="220"/>
+					</include>
+				</control>
+				<!-- Video OSD / fullscreen info: own switch, text by default -->
+				<control type="group">
+					<top>324</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9501"/>
+						<param name="label" value="$LOCALIZE[31030]"/>
+						<param name="hint" value="$LOCALIZE[31031]"/>
+					</include>
+					<control type="button" id="9501">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9500</onup>
+						<ondown>9502</ondown>
+						<onback>9548</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(moonrise.osd.logo)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(moonrise.osd.logo)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.osd.logo)">Skin.SetBool(TMDbHelper.EnableCrop)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.osd.logo)">SetFocus(9548)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(moonrise.osd.logo)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.osd.logo) + !Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.osd.logo)">Skin.Reset(moonrise.osd.logo)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.osd.logo) + !Skin.HasSetting(moonrise.title.logo)">Skin.Reset(TMDbHelper.EnableCrop)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="640"/>
+						<param name="width" value="90"/>
+						<param name="label" value="$LOCALIZE[31028]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.osd.logo)"/>
+						<param name="row" value="9501"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+						<param name="label" value="$LOCALIZE[31029]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.osd.logo)"/>
+						<param name="row" value="9501"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="640"/>
+						<param name="width" value="220"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>440</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9502"/>
+						<param name="label" value="$LOCALIZE[31034]"/>
+						<param name="hint" value="$LOCALIZE[31036]"/>
+					</include>
+					<control type="button" id="9502">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9501</onup>
+						<ondown>9500</ondown>
+						<onback>9548</onback>
+						<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(moonrise.hero.desat)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(TMDbHelper.EnableDesaturate)</onclick>
+						<onright condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(moonrise.hero.desat)</onright>
+						<onright condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(TMDbHelper.EnableDesaturate)</onright>
+						<onleft condition="Skin.HasSetting(moonrise.hero.desat)">SetFocus(9548)</onleft>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.desat)">Skin.SetBool(moonrise.hero.desat)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.desat)">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.desat)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onclick>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.desat)">Skin.SetBool(moonrise.hero.desat)</onleft>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.desat)">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onleft>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.desat)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.hero.desat)"/>
+						<param name="row" value="9502"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.hero.desat)"/>
+						<param name="row" value="9502"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),motion)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<top>208</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9541"/>
+						<param name="label" value="$LOCALIZE[31059]"/>
+						<param name="hint" value="$LOCALIZE[31771]"/>
+					</include>
+					<control type="button" id="9541">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9541</onup>
+						<ondown>9541</ondown>
+						<onback>9553</onback>
+						<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">SetProperty(moonrise.resetarmed,1,home)</onclick>
+						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">Skin.ResetSettings</onclick>
+						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))">ReloadSkin()</onclick>
+						<onleft>SetFocus(9553)</onleft>
+						<onunfocus>ClearProperty(moonrise.resetarmed,home)</onunfocus>
+					</control>
+					<control type="label">
+						<left>400</left>
+						<top>0</top>
+						<width>460</width>
+						<height>100</height>
+						<align>right</align>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$LOCALIZE[31316]</label>
+						<visible>String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
+					</control>
+					<control type="label">
+						<left>400</left>
+						<top>0</top>
+						<width>460</width>
+						<height>100</height>
+						<align>right</align>
+						<font>small_20_bold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$LOCALIZE[31317]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(moonrise.resetarmed))</visible>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menu)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="list" id="9560">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
+					<onleft>SetFocus(9554)</onleft>
+					<onright>noop</onright>
+					<onback>9554</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$VAR[MR_NavName1]</label>
+							<label2>$VAR[MR_NavState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName2]</label>
+							<label2>$VAR[MR_NavState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName3]</label>
+							<label2>$VAR[MR_NavState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:3)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName4]</label>
+							<label2>$VAR[MR_NavState4]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:4)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName5]</label>
+							<label2>$VAR[MR_NavState5]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:5)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName6]</label>
+							<label2>$VAR[MR_NavState6]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:6)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName7]</label>
+							<label2>$VAR[MR_NavState7]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:7)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName8]</label>
+							<label2>$VAR[MR_NavState8]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:8)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_NavName9]</label>
+							<label2>$VAR[MR_NavState9]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,menu:9)</onclick>
+						</item>
+					</content>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rows)</visible>
+				<include>Anim_FadeVisible</include>
+				<!-- used rows only (they stay packed from slot 1), then "+ Add row" while a slot is free -->
+				<control type="list" id="9580">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value1]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>296</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9581"/>
-					<param name="label" value="$LOCALIZE[31000] 2"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9581">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9580</onup>
-					<ondown>9582</ondown>
 					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="2"/>
-						<param name="heading" value="$LOCALIZE[31000] 2"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value2]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>396</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9582"/>
-					<param name="label" value="$LOCALIZE[31000] 3"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9582">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9581</onup>
-					<ondown>9583</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="3"/>
-						<param name="heading" value="$LOCALIZE[31000] 3"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value3]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>496</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9583"/>
-					<param name="label" value="$LOCALIZE[31000] 4"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9583">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9582</onup>
-					<ondown>9584</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="4"/>
-						<param name="heading" value="$LOCALIZE[31000] 4"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value4]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>596</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9584"/>
-					<param name="label" value="$LOCALIZE[31000] 5"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9584">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9583</onup>
-					<ondown>9585</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="5"/>
-						<param name="heading" value="$LOCALIZE[31000] 5"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value5]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>696</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9585"/>
-					<param name="label" value="$LOCALIZE[31000] 6"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9585">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9584</onup>
-					<ondown>9580</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="6"/>
-						<param name="heading" value="$LOCALIZE[31000] 6"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value6]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
-				</control>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menuitems)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>196</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9590"/>
-					<param name="label" value="$LOCALIZE[31987] 1"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9590">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9597</onup>
-					<ondown>9591</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="1"/>
-						<param name="heading" value="$LOCALIZE[31987] 1"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value1]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.1.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.1.Path))</visible>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="list" value="9580"/>
+							<param name="focused" value="false"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="list" value="9580"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$LOCALIZE[31000] 1</label>
+							<label2>$VAR[CustomRow_Value1]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="1"/>
+								<param name="heading" value="$LOCALIZE[31000] 1"/>
+							</include>
+							<visible>$EXP[CustomRow1Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 2</label>
+							<label2>$VAR[CustomRow_Value2]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="2"/>
+								<param name="heading" value="$LOCALIZE[31000] 2"/>
+							</include>
+							<visible>$EXP[CustomRow2Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 3</label>
+							<label2>$VAR[CustomRow_Value3]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="3"/>
+								<param name="heading" value="$LOCALIZE[31000] 3"/>
+							</include>
+							<visible>$EXP[CustomRow3Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 4</label>
+							<label2>$VAR[CustomRow_Value4]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="4"/>
+								<param name="heading" value="$LOCALIZE[31000] 4"/>
+							</include>
+							<visible>$EXP[CustomRow4Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 5</label>
+							<label2>$VAR[CustomRow_Value5]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="5"/>
+								<param name="heading" value="$LOCALIZE[31000] 5"/>
+							</include>
+							<visible>$EXP[CustomRow5Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 6</label>
+							<label2>$VAR[CustomRow_Value6]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="6"/>
+								<param name="heading" value="$LOCALIZE[31000] 6"/>
+							</include>
+							<visible>$EXP[CustomRow6Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 7</label>
+							<label2>$VAR[CustomRow_Value7]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="7"/>
+								<param name="heading" value="$LOCALIZE[31000] 7"/>
+							</include>
+							<visible>$EXP[CustomRow7Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 8</label>
+							<label2>$VAR[CustomRow_Value8]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="8"/>
+								<param name="heading" value="$LOCALIZE[31000] 8"/>
+							</include>
+							<visible>$EXP[CustomRow8Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 9</label>
+							<label2>$VAR[CustomRow_Value9]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="9"/>
+								<param name="heading" value="$LOCALIZE[31000] 9"/>
+							</include>
+							<visible>$EXP[CustomRow9Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 10</label>
+							<label2>$VAR[CustomRow_Value10]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="10"/>
+								<param name="heading" value="$LOCALIZE[31000] 10"/>
+							</include>
+							<visible>$EXP[CustomRow10Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 11</label>
+							<label2>$VAR[CustomRow_Value11]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="11"/>
+								<param name="heading" value="$LOCALIZE[31000] 11"/>
+							</include>
+							<visible>$EXP[CustomRow11Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 12</label>
+							<label2>$VAR[CustomRow_Value12]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="12"/>
+								<param name="heading" value="$LOCALIZE[31000] 12"/>
+							</include>
+							<visible>$EXP[CustomRow12Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 13</label>
+							<label2>$VAR[CustomRow_Value13]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="13"/>
+								<param name="heading" value="$LOCALIZE[31000] 13"/>
+							</include>
+							<visible>$EXP[CustomRow13Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 14</label>
+							<label2>$VAR[CustomRow_Value14]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="14"/>
+								<param name="heading" value="$LOCALIZE[31000] 14"/>
+							</include>
+							<visible>$EXP[CustomRow14Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 15</label>
+							<label2>$VAR[CustomRow_Value15]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="15"/>
+								<param name="heading" value="$LOCALIZE[31000] 15"/>
+							</include>
+							<visible>$EXP[CustomRow15Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 16</label>
+							<label2>$VAR[CustomRow_Value16]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="16"/>
+								<param name="heading" value="$LOCALIZE[31000] 16"/>
+							</include>
+							<visible>$EXP[CustomRow16Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 17</label>
+							<label2>$VAR[CustomRow_Value17]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="17"/>
+								<param name="heading" value="$LOCALIZE[31000] 17"/>
+							</include>
+							<visible>$EXP[CustomRow17Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31000] 18</label>
+							<label2>$VAR[CustomRow_Value18]</label2>
+							<include content="CustomRows_SettingsClick">
+								<param name="row" value="18"/>
+								<param name="heading" value="$LOCALIZE[31000] 18"/>
+							</include>
+							<visible>$EXP[CustomRow18Used]</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31019]</label>
+							<label2>$LOCALIZE[31955]</label2>
+							<include>CustomRows_AddClick</include>
+							<visible>!$EXP[CustomRows_Full]</visible>
+						</item>
+					</content>
 				</control>
 			</control>
 			<control type="group">
-				<top>296</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9591"/>
-					<param name="label" value="$LOCALIZE[31987] 2"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9591">
-					<include>Dlg_SkinRowButton</include>
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menuitems)</visible>
+				<include>Anim_FadeVisible</include>
+				<!-- "+ Add menu item", then the items (any number) in their order -->
+				<control type="group">
+					<top>196</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9590"/>
+						<param name="label" value="$LOCALIZE[31021]"/>
+						<param name="hint" value="$LOCALIZE[31985]"/>
+					</include>
+					<control type="button" id="9590">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9591</onup>
+						<ondown>9591</ondown>
+						<onback>9556</onback>
+						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,cmenu:add)</onclick>
+						<onleft>SetFocus(9556)</onleft>
+						<onright>noop</onright>
+					</control>
+				</control>
+				<control type="list" id="9591">
+					<left>-24</left>
+					<top>304</top>
+					<width>908</width>
+					<height>704</height>
 					<onup>9590</onup>
-					<ondown>9592</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="2"/>
-						<param name="heading" value="$LOCALIZE[31987] 2"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value2]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.2.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.2.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>396</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9592"/>
-					<param name="label" value="$LOCALIZE[31987] 3"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9592">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9591</onup>
-					<ondown>9593</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="3"/>
-						<param name="heading" value="$LOCALIZE[31987] 3"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value3]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>496</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9593"/>
-					<param name="label" value="$LOCALIZE[31987] 4"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9593">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9592</onup>
-					<ondown>9594</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="4"/>
-						<param name="heading" value="$LOCALIZE[31987] 4"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value4]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>596</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9594"/>
-					<param name="label" value="$LOCALIZE[31987] 5"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9594">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9593</onup>
-					<ondown>9595</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="5"/>
-						<param name="heading" value="$LOCALIZE[31987] 5"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value5]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>696</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9595"/>
-					<param name="label" value="$LOCALIZE[31987] 6"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9595">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9594</onup>
-					<ondown>9596</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="6"/>
-						<param name="heading" value="$LOCALIZE[31987] 6"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value6]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>796</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9596"/>
-					<param name="label" value="$LOCALIZE[31987] 7"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9596">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9595</onup>
-					<ondown>9597</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="7"/>
-						<param name="heading" value="$LOCALIZE[31987] 7"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value7]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>896</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9597"/>
-					<param name="label" value="$LOCALIZE[31987] 8"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9597">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9596</onup>
 					<ondown>9590</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="8"/>
-						<param name="heading" value="$LOCALIZE[31987] 8"/>
-					</include>
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
+					<onback>9556</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="CustomMenu_SettingsItem">
+							<param name="focused" value="false"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="CustomMenu_SettingsItem">
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<onclick>RunScript(special://skin/scripts/moonrise_slots.py,cmenu:edit:$INFO[Container(9591).ListItem.Property(item)])</onclick>
+					<content>$VAR[CustomMenu_Path]</content>
 				</control>
 				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value8]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
+					<top>320</top>
+					<width>860</width>
+					<height>60</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
+					<label>$LOCALIZE[31033]</label>
+					<visible>!Integer.IsGreater(Container(9591).NumItems,0) + !Container(9591).IsUpdating</visible>
 				</control>
 			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rowart)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9570">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9557)</onleft>
-				<onright>noop</onright>
-				<onback>9557</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9570"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9570"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[MR_RowA_Title]</label>
-						<label2>$VAR[Dlg_RowArtA]</label2>
-						<onclick condition="$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,landscape)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_RowC_Title]</label>
-						<label2>$VAR[Dlg_RowArtC]</label2>
-						<onclick condition="$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,landscape)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_RowA_Title]  ·  $LOCALIZE[31003]</label>
-						<label2>$VAR[Dlg_CaptionA]</label2>
-						<onclick condition="$EXP[Home_CaptionTitleA]">Skin.SetString(moonrise.caption.A,info)</onclick>
-						<onclick condition="!$EXP[Home_CaptionTitleA]">Skin.Reset(moonrise.caption.A)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_RowC_Title]  ·  $LOCALIZE[31003]</label>
-						<label2>$VAR[Dlg_CaptionC]</label2>
-						<onclick condition="$EXP[Home_CaptionTitleC]">Skin.SetString(moonrise.caption.C,info)</onclick>
-						<onclick condition="!$EXP[Home_CaptionTitleC]">Skin.Reset(moonrise.caption.C)</onclick>
-					</item>
-					<item>
-						<label>$VAR[MR_RowB_Title]</label>
-						<label2>$VAR[Dlg_RowArtB]</label2>
-						<onclick condition="$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,landscape)</onclick>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title1]</label>
-						<label2>$VAR[Dlg_RowArtCustom1]</label2>
-						<onclick condition="$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title2]</label>
-						<label2>$VAR[Dlg_RowArtCustom2]</label2>
-						<onclick condition="$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title3]</label>
-						<label2>$VAR[Dlg_RowArtCustom3]</label2>
-						<onclick condition="$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title4]</label>
-						<label2>$VAR[Dlg_RowArtCustom4]</label2>
-						<onclick condition="$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title5]</label>
-						<label2>$VAR[Dlg_RowArtCustom5]</label2>
-						<onclick condition="$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
-					</item>
-					<item>
-						<label>$VAR[CustomRow_Title6]</label>
-						<label2>$VAR[Dlg_RowArtCustom6]</label2>
-						<onclick condition="$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,poster)</onclick>
-						<onclick condition="!$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,landscape)</onclick>
-						<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
-					</item>
-				</content>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rowart)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="list" id="9570">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
+					<onleft>SetFocus(9557)</onleft>
+					<onright>noop</onright>
+					<onback>9557</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9570"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9570"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$VAR[MR_RowA_Title]</label>
+							<label2>$VAR[Dlg_RowArtA]</label2>
+							<onclick condition="$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,landscape)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_RowC_Title]</label>
+							<label2>$VAR[Dlg_RowArtC]</label2>
+							<onclick condition="$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,landscape)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_RowA_Title]  ·  $LOCALIZE[31003]</label>
+							<label2>$VAR[Dlg_CaptionA]</label2>
+							<onclick condition="$EXP[Home_CaptionTitleA]">Skin.SetString(moonrise.caption.A,info)</onclick>
+							<onclick condition="!$EXP[Home_CaptionTitleA]">Skin.Reset(moonrise.caption.A)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_RowC_Title]  ·  $LOCALIZE[31003]</label>
+							<label2>$VAR[Dlg_CaptionC]</label2>
+							<onclick condition="$EXP[Home_CaptionTitleC]">Skin.SetString(moonrise.caption.C,info)</onclick>
+							<onclick condition="!$EXP[Home_CaptionTitleC]">Skin.Reset(moonrise.caption.C)</onclick>
+						</item>
+						<item>
+							<label>$VAR[MR_RowB_Title]</label>
+							<label2>$VAR[Dlg_RowArtB]</label2>
+							<onclick condition="$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,landscape)</onclick>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title1]</label>
+							<label2>$VAR[Dlg_RowArtCustom1]</label2>
+							<onclick condition="$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom1]">Skin.SetString(CustomRow.1.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title2]</label>
+							<label2>$VAR[Dlg_RowArtCustom2]</label2>
+							<onclick condition="$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom2]">Skin.SetString(CustomRow.2.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title3]</label>
+							<label2>$VAR[Dlg_RowArtCustom3]</label2>
+							<onclick condition="$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom3]">Skin.SetString(CustomRow.3.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title4]</label>
+							<label2>$VAR[Dlg_RowArtCustom4]</label2>
+							<onclick condition="$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom4]">Skin.SetString(CustomRow.4.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title5]</label>
+							<label2>$VAR[Dlg_RowArtCustom5]</label2>
+							<onclick condition="$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom5]">Skin.SetString(CustomRow.5.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
+						</item>
+						<item>
+							<label>$VAR[CustomRow_Title6]</label>
+							<label2>$VAR[Dlg_RowArtCustom6]</label2>
+							<onclick condition="$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandCustom6]">Skin.SetString(CustomRow.6.Art,landscape)</onclick>
+							<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
+						</item>
+					</content>
+				</control>
 			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),inforows)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9575">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9558)</onleft>
-				<onright>noop</onright>
-				<onback>9558</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9575"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9575"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$LOCALIZE[31820]</label>
-						<label2>$VAR[Dlg_InfoRow_crew]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.crew)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31821]</label>
-						<label2>$VAR[Dlg_InfoRow_set]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.set)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31822]</label>
-						<label2>$VAR[Dlg_InfoRow_recs]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.recs)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31823]</label>
-						<label2>$VAR[Dlg_InfoRow_similar]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.similar)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31824]</label>
-						<label2>$VAR[Dlg_InfoRow_videos]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.videos)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31825]</label>
-						<label2>$VAR[Dlg_InfoRow_images]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.images)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31826]</label>
-						<label2>$VAR[Dlg_InfoRow_reviews]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.reviews)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31859]</label>
-						<label2>$VAR[Dlg_InfoRow_pmovies]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.pmovies)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31860]</label>
-						<label2>$VAR[Dlg_InfoRow_ptv]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.ptv)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31861]</label>
-						<label2>$VAR[Dlg_InfoRow_pcrew]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.pcrew)</onclick>
-					</item>
-				</content>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),inforows)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="list" id="9575">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
+					<onleft>SetFocus(9558)</onleft>
+					<onright>noop</onright>
+					<onback>9558</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9575"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9575"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$LOCALIZE[31820]</label>
+							<label2>$VAR[Dlg_InfoRow_crew]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.crew)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31821]</label>
+							<label2>$VAR[Dlg_InfoRow_set]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.set)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31822]</label>
+							<label2>$VAR[Dlg_InfoRow_recs]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.recs)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31823]</label>
+							<label2>$VAR[Dlg_InfoRow_similar]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.similar)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31824]</label>
+							<label2>$VAR[Dlg_InfoRow_videos]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.videos)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31825]</label>
+							<label2>$VAR[Dlg_InfoRow_images]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.images)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31826]</label>
+							<label2>$VAR[Dlg_InfoRow_reviews]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.reviews)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31859]</label>
+							<label2>$VAR[Dlg_InfoRow_pmovies]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.pmovies)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31860]</label>
+							<label2>$VAR[Dlg_InfoRow_ptv]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.ptv)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31861]</label>
+							<label2>$VAR[Dlg_InfoRow_pcrew]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.pcrew)</onclick>
+						</item>
+					</content>
+				</control>
 			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),ratings)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9576">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9559)</onleft>
-				<onright>noop</onright>
-				<onback>9559</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9576"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9576"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$LOCALIZE[31879]</label>
-						<label2>$VAR[Dlg_InfoRow_ratings]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.info.hide.ratings)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31880]</label>
-						<label2>$VAR[Dlg_InfoRatingIcons]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.ratings.color)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31889]</label>
-						<label2>$VAR[Dlg_HomeRatings]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.home.hideratings)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$LOCALIZE[31899]</label>
-						<label2>$VAR[Dlg_OSDRatings]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.osd.hideratings)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName1]</label>
-						<label2>$VAR[Dlg_RState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:1)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName2]</label>
-						<label2>$VAR[Dlg_RState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:2)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName3]</label>
-						<label2>$VAR[Dlg_RState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:3)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName4]</label>
-						<label2>$VAR[Dlg_RState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:4)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName5]</label>
-						<label2>$VAR[Dlg_RState5]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:5)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName6]</label>
-						<label2>$VAR[Dlg_RState6]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:6)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName7]</label>
-						<label2>$VAR[Dlg_RState7]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:7)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName8]</label>
-						<label2>$VAR[Dlg_RState8]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:8)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName9]</label>
-						<label2>$VAR[Dlg_RState9]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:9)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName10]</label>
-						<label2>$VAR[Dlg_RState10]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:10)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName11]</label>
-						<label2>$VAR[Dlg_RState11]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:11)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName12]</label>
-						<label2>$VAR[Dlg_RState12]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:12)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName13]</label>
-						<label2>$VAR[Dlg_RState13]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:13)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$VAR[Dlg_RName14]</label>
-						<label2>$VAR[Dlg_RState14]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:14)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-					<item>
-						<label>$LOCALIZE[31884]</label>
-						<label2>$VAR[Dlg_Rating_top250]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.rating.hide.top250)</onclick>
-						<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
-					</item>
-				</content>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),ratings)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="list" id="9576">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
+					<onleft>SetFocus(9559)</onleft>
+					<onright>noop</onright>
+					<onback>9559</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9576"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9576"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$LOCALIZE[31879]</label>
+							<label2>$VAR[Dlg_InfoRow_ratings]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.info.hide.ratings)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31880]</label>
+							<label2>$VAR[Dlg_InfoRatingIcons]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.ratings.color)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31889]</label>
+							<label2>$VAR[Dlg_HomeRatings]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.home.hideratings)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31899]</label>
+							<label2>$VAR[Dlg_OSDRatings]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.osd.hideratings)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName1]</label>
+							<label2>$VAR[Dlg_RState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:1)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName2]</label>
+							<label2>$VAR[Dlg_RState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:2)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName3]</label>
+							<label2>$VAR[Dlg_RState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:3)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName4]</label>
+							<label2>$VAR[Dlg_RState4]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:4)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName5]</label>
+							<label2>$VAR[Dlg_RState5]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:5)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName6]</label>
+							<label2>$VAR[Dlg_RState6]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:6)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName7]</label>
+							<label2>$VAR[Dlg_RState7]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:7)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName8]</label>
+							<label2>$VAR[Dlg_RState8]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:8)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName9]</label>
+							<label2>$VAR[Dlg_RState9]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:9)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName10]</label>
+							<label2>$VAR[Dlg_RState10]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:10)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName11]</label>
+							<label2>$VAR[Dlg_RState11]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:11)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName12]</label>
+							<label2>$VAR[Dlg_RState12]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:12)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName13]</label>
+							<label2>$VAR[Dlg_RState13]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:13)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$VAR[Dlg_RName14]</label>
+							<label2>$VAR[Dlg_RState14]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,rating:14)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31884]</label>
+							<label2>$VAR[Dlg_Rating_top250]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.rating.hide.top250)</onclick>
+							<visible>!Skin.HasSetting(moonrise.info.hide.ratings)</visible>
+						</item>
+					</content>
+				</control>
 			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),hero)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="label">
-				<left>0</left>
-				<top>616</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31152]</label>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),hero)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="label">
+					<left>0</left>
+					<top>616</top>
+					<width>860</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31152]</label>
+				</control>
+				<control type="list" id="9577">
+					<left>-24</left>
+					<top>660</top>
+					<width>908</width>
+					<height>352</height>
+					<onup>9574</onup>
+					<ondown>9574</ondown>
+					<onleft>SetFocus(9549)</onleft>
+					<onright>noop</onright>
+					<onback>9549</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9577"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9577"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$VAR[Dlg_PillName1]</label>
+							<label2>$VAR[Dlg_PillState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillName2]</label>
+							<label2>$VAR[Dlg_PillState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillName3]</label>
+							<label2>$VAR[Dlg_PillState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:3)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillName4]</label>
+							<label2>$VAR[Dlg_PillState4]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:4)</onclick>
+						</item>
+					</content>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>196</top>
+					<width>860</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31153]</label>
+				</control>
+				<control type="list" id="9574">
+					<left>-24</left>
+					<top>240</top>
+					<width>908</width>
+					<height>352</height>
+					<onup>9577</onup>
+					<ondown>9577</ondown>
+					<onleft>SetFocus(9549)</onleft>
+					<onright>noop</onright>
+					<onback>9549</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9574"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9574"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$LOCALIZE[31154]</label>
+							<label2>$VAR[Dlg_PillStarsState]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.hero.show.stars)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillBName1]</label>
+							<label2>$VAR[Dlg_PillBState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillBName2]</label>
+							<label2>$VAR[Dlg_PillBState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PillBName3]</label>
+							<label2>$VAR[Dlg_PillBState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:3)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31155]</label>
+							<label2>$VAR[Dlg_YearFormat]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.pill.fulldate)</onclick>
+						</item>
+					</content>
+				</control>
 			</control>
-			<control type="list" id="9577">
-				<left>-24</left>
-				<top>660</top>
-				<width>908</width>
-				<height>352</height>
-				<onup>9574</onup>
-				<ondown>9574</ondown>
-				<onleft>SetFocus(9549)</onleft>
-				<onright>noop</onright>
-				<onback>9549</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9577"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9577"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_PillName1]</label>
-						<label2>$VAR[Dlg_PillState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillName2]</label>
-						<label2>$VAR[Dlg_PillState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillName3]</label>
-						<label2>$VAR[Dlg_PillState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:3)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillName4]</label>
-						<label2>$VAR[Dlg_PillState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill:4)</onclick>
-					</item>
-				</content>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),panelpills)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="label">
+					<left>0</left>
+					<top>196</top>
+					<width>860</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31159]</label>
+				</control>
+				<control type="list" id="9573">
+					<left>-24</left>
+					<top>240</top>
+					<width>908</width>
+					<height>352</height>
+					<onup>9571</onup>
+					<ondown>9571</ondown>
+					<onleft>SetFocus(9546)</onleft>
+					<onright>noop</onright>
+					<onback>9546</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9573"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9573"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$LOCALIZE[31154]</label>
+							<label2>$VAR[Dlg_PanStarsState]</label2>
+							<onclick>Skin.ToggleSetting(moonrise.panel.show.stars)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanCName1]</label>
+							<label2>$VAR[Dlg_PanCState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanCName2]</label>
+							<label2>$VAR[Dlg_PanCState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanCName3]</label>
+							<label2>$VAR[Dlg_PanCState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:3)</onclick>
+						</item>
+					</content>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>616</top>
+					<width>860</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31160]</label>
+				</control>
+				<control type="list" id="9571">
+					<left>-24</left>
+					<top>660</top>
+					<width>908</width>
+					<height>352</height>
+					<onup>9573</onup>
+					<ondown>9573</ondown>
+					<onleft>SetFocus(9546)</onleft>
+					<onright>noop</onright>
+					<onback>9546</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9571"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9571"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$VAR[Dlg_PanTName1]</label>
+							<label2>$VAR[Dlg_PanTState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanTName2]</label>
+							<label2>$VAR[Dlg_PanTState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanTName3]</label>
+							<label2>$VAR[Dlg_PanTState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:3)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_PanTName4]</label>
+							<label2>$VAR[Dlg_PanTState4]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:4)</onclick>
+						</item>
+					</content>
+				</control>
 			</control>
-			<control type="label">
-				<left>0</left>
-				<top>196</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31153]</label>
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),osdpills)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="list" id="9579">
+					<left>-24</left>
+					<top>192</top>
+					<width>908</width>
+					<height>792</height>
+					<onleft>SetFocus(9547)</onleft>
+					<onright>noop</onright>
+					<onback>9547</onback>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<itemlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="false"/>
+							<param name="list" value="9579"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="908" height="88" infoupdate="100">
+						<include content="Dlg_MenuOrderItem">
+							<param name="focused" value="true"/>
+							<param name="list" value="9579"/>
+						</include>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>$VAR[Dlg_OsdPillName1]</label>
+							<label2>$VAR[Dlg_OsdPillState1]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:1)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName2]</label>
+							<label2>$VAR[Dlg_OsdPillState2]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:2)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName3]</label>
+							<label2>$VAR[Dlg_OsdPillState3]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:3)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName4]</label>
+							<label2>$VAR[Dlg_OsdPillState4]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:4)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName5]</label>
+							<label2>$VAR[Dlg_OsdPillState5]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:5)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName6]</label>
+							<label2>$VAR[Dlg_OsdPillState6]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:6)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName7]</label>
+							<label2>$VAR[Dlg_OsdPillState7]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:7)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName8]</label>
+							<label2>$VAR[Dlg_OsdPillState8]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:8)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName9]</label>
+							<label2>$VAR[Dlg_OsdPillState9]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:9)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName10]</label>
+							<label2>$VAR[Dlg_OsdPillState10]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:10)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName11]</label>
+							<label2>$VAR[Dlg_OsdPillState11]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:11)</onclick>
+						</item>
+						<item>
+							<label>$VAR[Dlg_OsdPillName12]</label>
+							<label2>$VAR[Dlg_OsdPillState12]</label2>
+							<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:12)</onclick>
+						</item>
+					</content>
+				</control>
 			</control>
-			<control type="list" id="9574">
-				<left>-24</left>
-				<top>240</top>
-				<width>908</width>
-				<height>352</height>
-				<onup>9577</onup>
-				<ondown>9577</ondown>
-				<onleft>SetFocus(9549)</onleft>
-				<onright>noop</onright>
-				<onback>9549</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9574"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9574"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$LOCALIZE[31154]</label>
-						<label2>$VAR[Dlg_PillStarsState]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.hero.show.stars)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillBName1]</label>
-						<label2>$VAR[Dlg_PillBState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillBName2]</label>
-						<label2>$VAR[Dlg_PillBState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PillBName3]</label>
-						<label2>$VAR[Dlg_PillBState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,pill2:3)</onclick>
-					</item>
-					<item>
-						<label>$LOCALIZE[31155]</label>
-						<label2>$VAR[Dlg_YearFormat]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.pill.fulldate)</onclick>
-					</item>
-				</content>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),panelpills)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="label">
-				<left>0</left>
-				<top>196</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31159]</label>
-			</control>
-			<control type="list" id="9573">
-				<left>-24</left>
-				<top>240</top>
-				<width>908</width>
-				<height>352</height>
-				<onup>9571</onup>
-				<ondown>9571</ondown>
-				<onleft>SetFocus(9546)</onleft>
-				<onright>noop</onright>
-				<onback>9546</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9573"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9573"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$LOCALIZE[31154]</label>
-						<label2>$VAR[Dlg_PanStarsState]</label2>
-						<onclick>Skin.ToggleSetting(moonrise.panel.show.stars)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanCName1]</label>
-						<label2>$VAR[Dlg_PanCState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanCName2]</label>
-						<label2>$VAR[Dlg_PanCState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanCName3]</label>
-						<label2>$VAR[Dlg_PanCState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelC:3)</onclick>
-					</item>
-				</content>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>616</top>
-				<width>860</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$LOCALIZE[31160]</label>
-			</control>
-			<control type="list" id="9571">
-				<left>-24</left>
-				<top>660</top>
-				<width>908</width>
-				<height>352</height>
-				<onup>9573</onup>
-				<ondown>9573</ondown>
-				<onleft>SetFocus(9546)</onleft>
-				<onright>noop</onright>
-				<onback>9546</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9571"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9571"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_PanTName1]</label>
-						<label2>$VAR[Dlg_PanTState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanTName2]</label>
-						<label2>$VAR[Dlg_PanTState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanTName3]</label>
-						<label2>$VAR[Dlg_PanTState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:3)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_PanTName4]</label>
-						<label2>$VAR[Dlg_PanTState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,panelT:4)</onclick>
-					</item>
-				</content>
-			</control>
-		</control>
-		<control type="group">
-			<left>600</left>
-			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),osdpills)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="list" id="9579">
-				<left>-24</left>
-				<top>192</top>
-				<width>908</width>
-				<height>792</height>
-				<onleft>SetFocus(9547)</onleft>
-				<onright>noop</onright>
-				<onback>9547</onback>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="false"/>
-						<param name="list" value="9579"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="908" height="88" infoupdate="100">
-					<include content="Dlg_MenuOrderItem">
-						<param name="focused" value="true"/>
-						<param name="list" value="9579"/>
-					</include>
-				</focusedlayout>
-				<content>
-					<item>
-						<label>$VAR[Dlg_OsdPillName1]</label>
-						<label2>$VAR[Dlg_OsdPillState1]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:1)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName2]</label>
-						<label2>$VAR[Dlg_OsdPillState2]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:2)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName3]</label>
-						<label2>$VAR[Dlg_OsdPillState3]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:3)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName4]</label>
-						<label2>$VAR[Dlg_OsdPillState4]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:4)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName5]</label>
-						<label2>$VAR[Dlg_OsdPillState5]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:5)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName6]</label>
-						<label2>$VAR[Dlg_OsdPillState6]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:6)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName7]</label>
-						<label2>$VAR[Dlg_OsdPillState7]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:7)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName8]</label>
-						<label2>$VAR[Dlg_OsdPillState8]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:8)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName9]</label>
-						<label2>$VAR[Dlg_OsdPillState9]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:9)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName10]</label>
-						<label2>$VAR[Dlg_OsdPillState10]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:10)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName11]</label>
-						<label2>$VAR[Dlg_OsdPillState11]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:11)</onclick>
-					</item>
-					<item>
-						<label>$VAR[Dlg_OsdPillName12]</label>
-						<label2>$VAR[Dlg_OsdPillState12]</label2>
-						<onclick>RunScript(special://skin/scripts/moonrise_slots.py,osdpill:12)</onclick>
-					</item>
-				</content>
-			</control>
-		</control>
-		<include>CustomRows_FavData</include>
-		<control type="group">
-			<left>1556</left>
-			<top>168</top>
-			<width>244</width>
-			<height>848</height>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>34</width>
-				<height>34</height>
-				<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon34]</texture>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>56</top>
+			<include>CustomRows_FavData</include>
+			<control type="group">
+				<left>1556</left>
+				<top>168</top>
 				<width>244</width>
-				<height>720</height>
-				<font>ui_22_reg</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$VAR[Dlg_SkinHelp]</label>
+				<height>848</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>34</width>
+					<height>34</height>
+					<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon34]</texture>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>56</top>
+					<width>244</width>
+					<height>720</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[Dlg_SkinHelp]</label>
+				</control>
 			</control>
 		</control>
 	</controls>
