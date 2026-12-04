@@ -330,6 +330,8 @@ def main():
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
+    else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
+        clear(home)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return

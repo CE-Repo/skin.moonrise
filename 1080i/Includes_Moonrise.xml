@@ -246,6 +246,9 @@
 	     clears its own and restores it after a restart -->
 	<expression name="MR_ArtPalette">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(moonrise.art.ground))</expression>
 	<expression name="MR_HasArtColour">$EXP[MR_ArtPalette]</expression>
+	<!-- the borrowed-colour backdrop only once the shown slot (a/b) is painted: left-over palette properties
+	     (update, fresh install) without slot colours would show common/white.png undyed, i.e. a white page -->
+	<expression name="MR_ArtBackdropReady">$EXP[MR_HasArtColour] + [[String.IsEqual(Window(Home).Property(moonrise.art.slot),b) + !String.IsEmpty(Window(Home).Property(moonrise.art.b.ground))] | [!String.IsEqual(Window(Home).Property(moonrise.art.slot),b) + !String.IsEmpty(Window(Home).Property(moonrise.art.a.ground))]]</expression>
 	<!-- real clock (words, rows) -->
 	<expression name="MR_TimeMorning">System.Time(05:00,12:00)</expression>
 	<expression name="MR_TimeAfternoon">System.Time(12:00,17:00)</expression>
