@@ -623,9 +623,9 @@
 		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
-	<!-- grid / list panel: short "DV" for Dolby Vision -->
+	<!-- grid / list panel -->
 	<variable name="VidInfo_HDRShort">
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
@@ -644,6 +644,10 @@
 	<variable name="VidMeta_YearLabel">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[MR_YearLI]</value>
+	</variable>
+	<variable name="VidPan_YearLabel">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
+		<value>$VAR[MR_YearPanel]</value>
 	</variable>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
 	<expression name="VidMeta_Year">!Skin.HasSetting(moonrise.hero.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
@@ -786,7 +790,7 @@
 					<param name="vis_runtime" value="$EXP[VidPan_Runtime]"/>
 					<param name="lbl_age" value="$PARAM[uo]$VAR[VidInfo_Age]$PARAM[uc]"/>
 					<param name="vis_age" value="$EXP[VidPan_Age]"/>
-					<param name="lbl_year" value="$PARAM[uo]$VAR[VidMeta_YearLabel]$PARAM[uc]"/>
+					<param name="lbl_year" value="$PARAM[uo]$VAR[VidPan_YearLabel]$PARAM[uc]"/>
 					<param name="vis_year" value="$EXP[VidPan_Year]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
