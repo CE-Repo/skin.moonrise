@@ -5,44 +5,50 @@
 	<include name="MR_Background">
 		<control type="group">
 			<description>MR_Background</description>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>screen_w</width>
-				<height>screen_h</height>
-				<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
-			</control>
-			<control type="image">
-				<left>-985</left>
-				<top>-726</top>
-				<width>2200</width>
-				<height>1280</height>
-				<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
-			</control>
-			<control type="image">
-				<left>790</left>
-				<top>-196</top>
-				<width>1800</width>
-				<height>1040</height>
-				<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
-				<visible>!$EXP[MR_HasArtColour]</visible>
-			</control>
 			<control type="group">
-				<visible>$EXP[MR_HasArtColour]</visible>
-				<include>Anim_FadeVisible</include>
+				<visible>!$EXP[MR_HasArtColour]</visible>
 				<control type="image">
-					<left>120</left>
-					<top>-814</top>
-					<width>2600</width>
-					<height>1800</height>
-					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex]</texture>
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
 				</control>
 				<control type="image">
-					<left>-654</left>
-					<top>466</top>
-					<width>2000</width>
-					<height>1400</height>
-					<texture colordiffuse="$VAR[MR_ArtMain]">$VAR[MR_ArtGlowTex2]</texture>
+					<left>-985</left>
+					<top>-726</top>
+					<width>2200</width>
+					<height>1280</height>
+					<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
+				</control>
+				<control type="image">
+					<left>790</left>
+					<top>-196</top>
+					<width>1800</width>
+					<height>1040</height>
+					<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
+				</control>
+			</control>
+			<!-- "Borrowed colour": two backdrops, a and b (scripts/moonrise_artcolour.py). The script paints the
+			     hidden one and flips moonrise.art.slot; b fades in over a, or out to reveal a, so the
+			     change is one GPU crossfade instead of many property writes. a hides once b covers it. -->
+			<control type="group">
+				<visible>$EXP[MR_HasArtColour]</visible>
+				<control type="group">
+					<visible>!String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
+					<animation type="Hidden">
+						<effect type="fade" start="100" end="100" time="400"/>
+					</animation>
+					<include content="MR_ArtBackdrop">
+						<param name="slot" value="a"/>
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
+					<include>Anim_ArtCrossfade</include>
+					<include content="MR_ArtBackdrop">
+						<param name="slot" value="b"/>
+					</include>
 				</control>
 			</control>
 			<control type="image">
@@ -54,6 +60,38 @@
 			</control>
 			<include>MR_RainOverlay</include>
 		</control>
+	</include>
+	<include name="MR_ArtBackdrop">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].ground)]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>-985</left>
+				<top>-726</top>
+				<width>2200</width>
+				<height>1280</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].glowa)]">moonrise/glow.png</texture>
+			</control>
+			<control type="image">
+				<left>120</left>
+				<top>-814</top>
+				<width>2600</width>
+				<height>1800</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex]</texture>
+			</control>
+			<control type="image">
+				<left>-654</left>
+				<top>466</top>
+				<width>2000</width>
+				<height>1400</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex2]</texture>
+			</control>
+		</definition>
 	</include>
 	<include name="MR_RainOverlay">
 		<control type="group">
