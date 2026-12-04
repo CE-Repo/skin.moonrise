@@ -34,13 +34,14 @@
 	<include name="MR_CustomMenuPillItem">
 		<definition>
 			<control type="image">
+				<left>12</left>
 				<width>dl_nav_pill_w</width>
 				<height>52</height>
 				<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<control type="label">
-				<left>dl_nav_pad</left>
+				<left>28</left>
 				<width>106</width>
 				<height>52</height>
 				<align>center</align>
@@ -51,14 +52,13 @@
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<control type="label">
-				<left>dl_nav_pad</left>
+				<left>28</left>
 				<width>106</width>
 				<height>52</height>
 				<align>center</align>
 				<aligny>center</aligny>
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
-				<scroll>true</scroll>
 				<label>$INFO[ListItem.Label]</label>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
@@ -94,28 +94,29 @@
 	</include>
 	<include name="MR_CustomMenuLists">
 		<definition>
-			<!-- pill 138 + gap 12 = 150 a pill; the last pill needs no gap -->
+			<!-- a slot is the gap (12) and the pill (138): the list holds whole slots only, else it scrolls
+			     to bring the last pill in. From four items on, three show and the list scrolls. -->
 			<include content="MR_CustomMenuList">
 				<param name="id" value="9011"/>
-				<param name="w" value="138"/>
+				<param name="w" value="150"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="visible" value="$EXP[CustomMenu_N1]"/>
 			</include>
 			<include content="MR_CustomMenuList">
 				<param name="id" value="9012"/>
-				<param name="w" value="288"/>
+				<param name="w" value="300"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="visible" value="$EXP[CustomMenu_N2]"/>
 			</include>
 			<include content="MR_CustomMenuList">
 				<param name="id" value="9013"/>
-				<param name="w" value="438"/>
+				<param name="w" value="450"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="visible" value="$EXP[CustomMenu_N3]"/>
 			</include>
 			<include content="MR_CustomMenuList">
 				<param name="id" value="9014"/>
-				<param name="w" value="588"/>
+				<param name="w" value="450"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="visible" value="$EXP[CustomMenu_N4]"/>
 			</include>
