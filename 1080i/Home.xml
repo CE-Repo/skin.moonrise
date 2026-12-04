@@ -37,14 +37,9 @@
 	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
 	<!-- bedtime arithmetic; ends at once when it already runs (started by Startup.xml) -->
 	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),1) + $EXP[CustomMenu1On]">SetFocus(9011)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),2) + $EXP[CustomMenu2On]">SetFocus(9012)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),3) + $EXP[CustomMenu3On]">SetFocus(9013)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),4) + $EXP[CustomMenu4On]">SetFocus(9014)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),5) + $EXP[CustomMenu5On]">SetFocus(9015)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),6) + $EXP[CustomMenu6On]">SetFocus(9016)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),7) + $EXP[CustomMenu7On]">SetFocus(9017)</onload>
-	<onload condition="String.IsEqual(Window(Home).Property(moonrise.custommenu),8) + $EXP[CustomMenu8On]">SetFocus(9018)</onload>
+	<onload condition="$EXP[CustomMenu_Migrate]">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:migrate)</onload>
+	<!-- back from an own menu item: focus it again once the list has loaded -->
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
 	<include>Anim_WindowOpenClose</include>
@@ -127,6 +122,7 @@
 			<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
 		</control>
 		<include>Home_GridCounters</include>
+		<include>CustomMenu_Data</include>
 		<control type="group">
 			<include>Home_CustomRowsPageAnim</include>
 			<include>Home_TopLine</include>

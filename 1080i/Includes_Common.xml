@@ -775,36 +775,7 @@
 						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown9]</visible>
 					</control>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="1"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="2"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="3"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="4"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="5"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="6"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="7"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-					</include>
-					<include content="MR_CustomMenuPill" condition="$PARAM[custom]">
-						<param name="item" value="8"/>
+					<include content="MR_CustomMenuLists" condition="$PARAM[custom]">
 						<param name="ondown" value="$PARAM[ondown]"/>
 					</include>
 				</control>
@@ -828,8 +799,11 @@
 						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
 						<texturenofocus/>
 						<onclick>ActivateWindow(1151)</onclick>
-						<onleft condition="$PARAM[custom]">9018</onleft>
-						<onleft condition="!$PARAM[custom]">$PARAM[p]39</onleft>
+						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N1]">9011</onleft>
+						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N2]">9012</onleft>
+						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N3]">9013</onleft>
+						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N4]">9014</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]]">$PARAM[p]39</onleft>
 						<onright>$PARAM[p]7</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
@@ -884,29 +858,6 @@
 				<onclick>$PARAM[onclick]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$PARAM[shown]</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="MR_CustomMenuPill">
-		<definition>
-			<control type="button" id="901$PARAM[item]">
-				<width>dl_nav_pill_w</width>
-				<height>52</height>
-				<label>$VAR[CustomMenu_Label$PARAM[item]]</label>
-				<font>ui_22_semibold</font>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textoffsetx>dl_nav_pad</textoffsetx>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<focusedcolor>$VAR[MR_Ink]</focusedcolor>
-				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texturefocus>
-				<texturenofocus/>
-				<onclick>SetProperty(moonrise.custommenu,$PARAM[item],home)</onclick>
-				<include content="CustomMenu_OnClick">
-					<param name="item" value="$PARAM[item]"/>
-				</include>
-				<ondown>$PARAM[ondown]</ondown>
-				<visible>$EXP[CustomMenu$PARAM[item]On]</visible>
 			</control>
 		</definition>
 	</include>

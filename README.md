@@ -18,8 +18,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
 - **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
-- **Up to six custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images.
-- **Freely ordered main menu:** move, show or hide items, plus up to eight custom menu items (add-ons, favourites, library folders).
+- **Up to 18 custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images. Add rows with *+ Add row*; removing one moves the rows below up. Home scrolls when there are more rows than fit on the screen.
+- **Freely ordered main menu:** move, show or hide items, plus as many custom menu items as you like (add-ons, favourites, library folders), kept by Skin Variables. From the fifth item on, they scroll inside the menu bar.
 - **Borrowed colour:** the focused film's poster colour (read by TMDb Helper; fanart when there is no poster) tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones, the accent and the glows behind the page. During playback the OSD follows the playing video's own poster. The last colour stays everywhere, settings included, and comes back after a restart.
 
 ### Info page

@@ -1144,584 +1144,254 @@
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rows)</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<top>196</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9580"/>
-					<param name="label" value="$LOCALIZE[31000] 1"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9580">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9585</onup>
-					<ondown>9581</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="1"/>
-						<param name="heading" value="$LOCALIZE[31000] 1"/>
+			<!-- used rows only (they stay packed from slot 1), then "+ Add row" while a slot is free -->
+			<control type="list" id="9580">
+				<left>-24</left>
+				<top>192</top>
+				<width>908</width>
+				<height>792</height>
+				<onleft>SetFocus(9555)</onleft>
+				<onright>noop</onright>
+				<onback>9555</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88" infoupdate="100">
+					<include content="Dlg_MenuOrderItem">
+						<param name="list" value="9580"/>
+						<param name="focused" value="false"/>
 					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value1]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.1.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>296</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9581"/>
-					<param name="label" value="$LOCALIZE[31000] 2"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9581">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9580</onup>
-					<ondown>9582</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="2"/>
-						<param name="heading" value="$LOCALIZE[31000] 2"/>
+				</itemlayout>
+				<focusedlayout width="908" height="88" infoupdate="100">
+					<include content="Dlg_MenuOrderItem">
+						<param name="list" value="9580"/>
+						<param name="focused" value="true"/>
 					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value2]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.2.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>396</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9582"/>
-					<param name="label" value="$LOCALIZE[31000] 3"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9582">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9581</onup>
-					<ondown>9583</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="3"/>
-						<param name="heading" value="$LOCALIZE[31000] 3"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value3]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.3.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>496</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9583"/>
-					<param name="label" value="$LOCALIZE[31000] 4"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9583">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9582</onup>
-					<ondown>9584</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="4"/>
-						<param name="heading" value="$LOCALIZE[31000] 4"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value4]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.4.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>596</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9584"/>
-					<param name="label" value="$LOCALIZE[31000] 5"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9584">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9583</onup>
-					<ondown>9585</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="5"/>
-						<param name="heading" value="$LOCALIZE[31000] 5"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value5]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.5.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>696</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9585"/>
-					<param name="label" value="$LOCALIZE[31000] 6"/>
-					<param name="hint" value="$LOCALIZE[31955]"/>
-				</include>
-				<control type="button" id="9585">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9584</onup>
-					<ondown>9580</ondown>
-					<onback>9555</onback>
-					<include content="CustomRows_SettingsClick">
-						<param name="row" value="6"/>
-						<param name="heading" value="$LOCALIZE[31000] 6"/>
-					</include>
-					<onleft>SetFocus(9555)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomRow_Value6]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomRow.6.Path))</visible>
-				</control>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[31000] 1</label>
+						<label2>$VAR[CustomRow_Value1]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="1"/>
+							<param name="heading" value="$LOCALIZE[31000] 1"/>
+						</include>
+						<visible>$EXP[CustomRow1Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 2</label>
+						<label2>$VAR[CustomRow_Value2]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="2"/>
+							<param name="heading" value="$LOCALIZE[31000] 2"/>
+						</include>
+						<visible>$EXP[CustomRow2Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 3</label>
+						<label2>$VAR[CustomRow_Value3]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="3"/>
+							<param name="heading" value="$LOCALIZE[31000] 3"/>
+						</include>
+						<visible>$EXP[CustomRow3Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 4</label>
+						<label2>$VAR[CustomRow_Value4]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="4"/>
+							<param name="heading" value="$LOCALIZE[31000] 4"/>
+						</include>
+						<visible>$EXP[CustomRow4Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 5</label>
+						<label2>$VAR[CustomRow_Value5]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="5"/>
+							<param name="heading" value="$LOCALIZE[31000] 5"/>
+						</include>
+						<visible>$EXP[CustomRow5Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 6</label>
+						<label2>$VAR[CustomRow_Value6]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="6"/>
+							<param name="heading" value="$LOCALIZE[31000] 6"/>
+						</include>
+						<visible>$EXP[CustomRow6Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 7</label>
+						<label2>$VAR[CustomRow_Value7]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="7"/>
+							<param name="heading" value="$LOCALIZE[31000] 7"/>
+						</include>
+						<visible>$EXP[CustomRow7Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 8</label>
+						<label2>$VAR[CustomRow_Value8]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="8"/>
+							<param name="heading" value="$LOCALIZE[31000] 8"/>
+						</include>
+						<visible>$EXP[CustomRow8Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 9</label>
+						<label2>$VAR[CustomRow_Value9]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="9"/>
+							<param name="heading" value="$LOCALIZE[31000] 9"/>
+						</include>
+						<visible>$EXP[CustomRow9Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 10</label>
+						<label2>$VAR[CustomRow_Value10]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="10"/>
+							<param name="heading" value="$LOCALIZE[31000] 10"/>
+						</include>
+						<visible>$EXP[CustomRow10Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 11</label>
+						<label2>$VAR[CustomRow_Value11]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="11"/>
+							<param name="heading" value="$LOCALIZE[31000] 11"/>
+						</include>
+						<visible>$EXP[CustomRow11Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 12</label>
+						<label2>$VAR[CustomRow_Value12]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="12"/>
+							<param name="heading" value="$LOCALIZE[31000] 12"/>
+						</include>
+						<visible>$EXP[CustomRow12Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 13</label>
+						<label2>$VAR[CustomRow_Value13]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="13"/>
+							<param name="heading" value="$LOCALIZE[31000] 13"/>
+						</include>
+						<visible>$EXP[CustomRow13Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 14</label>
+						<label2>$VAR[CustomRow_Value14]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="14"/>
+							<param name="heading" value="$LOCALIZE[31000] 14"/>
+						</include>
+						<visible>$EXP[CustomRow14Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 15</label>
+						<label2>$VAR[CustomRow_Value15]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="15"/>
+							<param name="heading" value="$LOCALIZE[31000] 15"/>
+						</include>
+						<visible>$EXP[CustomRow15Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 16</label>
+						<label2>$VAR[CustomRow_Value16]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="16"/>
+							<param name="heading" value="$LOCALIZE[31000] 16"/>
+						</include>
+						<visible>$EXP[CustomRow16Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 17</label>
+						<label2>$VAR[CustomRow_Value17]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="17"/>
+							<param name="heading" value="$LOCALIZE[31000] 17"/>
+						</include>
+						<visible>$EXP[CustomRow17Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31000] 18</label>
+						<label2>$VAR[CustomRow_Value18]</label2>
+						<include content="CustomRows_SettingsClick">
+							<param name="row" value="18"/>
+							<param name="heading" value="$LOCALIZE[31000] 18"/>
+						</include>
+						<visible>$EXP[CustomRow18Used]</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[31019]</label>
+						<label2>$LOCALIZE[31955]</label2>
+						<include>CustomRows_AddClick</include>
+						<visible>!$EXP[CustomRows_Full]</visible>
+					</item>
+				</content>
 			</control>
 		</control>
 		<control type="group">
 			<left>600</left>
 			<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),menuitems)</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- "+ Add menu item", then the items (any number) in their order -->
 			<control type="group">
 				<top>196</top>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="9590"/>
-					<param name="label" value="$LOCALIZE[31987] 1"/>
+					<param name="label" value="$LOCALIZE[31021]"/>
 					<param name="hint" value="$LOCALIZE[31985]"/>
 				</include>
 				<control type="button" id="9590">
 					<include>Dlg_SkinRowButton</include>
-					<onup>9597</onup>
+					<onup>9591</onup>
 					<ondown>9591</ondown>
 					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="1"/>
-						<param name="heading" value="$LOCALIZE[31987] 1"/>
-					</include>
+					<onclick>RunScript(special://skin/scripts/moonrise_slots.py,cmenu:add)</onclick>
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value1]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.1.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.1.Path))</visible>
 				</control>
 			</control>
-			<control type="group">
-				<top>296</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9591"/>
-					<param name="label" value="$LOCALIZE[31987] 2"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9591">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9590</onup>
-					<ondown>9592</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="2"/>
-						<param name="heading" value="$LOCALIZE[31987] 2"/>
+			<control type="list" id="9591">
+				<left>-24</left>
+				<top>304</top>
+				<width>908</width>
+				<height>704</height>
+				<onup>9590</onup>
+				<ondown>9590</ondown>
+				<onleft>SetFocus(9556)</onleft>
+				<onright>noop</onright>
+				<onback>9556</onback>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="908" height="88" infoupdate="100">
+					<include content="CustomMenu_SettingsItem">
+						<param name="focused" value="false"/>
 					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value2]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.2.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.2.Path))</visible>
-				</control>
+				</itemlayout>
+				<focusedlayout width="908" height="88" infoupdate="100">
+					<include content="CustomMenu_SettingsItem">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+				<onclick>RunScript(special://skin/scripts/moonrise_slots.py,cmenu:edit:$INFO[Container(9591).ListItem.Property(item)])</onclick>
+				<content>$VAR[CustomMenu_Path]</content>
 			</control>
-			<control type="group">
-				<top>396</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9592"/>
-					<param name="label" value="$LOCALIZE[31987] 3"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9592">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9591</onup>
-					<ondown>9593</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="3"/>
-						<param name="heading" value="$LOCALIZE[31987] 3"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value3]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.3.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>496</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9593"/>
-					<param name="label" value="$LOCALIZE[31987] 4"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9593">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9592</onup>
-					<ondown>9594</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="4"/>
-						<param name="heading" value="$LOCALIZE[31987] 4"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value4]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.4.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>596</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9594"/>
-					<param name="label" value="$LOCALIZE[31987] 5"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9594">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9593</onup>
-					<ondown>9595</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="5"/>
-						<param name="heading" value="$LOCALIZE[31987] 5"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value5]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.5.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>696</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9595"/>
-					<param name="label" value="$LOCALIZE[31987] 6"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9595">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9594</onup>
-					<ondown>9596</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="6"/>
-						<param name="heading" value="$LOCALIZE[31987] 6"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value6]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.6.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>796</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9596"/>
-					<param name="label" value="$LOCALIZE[31987] 7"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9596">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9595</onup>
-					<ondown>9597</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="7"/>
-						<param name="heading" value="$LOCALIZE[31987] 7"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value7]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.7.Path))</visible>
-				</control>
-			</control>
-			<control type="group">
-				<top>896</top>
-				<include content="Dlg_SkinRowChrome">
-					<param name="id" value="9597"/>
-					<param name="label" value="$LOCALIZE[31987] 8"/>
-					<param name="hint" value="$LOCALIZE[31985]"/>
-				</include>
-				<control type="button" id="9597">
-					<include>Dlg_SkinRowButton</include>
-					<onup>9596</onup>
-					<ondown>9590</ondown>
-					<onback>9556</onback>
-					<include content="CustomMenu_SettingsClick">
-						<param name="item" value="8"/>
-						<param name="heading" value="$LOCALIZE[31987] 8"/>
-					</include>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<label>$VAR[CustomMenu_Value8]</label>
-					<visible>!String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
-				</control>
-				<control type="label">
-					<left>400</left>
-					<top>0</top>
-					<width>460</width>
-					<height>100</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31944]</label>
-					<visible>String.IsEmpty(Skin.String(CustomMenu.8.Path))</visible>
-				</control>
+			<control type="label">
+				<top>320</top>
+				<width>860</width>
+				<height>60</height>
+				<font>small_20</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31033]</label>
+				<visible>!Integer.IsGreater(Container(9591).NumItems,0) + !Container(9591).IsUpdating</visible>
 			</control>
 		</control>
 		<control type="group">
