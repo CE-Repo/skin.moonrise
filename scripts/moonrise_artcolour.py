@@ -1,6 +1,6 @@
-"""Tint the whole skin with the focused film's colour ("Borrowed colour").
+"""Tint the whole skin with the focused film's colour ("Borrowed colour"), taken from its poster.
 
-TMDb Helper writes the main colour of the focused artwork to
+TMDb Helper writes the main colour of the focused artwork (poster, else fanart) to
 Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
 the neutral tokens of the mood shown now (ground, surfaces, lines, ink tints, panels) and stores
 them as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks them up while
@@ -8,7 +8,7 @@ $EXP[MR_ArtPalette] is true. Only the active mood is written (half the property 
 mood changes (22:00 / 06:00 or a pinned mood) the palette is rewritten for the new one. The accent (buttons, accent text, halo, glow) takes the film's hue
 too, at the lightness and saturation of the mood's own accent.
 
-During video playback the colour comes from the playing video's own fanart instead (TMDb Helper
+During video playback the colour comes from the playing video's own poster (else fanart) instead (TMDb Helper
 sits idle in fullscreen and keeps the last focused item's colour), so the OSD matches the film
 even after autoplay, a playlist or a start from outside the library. That needs PIL
 (script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
@@ -62,8 +62,9 @@ NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Sk
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
          ' + System.Time(22:00,06:00)]')
 PLAYING = 'Player.HasVideo'
-PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
-              'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
+# poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
+PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
+              'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
 ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
