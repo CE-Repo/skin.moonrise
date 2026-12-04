@@ -1290,31 +1290,34 @@
 	<!-- hero plot height: what the text column above it takes (title 80/116/148, pill rows 32 + 8 between,
 	     spacers 12 + 10, tagline 38) against the room above the ratings
 	     (296 with the buttons; once they fade the ratings sit level with the poster bottom and the plot is centred above them); small_20 = 24 px per line -->
+	<!-- the buttons sit bottom right and the ratings stay under the poster, so the text column always has the room it had
+	     with the buttons faded -->
+	<expression name="VidInfo_BtnInColumn">false</expression>
 	<expression name="VidInfo_HP_c1">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_HP_c2">Integer.IsGreater(Container(7701).NumPages,1) + !Integer.IsGreater(Container(7702).NumPages,1)</expression>
 	<expression name="VidInfo_HP_c3">Integer.IsGreater(Container(7701).NumPages,1) + Integer.IsGreater(Container(7702).NumPages,1)</expression>
 	<expression name="VidInfo_HP_p1">$EXP[VidMeta_Has] | [$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn]]</expression>
 	<expression name="VidInfo_HP_p2">$EXP[VidInfo_HasMedia]</expression>
 	<expression name="VidInfo_HP_t">!String.IsEmpty(ListItem.Tagline)</expression>
-	<expression name="VidInfo_HS_4">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_5">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_6">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_7">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_9">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_10">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_11">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_12">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_13">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HS_14">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_1">[$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_2">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_3">[$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_4">[$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_5">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_6">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_7">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_9">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
-	<expression name="VidInfo_HP_10">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_ButtonsShown]]</expression>
+	<expression name="VidInfo_HS_4">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_5">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_6">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_7">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_9">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_10">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_11">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_12">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_13">[$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HS_14">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_1">[$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_2">[$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_3">[$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_4">[$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_5">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_6">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_7">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + $EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_9">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
+	<expression name="VidInfo_HP_10">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t] + !$EXP[VidInfo_BtnInColumn]]</expression>
 	<include name="VidInfo_HeroText">
 		<definition>
 			<control type="grouplist">
@@ -1540,11 +1543,12 @@
 				<height>520</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
+			<!-- poster 242x384 (like the home hero: smaller, the ratings sit underneath) -->
 			<control type="group">
 				<left>40</left>
 				<top>40</top>
-				<width>277</width>
-				<height>440</height>
+				<width>242</width>
+				<height>384</height>
 				<control type="image">
 					<left>-120</left>
 					<top>-90</top>
@@ -1557,8 +1561,8 @@
 					<param name="label_visible" value="false"/>
 				</include>
 				<control type="image">
-					<left>78</left>
-					<top>160</top>
+					<left>61</left>
+					<top>132</top>
 					<width>120</width>
 					<height>120</height>
 					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
@@ -1570,7 +1574,7 @@
 				</include>
 			</control>
 			<control type="group">
-				<left>344</left>
+				<left>309</left>
 				<top>40</top>
 				<width>700</width>
 				<height>340</height>
@@ -1638,17 +1642,16 @@
 					</include>
 				</control>
 			</control>
+			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<left>344</left>
-				<top>376</top>
-				<width>1300</width>
+				<left>40</left>
+				<top>448</top>
+				<width>1000</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$EXP[VidInfo_RatingsRow]</visible>
-				<animation effect="slide" start="0,0" end="0,72" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,72" time="0" condition="!$EXP[VidInfo_ButtonsShown] + Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
 				<include content="VidInfo_RatingSlot">
 					<param name="n" value="1"/>
 				</include>
@@ -1700,11 +1703,13 @@
 			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
 			<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[VidInfo_ButtonsShown] + Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
-			<left>320</left>
+			<!-- bottom right like the home hero: right edge 1640, button bottom 480 (items sit 24 px in for the glow) -->
+			<left>340</left>
 			<top>392</top>
 			<width>1300</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
+			<align>right</align>
 			<usecontrolcoords>true</usecontrolcoords>
 			<itemgap>-4</itemgap>
 			<onup>noop</onup>
