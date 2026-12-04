@@ -246,6 +246,9 @@
 	     clears its own and restores it after a restart -->
 	<expression name="MR_ArtPalette">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(moonrise.art.ground))</expression>
 	<expression name="MR_HasArtColour">$EXP[MR_ArtPalette]</expression>
+	<!-- the borrowed-colour backdrop only once the shown slot (a/b) is painted: left-over palette properties
+	     (update, fresh install) without slot colours would show common/white.png undyed, i.e. a white page -->
+	<expression name="MR_ArtBackdropReady">$EXP[MR_HasArtColour] + [[String.IsEqual(Window(Home).Property(moonrise.art.slot),b) + !String.IsEmpty(Window(Home).Property(moonrise.art.b.ground))] | [!String.IsEqual(Window(Home).Property(moonrise.art.slot),b) + !String.IsEmpty(Window(Home).Property(moonrise.art.a.ground))]]</expression>
 	<!-- real clock (words, rows) -->
 	<expression name="MR_TimeMorning">System.Time(05:00,12:00)</expression>
 	<expression name="MR_TimeAfternoon">System.Time(12:00,17:00)</expression>
@@ -704,53 +707,7 @@
 	<variable name="MR_Hero_Path">
 		<value condition="!$EXP[MR_HeroChain]">$VAR[MR_Hero_PathMain]</value>
 	</variable>
-	<variable name="MR_Hero_Kicker">
-		<value condition="$EXP[MR_HeroRewatch]">$LOCALIZE[31898]</value>
-		<value condition="$EXP[MR_HeroNightTomorrow]">$LOCALIZE[31891]</value>
-		<value condition="$EXP[MR_HeroNight]">$LOCALIZE[31890]</value>
-		<value condition="$EXP[MR_FitsOn]">$VAR[MR_HeroKickerTime]</value>
-		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31517]</value>
-		<value condition="$EXP[MR_TimeLateMorning]">$LOCALIZE[31902]</value>
-		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">$LOCALIZE[31518]</value>
-		<value condition="$EXP[MR_TimeMorning]">$LOCALIZE[31518]</value>
-		<value condition="$EXP[MR_TimeMidday]">$LOCALIZE[31903]</value>
-		<value condition="$EXP[MR_TimeAfternoon] + $EXP[MR_LongDay]">$LOCALIZE[31519]</value>
-		<value condition="$EXP[MR_TimeAfternoon]">$LOCALIZE[31519]</value>
-		<value>$LOCALIZE[31520]</value>
-	</variable>
-	<variable name="MR_Hero_BadgeIcon">
-		<value condition="$EXP[MR_HeroRewatch]">moonrise/icons/20/clock.png</value>
-		<value condition="$EXP[MR_HeroNightTomorrow]">moonrise/icons/20/star.png</value>
-		<value condition="$EXP[MR_HeroNight]">moonrise/icons/20/clock.png</value>
-		<value condition="$EXP[MR_HeroFallbackDay]">moonrise/icons/20/clock.png</value>
-		<value condition="$EXP[MR_FitsOn]">moonrise/icons/20/check.png</value>
-		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">moonrise/icons/20/moon.png</value>
-		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">moonrise/icons/20/sun.png</value>
-		<value condition="$EXP[MR_TimeMorning]">moonrise/icons/20/sun.png</value>
-		<value condition="$EXP[MR_TimeAfternoon] + $EXP[MR_LongDay]">moonrise/icons/20/sun.png</value>
-		<value condition="$EXP[MR_TimeAfternoon]">moonrise/icons/20/star.png</value>
-		<value>moonrise/icons/20/star.png</value>
-	</variable>
-	<variable name="MR_Hero_Badge">
-		<value condition="$EXP[MR_HeroChain] + Container(9101).ListItem.IsResumable + String.IsEqual(Container(9101).ListItem.DBType,episode)">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
-		<value condition="$EXP[MR_HeroChain] + String.IsEqual(Container(9101).ListItem.DBType,episode)">$LOCALIZE[31892]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
-		<value condition="$EXP[MR_HeroChain] + Container(9101).ListItem.IsResumable">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
-		<value condition="$EXP[MR_HeroRewatch] | $EXP[MR_HeroNightShort] | $EXP[MR_HeroFallbackDay]">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
-		<value condition="$EXP[MR_HeroNight]">$LOCALIZE[31525]</value>
-		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31521] $VAR[MR_BedWord]</value>
-		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31522]</value>
-		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">$LOCALIZE[31523]</value>
-		<value condition="$EXP[MR_TimeMorning]">$LOCALIZE[31523]</value>
-		<value condition="$EXP[MR_TimeAfternoon] + $EXP[MR_LongDay]">$LOCALIZE[31524]</value>
-		<value condition="$EXP[MR_TimeAfternoon]">$LOCALIZE[31525]</value>
-		<value>$LOCALIZE[31525]</value>
-	</variable>
 	<expression name="MR_RowA_ShowsEnd">$EXP[MR_FitsOn]</expression>
-	<variable name="MR_HeroKickerTime">
-		<value condition="$EXP[MR_TimeNight] | $EXP[MR_PastMidnight]">$LOCALIZE[31517]</value>
-		<value condition="$EXP[MR_TimeAfternoon] | $EXP[MR_TimeMorning]">$LOCALIZE[31526]</value>
-		<value>$LOCALIZE[31520]</value>
-	</variable>
 	<variable name="MR_RowB_Title">
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31527]</value>
 		<value>$LOCALIZE[31528]</value>

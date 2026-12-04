@@ -6,7 +6,7 @@
 		<control type="group">
 			<description>MR_Background</description>
 			<control type="group">
-				<visible>!$EXP[MR_HasArtColour]</visible>
+				<visible>!$EXP[MR_ArtBackdropReady]</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -33,7 +33,7 @@
 			     hidden one and flips moonrise.art.slot; b fades in over a, or out to reveal a, so the
 			     change is one GPU crossfade instead of many property writes. a hides once b covers it. -->
 			<control type="group">
-				<visible>$EXP[MR_HasArtColour]</visible>
+				<visible>$EXP[MR_ArtBackdropReady]</visible>
 				<control type="group">
 					<visible>!String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
 					<animation type="Hidden">
@@ -1053,14 +1053,6 @@
 	</include>
 	<!-- action buttons -->
 	<!-- both faces raised: the accent fill comes from MR_PlayBlockFace / MR_IconPillFace and fades in -->
-	<include name="MR_Tex_PlayBlock">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
-		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
-	</include>
-	<include name="MR_Tex_IconCircle">
-		<texturefocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturefocus>
-		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
-	</include>
 	<include name="MR_PlayBlockGlow">
 		<definition>
 			<control type="image">
