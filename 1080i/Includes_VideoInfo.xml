@@ -5562,7 +5562,7 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Premiered]</label>
-					<visible>String.IsEmpty(ListItem.Rating)</visible>
+					<visible>String.IsEmpty(ListItem.Rating) + !String.IsEmpty(ListItem.Premiered)</visible>
 				</control>
 				<control type="textbox">
 					<left>24</left>
@@ -5572,6 +5572,18 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
+					<visible>!String.IsEmpty(ListItem.Rating) | !String.IsEmpty(ListItem.Premiered)</visible>
+				</control>
+				<!-- no rating / date line: the text moves up under the name (5 lines) -->
+				<control type="textbox">
+					<left>24</left>
+					<top>58</top>
+					<width>456</width>
+					<height>123</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Body]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>String.IsEmpty(ListItem.Rating) + String.IsEmpty(ListItem.Premiered)</visible>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="20"/>
