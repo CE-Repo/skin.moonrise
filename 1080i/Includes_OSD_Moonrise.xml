@@ -923,9 +923,13 @@
 			<content target="videos" limit="1">$VAR[MROSD_RatingsPath]</content>
 		</control>
 	</include>
+	<!-- ratings and awards of the playing video are already written (scripts/moonrise_home.py, player): no
+	     Python start on every OSD opening. Awards share their properties with the Home spotlight, so a
+	     film's awards must still be its own -->
+	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
 	<include name="MROSD_AwardsOnload">
-		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]">SetProperty(moonrise.player.token,pending,home)</onload>
-		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>
+		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">SetProperty(moonrise.player.token,pending,home)</onload>
+		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>
 		<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]]">ClearProperty(moonrise.rt.osdpath,home)</onload>
 	</include>
 	<include name="MROSD_InfoRow">
@@ -1122,6 +1126,13 @@
 	<!-- stream pop-ups (Video OSD) -->
 	<variable name="MROSD_StreamReload">
 		<value>$INFO[Window(fullscreenvideo).Property(moonrise.streams)]$INFO[Window(videoosd).Property(moonrise.streams)]$INFO[Window(home).Property(moonrise.streams)]</value>
+	</variable>
+	<!-- subtitle / audio lists (skinvariables plugin calls): like the cast, a second after the OSD opened -->
+	<variable name="MROSD_SubPath">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.osd.cast))">plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=subtitle&amp;reload=$VAR[MROSD_SubReload]</value>
+	</variable>
+	<variable name="MROSD_AudioPath">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.osd.cast))">plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=audio&amp;reload=$VAR[MROSD_AudioReload]</value>
 	</variable>
 	<variable name="MROSD_SubReload">
 		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]</value>
@@ -1728,7 +1739,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=subtitle&amp;reload=$VAR[MROSD_SubReload]</content>
+					<content>$VAR[MROSD_SubPath]</content>
 				</control>
 			</control>
 		</control>
@@ -1849,7 +1860,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=audio&amp;reload=$VAR[MROSD_AudioReload]</content>
+					<content>$VAR[MROSD_AudioPath]</content>
 				</control>
 			</control>
 		</control>
@@ -2040,7 +2051,8 @@
 		<value condition="VideoPlayer.Content(movies)">tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value>tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
-	<expression name="MROSD_On_crew">!$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
+	<!-- the crew lists (11 TMDb Helper calls) load only once the cast row has focus (moonrise.osd.crew) -->
+	<expression name="MROSD_On_crew">!String.IsEmpty(Window(Home).Property(moonrise.osd.crew)) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
 	<variable name="MROSD_Path_crew_dir">
 		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[MROSD_TmdbIdent]</value>
 	</variable>
@@ -2078,7 +2090,9 @@
 	<expression name="MROSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[MROSD_IsLive]</expression>
 	<expression name="MROSD_ShowChapters">$EXP[OSD_HasChapters] | !$EXP[MROSD_IsLive]</expression>
 	<expression name="MROSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
+	<!-- the cast loads a second after the OSD opened (moonrise.osd.cast, VideoOSD.xml), not during its animation -->
 	<variable name="MROSD_CastPath">
+		<value condition="String.IsEmpty(Window(Home).Property(moonrise.osd.cast))"></value>
 		<value condition="$EXP[MROSD_IsPVR]"></value>
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
 		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
@@ -2125,6 +2139,7 @@
 				<preloaditems>1</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
+				<onfocus>SetProperty(moonrise.osd.crew,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>200</onup>
 				<onback>200</onback>

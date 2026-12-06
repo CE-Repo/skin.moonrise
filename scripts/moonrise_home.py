@@ -42,6 +42,9 @@ HOME = 10000
 HERO = 9101
 TOKEN = 'moonrise.home.token'
 PLAYER_TOKEN = 'moonrise.player.token'
+# the playing file whose OSD ratings are written and need nothing more: the OSD does not start this
+# script again for it (MROSD_PlayerDone), so opening the OSD starts no Python at all
+PLAYER_DONE = 'moonrise.player.done'
 TICK = 0.33           # while something moves (focus, spotlight, a plugin call)
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 1.0
@@ -557,6 +560,8 @@ def _player(home, token):
             and home.getProperty(AW + 'tmdb_id') != tmdb_id):
         write_awards(home, tmdb_id, get_awards(awards_db(), 'movie', tmdb_id))
 
+    playing = xbmc.getInfoLabel('Player.FilenameAndPath')
+    home.clearProperty(PLAYER_DONE)
     key, path, tmdb_id = None, None, None
     if xbmc.getCondVisibility(OSD_RATINGS_ON) and not xbmc.getCondVisibility('VideoPlayer.HasEpg'):
         key, path, tmdb_id = player_item()
@@ -565,6 +570,7 @@ def _player(home, token):
     write_ratings(home, cached, tmdb_id, 'player')
     if cached is not None or not key:
         home.clearProperty(RT + 'osdpath')  # nothing to fetch: no plugin call
+        home.setProperty(PLAYER_DONE, playing)
         return
 
     fetch = Fetch(home, RT + 'osdpath', 9102)
@@ -578,6 +584,7 @@ def _player(home, token):
             cache.set_ratings(key, result)
             cache.save()
             write_ratings(home, result, tmdb_id, 'player')
+            home.setProperty(PLAYER_DONE, playing)
             fetch.stop()
             break
         if state in ('empty', 'timeout'):
