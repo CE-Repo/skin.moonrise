@@ -3068,10 +3068,10 @@
 			<effect type="slide" start="0,0" end="0,-436" time="0"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-			<effect type="slide" start="0,0" end="0,-396" time="240" tween="cubic" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-387" time="240" tween="cubic" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
-			<effect type="slide" start="0,0" end="0,-396" time="0"/>
+			<effect type="slide" start="0,0" end="0,-387" time="0"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 			<effect type="slide" start="0,0" end="0,-332" time="240" tween="cubic" easing="out"/>
@@ -3504,7 +3504,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>356</height>
+				<height>347</height>
 				<visible>$EXP[VidInfo_Show_videos]</visible>
 				<include>MR_Card</include>
 				<control type="label">
@@ -3517,10 +3517,11 @@
 					<label>$LOCALIZE[31824]</label>
 				</control>
 				<control type="list" id="9450">
+					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
 					<left>22</left>
 					<top>66</top>
 					<width>1636</width>
-					<height>280</height>
+					<height>271</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
@@ -3541,12 +3542,12 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9450).ListItem.FileNameAndPath])</onclick>
-					<itemlayout width="356" height="280" infoupdate="100">
+					<itemlayout width="324" height="271" infoupdate="100">
 						<include content="VidInfo_VideoItem">
 							<param name="listid" value="9450"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="356" height="280" infoupdate="100">
+					<focusedlayout width="324" height="271" infoupdate="100">
 						<include content="VidInfo_VideoItem">
 							<param name="listid" value="9450"/>
 							<param name="focused" value="true"/>
@@ -3572,6 +3573,7 @@
 					<label>$LOCALIZE[31825]</label>
 				</control>
 				<control type="list" id="9460">
+					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
 					<left>22</left>
 					<top>66</top>
 					<width>1636</width>
@@ -3596,12 +3598,12 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(9301)</onclick>
-					<itemlayout width="340" height="216" infoupdate="100">
+					<itemlayout width="324" height="216" infoupdate="100">
 						<include content="VidInfo_ImageItem">
 							<param name="listid" value="9460"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="340" height="216" infoupdate="100">
+					<focusedlayout width="324" height="216" infoupdate="100">
 						<include content="VidInfo_ImageItem">
 							<param name="listid" value="9460"/>
 							<param name="focused" value="true"/>
@@ -5546,27 +5548,27 @@
 			<control type="group">
 				<left>18</left>
 				<top>18</top>
-				<width>320</width>
-				<height>180</height>
+				<width>304</width>
+				<height>171</height>
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 				<include content="VidView_ArtFallback">
 					<param name="label_visible" value="false"/>
-					<param name="mask" value="moonrise/mask_land_320x180.png"/>
+					<param name="mask" value="moonrise/mask_land_304x171.png"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
-					<param name="mask" value="moonrise/mask_land_320x180.png"/>
+					<param name="mask" value="moonrise/mask_land_304x171.png"/>
 				</include>
 				<control type="image">
-					<left>130</left>
-					<top>60</top>
+					<left>122</left>
+					<top>56</top>
 					<width>60</width>
 					<height>60</height>
 					<texture colordiffuse="$VAR[MR_ScrimTrack]">moonrise/circle_60.png</texture>
 				</control>
 				<control type="image">
-					<left>148</left>
-					<top>78</top>
+					<left>140</left>
+					<top>74</top>
 					<width>24</width>
 					<height>24</height>
 					<texture colordiffuse="FFFFFFFF">moonrise/icons/play.png</texture>
@@ -5578,8 +5580,8 @@
 			</control>
 			<control type="textbox">
 				<left>18</left>
-				<top>210</top>
-				<width>320</width>
+				<top>201</top>
+				<width>304</width>
 				<height>56</height>
 				<font>small_20_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
