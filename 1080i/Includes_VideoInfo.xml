@@ -674,6 +674,7 @@
 	<expression name="VidPan_Tech">$EXP[VidPan_Res] | $EXP[VidPan_Hdr] | $EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
 	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<include name="VidInfo_PillRows">
+		<param name="ghost">false</param>
 		<param name="rating">false</param>
 		<param name="split">false</param>
 		<param name="visible">true</param>
@@ -691,6 +692,7 @@
 		<definition>
 			<!-- flat (library views): codecs on top in short capitals, the other pills below, all as soft badges (like the home hero) -->
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -715,6 +717,7 @@
 				</include>
 			</control>
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -739,6 +742,7 @@
 				</include>
 			</control>
 			<control type="image">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>10</width>
 				<height>$PARAM[gap]</height>
 				<texture/>
@@ -747,6 +751,7 @@
 			<!-- split = narrow panels (grid / list): two rows of small outlined chips, own order and switches
 			     (settings "Pills in grid & list"): row 1 stars / runtime / age / year, row 2 picture and sound -->
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -832,12 +837,14 @@
 				</include>
 			</control>
 			<control type="image">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>10</width>
 				<height>8</height>
 				<texture/>
 				<visible>[$PARAM[visible]] + $PARAM[split] + ![$PARAM[flat]] + $EXP[VidPan_MetaHas] + $EXP[VidPan_Tech]</visible>
 			</control>
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -862,6 +869,7 @@
 				</include>
 			</control>
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -947,12 +955,14 @@
 				</include>
 			</control>
 			<control type="image">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>10</width>
 				<height>$PARAM[gap]</height>
 				<texture/>
 				<visible>[$PARAM[visible]] + !$PARAM[split] + ![$PARAM[flat]] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
 			</control>
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>

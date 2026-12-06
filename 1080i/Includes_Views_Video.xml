@@ -983,11 +983,13 @@
 		</definition>
 	</include>
 	<include name="VidView_RatingsBar">
+		<param name="ghost">false</param>
 		<param name="width">500</param>
 		<param name="base">61</param>
 		<param name="limit">true</param>
 		<definition>
 			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -1489,125 +1491,111 @@
 		<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
 		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
 	</include>
-	<include name="VidView_Detail">
-		<control type="group">
-			<left>page_margin</left>
-			<top>vv_top</top>
-			<width>vv_panel_w</width>
-			<height>vv_card_h</height>
-			<visible>$EXP[VidView_DetailOn]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="VidView_RatingsCount">
+	<!-- detail panel: title room, pills, plot and ratings (ghost = an invisible twin with the same layout) -->
+	<include name="VidView_DetailFlow">
+		<param name="ghost">false</param>
+		<definition>
+			<include content="T_VidView_Measure">
+				<param name="logo" value="$EXP[MR_LogoInfo]"/>
+				<param name="label" value="$VAR[VidView_ItemTitle]"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>18</height>
+				<texture/>
+			</control>
+			<include content="VidInfo_PillRows">
+				<param name="ghost" value="$PARAM[ghost]"/>
+				<param name="width" value="556"/>
+				<param name="visible" value="!ListItem.IsParentFolder"/>
+				<param name="gap" value="8"/>
+				<param name="split" value="true"/>
+				<param name="flat" value="true"/>
+				<param name="uo" value="[UPPERCASE]"/>
+				<param name="uc" value="[/UPPERCASE]"/>
+				<param name="tex" value="moonrise/chip_32_soft.png"/>
+				<param name="texborder" value="8"/>
+				<param name="texcol" value="$VAR[MR_Ink]"/>
+				<param name="font" value="small_20_bold"/>
+				<param name="txtcol" value="$VAR[MR_Ink]"/>
+				<param name="pad" value="12"/>
+			</include>
+			<control type="image">
+				<width>10</width>
+				<height>6</height>
+				<texture/>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>12</height>
+				<texture/>
+			</control>
+			<!-- tagline above the plot: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (body_24 = 36 px per line) -->
+			<control type="label">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height>32</height>
+				<font>ui_24_bold</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$INFO[ListItem.Tagline]</label>
+				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>2</height>
+				<texture/>
+				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height>216</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$INFO[ListItem.Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline)</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height>180</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$INFO[ListItem.Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>!String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.Tagline)</visible>
+			</control>
+			<control type="image">
+				<width>10</width>
+				<height>6</height>
+				<texture/>
+			</control>
+			<include content="VidView_RatingsBar">
+				<param name="ghost" value="$PARAM[ghost]"/>
+				<param name="width" value="500"/>
 				<param name="base" value="61"/>
 			</include>
-			<!-- status line (Ungesehen · hinzugefügt …) at the bottom, right above the "Wann passt es?" card (top 654);
-			     without that card it takes the card's bottom line instead -->
-			<control type="group">
-				<left>0</left>
-				<top>612</top>
-				<width>vv_panel_w</width>
-				<height>28</height>
-				<animation effect="slide" start="0,0" end="0,208" time="0" condition="![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]">Conditional</animation>
-				<control type="image">
-					<left>0</left>
-					<top>9</top>
-					<width>10</width>
-					<height>10</height>
-					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
-				</control>
-				<control type="label">
-					<left>20</left>
-					<top>0</top>
-					<width>480</width>
-					<height>28</height>
-					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$VAR[VidView_Kicker]</label>
-				</control>
-			</control>
+		</definition>
+	</include>
+	<!-- Regie / Genre / cast, docked right above the bottom card (or the panel's bottom line): a bottom-aligned
+	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
+	     keeps the credits below the ratings instead of on top of them -->
+	<include name="VidView_DetailCredits">
+		<definition>
 			<control type="grouplist">
 				<left>0</left>
 				<top>0</top>
 				<width>560</width>
-				<height>600</height>
+				<height>$PARAM[h]</height>
 				<orientation>vertical</orientation>
+				<!-- vertical grouplist: "right" = bottom -->
+				<align>right</align>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="T_VidView_Measure">
-					<param name="logo" value="$EXP[MR_LogoInfo]"/>
-					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>18</height>
-					<texture/>
-				</control>
-				<include content="VidInfo_PillRows">
-					<param name="width" value="556"/>
-					<param name="visible" value="!ListItem.IsParentFolder"/>
-					<param name="gap" value="8"/>
-					<param name="split" value="true"/>
-					<param name="flat" value="true"/>
-					<param name="uo" value="[UPPERCASE]"/>
-					<param name="uc" value="[/UPPERCASE]"/>
-					<param name="tex" value="moonrise/chip_32_soft.png"/>
-					<param name="texborder" value="8"/>
-					<param name="texcol" value="$VAR[MR_Ink]"/>
-					<param name="font" value="small_20_bold"/>
-					<param name="txtcol" value="$VAR[MR_Ink]"/>
-					<param name="pad" value="12"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>6</height>
-					<texture/>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>12</height>
-					<texture/>
-				</control>
-				<!-- tagline above the plot: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (body_24 = 36 px per line) -->
-				<control type="label">
-					<width>vv_panel_w</width>
-					<height>32</height>
-					<font>ui_24_bold</font>
-					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$INFO[ListItem.Tagline]</label>
-					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>2</height>
-					<texture/>
-					<visible>!String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="textbox">
-					<width>vv_panel_w</width>
-					<height>180</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="textbox">
-					<width>vv_panel_w</width>
-					<height>144</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>6</height>
-					<texture/>
-				</control>
-				<include content="VidView_RatingsBar">
-					<param name="width" value="500"/>
-					<param name="base" value="61"/>
+				<visible>$PARAM[visible]</visible>
+				<include content="VidView_DetailFlow">
+					<param name="ghost" value="true"/>
 				</include>
 				<control type="image">
 					<width>10</width>
@@ -1638,7 +1626,68 @@
 					<label>$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</label>
 					<visible>!String.IsEmpty(ListItem.Cast)</visible>
 				</control>
+					<control type="image">
+					<width>10</width>
+					<height>18</height>
+					<texture/>
+				</control>
 			</control>
+		</definition>
+	</include>
+	<include name="VidView_Detail">
+		<control type="group">
+			<left>page_margin</left>
+			<top>vv_top</top>
+			<width>vv_panel_w</width>
+			<height>vv_card_h</height>
+			<visible>$EXP[VidView_DetailOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="VidView_RatingsCount">
+				<param name="base" value="61"/>
+			</include>
+			<!-- status line (Ungesehen · hinzugefügt …): inside the "Wann passt es?" card; without that card
+			     it stands alone on the panel's bottom line -->
+			<control type="group">
+				<left>0</left>
+				<top>820</top>
+				<width>vv_panel_w</width>
+				<height>28</height>
+				<visible>![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>9</top>
+					<width>10</width>
+					<height>10</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>480</width>
+					<height>28</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[VidView_Kicker]</label>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>0</left>
+				<top>0</top>
+				<width>560</width>
+				<height>600</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="VidView_DetailFlow"/>
+			</control>
+			<include content="VidView_DetailCredits">
+				<param name="h" value="612"/>
+				<param name="visible" value="[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)"/>
+			</include>
+			<include content="VidView_DetailCredits">
+				<param name="h" value="820"/>
+				<param name="visible" value="![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]"/>
+			</include>
 			<control type="group">
 				<left>0</left>
 				<top>0</top>
@@ -1652,9 +1701,9 @@
 			</control>
 			<control type="group">
 				<left>0</left>
-				<top>654</top>
+				<top>612</top>
 				<width>vv_panel_w</width>
-				<height>194</height>
+				<height>236</height>
 				<visible>[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</visible>
 				<include>MR_Card</include>
 				<control type="image">
@@ -1723,6 +1772,22 @@
 					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
+				</control>
+				<control type="image">
+					<left>30</left>
+					<top>189</top>
+					<width>10</width>
+					<height>10</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
+				</control>
+				<control type="label">
+					<left>50</left>
+					<top>180</top>
+					<width>420</width>
+					<height>28</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[VidView_Kicker]</label>
 				</control>
 			</control>
 		</control>
