@@ -63,6 +63,9 @@
 					<param name="label" value="$LOCALIZE[31754]"/>
 					<param name="key" value="look"/>
 					<param name="onright" value="9520"/>
+					<!-- performance mode: Backdrop (9520) and Motion (9540) are locked, start at the next row -->
+					<param name="onright_skip" value="Skin.HasSetting(moonrise.perfmode)"/>
+					<param name="onright_skipto" value="9521"/>
 					<param name="onup" value="9550"/>
 					<param name="ondown" value="9552"/>
 					<param name="h" value="56"/>
@@ -530,7 +533,8 @@
 					</include>
 					<control type="button" id="9521">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9520</onup>
+						<onup condition="!Skin.HasSetting(moonrise.perfmode)">9520</onup>
+						<onup condition="Skin.HasSetting(moonrise.perfmode)">9542</onup>
 						<ondown>9522</ondown>
 						<onback>9551</onback>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
@@ -625,7 +629,8 @@
 					<control type="button" id="9523">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9522</onup>
-						<ondown>9540</ondown>
+						<ondown condition="!Skin.HasSetting(moonrise.perfmode)">9540</ondown>
+						<ondown condition="Skin.HasSetting(moonrise.perfmode)">9524</ondown>
 						<onback>9551</onback>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
@@ -730,7 +735,8 @@
 					</include>
 					<control type="button" id="9524">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9540</onup>
+						<onup condition="!Skin.HasSetting(moonrise.perfmode)">9540</onup>
+						<onup condition="Skin.HasSetting(moonrise.perfmode)">9523</onup>
 						<ondown>9542</ondown>
 						<onback>9551</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onclick>
@@ -770,7 +776,8 @@
 					<control type="button" id="9542">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9524</onup>
-						<ondown>9520</ondown>
+						<ondown condition="!Skin.HasSetting(moonrise.perfmode)">9520</ondown>
+						<ondown condition="Skin.HasSetting(moonrise.perfmode)">9521</ondown>
 						<onback>9551</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.SetBool(moonrise.perfmode)</onclick>
 						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
