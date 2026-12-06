@@ -440,7 +440,9 @@
 		<value>$INFO[Container(9405).NumItems,, $LOCALIZE[31627]]</value>
 	</variable>
 	<!-- online ratings + awards -->
-	<expression name="VidInfo_ROSD">Window.IsActive(videoosd) | Window.IsActive(fullscreeninfo)</expression>
+	<!-- IsVisible, not IsActive: during the close animation the OSD is no longer active, the ratings would drop out
+	     and the Kodi star rating (MROSD_SegStar) flash up for the length of the fade -->
+	<expression name="VidInfo_ROSD">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)</expression>
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
 	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<!-- ratings of the spotlight item / the playing video, from the TMDb cache (scripts/moonrise_home.py) -->

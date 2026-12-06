@@ -2028,9 +2028,46 @@
 		</definition>
 	</include>
 	<!-- cast row (Video OSD) -->
-	<variable name="MROSD_DirectorsPath">
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
-		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+	<!-- Regie & Crew row (Video OSD), as the crew row of the info dialog (VidInfo_Path_crew_*) -->
+	<variable name="MROSD_TmdbIdent">
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
+		<value condition="VideoPlayer.Content(movies) + String.StartsWith(VideoPlayer.IMDBNumber,tt)">tmdb_type=movie&amp;imdb_id=$INFO[VideoPlayer.IMDBNumber]</value>
+		<value condition="VideoPlayer.Content(movies)">tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
+		<value>tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
+	</variable>
+	<expression name="MROSD_On_crew">!$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
+	<variable name="MROSD_Path_crew_dir">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_wri">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_pro">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_cam">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_edi">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_snd">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_art">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_cos">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_vfx">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_lgt">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[MROSD_TmdbIdent]</value>
+	</variable>
+	<variable name="MROSD_Path_crew_crw">
+		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[MROSD_TmdbIdent]</value>
 	</variable>
 	<expression name="MROSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<expression name="MROSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[MROSD_IsLive]</expression>
@@ -2053,7 +2090,13 @@
 			<width>dlosd_panel_w</width>
 			<height>396</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="!Control.HasFocus(7100)" reversible="true">
+			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110)" reversible="true">
+				<effect type="fade" start="100" end="0" time="180"/>
+			</animation>
+			<!-- Besetzung and Regie & Crew share one place: down swaps the cards, the OSD does not move further -->
+			<control type="group">
+			<height>396</height>
+			<animation type="Conditional" condition="Control.HasFocus(7110)" reversible="true">
 				<effect type="fade" start="100" end="0" time="180"/>
 			</animation>
 			<include content="MR_Card">
@@ -2080,6 +2123,7 @@
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>200</onup>
 				<onback>200</onback>
+				<ondown condition="Integer.IsGreater(Container(7110).NumItems,0)">7110</ondown>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
@@ -2099,8 +2143,69 @@
 						<param name="line2" value="$VAR[MROSD_CastLine2]"/>
 					</include>
 				</focusedlayout>
-				<content target="videos">$VAR[MROSD_DirectorsPath]</content>
 				<content target="videos">$VAR[MROSD_CastPath]</content>
+			</control>
+			</control>
+			<control type="group">
+				<height>396</height>
+				<animation type="Conditional" condition="!Control.HasFocus(7110)" reversible="true">
+					<effect type="fade" start="100" end="0" time="180"/>
+				</animation>
+				<!-- no <visible>: Kodi loads a list only while it is visible -->
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Panel]"/>
+				</include>
+				<control type="label">
+					<left>40</left>
+					<top>26</top>
+					<width>900</width>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$LOCALIZE[31820]</label>
+				</control>
+				<control type="list" id="7110">
+					<left>22</left>
+					<top>66</top>
+					<width>1716</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<preloaditems>1</preloaditems>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
+					<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
+					<onup condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</onup>
+					<onup>200</onup>
+					<onback>200</onback>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
+					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7110).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
+					<itemlayout width="182" height="320" infoupdate="100">
+						<include content="VidInfo_CastItem">
+							<param name="listid" value="7110"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="182" height="320" infoupdate="100">
+						<include content="VidInfo_CastItem">
+							<param name="focused" value="true"/>
+							<param name="listid" value="7110"/>
+						</include>
+					</focusedlayout>
+					<content target="videos">$VAR[MROSD_Path_crew_dir]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_wri]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_pro]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_cam]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_edi]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_snd]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_art]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_cos]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_vfx]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_lgt]</content>
+					<content target="videos">$VAR[MROSD_Path_crew_crw]</content>
+				</control>
 			</control>
 		</control>
 	</include>
