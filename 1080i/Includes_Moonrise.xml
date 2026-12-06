@@ -667,14 +667,17 @@
 	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
 	<expression name="MR_HeroNightTime">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]</expression>
 	<expression name="MR_HeroChain">$EXP[MR_HeroNightTime] | $EXP[MR_HeroMainEmpty]</expression>
+	<!-- probes (Home.xml, lists 9106-9108) only ask "is there any?": "limit":1 in the smart playlist lets the
+	     database stop at the first match instead of reading every unwatched film or episode. The Next Up
+	     probe starts a Python plugin (Embuary Helper): only asked for when row A needs its fallback -->
 	<variable name="MR_Probe_EpisodesFit">
-		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$INFO[Window(Home).Property(moonrise.bed.fitsmax)]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$INFO[Window(Home).Property(moonrise.bed.fitsmax)]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%2C%22limit%22%3A1%7D</value>
 	</variable>
 	<variable name="MR_Probe_Unwatched">
-		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22limit%22%3A1%7D</value>
 	</variable>
 	<variable name="MR_Probe_NextUp">
-		<value condition="$EXP[MR_FitsOn] + System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
+		<value condition="$EXP[MR_FitsOn] + $EXP[MR_RowAMainEmpty] + System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 	</variable>
 	<variable name="MR_HeroNight_Resume">
 		<value condition="$EXP[MR_HeroChain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22inprogress%22%2C%22operator%22%3A%22true%22%2C%22value%22%3A%5B%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
