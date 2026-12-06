@@ -758,18 +758,25 @@
 	</include>
 	<include name="Misc_PVRRowLayouts">
 		<param name="width">1080</param>
+		<!-- row height; the focus highlight is inset by pad at top and bottom (hl_h = row_h - 2 x pad) -->
+		<!-- progress under a row starts and ends where the highlight's rounding ends (rule_w = width - 2 x rule_x) -->
+		<param name="rule_x">16</param>
+		<param name="rule_w">1048</param>
+		<param name="row_h">list_row_h</param>
+		<param name="pad">0</param>
+		<param name="hl_h">list_row_h</param>
 		<param name="number"/>
 		<param name="text_x">28</param>
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="progress">false</param>
 		<definition>
-			<itemlayout width="$PARAM[width]" height="list_row_h" infoupdate="100">
+			<itemlayout width="$PARAM[width]" height="$PARAM[row_h]" infoupdate="100">
 				<control type="label">
 					<left>list_text_x</left>
 					<top>0</top>
 					<width>84</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_Ink3]</textcolor>
 					<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
@@ -778,7 +785,7 @@
 					<left>$PARAM[text_x]</left>
 					<top>0</top>
 					<right>440</right>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>ui_24_semibold</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
@@ -787,7 +794,7 @@
 					<right>110</right>
 					<top>0</top>
 					<width>320</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_Ink3]</textcolor>
@@ -797,34 +804,30 @@
 					<right>list_text_x</right>
 					<top>0</top>
 					<width>80</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>cap_20</font>
 					<textcolor>$VAR[MR_Accent]</textcolor>
 					<label>$VAR[Misc_PVRStatus]</label>
 				</control>
 				<control type="progress">
-					<left>0</left>
+					<left>$PARAM[rule_x]</left>
 					<bottom>1</bottom>
-					<width>$PARAM[width]</width>
-					<height>2</height>
+					<width>$PARAM[rule_w]</width>
+					<height>3</height>
 					<info>ListItem.Progress</info>
+					<!-- thin track: the 4 px pill keeps round ends at 3 px (the default 12 px pill turns into points) -->
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_4.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
 					<visible>$PARAM[progress]</visible>
 				</control>
-				<control type="image">
-					<left>0</left>
-					<bottom>0</bottom>
-					<width>$PARAM[width]</width>
-					<height>rule_h</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
-				</control>
 			</itemlayout>
-			<focusedlayout width="$PARAM[width]" height="list_row_h" infoupdate="100">
+			<focusedlayout width="$PARAM[width]" height="$PARAM[row_h]" infoupdate="100">
 				<control type="image">
 					<left>0</left>
-					<top>0</top>
+					<top>$PARAM[pad]</top>
 					<width>$PARAM[width]</width>
-					<height>list_row_h</height>
+					<height>$PARAM[hl_h]</height>
 					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
@@ -832,7 +835,7 @@
 					<left>list_text_x</left>
 					<top>0</top>
 					<width>84</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
@@ -842,7 +845,7 @@
 					<left>list_text_x</left>
 					<top>0</top>
 					<width>84</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
@@ -853,7 +856,7 @@
 					<left>$PARAM[text_x]</left>
 					<top>0</top>
 					<right>440</right>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>ui_24_bold</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<scroll>true</scroll>
@@ -864,7 +867,7 @@
 					<left>$PARAM[text_x]</left>
 					<top>0</top>
 					<right>440</right>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<font>ui_24_bold</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
@@ -876,7 +879,7 @@
 					<right>110</right>
 					<top>0</top>
 					<width>320</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
@@ -887,7 +890,7 @@
 					<right>110</right>
 					<top>0</top>
 					<width>320</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>num_20</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
@@ -899,7 +902,7 @@
 					<right>list_text_x</right>
 					<top>0</top>
 					<width>80</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>cap_20</font>
 					<textcolor>$VAR[MR_Accent]</textcolor>
@@ -910,7 +913,7 @@
 					<right>list_text_x</right>
 					<top>0</top>
 					<width>80</width>
-					<height>list_row_h</height>
+					<height>$PARAM[row_h]</height>
 					<align>right</align>
 					<font>cap_20</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
@@ -919,19 +922,15 @@
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="progress">
-					<left>0</left>
+					<left>$PARAM[rule_x]</left>
 					<bottom>1</bottom>
-					<width>$PARAM[width]</width>
-					<height>2</height>
+					<width>$PARAM[rule_w]</width>
+					<height>3</height>
 					<info>ListItem.Progress</info>
+					<!-- thin track: the 4 px pill keeps round ends at 3 px (the default 12 px pill turns into points) -->
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_4.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
 					<visible>$PARAM[progress]</visible>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<bottom>0</bottom>
-					<width>$PARAM[width]</width>
-					<height>rule_h</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 				</control>
 			</focusedlayout>
 		</definition>
@@ -943,6 +942,9 @@
 		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="progress">false</param>
 		<param name="empty_label">$LOCALIZE[31546]</param>
+		<param name="row_h">list_row_h</param>
+		<param name="pad">0</param>
+		<param name="hl_h">list_row_h</param>
 		<definition>
 			<control type="group">
 				<left>100</left>
@@ -973,6 +975,9 @@
 						<param name="label" value="$PARAM[label]"/>
 						<param name="label2" value="$PARAM[label2]"/>
 						<param name="progress" value="$PARAM[progress]"/>
+						<param name="row_h" value="$PARAM[row_h]"/>
+						<param name="pad" value="$PARAM[pad]"/>
+						<param name="hl_h" value="$PARAM[hl_h]"/>
 					</include>
 				</control>
 				<include content="Misc_EmptyStateButton">
@@ -982,7 +987,7 @@
 			</control>
 			<include content="MR_Scrollbar">
 				<param name="id" value="60"/>
-				<param name="left" value="1196"/>
+				<param name="left" value="1209"/>
 				<param name="top" value="misc_pvr_top"/>
 				<param name="height" value="misc_pvr_list_h"/>
 				<param name="onleft" value="50"/>
@@ -1596,8 +1601,10 @@
 			</control>
 		</control>
 	</include>
+	<!-- programme guide: rows 66 high (9 fill the grid), the programme blocks and the focus bar 64 high and 1 px inside (air between the channels);
+	     infoupdate on the channel / ruler layouts, so their colours follow the time of day (they kept the evening accent) -->
 	<include name="Misc_EPGLayouts">
-		<rulerlayout height="45" width="238">
+		<rulerlayout height="45" width="238" infoupdate="200">
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -1615,7 +1622,7 @@
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 		</rulerlayout>
-		<channellayout height="66" width="300">
+		<channellayout height="66" width="300" infoupdate="200">
 			<control type="label">
 				<left>12</left>
 				<top>0</top>
@@ -1642,12 +1649,12 @@
 				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
 			</control>
 		</channellayout>
-		<focusedchannellayout height="66" width="300">
+		<focusedchannellayout height="66" width="300" infoupdate="200">
 			<control type="image">
 				<left>0</left>
-				<top>0</top>
+				<top>1</top>
 				<width>list_bar_w</width>
-				<height>66</height>
+				<height>64</height>
 				<texture colordiffuse="$VAR[MR_Accent]">common/white.png</texture>
 				<visible>Control.HasFocus(50)</visible>
 			</control>
@@ -1679,9 +1686,9 @@
 		<itemlayout height="66" width="40" infoupdate="100">
 			<control type="image" id="2">
 				<left>0</left>
-				<top>0</top>
+				<top>1</top>
 				<width>40</width>
-				<height>66</height>
+				<height>64</height>
 				<texture border="10" colordiffuse="$VAR[MR_Line]">common/rect_outline_1.png</texture>
 			</control>
 			<control type="label" id="1">
@@ -1697,17 +1704,17 @@
 		<focusedlayout height="66" width="40" infoupdate="100">
 			<control type="image" id="2">
 				<left>0</left>
-				<top>0</top>
+				<top>1</top>
 				<width>40</width>
-				<height>66</height>
+				<height>64</height>
 				<texture border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texture>
 				<visible>Control.HasFocus(50)</visible>
 			</control>
 			<control type="image" id="3">
 				<left>0</left>
-				<top>0</top>
+				<top>1</top>
 				<width>40</width>
-				<height>66</height>
+				<height>64</height>
 				<texture border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texture>
 				<visible>!Control.HasFocus(50)</visible>
 			</control>
