@@ -572,7 +572,6 @@
 		<param name="click1">ActivateWindow(Home)</param>
 		<param name="ondown">noop</param>
 		<param name="open">ActivateWindow</param>
-		<param name="options">false</param>
 		<param name="custom">false</param>
 		<definition>
 			<control type="group" id="$PARAM[gid]">
@@ -624,13 +623,6 @@
 					<onleft>$PARAM[p]6</onleft>
 					<onright>$PARAM[p]6</onright>
 					<ondown>$PARAM[ondown]</ondown>
-					<include content="MR_NavPill">
-						<param name="id" value="$PARAM[p]7"/>
-						<param name="label" value="$LOCALIZE[31272]"/>
-						<param name="onclick" value="ActivateWindow(1160)"/>
-						<param name="ondown" value="$PARAM[ondown]"/>
-						<param name="shown" value="$PARAM[options]"/>
-					</include>
 					<control type="button" id="$PARAM[p]31">
 						<include>MR_NavPillLook</include>
 						<label>$VAR[MR_NavName1]</label>
@@ -805,7 +797,7 @@
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N4]">SetFocus(9014)</onleft>
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_Has]">Action(lastpage)</onleft>
 						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]]">$PARAM[p]39</onleft>
-						<onright>$PARAM[p]7</onright>
+						<onright>$PARAM[gid]0</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
 					<control type="grouplist">
@@ -864,14 +856,12 @@
 	</include>
 	<include name="MR_LibraryTopLine">
 		<param name="ondown">noop</param>
-		<param name="options">false</param>
 		<definition>
 			<include>MR_MoodLine</include>
 			<include content="MR_NavPills">
 				<param name="gid" value="$PARAM[gid]"/>
 				<param name="p" value="$PARAM[p]"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="options" value="$PARAM[options]"/>
 				<param name="open" value="ReplaceWindow"/>
 			</include>
 		</definition>

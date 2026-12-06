@@ -1050,7 +1050,7 @@
 		<value>$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31542] ]$VAR[PL_TotalEpisodes_Episode2]</value>
 	</variable>
 	<variable name="VidView_ProgressLine">
-		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31708].</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)"/>
 		<value condition="$EXP[VidView_TVDone]">$LOCALIZE[31709].</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31710]]</value>
 	</variable>
@@ -1502,25 +1502,34 @@
 			<include content="VidView_RatingsCount">
 				<param name="base" value="61"/>
 			</include>
-			<control type="image">
+			<!-- status line (Ungesehen · hinzugefügt …) at the bottom, right above the "Wann passt es?" card (top 654);
+			     without that card it takes the card's bottom line instead -->
+			<control type="group">
 				<left>0</left>
-				<top>9</top>
-				<width>10</width>
-				<height>10</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
-			</control>
-			<control type="label">
-				<left>20</left>
-				<top>0</top>
-				<width>480</width>
+				<top>612</top>
+				<width>vv_panel_w</width>
 				<height>28</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
-				<label>$VAR[VidView_Kicker]</label>
+				<animation effect="slide" start="0,0" end="0,208" time="0" condition="![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>9</top>
+					<width>10</width>
+					<height>10</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>480</width>
+					<height>28</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[VidView_Kicker]</label>
+				</control>
 			</control>
 			<control type="grouplist">
 				<left>0</left>
-				<top>42</top>
+				<top>0</top>
 				<width>560</width>
 				<height>600</height>
 				<orientation>vertical</orientation>
@@ -1634,7 +1643,7 @@
 			</control>
 			<control type="group">
 				<left>0</left>
-				<top>42</top>
+				<top>0</top>
 				<width>vv_panel_w</width>
 				<include content="T_VidView_Title">
 					<param name="logo" value="$EXP[MR_LogoInfo]"/>
@@ -1674,6 +1683,19 @@
 					<font>serif_28</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenBig]</label>
+					<visible>!String.IsEqual(ListItem.DBType,set)</visible>
+				</control>
+				<!-- a collection: only "x of y films seen", centred vertically in the room under the heading -->
+				<control type="label">
+					<left>30</left>
+					<top>56</top>
+					<width>440</width>
+					<height>114</height>
+					<font>serif_28</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[VidView_WhenBig]</label>
+					<visible>String.IsEqual(ListItem.DBType,set)</visible>
 				</control>
 				<control type="textbox">
 					<left>30</left>
@@ -2405,7 +2427,6 @@
 				<left>18</left>
 				<top>240</top>
 				<width>373</width>
-				<align>center</align>
 				<height>30</height>
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
@@ -2416,7 +2437,6 @@
 				<left>18</left>
 				<top>270</top>
 				<width>373</width>
-				<align>center</align>
 				<height>26</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
@@ -2978,7 +2998,6 @@
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>
 				<param name="ondown" value="9000"/>
-				<param name="options" value="true"/>
 			</include>
 		</control>
 	</include>
