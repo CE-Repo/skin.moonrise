@@ -14,11 +14,10 @@
 	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
 	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
-	<!-- TMDb timeout watcher: after an error / no answer the Kodi rating shows (scripts/moonrise_studio.py) -->
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings)">RunScript(special://skin/scripts/moonrise_studio.py,videos)</onload>
+	<!-- one loop for the library (scripts/moonrise_studio.py): TMDb timeout watcher (after an error / no answer
+	     the Kodi rating shows) and the view remembered per add-on (moonrise_viewmem.py) -->
+	<onload>RunScript(special://skin/scripts/moonrise_studio.py,videos)</onload>
 	<!-- empty folder: Kodi can't focus an empty view -->
-	<!-- plugins: every page has its own path, so keep the view picked per add-on (moonrise_viewmem.py) -->
-	<onload>RunScript(special://skin/scripts/moonrise_viewmem.py)</onload>
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
 	<controls>
 		<include>VidView_Window</include>

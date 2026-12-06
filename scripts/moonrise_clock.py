@@ -4,7 +4,7 @@ RunScript(special://skin/scripts/moonrise_clock.py)   started by Startup.xml and
 
 Kodi has no arithmetic in conditions, so "how long until bedtime" and "how far past bedtime does the
 film end" used to be spelled out as one condition per bedtime, hour and minute (~800 KB of XML parsed at
-every skin load). This loop works it out once a second and writes the numbers to Window(Home); the
+every skin load). This loop works it out once a minute (every 2 s during a video) and writes the numbers to Window(Home); the
 skin only builds the words around them (strings stay in the language files).
 
 Window(Home).Property(...)
@@ -30,7 +30,11 @@ DEFAULT_BEDTIME = '00:00'
 HOME = 10000
 TOKEN = 'moonrise.clock.token'
 BEAT = 'moonrise.clock.beat'
-TICK = 1.0
+# the numbers change once a minute: without a video the loop wakes at the next full minute, at the
+# latest after IDLE_TICK seconds (a new bedtime from the settings shows that soon); during a video
+# every PLAYING_TICK seconds (pausing moves the finish time)
+IDLE_TICK = 5.0
+PLAYING_TICK = 2.0
 PROPS = ('moonrise.bed.lefth', 'moonrise.bed.leftm', 'moonrise.bed.fitsmax', 'moonrise.leftmins',
          'moonrise.bed.state', 'moonrise.bed.pasth', 'moonrise.bed.pastm', 'moonrise.bedpast', 'moonrise.bedpct')
 
@@ -117,13 +121,14 @@ def main():
     home = xbmcgui.Window(HOME)
     # one instance: another one beat less than three seconds ago
     try:
-        if time.time() - float(home.getProperty(BEAT) or 0) < 3 * TICK:
+        if time.time() - float(home.getProperty(BEAT) or 0) < 3 * IDLE_TICK:
             return
     except ValueError:
         pass
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
+    player = xbmc.Player()
     shown = {}
 
     while not monitor.abortRequested():
@@ -134,7 +139,8 @@ def main():
         now = clock.tm_hour * 60 + clock.tm_min
         bed = bedtime_minutes(xbmc.getInfoLabel('Skin.String(moonrise.bedtime)'))
         values = home_values(bed, now)
-        if xbmc.getCondVisibility('Player.HasVideo'):
+        playing = player.isPlayingVideo()  # no GUI lock, unlike Player.HasVideo
+        if playing:
             values.update(player_values(bed, now, xbmc.getInfoLabel('Player.FinishTime(hh)'),
                                         xbmc.getInfoLabel('Player.FinishTime(mm)'),
                                         xbmc.getInfoLabel('Player.Duration(mins)')))
@@ -147,7 +153,11 @@ def main():
                     home.setProperty(key, value)
                 else:
                     home.clearProperty(key)
-        if monitor.waitForAbort(TICK):
+        if playing:
+            wait = PLAYING_TICK
+        else:
+            wait = min(IDLE_TICK, 60.2 - time.time() % 60)  # just after the next full minute
+        if monitor.waitForAbort(wait):
             break
 
     if home.getProperty(TOKEN) == token:

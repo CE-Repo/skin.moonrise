@@ -34,11 +34,18 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+# the skin's scripts folder, for the helper module below (Kodi does not always add it to sys.path)
+sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
+from moonrise_artdark import DarkArt, HOME_PROP, HOME_ASPECT, OLD_TOKEN as ARTDARK_OLD_TOKEN  # noqa: E402
+
 HOME = 10000
 HERO = 9101
 TOKEN = 'moonrise.home.token'
 PLAYER_TOKEN = 'moonrise.player.token'
-TICK = 0.25
+TICK = 0.33           # while something moves (focus, spotlight, a plugin call)
+IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
+IDLE_TICK = 1.0
+SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
 
@@ -304,6 +311,7 @@ def home_main():
     # older versions ran these as loops of their own: end them
     home.clearProperty('moonrise.herorotate.token')
     home.clearProperty('moonrise.heroawards.token')
+    home.clearProperty(ARTDARK_OLD_TOKEN)  # moonrise_artdark.py ran as a loop of its own before
     monitor = xbmc.Monitor()
     cache = Cache()
     db = awards_db()
@@ -320,6 +328,14 @@ def home_main():
     last_save = time.time()
 
     tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
+    dark = DarkArt(home, HOME_PROP, HOME_ASPECT)
+    now = time.time()
+    tick_at = now          # when the last tick ran: timers count the real time between ticks
+    activity = now         # last time something changed (focus, spotlight item, a plugin call)
+    slow_due = 0.0         # settings are read again from then on
+    secs = 10
+    ratings_on = trailer_on = True
+    last_uid = None
     write_ratings(home, None, None, 'hero')
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
@@ -327,17 +343,26 @@ def home_main():
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             break
+        now = time.time()
+        dt, tick_at = now - tick_at, now
         if xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0
         else:
-            away += TICK
+            away += dt
             if away > 3:
                 break
-        now = time.time()
+
+        # --- settings: rarely --------------------------------------------------------------
+        if now >= slow_due:
+            slow_due = now + SLOW_EVERY
+            secs = rotate_interval()
+            ratings_on = xbmc.getCondVisibility(RATINGS_ON)
+            trailer_on = xbmc.getCondVisibility(TRAILER_ON)
 
         # --- spotlight rotation ------------------------------------------------------------
-        secs = rotate_interval()
         pos = xbmc.getInfoLabel('Container(%d).CurrentItem' % HERO)
+        if pos != last_pos:
+            activity = now
         if secs <= 0 or pos != last_pos or not xbmc.getCondVisibility(READY):
             last_pos = pos
             waited = 0.0
@@ -345,13 +370,14 @@ def home_main():
             xbmc.executebuiltin('Control.Move(%d,1)' % HERO)
             waited = 0.0
         else:
-            waited += TICK
+            waited += dt
 
         # --- the spotlight item -------------------------------------------------------------
         current = hero_item()
         if current != item:
             item = current
             since = now
+            activity = now
             done_ratings = done_trailer = done_awards = None
             key, tmdb_type, tmdb_id = item
             # cached: shown at once. Not cached yet: the previous item's ratings stay until the new ones
@@ -375,10 +401,11 @@ def home_main():
         settled = key and now - since >= SETTLE
 
         front = xbmc.getCondVisibility(FRONT)
-        ratings_on = xbmc.getCondVisibility(RATINGS_ON)  # once per tick (each call takes the GUI lock)
         if not front:
             for job in (fetch, prefetch, trailer):
-                job.pause(TICK)
+                job.pause(dt)
+        else:
+            dark.update()  # button bar over dark art: one label read, PIL only for new art
 
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
@@ -407,7 +434,7 @@ def home_main():
                 fetch.stop()  # the spotlight moved on: drop it
 
         # trailer (only when the item has no trailer of its own)
-        if (settled and done_trailer != key and not trailer.busy and xbmc.getCondVisibility(TRAILER_ON)
+        if (settled and done_trailer != key and not trailer.busy and trailer_on
                 and not xbmc.getInfoLabel('Container(%d).ListItem.Trailer' % HERO)):
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
@@ -441,6 +468,8 @@ def home_main():
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
         if front and ratings_on:
             uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+            if uid != last_uid:
+                last_uid, activity = uid, now
             if not uid or home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
                 tmdb_wait[0] = None
             elif uid != tmdb_wait[0]:
@@ -451,7 +480,12 @@ def home_main():
         if cache.dirty and now - last_save > 10:
             cache.save()
             last_save = now
-        if monitor.waitForAbort(TICK):
+        # short ticks while something moves or waits: a plugin call, an item settling, rotation due soon
+        busy = (fetch.busy or prefetch.busy or trailer.busy or (key and not settled)
+                or (secs > 0 and secs - waited < IDLE_TICK))
+        if busy:
+            activity = now
+        if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
             break
 
     cache.save()

@@ -18,19 +18,34 @@
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
 
+- Info dialog hero: is the art dark under the button bar (moonrise_artdark.py, Window(Home).Property(moonrise.dark.info)).
+
+- Video library: the TMDb timeout above, and the view remembered per add-on (moonrise_viewmem.py).
+
+Like the other loops it looks every TICK seconds while something changes and only every IDLE_TICK
+seconds once nothing has for IDLE_AFTER seconds.
+
 RunScript(special://skin/scripts/moonrise_studio.py)          info dialog
-RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library (TMDb timeout only)
+RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library
 """
 import sys
 import time
 
 import xbmc
 import xbmcgui
+import xbmcvfs
+
+# the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
+sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
+from moonrise_artdark import DarkArt, INFO_PROP, INFO_ASPECT  # noqa: E402
+from moonrise_viewmem import ViewMemory, OLD_TOKEN as VIEWMEM_OLD_TOKEN  # noqa: E402
 
 HOME = 10000
 TOKEN = 'moonrise.studio.token'
 VIDEOS_TOKEN = 'moonrise.studio.videos.token'
-TICK = 0.25
+TICK = 0.33           # while something changes
+IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
+IDLE_TICK = 1.0
 SEPARATORS = (' / ', '/')
 PAGE = 20
 PAGES = 15
@@ -157,9 +172,14 @@ def main():
     away = 0.0
     last = None
     focus_state = {}
+    dark = DarkArt(home, INFO_PROP, INFO_ASPECT)
+    tick_at = activity = time.time()
+    seen = None  # (item, focused control) of the last tick
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             break
+        now = time.time()
+        dt, tick_at = now - tick_at, now
         if xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
             away = 0.0
             # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
@@ -176,6 +196,9 @@ def main():
                 rescue_focus(focused)
                 if xbmc.getCondVisibility(RATINGS_ON):
                     watch.tick(uid)
+                dark.update()  # one label read, PIL only for new art
+                if (uid, focused, labels) != seen:
+                    seen, activity = (uid, focused, labels), now
             if labels != last:
                 last = labels
                 for key, value in zip(('studio', 'writer', 'director'), labels or ('', '', '')):
@@ -186,35 +209,46 @@ def main():
                         home.clearProperty('moonrise.%s.first' % key)
                         home.clearProperty('moonrise.%s.src' % key)
         else:
-            away += TICK
+            away += dt
             if away > 3:
                 break
-        if monitor.waitForAbort(TICK):
+        if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
 
 
 def videos():
-    """Video library: only the TMDb timeout watcher, while the window is open."""
+    """Video library: the TMDb timeout watcher and the view per add-on, while the window is open."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(VIDEOS_TOKEN, token)
+    home.clearProperty(VIEWMEM_OLD_TOKEN)  # moonrise_viewmem.py ran as a loop of its own before
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
+    views = ViewMemory()
     away = 0.0
+    tick_at = activity = time.time()
+    seen = None
     while not monitor.abortRequested():
         if home.getProperty(VIDEOS_TOKEN) != token:
             break
+        now = time.time()
+        dt, tick_at = now - tick_at, now
         if xbmc.getCondVisibility('Window.IsActive(videos)'):
             away = 0.0
+            if views.check():  # a new folder
+                activity = now
             if xbmc.getCondVisibility('Window.IsTopMost(videos) + ' + RATINGS_ON):
-                watch.tick()
+                uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+                watch.tick(uid)
+                if uid != seen:
+                    seen, activity = uid, now
         else:
-            away += TICK
+            away += dt
             if away > 3:
                 break
-        if monitor.waitForAbort(TICK):
+        if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
             break
     if home.getProperty(VIDEOS_TOKEN) == token:
         home.clearProperty(VIDEOS_TOKEN)
