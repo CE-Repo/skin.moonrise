@@ -55,17 +55,17 @@
 		<include>MR_Background</include>
 		<control type="group">
 			<description>top line (hidden while the rows have focus: the page then runs up to the screen edge)</description>
-			<visible>!ControlGroup(9400).HasFocus()</visible>
+			<visible>![ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</visible>
 			<include>Anim_FadeVisible</include>
 			<include>MR_MoodLine</include>
 			<include>MR_ClockOnly</include>
 		</control>
 		<control type="group">
 			<description>page (slides up while the cast row has focus)</description>
-			<animation type="Conditional" condition="ControlGroup(9400).HasFocus() + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="240" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="Conditional" condition="ControlGroup(9400).HasFocus() + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="0"/>
 			</animation>
 			<include>VidInfo_RowsScroll</include>
