@@ -2029,8 +2029,8 @@
 	</include>
 	<!-- cast row (Video OSD) -->
 	<variable name="MROSD_DirectorsPath">
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
-		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
+		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]&amp;filter_key=role&amp;filter_value=Director&amp;filter_operator=eq</value>
 	</variable>
 	<expression name="MROSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<expression name="MROSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[MROSD_IsLive]</expression>
@@ -2038,9 +2038,9 @@
 	<expression name="MROSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
 	<variable name="MROSD_CastPath">
 		<value condition="$EXP[MROSD_IsPVR]"></value>
-		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
-		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
-		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
+		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
+		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
 	<variable name="MROSD_CastLine2">
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31371]</value>
