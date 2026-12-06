@@ -462,6 +462,16 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>MR_Card</include>
+			<!-- the art shown here, for moonrise_artdark.py (Control.GetLabel(9198)): lifts the button bar over dark art -->
+			<control type="label" id="9198">
+				<left>0</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<font>small_20</font>
+				<textcolor>00000000</textcolor>
+				<label>$VAR[Home_HeroArtNow]</label>
+			</control>
 			<!-- one image for spotlight and focused card: it crossfades straight from the old art to the new
 			     (two images faded out and in left a dark dip, even when both showed the same art) -->
 			<include content="Home_HeroArtFace">
@@ -533,17 +543,17 @@
 			</include>
 			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace) -->
 			<control type="group">
-				<!-- bottom right, right edge at 1640: laid out for the widest row (resume 300 + Mehr + trailer = 640), shifted right by what is missing -->
-				<left>1000</left>
+				<!-- bottom right, right edge at 1640: same geometry as the segmented bar in Home_HeroFace (widest row 416), shifted right by what is missing -->
+				<left>1224</left>
 				<top>335</top>
-				<width>640</width>
+				<width>416</width>
 				<height>64</height>
 				<animation effect="slide" start="0,0" end="60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
-				<animation effect="slide" start="0,0" end="180,0" time="0" condition="!$EXP[Home_TrailerOn]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="56,0" time="0" condition="!$EXP[Home_TrailerOn]">Conditional</animation>
 				<control type="button" id="9110">
-					<left>0</left>
+					<left>6</left>
 					<top>0</top>
-					<width>300</width>
+					<width>292</width>
 					<height>64</height>
 					<label/>
 					<texturefocus/>
@@ -557,16 +567,16 @@
 					<onright>9111</onright>
 				</control>
 				<control type="group">
-					<left>320</left>
+					<left>302</left>
 					<top>0</top>
-					<width>140</width>
+					<width>52</width>
 					<height>64</height>
 					<visible>$EXP[Home_HasHero]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9111">
 						<left>0</left>
 						<top>0</top>
-						<width>140</width>
+						<width>52</width>
 						<height>64</height>
 						<label/>
 						<texturefocus/>
@@ -584,16 +594,16 @@
 					</control>
 				</control>
 				<control type="group">
-					<left>480</left>
+					<left>358</left>
 					<top>0</top>
-					<width>160</width>
+					<width>52</width>
 					<height>64</height>
 					<visible>$EXP[Home_TrailerOn]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9112">
 						<left>0</left>
 						<top>0</top>
-						<width>160</width>
+						<width>52</width>
 						<height>64</height>
 						<label/>
 						<texturefocus/>
@@ -824,159 +834,164 @@
 					</control>
 				</control>
 				<!-- bottom right where the buttons sit (right edge 1640, bottom 399): Regie · Genre while the focus is outside the hero -->
-				<control type="grouplist">
-					<left>700</left>
-					<top>359</top>
-					<width>940</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
+				<control type="group">
 					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre) | $EXP[Home_HeroHasStatus$PARAM[v]]]</visible>
 					<include content="Anim_HeroCornerSwap">
 						<param name="dy" value="10"/>
 						<param name="zoom" value="100"/>
 					</include>
-					<control type="button">
-						<width>auto</width>
+					<!-- chip in three layers with the same label (so the same auto width): solid fill, the ground tone on dark art (MR_SegLift), then the text -->
+					<control type="grouplist">
+						<left>700</left>
+						<top>359</top>
+						<width>940</width>
 						<height>40</height>
-						<label>$VAR[Home_HeroCorner$PARAM[v]]</label>
-						<font>small_20</font>
-						<textoffsetx>18</textoffsetx>
-						<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
-						<texturenofocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturenofocus>
-						<texturefocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturefocus>
-						<enable>false</enable>
+						<orientation>horizontal</orientation>
+						<align>right</align>
+						<control type="button">
+							<width>auto</width>
+							<height>40</height>
+							<label>$VAR[Home_HeroCorner$PARAM[v]]</label>
+							<font>small_20</font>
+							<textoffsetx>18</textoffsetx>
+							<disabledcolor>00000000</disabledcolor>
+							<texturenofocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturenofocus>
+							<texturefocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturefocus>
+							<enable>false</enable>
+						</control>
+					</control>
+					<control type="grouplist">
+						<left>700</left>
+						<top>359</top>
+						<width>940</width>
+						<height>40</height>
+						<orientation>horizontal</orientation>
+						<visible>$EXP[MR_SegDarkHome]</visible>
+						<include>MR_SegLift</include>
+						<align>right</align>
+						<control type="button">
+							<width>auto</width>
+							<height>40</height>
+							<label>$VAR[Home_HeroCorner$PARAM[v]]</label>
+							<font>small_20</font>
+							<textoffsetx>18</textoffsetx>
+							<disabledcolor>00000000</disabledcolor>
+							<texturenofocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturenofocus>
+							<texturefocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturefocus>
+							<enable>false</enable>
+						</control>
+					</control>
+					<control type="grouplist">
+						<left>700</left>
+						<top>359</top>
+						<width>940</width>
+						<height>40</height>
+						<orientation>horizontal</orientation>
+						<align>right</align>
+						<control type="button">
+							<width>auto</width>
+							<height>40</height>
+							<label>$VAR[Home_HeroCorner$PARAM[v]]</label>
+							<font>small_20</font>
+							<textoffsetx>18</textoffsetx>
+							<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+							<texturenofocus/>
+							<texturefocus/>
+							<enable>false</enable>
+						</control>
 					</control>
 				</control>
+				<!-- buttons as one segmented bar (right edge 1640, bottom 399): dark track (lifted a little on dark art, MR_SegTrack), the focused segment takes the accent fill.
+				     Mehr and trailer are icon-only squares. Laid out for the widest row (resume 292 + 52 + 52 + 6 padding + 4 gaps = 416), shifted right by what is missing.
+				     rotating hero only and only while the hero has the focus; otherwise the Regie/Genre chip above -->
 				<control type="group">
-					<!-- bottom right like the hit areas (buttons 9110-9112 above): right edge 1640 -->
-					<left>1000</left>
+					<left>1224</left>
 					<top>335</top>
-					<width>640</width>
+					<width>416</width>
 					<height>64</height>
 					<animation effect="slide" start="0,0" end="60,0" time="0" condition="!$PARAM[li].IsResumable">Conditional</animation>
-					<animation effect="slide" start="0,0" end="180,0" time="0" condition="![$PARAM[trailer]]">Conditional</animation>
-					<!-- buttons: rotating hero only and only while the hero has the focus; otherwise the Regie/Genre chip below -->
+					<animation effect="slide" start="0,0" end="56,0" time="0" condition="![$PARAM[trailer]]">Conditional</animation>
 					<visible>$PARAM[btns] + $EXP[Home_HeroFocused]</visible>
 					<include content="Anim_HeroCornerSwap">
 						<param name="dy" value="14"/>
 						<param name="zoom" value="96"/>
 					</include>
-					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
+					<!-- track (MR_SegTrack: fill, lifted on dark art): one width per row layout -->
+					<include content="MR_SegTrack">
+						<param name="lift" value="$EXP[MR_SegDarkHome]"/>
+						<param name="width" value="416"/>
+						<param name="visible" value="$PARAM[li].IsResumable + [$PARAM[trailer]]"/>
+					</include>
+					<include content="MR_SegTrack">
+						<param name="lift" value="$EXP[MR_SegDarkHome]"/>
+						<param name="width" value="356"/>
+						<param name="visible" value="!$PARAM[li].IsResumable + [$PARAM[trailer]]"/>
+					</include>
+					<include content="MR_SegTrack">
+						<param name="lift" value="$EXP[MR_SegDarkHome]"/>
+						<param name="width" value="360"/>
+						<param name="visible" value="$PARAM[li].IsResumable + ![$PARAM[trailer]]"/>
+					</include>
+					<include content="MR_SegTrack">
+						<param name="lift" value="$EXP[MR_SegDarkHome]"/>
+						<param name="width" value="300"/>
+						<param name="visible" value="!$PARAM[li].IsResumable + ![$PARAM[trailer]]"/>
+					</include>
+					<!-- play/resume: 232 wide for "Wiedergeben", 292 when resuming (longer second line) -->
 					<control type="group">
-						<left>0</left>
-						<top>0</top>
-						<width>300</width>
-						<height>64</height>
-						<control type="group">
-							<left>0</left>
-							<top>0</top>
-							<width>240</width>
-							<height>64</height>
-							<visible>!$PARAM[li].IsResumable</visible>
-							<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
-								<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-							</animation>
-							<include content="MR_PlayBlockGlow">
-								<param name="id" value="9110"/>
-							</include>
-							<control type="image">
-								<left>0</left>
-								<top>0</top>
-								<right>0</right>
-								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texture>
-							</control>
-							<include content="MR_PlayBlockFace">
-								<param name="id" value="9110"/>
-								<param name="icon" value="$VAR[Home_PlayIcon$PARAM[v]]"/>
-								<param name="label" value="$VAR[Home_PlayLabel$PARAM[v]]"/>
-								<param name="line2" value="$VAR[Home_PlayLine2$PARAM[v]]"/>
-								<param name="line2_visible" value="$PARAM[has] + !String.IsEmpty($PARAM[li].Duration)"/>
-								<param name="progress" value="$PARAM[li].PercentPlayed"/>
-								<param name="progress_visible" value="$PARAM[li].IsResumable"/>
-							</include>
-						</control>
-						<control type="group">
-							<left>0</left>
-							<top>0</top>
-							<width>300</width>
-							<height>64</height>
-							<visible>$PARAM[li].IsResumable</visible>
-							<animation type="Conditional" condition="Control.HasFocus(9110) + !$EXP[ReduceMotion]" reversible="true">
-								<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-							</animation>
-							<include content="MR_PlayBlockGlow">
-								<param name="id" value="9110"/>
-							</include>
-							<control type="image">
-								<left>0</left>
-								<top>0</top>
-								<right>0</right>
-								<bottom>0</bottom>
-								<texture border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texture>
-							</control>
-							<include content="MR_PlayBlockFace">
-								<param name="id" value="9110"/>
-								<param name="icon" value="$VAR[Home_PlayIcon$PARAM[v]]"/>
-								<param name="label" value="$VAR[Home_PlayLabel$PARAM[v]]"/>
-								<param name="line2" value="$VAR[Home_PlayLine2$PARAM[v]]"/>
-								<param name="line2_visible" value="$PARAM[has] + !String.IsEmpty($PARAM[li].Duration)"/>
-								<param name="progress" value="$PARAM[li].PercentPlayed"/>
-								<param name="progress_visible" value="$PARAM[li].IsResumable"/>
-							</include>
-						</control>
+						<left>6</left>
+						<top>6</top>
+						<width>232</width>
+						<height>52</height>
+						<visible>!$PARAM[li].IsResumable</visible>
+						<include content="MR_SegFace">
+							<param name="id" value="9110"/>
+							<param name="icon" value="$VAR[Home_PlayIcon$PARAM[v]]"/>
+							<param name="label" value="$VAR[Home_PlayLabel$PARAM[v]]"/>
+							<param name="line2" value="$VAR[Home_PlayLine2$PARAM[v]]"/>
+							<param name="line2_visible" value="$PARAM[has] + !String.IsEmpty($PARAM[li].Duration)"/>
+							<param name="progress" value="$PARAM[li].PercentPlayed"/>
+							<param name="progress_visible" value="$PARAM[li].IsResumable"/>
+						</include>
 					</control>
 					<control type="group">
-						<left>320</left>
-						<top>0</top>
-						<width>140</width>
-						<height>64</height>
+						<left>6</left>
+						<top>6</top>
+						<width>292</width>
+						<height>52</height>
+						<visible>$PARAM[li].IsResumable</visible>
+						<include content="MR_SegFace">
+							<param name="id" value="9110"/>
+							<param name="icon" value="$VAR[Home_PlayIcon$PARAM[v]]"/>
+							<param name="label" value="$VAR[Home_PlayLabel$PARAM[v]]"/>
+							<param name="line2" value="$VAR[Home_PlayLine2$PARAM[v]]"/>
+							<param name="line2_visible" value="$PARAM[has] + !String.IsEmpty($PARAM[li].Duration)"/>
+							<param name="progress" value="$PARAM[li].PercentPlayed"/>
+							<param name="progress_visible" value="$PARAM[li].IsResumable"/>
+						</include>
+					</control>
+					<control type="group">
+						<left>302</left>
+						<top>6</top>
+						<width>52</width>
+						<height>52</height>
 						<visible>$PARAM[has]</visible>
 						<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!$PARAM[li].IsResumable">Conditional</animation>
-						<animation type="Conditional" condition="Control.HasFocus(9111) + !$EXP[ReduceMotion]" reversible="true">
-							<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-						</animation>
-						<include content="MR_PlayBlockGlow">
-							<param name="id" value="9111"/>
-						</include>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texture>
-						</control>
-						<include content="MR_IconPillFace">
+						<include content="MR_SegIconFace">
 							<param name="id" value="9111"/>
 							<param name="icon" value="moonrise/icons/22/dots.png"/>
-							<param name="label" value="$LOCALIZE[31206]"/>
 						</include>
 					</control>
 					<control type="group">
-						<left>480</left>
-						<top>0</top>
-						<width>160</width>
-						<height>64</height>
+						<left>358</left>
+						<top>6</top>
+						<width>52</width>
+						<height>52</height>
 						<visible>$PARAM[trailer]</visible>
 						<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!$PARAM[li].IsResumable">Conditional</animation>
-						<animation type="Conditional" condition="Control.HasFocus(9112) + !$EXP[ReduceMotion]" reversible="true">
-							<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-						</animation>
-						<include content="MR_PlayBlockGlow">
-							<param name="id" value="9112"/>
-						</include>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
-							<texture border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texture>
-						</control>
-						<include content="MR_IconPillFace">
+						<include content="MR_SegIconFace">
 							<param name="id" value="9112"/>
 							<param name="icon" value="moonrise/icons/22/film.png"/>
-							<param name="label" value="$LOCALIZE[20410]"/>
 						</include>
 					</control>
 				</control>

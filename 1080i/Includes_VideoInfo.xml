@@ -1173,7 +1173,7 @@
 		</definition>
 	</include>
 	<include name="VidInfo_PlayBlock">
-		<param name="width">300</param>
+		<param name="width">292</param>
 		<param name="line2"/>
 		<param name="line2_visible">false</param>
 		<param name="progress">ListItem.PercentPlayed</param>
@@ -1198,26 +1198,21 @@
 		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
-				<left>24</left>
-				<top>24</top>
+				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (MR_SegTrack behind the grouplist) -->
+				<left>4</left>
+				<top>30</top>
 				<width>$PARAM[width]</width>
-				<height>64</height>
+				<height>52</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-				</animation>
-				<include content="MR_PlayBlockGlow">
-					<param name="id" value="$PARAM[id]"/>
-				</include>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
-					<height>64</height>
+					<height>52</height>
 					<label/>
-					<!-- the home hero's button face: nearly opaque chip (MR_ChipSolid), accent on focus via the face include -->
-					<texturefocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturefocus>
-					<texturenofocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturenofocus>
+					<!-- face drawn by the segment include; the track behind comes from MR_SegTrack -->
+					<texturefocus/>
+					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<include content="VidInfo_ButtonNav">
@@ -1237,7 +1232,7 @@
 						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
-				<include content="MR_PlayBlockFace">
+				<include content="MR_SegFace">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="icon" value="$PARAM[icon]"/>
 					<param name="label" value="$PARAM[label]"/>
@@ -1250,7 +1245,6 @@
 		</definition>
 	</include>
 	<include name="VidInfo_IconButton">
-		<param name="width">140</param>
 		<param name="onclick">noop</param>
 		<param name="onclick2">noop</param>
 		<param name="visible">true</param>
@@ -1271,26 +1265,21 @@
 		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
-				<left>24</left>
-				<top>24</top>
-				<width>$PARAM[width]</width>
-				<height>64</height>
+				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (MR_SegTrack behind the grouplist) -->
+				<left>4</left>
+				<top>30</top>
+				<width>52</width>
+				<height>52</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
-				</animation>
-				<include content="MR_PlayBlockGlow">
-					<param name="id" value="$PARAM[id]"/>
-				</include>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
-					<width>$PARAM[width]</width>
-					<height>64</height>
+					<width>52</width>
+					<height>52</height>
 					<label/>
-					<!-- the home hero's button face: nearly opaque chip (MR_ChipSolid), accent on focus via the face include -->
-					<texturefocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturefocus>
-					<texturenofocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturenofocus>
+					<!-- face drawn by the segment include; the track behind comes from MR_SegTrack -->
+					<texturefocus/>
+					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<include content="VidInfo_ButtonNav">
@@ -1310,10 +1299,9 @@
 						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
-				<include content="MR_IconPillFace">
+				<include content="MR_SegIconFace">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="icon" value="$PARAM[icon]"/>
-					<param name="label" value="$PARAM[label]"/>
 				</include>
 			</control>
 		</definition>
@@ -1587,6 +1575,16 @@
 			<width>page_width</width>
 			<height>520</height>
 			<include>MR_Card</include>
+			<!-- the art shown here, for moonrise_artdark.py (Control.GetLabel(9198)): lifts the button bar over dark art -->
+			<control type="label" id="9198">
+				<left>0</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<font>small_20</font>
+				<textcolor>00000000</textcolor>
+				<label>$VAR[VidInfo_Fanart]</label>
+			</control>
 			<control type="image">
 				<left>540</left>
 				<top>0</top>
@@ -1765,44 +1763,135 @@
 				</include>
 			</control>
 			<!-- where the buttons sit (right edge 1640, bottom 480): Regie · Genre while the buttons are faded out -->
-			<control type="grouplist">
-				<left>700</left>
-				<top>440</top>
-				<width>940</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
+			<control type="group">
 				<visible>!$EXP[VidInfo_ButtonsShown] + [!String.IsEmpty(ListItem.Genre) | [!$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Director)]]</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="button">
-					<width>auto</width>
+				<!-- chip in three layers with the same label (so the same auto width): solid fill, the ground tone on dark art (MR_SegLift), then the text -->
+				<control type="grouplist">
+					<left>700</left>
+					<top>440</top>
+					<width>940</width>
 					<height>40</height>
-					<label>$VAR[VidInfo_HeroChip]</label>
-					<font>small_20</font>
-					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
-					<texturenofocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturenofocus>
-					<texturefocus border="20" colordiffuse="$VAR[MR_ChipSolid]">moonrise/card16.png</texturefocus>
-					<enable>false</enable>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<control type="button">
+						<width>auto</width>
+						<height>40</height>
+						<label>$VAR[VidInfo_HeroChip]</label>
+						<font>small_20</font>
+						<textoffsetx>18</textoffsetx>
+						<disabledcolor>00000000</disabledcolor>
+						<texturenofocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturenofocus>
+						<texturefocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturefocus>
+						<enable>false</enable>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>700</left>
+					<top>440</top>
+					<width>940</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<visible>$EXP[MR_SegDarkInfo]</visible>
+					<include>MR_SegLift</include>
+					<align>right</align>
+					<control type="button">
+						<width>auto</width>
+						<height>40</height>
+						<label>$VAR[VidInfo_HeroChip]</label>
+						<font>small_20</font>
+						<textoffsetx>18</textoffsetx>
+						<disabledcolor>00000000</disabledcolor>
+						<texturenofocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturenofocus>
+						<texturefocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturefocus>
+						<enable>false</enable>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>700</left>
+					<top>440</top>
+					<width>940</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<control type="button">
+						<width>auto</width>
+						<height>40</height>
+						<label>$VAR[VidInfo_HeroChip]</label>
+						<font>small_20</font>
+						<textoffsetx>18</textoffsetx>
+						<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
+						<texturenofocus/>
+						<texturefocus/>
+						<enable>false</enable>
+					</control>
 				</control>
 			</control>
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
 	<include name="VidInfo_Buttons">
+		<!-- track of the segmented bar, one width per button set: segments (resume 292 / play, folder, person 232; icons 52) + 4 per gap + 6 padding each side -->
+		<control type="group">
+			<animation effect="fade" start="100" end="0" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[VidInfo_ButtonsShown] + Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1168"/>
+				<param name="top" value="416"/>
+				<param name="width" value="472"/>
+				<param name="visible" value="$EXP[VidInfo_ShowResume] + $EXP[VidInfo_AnyTrailer]"/>
+			</include>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1224"/>
+				<param name="top" value="416"/>
+				<param name="width" value="416"/>
+				<param name="visible" value="$EXP[VidInfo_ShowResume] + !$EXP[VidInfo_AnyTrailer]"/>
+			</include>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1284"/>
+				<param name="top" value="416"/>
+				<param name="width" value="356"/>
+				<param name="visible" value="[$EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]] + $EXP[VidInfo_AnyTrailer]"/>
+			</include>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1340"/>
+				<param name="top" value="416"/>
+				<param name="width" value="300"/>
+				<param name="visible" value="[$EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]] + !$EXP[VidInfo_AnyTrailer]"/>
+			</include>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1340"/>
+				<param name="top" value="416"/>
+				<param name="width" value="300"/>
+				<param name="visible" value="$EXP[VidInfo_IsPerson] + $EXP[VidInfo_AnyTrailer]"/>
+			</include>
+			<include content="MR_SegTrack">
+				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
+				<param name="left" value="1396"/>
+				<param name="top" value="416"/>
+				<param name="width" value="244"/>
+				<param name="visible" value="$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_AnyTrailer]"/>
+			</include>
+		</control>
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
 			<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[VidInfo_ButtonsShown] + Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
-			<!-- bottom right like the home hero: right edge 1640, button bottom 480 (items sit 24 px in for the glow) -->
+			<!-- bottom right like the home hero: one segmented bar, track 416-480 with right edge 1640 (MR_SegTrack above);
+				     the segments end 6 px inside it (1634) and each sits 4 px after the previous one -->
 			<left>340</left>
 			<top>392</top>
-			<width>1300</width>
+			<width>1294</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
 			<align>right</align>
 			<usecontrolcoords>true</usecontrolcoords>
-			<itemgap>-4</itemgap>
+			<itemgap>0</itemgap>
 			<onup>noop</onup>
 			<ondown condition="Control.IsVisible(9001)">9001</ondown>
 			<ondown condition="!Control.IsVisible(9001) + $EXP[VidInfo_Row_tcast]">9405</ondown>
@@ -1821,7 +1910,7 @@
 			<onright>noop</onright>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9014"/>
-				<param name="width" value="240"/>
+				<param name="width" value="232"/>
 				<param name="label" value="$LOCALIZE[31852]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="onclick" value="SetFocus(9400)"/>
@@ -1840,7 +1929,7 @@
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
-				<param name="width" value="240"/>
+				<param name="width" value="232"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="moonrise/icons/22/play.png"/>
 				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
@@ -1853,7 +1942,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
-				<param name="width" value="236"/>
 				<param name="label" value="$LOCALIZE[31669]"/>
 				<param name="icon" value="moonrise/icons/22/prev.png"/>
 				<param name="onclick" value="SendClick(8)"/>
@@ -1867,7 +1955,7 @@
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
-				<param name="width" value="240"/>
+				<param name="width" value="232"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="icon" value="moonrise/icons/22/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>
@@ -1879,7 +1967,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
-				<param name="width" value="160"/>
 				<param name="label" value="$LOCALIZE[31671]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
@@ -1898,7 +1985,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
-				<param name="width" value="160"/>
 				<param name="label" value="$LOCALIZE[31671]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
@@ -1914,7 +2000,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
-				<param name="width" value="140"/>
 				<param name="label" value="$LOCALIZE[31206]"/>
 				<param name="icon" value="moonrise/icons/22/dots.png"/>
 				<param name="onclick" value="SetFocus(9100)"/>

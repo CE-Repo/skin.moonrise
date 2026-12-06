@@ -1052,21 +1052,46 @@
 		</definition>
 	</include>
 	<!-- action buttons -->
-	<!-- both faces raised: the accent fill comes from MR_PlayBlockFace / MR_IconPillFace and fades in -->
-	<include name="MR_PlayBlockGlow">
+	<!-- track of the segmented button bar (home hero, video info): 64 high, rr16 fill in MR_ChipSolid; with lift true
+	     (MR_SegDarkHome / MR_SegDarkInfo: dark art under it) the ground tone lies over it at MR_SegLift; segments sit 6 px inside -->
+	<!-- how much of the ground tone lies over the bar/chip on dark art: one place for both heroes -->
+	<include name="MR_SegLift">
+		<animation effect="fade" start="60" end="60" time="0" condition="true">Conditional</animation>
+	</include>
+	<include name="MR_SegTrack">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="visible">true</param>
+		<param name="lift">false</param>
 		<definition>
-			<control type="image">
-				<left>-44</left>
-				<top>-44</top>
-				<right>-44</right>
-				<bottom>-44</bottom>
-				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
-				<texture border="60" colordiffuse="$VAR[MR_Halo]">moonrise/ring_glow_16.png</texture>
-				<visible>Control.HasFocus($PARAM[id])</visible>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>64</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<visible>$PARAM[lift]</visible>
+					<include>MR_SegLift</include>
+					<texture border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texture>
+				</control>
 			</control>
 		</definition>
 	</include>
-	<include name="MR_PlayBlockFace">
+	<!-- one segment of the segmented button bar (home hero, video info) (52 high, sits 6 inside the dark track):
+	     unfocused = plain ink on the track, focused = accent fill with on-accent ink -->
+	<include name="MR_SegFace">
 		<param name="line2"/>
 		<param name="line2_visible">false</param>
 		<param name="progress">ListItem.PercentPlayed</param>
@@ -1077,13 +1102,13 @@
 				<top>0</top>
 				<right>0</right>
 				<bottom>0</bottom>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<texture border="12" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill.png</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
-				<left>22</left>
-				<top>21</top>
+				<left>18</left>
+				<top>15</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
@@ -1091,8 +1116,8 @@
 				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
-				<left>22</left>
-				<top>21</top>
+				<left>18</left>
+				<top>15</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
@@ -1102,10 +1127,10 @@
 			<control type="group">
 				<visible>![$PARAM[line2_visible]]</visible>
 				<control type="label">
-					<left>58</left>
+					<left>52</left>
 					<top>0</top>
-					<right>20</right>
-					<height>64</height>
+					<right>16</right>
+					<height>52</height>
 					<font>button_22</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
@@ -1113,10 +1138,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
-					<left>58</left>
+					<left>52</left>
 					<top>0</top>
-					<right>20</right>
-					<height>64</height>
+					<right>16</right>
+					<height>52</height>
 					<font>button_22</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
@@ -1126,11 +1151,13 @@
 			</control>
 			<control type="group">
 				<visible>$PARAM[line2_visible]</visible>
+				<!-- without the progress line the two text lines sit centred -->
+				<animation effect="slide" start="0,0" end="0,3" time="0" condition="![$PARAM[progress_visible]]">Conditional</animation>
 				<control type="label">
-					<left>58</left>
-					<top>7</top>
-					<right>20</right>
-					<height>28</height>
+					<left>52</left>
+					<top>2</top>
+					<right>16</right>
+					<height>26</height>
 					<font>button_22</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[label]</label>
@@ -1138,10 +1165,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
-					<left>58</left>
-					<top>7</top>
-					<right>20</right>
-					<height>28</height>
+					<left>52</left>
+					<top>2</top>
+					<right>16</right>
+					<height>26</height>
 					<font>button_22</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$PARAM[label]</label>
@@ -1149,10 +1176,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
-					<left>58</left>
-					<top>32</top>
-					<right>20</right>
-					<height>22</height>
+					<left>52</left>
+					<top>25</top>
+					<right>16</right>
+					<height>20</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_OnAccent]</textcolor>
 					<label>$PARAM[line2]</label>
@@ -1160,10 +1187,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="label">
-					<left>58</left>
-					<top>32</top>
-					<right>20</right>
-					<height>22</height>
+					<left>52</left>
+					<top>25</top>
+					<right>16</right>
+					<height>20</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[line2]</label>
@@ -1171,10 +1198,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
-					<left>58</left>
-					<top>54</top>
-					<right>20</right>
-					<height>4</height>
+					<left>52</left>
+					<top>45</top>
+					<right>16</right>
+					<height>3</height>
 					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4.png</texturebg>
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
@@ -1182,10 +1209,10 @@
 					<include>Anim_FocusFill</include>
 				</control>
 				<control type="progress">
-					<left>58</left>
-					<top>54</top>
-					<right>20</right>
-					<height>4</height>
+					<left>52</left>
+					<top>45</top>
+					<right>16</right>
+					<height>3</height>
 					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4.png</texturebg>
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
 					<info>$PARAM[progress]</info>
@@ -1195,20 +1222,21 @@
 			</control>
 		</definition>
 	</include>
-	<include name="MR_IconPillFace">
+	<!-- icon-only segment of the segmented button bar (52 x 52): accent fill on focus, icon centred -->
+	<include name="MR_SegIconFace">
 		<definition>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<right>0</right>
 				<bottom>0</bottom>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<texture border="12" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill.png</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
-				<left>22</left>
-				<top>21</top>
+				<left>15</left>
+				<top>15</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
@@ -1216,33 +1244,11 @@
 				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
-				<left>22</left>
-				<top>21</top>
+				<left>15</left>
+				<top>15</top>
 				<width>22</width>
 				<height>22</height>
 				<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
-				<visible>!Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="label">
-				<left>56</left>
-				<top>0</top>
-				<right>20</right>
-				<height>64</height>
-				<font>button_22</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<label>$PARAM[label]</label>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="label">
-				<left>56</left>
-				<top>0</top>
-				<right>20</right>
-				<height>64</height>
-				<font>button_22</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$PARAM[label]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
 				<include>Anim_FocusFill</include>
 			</control>
