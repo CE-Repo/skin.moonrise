@@ -37,8 +37,9 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-# idle poll: TMDb Helper itself needs ~1 s per colour, a quarter second is plenty
-TICK = 0.25
+# poll while something changes: TMDb Helper itself needs ~1 s per colour, a third of a second is plenty
+# (a new colour still shows on the second look, as SETTLE is shorter)
+TICK = 0.33
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
 IDLE_TICK = 1.0
