@@ -832,7 +832,10 @@
 					<orientation>horizontal</orientation>
 					<align>right</align>
 					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre) | $EXP[Home_HeroHasStatus$PARAM[v]]]</visible>
-					<include>Anim_FadeVisible</include>
+					<include content="Anim_HeroCornerSwap">
+						<param name="dy" value="10"/>
+						<param name="zoom" value="100"/>
+					</include>
 					<control type="button">
 						<width>auto</width>
 						<height>40</height>
@@ -855,7 +858,10 @@
 					<animation effect="slide" start="0,0" end="180,0" time="0" condition="![$PARAM[trailer]]">Conditional</animation>
 					<!-- buttons: rotating hero only and only while the hero has the focus; otherwise the Regie/Genre chip below -->
 					<visible>$PARAM[btns] + $EXP[Home_HeroFocused]</visible>
-					<include>Anim_FadeVisible</include>
+					<include content="Anim_HeroCornerSwap">
+						<param name="dy" value="14"/>
+						<param name="zoom" value="96"/>
+					</include>
 					<!-- play/resume block: 240 wide for "Wiedergeben", 300 wide when resuming (longer second line) -->
 					<control type="group">
 						<left>0</left>

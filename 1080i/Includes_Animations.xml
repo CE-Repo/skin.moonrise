@@ -134,6 +134,25 @@
 			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
+	<!-- home hero bottom right: Regie/Genre chip <-> buttons share one spot; the old one sinks away first,
+	     the new one rises in after it (no crossfade of two differently wide elements) -->
+	<include name="Anim_HeroCornerSwap">
+		<animation type="Visible" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="0" end="100" time="220" delay="130" tween="cubic" easing="out"/>
+			<effect type="slide" start="0,$PARAM[dy]" end="0,0" time="300" delay="130" tween="cubic" easing="out"/>
+			<effect type="zoom" start="$PARAM[zoom]" end="100" center="auto" time="300" delay="130" tween="cubic" easing="out"/>
+		</animation>
+		<animation type="Visible" condition="Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="0" end="100" time="80" delay="60"/>
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="100" end="0" time="130" tween="sine" easing="in"/>
+			<effect type="slide" start="0,0" end="0,8" time="130" tween="sine" easing="in"/>
+		</animation>
+		<animation type="Hidden" condition="Skin.HasSetting(moonrise.reducemotion)">
+			<effect type="fade" start="100" end="0" time="60"/>
+		</animation>
+	</include>
 	<include name="Anim_RowStagger">
 		<param name="delay" default="0"/>
 		<definition>
