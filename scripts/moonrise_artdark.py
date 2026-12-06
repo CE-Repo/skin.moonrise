@@ -27,12 +27,12 @@ ART_LABEL = 9198
 TICK = 0.3
 # window in front -> (property, art box width / height as drawn in the skin)
 TARGETS = (
-    ('Window.IsActive(movieinformation)', 'moonrise.dark.info', 1140.0 / 520.0),
-    ('Window.IsActive(home)', 'moonrise.dark.home', 1140.0 / 468.0),
+    ('Window.IsActive(movieinformation)', 'moonrise.dark.info', 980.0 / 520.0),
+    ('Window.IsActive(home)', 'moonrise.dark.home', 980.0 / 468.0),
 )
 # the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
-# buttons/chip span about x 1170-1640 of the box 540-1680 and y 75-93 % of its height
-REGION = (0.55, 0.74, 0.97, 0.95)
+# buttons/chip span about x 1170-1640 of the box 700-1680 and y 75-93 % of its height
+REGION = (0.48, 0.74, 0.96, 0.95)
 # average brightness (0-255) below which the bar would vanish into the art
 DARK_BELOW = 56
 
