@@ -16,7 +16,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 
 ### Home
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
-- **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
+- **Weather row & rain:** when it rains or snows, Home suggests something long and a few still streaks lie over the background.
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
 - **Up to 18 custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images. Add rows with *+ Add row*; removing one moves the rows below up. Home scrolls when there are more rows than fit on the screen.
 - **Freely ordered main menu:** move, show or hide items, plus as many custom menu items as you like (add-ons, favourites, library folders), kept by Skin Variables. From the fifth item on, they scroll inside the menu bar.
@@ -39,7 +39,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
-- "Reduce motion": replaces zooms, slides and the rain with short fades.
+- "Reduce motion": replaces zooms and slides with short fades.
+- "Performance mode" (*Skin settings → Look*): for slow boxes such as CoreELEC devices – turns off Borrowed colour (and with it TMDb Helper's colour work) and the rain, and reduces motion. Your own Borrowed colour and Reduce motion settings come back when you turn it off.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
 - Languages: English and German.
 

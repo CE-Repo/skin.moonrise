@@ -56,7 +56,8 @@ BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
 SETTLE = 0.3
-NOFADE = 'Skin.HasSetting(moonrise.reducemotion)'
+# Reduce motion, or Performance mode (implies it)
+NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
@@ -65,7 +66,8 @@ PLAYING = 'Player.HasVideo'
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
+# off in Performance mode as well
+ENABLED = '!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.perfmode)'
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
