@@ -110,6 +110,47 @@
 			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
+	<!-- Video OSD, plot expander (button 88): the panel grows upwards from its bottom edge (1016) by 180 px,
+	     title and plot glide the same 180 px while the two layouts crossfade. The panel underneath stays
+	     opaque until the one on top has faded in, so the video never shows through. Reduced motion: fade -->
+	<include name="Anim_OSDPanelSwap">
+		<param name="from">74.5</param>
+		<definition>
+			<animation type="Visible" condition="!$EXP[ReduceMotion]">
+				<effect type="zoom" start="100,$PARAM[from]" end="100,100" center="960,1016" time="340" tween="sine" easing="out"/>
+				<effect type="fade" start="0" end="100" time="200" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
+				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="340" tween="sine" easing="out"/>
+				<effect type="fade" start="100" end="0" delay="200" time="140"/>
+			</animation>
+			<animation type="Visible" condition="$EXP[ReduceMotion]">
+				<effect type="fade" start="0" end="100" time="160"/>
+			</animation>
+			<animation type="Hidden" condition="$EXP[ReduceMotion]">
+				<effect type="fade" start="100" end="0" delay="160" time="1"/>
+			</animation>
+		</definition>
+	</include>
+	<include name="Anim_OSDContentSwap">
+		<param name="from">0,180</param>
+		<definition>
+			<animation type="Visible" condition="!$EXP[ReduceMotion]">
+				<effect type="slide" start="$PARAM[from]" end="0,0" time="340" tween="sine" easing="out"/>
+				<effect type="fade" start="0" end="100" delay="80" time="260" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
+				<effect type="slide" start="0,0" end="$PARAM[from]" time="340" tween="sine" easing="out"/>
+				<effect type="fade" start="100" end="0" time="160" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Visible" condition="$EXP[ReduceMotion]">
+				<effect type="fade" start="0" end="100" time="160"/>
+			</animation>
+			<animation type="Hidden" condition="$EXP[ReduceMotion]">
+				<effect type="fade" start="100" end="0" time="120"/>
+			</animation>
+		</definition>
+	</include>
 	<include name="Anim_FadeVisible">
 		<animation type="Visible" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
