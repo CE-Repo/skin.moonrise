@@ -11,6 +11,10 @@
   slow connection), Window(Home).Property(moonrise.tmdb.timeout) gets its TMDb id; the skin then stops
   waiting and shows the Kodi rating (VidInfo_TmdbPending).
 
+- Rows that are still loading can take focus (they pulse meanwhile). When such a row then turns out
+  empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
+  (or the buttons).
+
 RunScript(special://skin/scripts/moonrise_studio.py)          info dialog
 RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library (TMDb timeout only)
 """
@@ -32,6 +36,9 @@ LAZY = 'moonrise.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+# the info dialog's rows, top to bottom: (list id, id of the card group around it)
+ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
+        (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
 
 
 class TmdbWatch(object):
@@ -87,6 +94,22 @@ def lazy_pages(home):
             home.setProperty(LAZY + row, str(pages + 1))
 
 
+def rescue_focus():
+    """Focus sits in a row whose card has just been hidden (it loaded empty): move it up."""
+    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
+    for index, (list_id, group_id) in enumerate(ROWS):
+        if list_id != focused:
+            continue
+        if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
+            return
+        for above, above_group in reversed(ROWS[:index]):
+            if xbmc.getCondVisibility('Control.IsVisible(%d)' % above_group):
+                xbmc.executebuiltin('SetFocus(%d)' % above)
+                return
+        xbmc.executebuiltin('SetFocus(%d)' % (9001 if xbmc.getCondVisibility('Control.IsVisible(9001)') else 9000))
+        return
+
+
 def first_studio(studio):
     for separator in SEPARATORS:
         if separator in studio:
@@ -112,6 +135,7 @@ def main():
             labels = tuple(xbmc.getInfoLabel('ListItem.' + name) for name in ('Studio', 'Writer', 'Director')) if topmost else last
             if topmost:
                 lazy_pages(home)
+                rescue_focus()
                 if xbmc.getCondVisibility(RATINGS_ON):
                     watch.tick()
             if labels != last:

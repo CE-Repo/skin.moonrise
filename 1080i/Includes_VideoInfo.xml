@@ -405,6 +405,19 @@
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
+	<!-- navigation targets: a row that has items or is still loading (an updating list can take focus; it pulses meanwhile) -->
+	<expression name="VidInfo_Nav_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_recs">$EXP[VidInfo_On_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_similar">$EXP[VidInfo_On_similar] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_videos">$EXP[VidInfo_On_videos] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
+	<expression name="VidInfo_Nav_cast">$EXP[VidInfo_Row_cast]</expression>
+	<expression name="VidInfo_Nav_reviews">$EXP[VidInfo_Row_reviews]</expression>
 	<variable name="VidInfo_OriginType">
 		<value condition="$EXP[VidInfo_IsPerson]">person</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tv</value>
@@ -1750,18 +1763,18 @@
 			<itemgap>0</itemgap>
 			<onup>noop</onup>
 			<ondown condition="Control.IsVisible(9001)">9001</ondown>
-			<ondown condition="!Control.IsVisible(9001) + $EXP[VidInfo_Row_tcast]">9405</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + $EXP[VidInfo_Row_cast]">50</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+			<ondown condition="!Control.IsVisible(9001) + $EXP[VidInfo_Nav_tcast]">9405</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+			<ondown condition="!Control.IsVisible(9001) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
 			<include content="VidInfo_PlayBlock">
@@ -2223,18 +2236,18 @@
 					<texturefocus/>
 					<texturenofocus/>
 					<onup>9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_tcast]">9405</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + $EXP[VidInfo_Row_cast]">50</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
+					<ondown condition="$EXP[VidInfo_Nav_tcast]">9405</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(61)</onclick>
@@ -3031,6 +3044,215 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidInfo_TCastCount]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9405)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9405">
 					<left>22</left>
 					<top>66</top>
@@ -3041,18 +3263,18 @@
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
 					<onup condition="Control.IsVisible(9001)">9001</onup>
 					<onup condition="!Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_cast]">50</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_crew]">9410</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<ondown condition="$EXP[VidInfo_Nav_cast]">50</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -3105,20 +3327,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_crew]">9410</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_set]">9420</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<itemlayout width="182" height="320" infoupdate="100">
@@ -3150,6 +3372,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31820]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9410)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9410">
 					<left>22</left>
 					<top>66</top>
@@ -3158,20 +3589,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_set]">9420</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -3216,6 +3647,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidInfo_SetRowHeader]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9420)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9420">
 					<left>22</left>
 					<top>66</top>
@@ -3224,20 +3864,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_recs]">9430</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -3281,6 +3921,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31822]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9430)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9430">
 					<left>22</left>
 					<top>66</top>
@@ -3289,20 +4138,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_similar]">9440</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -3346,6 +4195,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31823]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9440)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9440">
 					<left>22</left>
 					<top>66</top>
@@ -3354,20 +4412,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_videos]">9450</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -3411,6 +4469,96 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31824]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>18</left>
+						<top>205</top>
+						<width>180</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>342</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>342</left>
+						<top>205</top>
+						<width>180</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>666</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>666</left>
+						<top>205</top>
+						<width>180</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>990</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>990</left>
+						<top>205</top>
+						<width>180</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1314</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1314</left>
+						<top>205</top>
+						<width>180</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="20"/>
+							<param name="visible" value="Control.HasFocus(9450)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9450">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
 					<left>22</left>
@@ -3420,20 +4568,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_images]">9460</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9450).ListItem.FileNameAndPath])</onclick>
@@ -3467,6 +4615,61 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31825]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>342</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>666</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>990</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1314</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>304</width>
+						<height>171</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="20"/>
+							<param name="visible" value="Control.HasFocus(9460)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9460">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
 					<left>22</left>
@@ -3476,20 +4679,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_videos]">9450</onup>
-					<onup condition="!$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_reviews]">9470</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(9301)</onclick>
@@ -3523,6 +4726,47 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31826]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) + !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>504</width>
+						<height>214</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>558</left>
+						<top>18</top>
+						<width>504</width>
+						<height>214</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1098</left>
+						<top>18</top>
+						<width>504</width>
+						<height>214</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>504</width>
+						<height>214</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="20"/>
+							<param name="visible" value="Control.HasFocus(9470)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9470">
 					<left>22</left>
 					<top>66</top>
@@ -3531,20 +4775,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_images]">9460</onup>
-					<onup condition="!$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_videos]">9450</onup>
-					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_pmovies]">9480</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(62)</onclick>
@@ -3578,6 +4822,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31849]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9480)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9480">
 					<left>22</left>
 					<top>66</top>
@@ -3586,20 +5039,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_reviews]">9470</onup>
-					<onup condition="!$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_images]">9460</onup>
-					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_videos]">9450</onup>
-					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_ptv]">9485</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_ptv] + !$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<!-- at the last item: ask for the next page (descending order: one step per press) -->
 					<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(moonrise.lazy.pmovies,home)</onright>
@@ -3675,6 +5128,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31850]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9485)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9485">
 					<left>22</left>
 					<top>66</top>
@@ -3683,20 +5345,20 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_pmovies]">9480</onup>
-					<onup condition="!$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_reviews]">9470</onup>
-					<onup condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_images]">9460</onup>
-					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_videos]">9450</onup>
-					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !Control.IsVisible(9001)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Row_pcrew]">9490</ondown>
-					<ondown condition="!$EXP[VidInfo_Row_pcrew]">noop</ondown>
+					<onup condition="$EXP[VidInfo_Nav_pmovies]">9480</onup>
+					<onup condition="!$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !Control.IsVisible(9001)">9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<!-- at the last item: ask for the next page (descending order: one step per press) -->
 					<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(moonrise.lazy.pmovies,home)</onright>
@@ -3772,6 +5434,215 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31851]</label>
 				</control>
+				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+				<control type="group">
+					<left>22</left>
+					<top>66</top>
+					<width>1636</width>
+					<height>320</height>
+					<visible>!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
+					<include>Anim_SkeletonPulse</include>
+					<control type="image">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>41</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>61</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>200</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>223</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>243</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>382</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>405</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>425</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>587</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>607</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>746</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>769</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>789</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>928</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>951</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>971</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1110</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1133</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1153</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1292</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1315</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1335</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1474</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1497</left>
+						<top>254</top>
+						<width>100</width>
+						<height>16</height>
+						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>1517</left>
+						<top>284</top>
+						<width>60</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					</control>
+					<control type="group">
+						<left>18</left>
+						<top>18</top>
+						<width>146</width>
+						<height>219</height>
+						<include content="MR_FocusRing">
+							<param name="r" value="16"/>
+							<param name="visible" value="Control.HasFocus(9490)"/>
+						</include>
+					</control>
+				</control>
 				<control type="list" id="9490">
 					<left>22</left>
 					<top>66</top>
@@ -3780,19 +5651,19 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="cubic" easing="out">220</scrolltime>
-					<onup condition="$EXP[VidInfo_Row_ptv]">9485</onup>
-					<onup condition="!$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_pmovies]">9480</onup>
-					<onup condition="!$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_reviews]">9470</onup>
-					<onup condition="!$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_images]">9460</onup>
-					<onup condition="!$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_videos]">9450</onup>
-					<onup condition="!$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_similar]">9440</onup>
-					<onup condition="!$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_recs]">9430</onup>
-					<onup condition="!$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_set]">9420</onup>
-					<onup condition="!$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_crew]">9410</onup>
-					<onup condition="!$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_cast]">50</onup>
-					<onup condition="!$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + $EXP[VidInfo_Row_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Row_tcast] + !$EXP[VidInfo_Row_cast] + !$EXP[VidInfo_Row_crew] + !$EXP[VidInfo_Row_set] + !$EXP[VidInfo_Row_recs] + !$EXP[VidInfo_Row_similar] + !$EXP[VidInfo_Row_videos] + !$EXP[VidInfo_Row_images] + !$EXP[VidInfo_Row_reviews] + !$EXP[VidInfo_Row_pmovies] + !$EXP[VidInfo_Row_ptv] + !Control.IsVisible(9001)">9000</onup>
+					<onup condition="$EXP[VidInfo_Nav_ptv]">9485</onup>
+					<onup condition="!$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pmovies]">9480</onup>
+					<onup condition="!$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_reviews]">9470</onup>
+					<onup condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_images]">9460</onup>
+					<onup condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_videos]">9450</onup>
+					<onup condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_similar]">9440</onup>
+					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_recs]">9430</onup>
+					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_set]">9420</onup>
+					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_crew]">9410</onup>
+					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_cast]">50</onup>
+					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_tcast]">9405</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + Control.IsVisible(9001)">9001</onup>
+					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !Control.IsVisible(9001)">9000</onup>
 					<ondown>noop</ondown>
 					<onleft>noop</onleft>
 					<!-- at the last item: ask for the next page (descending order: one step per press) -->
