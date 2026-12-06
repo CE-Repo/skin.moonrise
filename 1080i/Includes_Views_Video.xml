@@ -1331,7 +1331,7 @@
 			<control type="grouplist">
 				<left>40</left>
 				<top>32</top>
-				<width>410</width>
+				<width>1040</width>
 				<height>48</height>
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
@@ -1345,6 +1345,7 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 				</control>
+				<!-- the caption may run across the card while the buttons are faded out or there are none -->
 				<control type="label">
 					<width max="300">auto</width>
 					<height>48</height>
@@ -1352,10 +1353,20 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
+					<visible>![$EXP[VidView_ItemsFocused] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+				</control>
+				<control type="label">
+					<width max="720">auto</width>
+					<height>48</height>
+					<font>small_20_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidView_Caption]</label>
+					<visible>$EXP[VidView_ItemsFocused] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
 				</control>
 			</control>
 		</control>
-		<!-- runs up to just before the buttons (they start near x 1230, or ~1090 with the in-progress pill) -->
+		<!-- runs up to just before the buttons (they start near x 1230, or ~1060 with the in-progress pill) -->
 		<control type="grouplist">
 			<left>160</left>
 			<top>200</top>
@@ -1384,7 +1395,7 @@
 				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
 			</control>
 			<control type="label">
-				<width max="780">auto</width>
+				<width max="752">auto</width>
 				<height>48</height>
 				<font>small_20_semibold</font>
 				<aligny>center</aligny>
@@ -1415,7 +1426,7 @@
 			</animation>
 			<control type="button" id="9323">
 				<include content="VidView_PillFixed">
-					<param name="w" value="128"/>
+					<param name="w" value="156"/>
 				</include>
 				<label>$VAR[VidView_InProgressLabel]</label>
 				<onclick condition="$EXP[VidView_IsInProgressTV]">Action(ParentDir)</onclick>
@@ -1562,7 +1573,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
-				<height>216</height>
+				<height max="216">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -1573,7 +1584,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
-				<height>468</height>
+				<height max="468">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -1583,7 +1594,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
-				<height>396</height>
+				<height max="396">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -1593,7 +1604,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
-				<height>180</height>
+				<height max="180">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -1774,7 +1785,19 @@
 					<font>serif_28</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenBig]</label>
-					<visible>!String.IsEqual(ListItem.DBType,set)</visible>
+					<visible>!String.IsEqual(ListItem.DBType,set) + !$EXP[VidView_IsTVType]</visible>
+				</control>
+				<!-- a show / season: "x of y episodes seen" centred between the heading and the progress bar -->
+				<control type="label">
+					<left>30</left>
+					<top>56</top>
+					<width>440</width>
+					<height>100</height>
+					<font>serif_28</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[VidView_WhenBig]</label>
+					<visible>$EXP[VidView_IsTVType]</visible>
 				</control>
 				<!-- a collection: only "x of y films seen", centred vertically in the room under the heading -->
 				<control type="label">
@@ -2246,7 +2269,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height>144</height>
+				<height max="144">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -2256,7 +2279,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height>108</height>
+				<height max="108">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -2266,7 +2289,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height>324</height>
+				<height max="324">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
@@ -2276,7 +2299,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height>252</height>
+				<height max="252">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
