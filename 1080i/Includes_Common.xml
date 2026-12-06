@@ -174,52 +174,72 @@
 			</control>
 		</control>
 	</include>
+	<!-- mood line (Home, libraries, info dialogs, OSD): time of day, countdown / mood sentence, weather.
+	     The grouplist drops what does not fit; libraries pass a narrower width (nav pills at dl_nav_cap_x) -->
 	<include name="MR_MoodLine">
-		<control type="grouplist">
-			<left>page_margin</left>
-			<top>topbar_item_top</top>
-			<width>660</width>
-			<height>topbar_item_h</height>
-			<orientation>horizontal</orientation>
-			<itemgap>14</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<control type="image">
-				<top>11</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon30]</texture>
-			</control>
-			<control type="label">
-				<width>auto</width>
+		<param name="top">topbar_item_top</param>
+		<param name="width">1340</param>
+		<definition>
+			<control type="grouplist">
+				<left>page_margin</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
 				<height>topbar_item_h</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$VAR[MR_DayPart]</label>
+				<orientation>horizontal</orientation>
+				<itemgap>14</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image">
+					<top>11</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon30]</texture>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>topbar_item_h</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[MR_DayPart]</label>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>topbar_item_h</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>·</label>
+				</control>
+				<control type="label">
+					<width max="520">auto</width>
+					<height>topbar_item_h</height>
+					<font>ui_22</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[MR_Subline]</label>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>topbar_item_h</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>·</label>
+					<visible>$EXP[MR_HasWeather]</visible>
+				</control>
+				<control type="image">
+					<top>14</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
+					<visible>$EXP[MR_HasWeather]</visible>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>topbar_item_h</height>
+					<font>ui_22</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[MR_WeatherLong]</label>
+					<visible>$EXP[MR_HasWeather]</visible>
+				</control>
 			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>topbar_item_h</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>·</label>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-			<control type="image">
-				<top>14</top>
-				<width>24</width>
-				<height>24</height>
-				<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon]</texture>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>topbar_item_h</height>
-				<font>ui_22</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$VAR[MR_WeatherShort]</label>
-				<visible>$EXP[MR_HasWeather]</visible>
-			</control>
-		</control>
+		</definition>
 	</include>
 	<include name="MR_ClockOnly">
 		<control type="label">
@@ -857,7 +877,9 @@
 	<include name="MR_LibraryTopLine">
 		<param name="ondown">noop</param>
 		<definition>
-			<include>MR_MoodLine</include>
+			<include content="MR_MoodLine">
+				<param name="width" value="840"/>
+			</include>
 			<include content="MR_NavPills">
 				<param name="gid" value="$PARAM[gid]"/>
 				<param name="p" value="$PARAM[p]"/>
