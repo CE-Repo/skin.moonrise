@@ -194,9 +194,6 @@
 		<value condition="$EXP[VidInfo_On_images]">plugin://plugin.video.themoviedb.helper/?info=fanart&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_reviews">!Skin.HasSetting(moonrise.info.hide.reviews) + [$EXP[VidInfo_HasTmdb]]</expression>
-	<variable name="VidInfo_Path_reviews">
-		<value condition="$EXP[VidInfo_On_reviews]">plugin://plugin.video.themoviedb.helper/?info=reviews&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
-	</variable>
 	<!-- person pages: page 1 of each row loads at once, the next page only once it is asked for
 	     (scripts/moonrise_studio.py while you scroll near the end, or Right at the last item) -->
 	<expression name="VidInfo_LazyThis">String.IsEqual(Window(Home).Property(moonrise.lazy.id),ListItem.UniqueID(tmdb))</expression>
@@ -400,8 +397,8 @@
 	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating]</expression>
 	<expression name="VidInfo_Row_images">$EXP[VidInfo_On_images] + Integer.IsGreater(Container(9460).NumItems,0)</expression>
 	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
-	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Container(9470).NumItems,0)</expression>
-	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Container(9470).NumItems,0) | Container(9470).IsUpdating]</expression>
+	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0)</expression>
+	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) | !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))]</expression>
 	<expression name="VidInfo_Row_pmovies">$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
 	<expression name="VidInfo_Row_ptv">$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,0)</expression>
@@ -3562,7 +3559,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos">$VAR[VidInfo_Path_reviews]</content>
+					<include>VidInfo_ReviewItems</include>
 				</control>
 			</control>
 			<control type="group" id="9481">
@@ -5511,6 +5508,171 @@
 			</control>
 		</definition>
 	</include>
+	<!-- reviews row: up to 20 reviews fetched by scripts/moonrise_reviews.py (all languages, Kodi's first) -->
+	<include name="VidInfo_ReviewItems">
+		<content>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.1.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.1.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.1.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.1.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),1)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.2.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.2.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.2.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.2.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),2)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.3.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.3.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.3.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.3.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),3)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.4.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.4.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.4.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.4.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),4)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.5.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.5.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.5.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.5.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),5)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.6.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.6.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.6.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.6.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),6)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.7.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.7.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.7.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.7.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),7)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.8.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.8.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.8.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.8.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),8)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.9.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.9.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.9.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.9.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),9)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.10.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.10.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.10.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.10.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),10)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.11.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.11.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.11.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.11.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),11)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.12.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.12.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.12.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.12.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),12)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.13.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.13.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.13.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.13.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),13)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.14.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.14.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.14.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.14.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),14)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.15.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.15.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.15.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.15.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),15)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.16.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.16.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.16.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.16.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),16)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.17.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.17.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.17.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.17.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),17)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.18.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.18.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.18.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.18.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),18)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.19.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.19.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.19.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.19.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),19)</visible>
+			</item>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.review.20.author)]</label>
+				<property name="text">$INFO[Window(Home).Property(moonrise.review.20.text)]</property>
+				<property name="rating">$INFO[Window(Home).Property(moonrise.review.20.rating)]</property>
+				<property name="date">$INFO[Window(Home).Property(moonrise.review.20.date)]</property>
+				<onclick>SetFocus(62)</onclick>
+				<visible>Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.reviews.count),20)</visible>
+			</item>
+		</content>
+	</include>
 	<include name="VidInfo_ReviewItem">
 		<param name="focused">false</param>
 		<definition>
@@ -5542,7 +5704,7 @@
 					<width>18</width>
 					<height>18</height>
 					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/18/star.png</texture>
-					<visible>!String.IsEmpty(ListItem.Rating)</visible>
+					<visible>!String.IsEmpty(ListItem.Property(rating))</visible>
 				</control>
 				<control type="label">
 					<left>50</left>
@@ -5551,8 +5713,8 @@
 					<height>26</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[ListItem.Rating,,  ·  ]$INFO[ListItem.Premiered]</label>
-					<visible>!String.IsEmpty(ListItem.Rating)</visible>
+					<label>$INFO[ListItem.Property(rating),,  ·  ]$INFO[ListItem.Property(date)]</label>
+					<visible>!String.IsEmpty(ListItem.Property(rating))</visible>
 				</control>
 				<control type="label">
 					<left>24</left>
@@ -5561,8 +5723,8 @@
 					<height>26</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[ListItem.Premiered]</label>
-					<visible>String.IsEmpty(ListItem.Rating) + !String.IsEmpty(ListItem.Premiered)</visible>
+					<label>$INFO[ListItem.Property(date)]</label>
+					<visible>String.IsEmpty(ListItem.Property(rating)) + !String.IsEmpty(ListItem.Property(date))</visible>
 				</control>
 				<control type="textbox">
 					<left>24</left>
@@ -5571,8 +5733,8 @@
 					<height>104</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>!String.IsEmpty(ListItem.Rating) | !String.IsEmpty(ListItem.Premiered)</visible>
+					<label>$INFO[ListItem.Property(text)]</label>
+					<visible>!String.IsEmpty(ListItem.Property(rating)) | !String.IsEmpty(ListItem.Property(date))</visible>
 				</control>
 				<!-- no rating / date line: the text moves up under the name (5 lines) -->
 				<control type="textbox">
@@ -5582,8 +5744,8 @@
 					<height>123</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>String.IsEmpty(ListItem.Rating) + String.IsEmpty(ListItem.Premiered)</visible>
+					<label>$INFO[ListItem.Property(text)]</label>
+					<visible>String.IsEmpty(ListItem.Property(rating)) + String.IsEmpty(ListItem.Property(date))</visible>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="20"/>
@@ -5593,6 +5755,38 @@
 		</definition>
 	</include>
 	<include name="VidInfo_FullPlot">
+		<!-- full plot viewer: the card takes one of three heights (6 / 11 / 16 lines of body_26), the smallest the plot fits in
+		     whole (measured by the invisible boxes 7861-7863); always centred -->
+		<control type="textbox" id="7861">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>219</height>
+			<font>body_26</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[ListItem.Plot]</label>
+			<visible>ControlGroup(9200).HasFocus()</visible>
+		</control>
+		<control type="textbox" id="7862">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>399</height>
+			<font>body_26</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[ListItem.Plot]</label>
+			<visible>ControlGroup(9200).HasFocus()</visible>
+		</control>
+		<control type="textbox" id="7863">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>576</height>
+			<font>body_26</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[ListItem.Plot]</label>
+			<visible>ControlGroup(9200).HasFocus()</visible>
+		</control>
 		<control type="group" id="9200">
 			<visible allowhiddenfocus="true">ControlGroup(9200).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
@@ -5605,10 +5799,63 @@
 			</control>
 			<control type="group">
 				<left>300</left>
+				<top>290</top>
+				<width>1320</width>
+				<height>500</height>
+				<visible>!Integer.IsGreater(Container(7861).NumPages,1)</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>426</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31234]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
+				<top>200</top>
+				<width>1320</width>
+				<height>680</height>
+				<visible>Integer.IsGreater(Container(7861).NumPages,1) + !Integer.IsGreater(Container(7862).NumPages,1)</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>606</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31234]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
 				<top>110</top>
 				<width>1320</width>
 				<height>860</height>
+				<visible>Integer.IsGreater(Container(7862).NumPages,1)</visible>
 				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>786</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31234]</label>
+				</control>
+			</control>
+			<!-- header, text and scrollbar: one set, moved to the card shown -->
+			<control type="group">
+				<left>300</left>
+				<top>110</top>
+				<width>1320</width>
+				<height>860</height>
+				<animation effect="slide" start="0,0" end="0,180" time="0" condition="!Integer.IsGreater(Container(7861).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Integer.IsGreater(Container(7861).NumPages,1) + !Integer.IsGreater(Container(7862).NumPages,1)">Conditional</animation>
 				<control type="label">
 					<left>60</left>
 					<top>48</top>
@@ -5643,20 +5890,12 @@
 					<width>8</width>
 					<height>576</height>
 					<orientation>vertical</orientation>
-					<!-- must stay focusable even when the plot fits one page -->
 					<showonepage>true</showonepage>
+					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
+					<visible allowhiddenfocus="true">Integer.IsGreater(Container(7863).NumPages,1)</visible>
 					<onleft>9001</onleft>
 					<onright>9001</onright>
 					<onback>9001</onback>
-				</control>
-				<control type="label">
-					<left>60</left>
-					<top>786</top>
-					<width>1200</width>
-					<height>30</height>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[31234]</label>
 				</control>
 			</control>
 		</control>
@@ -5709,6 +5948,38 @@
 		</control>
 	</include>
 	<include name="VidInfo_ReviewViewer">
+		<!-- review viewer: the card takes one of three heights (6 / 11 / 16 lines of body_24), the smallest the text fits in
+		     whole (measured by the invisible boxes 7851-7853); one line less of header without rating and date; always centred -->
+		<control type="textbox" id="7851">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>210</height>
+			<font>body_24</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9470).ListItem.Property(text)]</label>
+			<visible>ControlGroup(9310).HasFocus()</visible>
+		</control>
+		<control type="textbox" id="7852">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>385</height>
+			<font>body_24</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9470).ListItem.Property(text)]</label>
+			<visible>ControlGroup(9310).HasFocus()</visible>
+		</control>
+		<control type="textbox" id="7853">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>566</height>
+			<font>body_24</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9470).ListItem.Property(text)]</label>
+			<visible>ControlGroup(9310).HasFocus()</visible>
+		</control>
 		<control type="group" id="9310">
 			<visible allowhiddenfocus="true">ControlGroup(9310).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
@@ -5721,10 +5992,117 @@
 			</control>
 			<control type="group">
 				<left>300</left>
+				<top>288</top>
+				<width>1320</width>
+				<height>504</height>
+				<visible>[!Integer.IsGreater(Container(7851).NumPages,1)] + [!String.IsEmpty(Container(9470).ListItem.Property(rating)) | !String.IsEmpty(Container(9470).ListItem.Property(date))]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>430</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
+				<top>306</top>
+				<width>1320</width>
+				<height>468</height>
+				<visible>[!Integer.IsGreater(Container(7851).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>394</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
+				<top>200</top>
+				<width>1320</width>
+				<height>679</height>
+				<visible>[Integer.IsGreater(Container(7851).NumPages,1) + !Integer.IsGreater(Container(7852).NumPages,1)] + [!String.IsEmpty(Container(9470).ListItem.Property(rating)) | !String.IsEmpty(Container(9470).ListItem.Property(date))]</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>605</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
+				<top>218</top>
+				<width>1320</width>
+				<height>643</height>
+				<visible>[Integer.IsGreater(Container(7851).NumPages,1) + !Integer.IsGreater(Container(7852).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>569</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
 				<top>110</top>
 				<width>1320</width>
 				<height>860</height>
+				<visible>[Integer.IsGreater(Container(7852).NumPages,1)] + [!String.IsEmpty(Container(9470).ListItem.Property(rating)) | !String.IsEmpty(Container(9470).ListItem.Property(date))]</visible>
 				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>786</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>300</left>
+				<top>128</top>
+				<width>1320</width>
+				<height>824</height>
+				<visible>[Integer.IsGreater(Container(7852).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))</visible>
+				<include>MR_Card</include>
+				<control type="label">
+					<left>60</left>
+					<top>750</top>
+					<width>1200</width>
+					<height>30</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+				</control>
+			</control>
+			<!-- header, text and scrollbar: one set, moved to the card shown -->
+			<control type="group">
+				<left>300</left>
+				<top>110</top>
+				<width>1320</width>
+				<height>860</height>
+				<animation effect="slide" start="0,0" end="0,178" time="0" condition="[!Integer.IsGreater(Container(7851).NumPages,1)] + [!String.IsEmpty(Container(9470).ListItem.Property(rating)) | !String.IsEmpty(Container(9470).ListItem.Property(date))]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,196" time="0" condition="[!Integer.IsGreater(Container(7851).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,90" time="0" condition="[Integer.IsGreater(Container(7851).NumPages,1) + !Integer.IsGreater(Container(7852).NumPages,1)] + [!String.IsEmpty(Container(9470).ListItem.Property(rating)) | !String.IsEmpty(Container(9470).ListItem.Property(date))]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,108" time="0" condition="[Integer.IsGreater(Container(7851).NumPages,1) + !Integer.IsGreater(Container(7852).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,18" time="0" condition="[Integer.IsGreater(Container(7852).NumPages,1)] + String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))">Conditional</animation>
 				<control type="label">
 					<left>60</left>
 					<top>48</top>
@@ -5743,44 +6121,60 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$INFO[Container(9470).ListItem.Label]</label>
 				</control>
-				<control type="label">
-					<left>60</left>
-					<top>146</top>
-					<width>1200</width>
-					<height>30</height>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[Container(9470).ListItem.Rating,★ ,  ·  ]$INFO[Container(9470).ListItem.Premiered]</label>
-				</control>
-				<control type="textbox">
-					<left>60</left>
-					<top>196</top>
-					<width>1180</width>
-					<height>566</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Body]</textcolor>
-					<pagecontrol>62</pagecontrol>
-					<label>$INFO[Container(9470).ListItem.Plot]</label>
-				</control>
-				<control type="scrollbar" id="62">
-					<left>1268</left>
-					<top>196</top>
-					<width>8</width>
-					<height>566</height>
-					<orientation>vertical</orientation>
-					<showonepage>true</showonepage>
-					<onleft>Control.Move(9470,-1)</onleft>
-					<onright>Control.Move(9470,1)</onright>
-					<onback>9470</onback>
-				</control>
-				<control type="label">
-					<left>60</left>
-					<top>786</top>
-					<width>1200</width>
-					<height>30</height>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
+					<!-- the fonts have no star glyph: the same star icon as the review card -->
+					<control type="image">
+						<left>60</left>
+						<top>150</top>
+						<width>18</width>
+						<height>18</height>
+						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/18/star.png</texture>
+						<visible>!String.IsEmpty(Container(9470).ListItem.Property(rating))</visible>
+					</control>
+					<control type="label">
+						<left>86</left>
+						<top>146</top>
+						<width>1174</width>
+						<height>30</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[Container(9470).ListItem.Property(rating),,  ·  ]$INFO[Container(9470).ListItem.Property(date)]</label>
+						<visible>!String.IsEmpty(Container(9470).ListItem.Property(rating))</visible>
+					</control>
+					<control type="label">
+						<left>60</left>
+						<top>146</top>
+						<width>1200</width>
+						<height>30</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[Container(9470).ListItem.Property(date)]</label>
+						<visible>String.IsEmpty(Container(9470).ListItem.Property(rating))</visible>
+					</control>
+				<control type="group">
+					<animation effect="slide" start="0,0" end="0,-36" time="0" condition="String.IsEmpty(Container(9470).ListItem.Property(rating)) + String.IsEmpty(Container(9470).ListItem.Property(date))">Conditional</animation>
+					<control type="textbox">
+						<left>60</left>
+						<top>196</top>
+						<width>1180</width>
+						<height>566</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Body]</textcolor>
+						<pagecontrol>62</pagecontrol>
+						<label>$INFO[Container(9470).ListItem.Property(text)]</label>
+					</control>
+					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
+					<control type="scrollbar" id="62">
+						<left>1268</left>
+						<top>196</top>
+						<width>8</width>
+						<height>566</height>
+						<orientation>vertical</orientation>
+						<showonepage>true</showonepage>
+						<visible allowhiddenfocus="true">Integer.IsGreater(Container(7853).NumPages,1)</visible>
+						<onleft>Control.Move(9470,-1)</onleft>
+						<onright>Control.Move(9470,1)</onright>
+						<onback>9470</onback>
+					</control>
 				</control>
 			</control>
 		</control>
