@@ -31,7 +31,9 @@ import xbmcvfs
 
 HOME = 10000
 TOKEN = 'moonrise.reviews.token'
-TICK = 0.25
+TICK = 0.33           # while the item changes
+IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
+IDLE_TICK = 1.0
 MAX = 20
 TIMEOUT = 10
 API = 'https://api.themoviedb.org/3/'
@@ -167,6 +169,7 @@ def main():
     cache = load_cache(home)
     written = {}
     shown = None
+    activity = time.time()
     show(home, [], written)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token or not xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
@@ -176,6 +179,7 @@ def main():
             item = current_item()
             if item != shown:
                 shown = item
+                activity = time.time()
                 wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
                 if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
                     show(home, [], written)
@@ -193,7 +197,7 @@ def main():
                         show(home, cache[item], written)
                     else:
                         shown = None
-        if monitor.waitForAbort(TICK):
+        if monitor.waitForAbort(TICK if time.time() - activity < IDLE_AFTER else IDLE_TICK):
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)

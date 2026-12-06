@@ -1,35 +1,30 @@
 """Is the artwork dark where the hero's buttons sit? Then the skin lifts the button bar and the
 Regie/Genre chip to a lighter tone, so they do not sink into black art.
 
-The art each hero shows is read from a hidden label with id ART_LABEL (Control.GetLabel, so the
-window in front decides): the home hero (Includes_Home.xml, Home_Hero) and the video info hero
-(Includes_VideoInfo.xml, VidInfo_Hero). The average brightness of the corner under the buttons
-(REGION, as a share of the art box, mapped through the "scale" crop of that box) decides:
+A helper module, no loop of its own: the loops that already run there call DarkArt.update() -
+moonrise_home.py on Home, moonrise_studio.py in the info dialog. The art each hero shows is read
+from a hidden label with id ART_LABEL (Control.GetLabel, so the window in front decides): the home
+hero (Includes_Home.xml, Home_Hero) and the video info hero (Includes_VideoInfo.xml, VidInfo_Hero).
+The average brightness of the corner under the buttons (REGION, as a share of the art box, mapped
+through the "scale" crop of that box) decides:
 
     Window(Home).Property(moonrise.dark.home)   '1' while the home hero art is dark there
     Window(Home).Property(moonrise.dark.info)   '1' while the info dialog art is dark there
 
 Needs PIL (script.module.pil, which TMDb Helper depends on); without it nothing is set and the
-bar keeps its normal tone. One instance at a time: a new start takes over and the old loop ends.
-RunScript(special://skin/scripts/moonrise_artdark.py)   (Home.xml onload)
+bar keeps its normal tone.
 """
 import io
-import time
 from urllib.parse import quote
 
 import xbmc
-import xbmcgui
 import xbmcvfs
 
-HOME = 10000
-TOKEN = 'moonrise.artdark.token'
+# the loop of older versions: ending it is enough to clear this property
+OLD_TOKEN = 'moonrise.artdark.token'
 ART_LABEL = 9198
-TICK = 0.3
-# window in front -> (property, art box width / height as drawn in the skin)
-TARGETS = (
-    ('Window.IsActive(movieinformation)', 'moonrise.dark.info', 980.0 / 520.0),
-    ('Window.IsActive(home)', 'moonrise.dark.home', 980.0 / 468.0),
-)
+HOME_PROP, HOME_ASPECT = 'moonrise.dark.home', 980.0 / 468.0
+INFO_PROP, INFO_ASPECT = 'moonrise.dark.info', 980.0 / 520.0
 # the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
 # buttons/chip span about x 1170-1640 of the box 700-1680 and y 75-93 % of its height
 REGION = (0.48, 0.74, 0.96, 0.95)
@@ -72,35 +67,25 @@ def corner_brightness(path, box_aspect):
         return None
 
 
-def main():
-    home = xbmcgui.Window(HOME)
-    token = '%.6f' % time.time()
-    home.setProperty(TOKEN, token)
-    monitor = xbmc.Monitor()
-    cache = {}
-    shown = {}  # property -> art path it was last set for
-    while not monitor.abortRequested():
-        if home.getProperty(TOKEN) != token:
+class DarkArt(object):
+    """Keeps one Window(Home).Property(moonrise.dark.*) in step with the art of one hero."""
+
+    def __init__(self, home, prop, aspect):
+        self.home = home
+        self.prop = prop
+        self.aspect = aspect
+        self.shown = None   # art path the property was last set for
+        self.cache = {}
+
+    def update(self):
+        """Call while the hero's window is in front: one label read, PIL only for new art."""
+        path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
+        if not path or path == self.shown:
             return
-        for cond, prop, aspect in TARGETS:
-            if not xbmc.getCondVisibility(cond):
-                continue
-            path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
-            if path and shown.get(prop) != path:
-                key = (path, aspect)
-                if key not in cache:
-                    if len(cache) > 400:
-                        cache.clear()
-                    cache[key] = corner_brightness(path, aspect)
-                value = cache[key]
-                home.setProperty(prop, '1' if value is not None and value < DARK_BELOW else '')
-                shown[prop] = path
-            break
-        if monitor.waitForAbort(TICK):
-            break
-    if home.getProperty(TOKEN) == token:
-        home.clearProperty(TOKEN)
-
-
-if __name__ == '__main__':
-    main()
+        if path not in self.cache:
+            if len(self.cache) > 400:
+                self.cache.clear()
+            self.cache[path] = corner_brightness(path, self.aspect)
+        value = self.cache[path]
+        self.home.setProperty(self.prop, '1' if value is not None and value < DARK_BELOW else '')
+        self.shown = path

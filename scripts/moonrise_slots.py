@@ -189,6 +189,9 @@ CMENU_RELOAD = 'SkinVariables.ShortcutsNode.Reload'
 CMENU_LIST = 9591  # settings list of the items
 CMENU_TMP = 'CustomMenu.Tmp'
 CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
+# number of items, so Home starts the skinvariables plugin only when there is something to show
+# (empty: not counted yet, Home loads the list and runs cmenu:count)
+CMENU_COUNT = 'moonrise.cmenu.n'
 OLD_MENU_SLOTS = 8
 
 
@@ -209,12 +212,17 @@ def cmenu_save(items, focus=None):
     f = xbmcvfs.File(CMENU_DIR + CMENU_FILE, 'w')
     f.write(json.dumps(items, indent=4))
     f.close()
+    cmenu_count(items)
     home = xbmcgui.Window(10000)
     home.clearProperty(CMENU_PROP)  # skinvariables caches the file here: read it again
     home.setProperty(CMENU_RELOAD, str(time.time()))
     if focus is not None and items:
         xbmc.sleep(300)
         builtin('SetFocus(%d,%d,absolute)' % (CMENU_LIST, max(0, min(focus, len(items) - 1))))
+
+
+def cmenu_count(items=None):
+    builtin('Skin.SetString(%s,%d)' % (CMENU_COUNT, len(cmenu_load() if items is None else items)))
 
 
 def addon_of(path):
@@ -587,6 +595,8 @@ def main(args):
             cmenu_focus(int(parts[2]))
         elif parts[1] == 'migrate':
             cmenu_migrate()
+        elif parts[1] == 'count':
+            cmenu_count()
 
 
 if __name__ == '__main__':

@@ -49,12 +49,8 @@
 		<value>ffffffff</value>
 	</variable>
 	<variable name="MR_ArtGlowTex">
-		<value condition="$EXP[MR_IsNight]">moonrise/glow_art_n.png</value>
-		<value>moonrise/glow_art_e.png</value>
-	</variable>
-	<variable name="MR_ArtGlowTex2">
-		<value condition="$EXP[MR_IsNight]">moonrise/glow_art2_n.png</value>
-		<value>moonrise/glow_art2_e.png</value>
+		<value condition="$EXP[MR_IsNight]">moonrise/glow_art_full_n.png</value>
+		<value>moonrise/glow_art_full_e.png</value>
 	</variable>
 	<!-- evening accent -->
 	<expression name="MR_EveAccentCustom">!String.IsEmpty(Skin.String(moonrise.eve.accent))</expression>
@@ -153,6 +149,12 @@
 		<value condition="$EXP[MR_EveAccentCustom]">$INFO[Skin.String(moonrise.eve.ground)]</value>
 		<value>e_ground</value>
 	</variable>
+	<!-- veil over the blurred backdrop (Backdrop: Blur): the mood's ground, partly see-through -->
+	<variable name="MR_BlurVeil">
+		<value condition="$EXP[MR_IsNight]">n_veil</value>
+		<value condition="$EXP[MR_EveAccentCustom] + !String.IsEmpty(Skin.String(moonrise.eve.veil))">$INFO[Skin.String(moonrise.eve.veil)]</value>
+		<value>e_veil</value>
+	</variable>
 	<variable name="MR_ScrimTrack">
 		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.scrimtrack)]</value>
 		<value condition="$EXP[MR_IsNight]">n_scrimtrack</value>
@@ -238,17 +240,20 @@
 		<value condition="$EXP[MR_IsNight]">0.42</value>
 		<value>0.52</value>
 	</variable>
-	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour)</expression>
+	<expression name="MR_ArtColourOn">!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)</expression>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>
 	<!-- TMDb Helper's service (focus monitor): online ratings, borrowed colour, clearlogos (TMDb id check) and the show status -->
-	<expression name="MR_ServiceWanted">!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn] | $EXP[MR_LogoOn]</expression>
-	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour)</expression>
+	<expression name="MR_ServiceWanted">!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn] | $EXP[MR_BlurOn] | $EXP[MR_LogoOn]</expression>
+	<!-- Backdrop "Blur": TMDb Helper's blurred fanart of the focused title behind the page (not in Performance mode) -->
+	<expression name="MR_BlurOn">Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)</expression>
+	<expression name="MR_BlurReady">$EXP[MR_BlurOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
+	<expression name="MR_ArtEverywhere">!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)</expression>
 	<!-- the film's colour for the page glows (the script's eased copy) -->
 	<!-- the last film's colour stays everywhere, settings included: the script keeps it when TMDb Helper
 	     clears its own and restores it after a restart -->
-	<expression name="MR_ArtPalette">!Skin.HasSetting(moonrise.noartcolour) + !String.IsEmpty(Window(Home).Property(moonrise.art.ground))</expression>
+	<expression name="MR_ArtPalette">!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode) + !String.IsEmpty(Window(Home).Property(moonrise.art.ground))</expression>
 	<expression name="MR_HasArtColour">$EXP[MR_ArtPalette]</expression>
 	<!-- the borrowed-colour backdrop only once the shown slot (a/b) is painted: left-over palette properties
 	     (update, fresh install) without slot colours would show common/white.png undyed, i.e. a white page -->
@@ -393,7 +398,7 @@
 	<expression name="MR_Rain">$EXP[MR_HasWeather] + [Integer.IsEqual(Weather.FanartCode,1) | Integer.IsEqual(Weather.FanartCode,2) | Integer.IsEqual(Weather.FanartCode,3) | Integer.IsEqual(Weather.FanartCode,4) | Integer.IsEqual(Weather.FanartCode,6) | Integer.IsEqual(Weather.FanartCode,8) | Integer.IsEqual(Weather.FanartCode,9) | Integer.IsEqual(Weather.FanartCode,10) | Integer.IsEqual(Weather.FanartCode,11) | Integer.IsEqual(Weather.FanartCode,12) | Integer.IsEqual(Weather.FanartCode,17) | Integer.IsEqual(Weather.FanartCode,18) | Integer.IsEqual(Weather.FanartCode,35) | Integer.IsEqual(Weather.FanartCode,37) | Integer.IsEqual(Weather.FanartCode,38) | Integer.IsEqual(Weather.FanartCode,39) | Integer.IsEqual(Weather.FanartCode,40) | Integer.IsEqual(Weather.FanartCode,45) | Integer.IsEqual(Weather.FanartCode,47) | String.Contains(Weather.Conditions,ain) | String.Contains(Weather.Conditions,hower) | String.Contains(Weather.Conditions,rizzle) | String.Contains(Weather.Conditions,hunder)]</expression>
 	<expression name="MR_Snow">$EXP[MR_HasWeather] + [Integer.IsEqual(Weather.FanartCode,5) | Integer.IsEqual(Weather.FanartCode,7) | Integer.IsEqual(Weather.FanartCode,13) | Integer.IsEqual(Weather.FanartCode,14) | Integer.IsEqual(Weather.FanartCode,15) | Integer.IsEqual(Weather.FanartCode,16) | Integer.IsEqual(Weather.FanartCode,41) | Integer.IsEqual(Weather.FanartCode,42) | Integer.IsEqual(Weather.FanartCode,43) | Integer.IsEqual(Weather.FanartCode,46) | String.Contains(Weather.Conditions,now) | String.Contains(Weather.Conditions,leet)]</expression>
 	<expression name="MR_WeatherRow">!Skin.HasSetting(moonrise.noweather) + [$EXP[MR_Rain] | $EXP[MR_Snow]]</expression>
-	<expression name="MR_RainOverlay">!Skin.HasSetting(moonrise.noweather) + !Skin.HasSetting(moonrise.reducemotion) + $EXP[MR_Rain]</expression>
+	<expression name="MR_RainOverlay">!Skin.HasSetting(moonrise.noweather) + !Skin.HasSetting(moonrise.perfmode) + $EXP[MR_Rain]</expression>
 	<variable name="MR_WeatherWord">
 		<value condition="String.IsEqual(Weather.FanartCode,0)">$LOCALIZE[31433]</value>
 		<value condition="String.IsEqual(Weather.FanartCode,1)">$LOCALIZE[31434]</value>
@@ -709,7 +714,9 @@
 		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">$LOCALIZE[31527]</value>
 		<value>$LOCALIZE[31528]</value>
 	</variable>
+	<!-- second page of Home: loads once the spotlight is there (see CustomRow_Path1) -->
 	<variable name="MR_RowB_Path">
+		<value condition="String.IsEmpty(Window(Home).Property(moonrise.home.rows))"></value>
 		<value condition="System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 		<value>special://skin/playlists/moonrise_inprogress_tvshows.xsp</value>
 	</variable>

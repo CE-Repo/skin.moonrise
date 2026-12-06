@@ -6,7 +6,11 @@
 		<control type="group">
 			<description>MR_Background</description>
 			<control type="group">
-				<visible>!$EXP[MR_ArtBackdropReady]</visible>
+				<visible>!$EXP[MR_ArtBackdropReady] + !$EXP[MR_BlurReady]</visible>
+				<!-- kept drawn while the blurred image fades in over it -->
+				<animation type="Hidden">
+					<effect type="fade" start="100" end="100" time="400"/>
+				</animation>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -51,6 +55,29 @@
 					</include>
 				</control>
 			</control>
+			<!-- Backdrop "Blur": TMDb Helper's blurred fanart (one opaque image) under a veil in the mood's
+			     ground colour, so text stays readable -->
+			<control type="group">
+				<visible>$EXP[MR_BlurReady]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<aspectratio>scale</aspectratio>
+					<include condition="!$EXP[ReduceMotion]">Anim_BackgroundCrossfade_Normal</include>
+					<include condition="$EXP[ReduceMotion]">Anim_BackgroundCrossfade_Reduced</include>
+					<texture background="true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<texture colordiffuse="$VAR[MR_BlurVeil]">common/white.png</texture>
+				</control>
+			</control>
 			<control type="image">
 				<left>-440</left>
 				<top>710</top>
@@ -77,43 +104,27 @@
 				<height>1280</height>
 				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].glowa)]">moonrise/glow.png</texture>
 			</control>
+			<!-- both film-colour glows baked into one screen-sized texture (one layer instead of two
+			     oversized ones: less to blend on slow GPUs) -->
 			<control type="image">
-				<left>120</left>
-				<top>-814</top>
-				<width>2600</width>
-				<height>1800</height>
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
 				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex]</texture>
-			</control>
-			<control type="image">
-				<left>-654</left>
-				<top>466</top>
-				<width>2000</width>
-				<height>1400</height>
-				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex2]</texture>
 			</control>
 		</definition>
 	</include>
 	<include name="MR_RainOverlay">
-		<control type="group">
+		<!-- still streaks: a looping slide kept the whole screen redrawing every frame while it rained -->
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
 			<visible>$EXP[MR_RainOverlay]</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="group">
-				<animation effect="slide" start="0,-1080" end="0,0" time="14000" reversible="false" loop="true" condition="[true] + !Skin.HasSetting(moonrise.reducemotion)">Conditional</animation>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1920</width>
-					<height>1080</height>
-					<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>1080</top>
-					<width>1920</width>
-					<height>1080</height>
-					<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
-				</control>
-			</control>
 		</control>
 	</include>
 	<include name="MR_Rule">

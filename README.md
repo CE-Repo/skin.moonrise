@@ -16,10 +16,12 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 
 ### Home
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
-- **Weather row & rain:** when it rains or snows, Home suggests something long and a few slow streaks drift across the screen.
+- **Weather row & rain:** when it rains or snows, Home suggests something long and a few still streaks lie over the background.
 - **Context-aware rows:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
 - **Up to 18 custom rows:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each row can show posters or landscape images. Add rows with *+ Add row*; removing one moves the rows below up. Home scrolls when there are more rows than fit on the screen.
 - **Freely ordered main menu:** move, show or hide items, plus as many custom menu items as you like (add-ons, favourites, library folders), kept by Skin Variables. From the fifth item on, they scroll inside the menu bar.
+- **Backdrop** (*Skin settings → Look*): *Colour*, *Blur* or *Off*.
+  - *Blur* shows the focused title's fanart, blurred by TMDb Helper, under a veil in the mood's colour.
 - **Borrowed colour:** the focused film's poster colour (read by TMDb Helper; fanart when there is no poster) tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones, the accent and the glows behind the page. During playback the OSD follows the playing video's own poster. The last colour stays everywhere, settings included, and comes back after a restart.
 
 ### Info page
@@ -39,7 +41,8 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
-- "Reduce motion": replaces zooms, slides and the rain with short fades.
+- "Reduce motion": replaces zooms and slides with short fades.
+- "Performance mode" (*Skin settings → Look*): for slow boxes such as CoreELEC devices – a plain backdrop (no Borrowed colour or Blur, and with them no image work in TMDb Helper), no rain, and reduced motion. Your own Backdrop and Reduce motion settings come back when you turn it off.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
 - Languages: English and German.
 
@@ -94,7 +97,10 @@ shortcuts/   Configuration for script.skinvariables
 
 - **TMDb cache:** ratings and trailers from TMDb Helper for the Home spotlight and the Video OSD are cached in memory and in `special://profile/addon_data/skin.moonrise/tmdbcache.json` (ratings 3 days, trailers 30 days, "nothing found" 12 hours). A title already seen starts no TMDb Helper call until its entry expires; a new one is fetched only once the spotlight has stood still for a moment. Delete the file to empty the cache.
 - **Lazy person pages:** the rows *films*, *TV shows* and *behind the camera* on a person's page load their first 20 titles at once and the next 20 only when you scroll near the end (or press Right at the last title), instead of up to 15 pages per row on opening.
-- **One Home loop:** spotlight rotation, award counts and the cache run in one script (`scripts/moonrise_home.py`).
+- **Lean TMDb Helper service:** Moonrise switches off (as Arctic Fuse does) the cast/crew/genre lists it never shows, pauses the service in its own dialogs and settings, and skips online ratings while they are hidden.
+- **Home loads in two steps:** the spotlight and the first rows load first; Next Up and your own rows follow about a second after the spotlight is there (at once when you move down to the rows). Unused row slots and an empty custom menu load nothing at all.
+- **Light Video OSD:** opening the OSD starts no add-on at once. The cast and the subtitle/audio lists load a second later, the crew rows only when you reach the cast, and the ratings of the playing video are fetched once per video, not on every opening.
+- **Few, calm loops:** spotlight rotation, award counts, the cache and the dark-art check of the spotlight run in one Home script (`scripts/moonrise_home.py`); the info dialog and the video library share one script (`scripts/moonrise_studio.py`, which also applies the view remembered per add-on). Every loop looks about three times a second while something changes and once a second when nothing has for a few seconds; the bedtime clock once a minute (every 2 s during a video).
 - **Packed textures:** all images ship in `media/Textures.xbt` (one compressed file instead of ~400 PNGs). To change an image, pack the edited image folder again with Kodi's TexturePacker (`kodi-TexturePacker -dupecheck -input <images> -output media/Textures.xbt`).
 
 ## License

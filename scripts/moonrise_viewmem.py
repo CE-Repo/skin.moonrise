@@ -7,19 +7,16 @@ saves the picked view per plugin and content type:
     RunScript(special://skin/scripts/moonrise_viewmem.py,save,<view id>,plugin=<id>,content=<type>)
         -> Skin.String(moonrise.view.<plugin id>.<content type or "none">) = <view id>
 
-and MyVideoNav.xml starts the watcher (no arguments): while the video window is open, each new
-plugin folder gets the saved view of its plugin and content type. One instance at a time: a new
-start takes over and the old loop ends.
+Applying it has no loop of its own: the video library loop that runs anyway (moonrise_studio.py,
+videos) calls ViewMemory.check(), so each new plugin folder gets the saved view of its plugin and
+content type.
 """
 import sys
-import time
 
 import xbmc
-import xbmcgui
 
-HOME = 10000
-TOKEN = 'moonrise.viewmem.token'
-TICK = 0.25
+# the watcher loop of older versions: ending it is enough to clear this property
+OLD_TOKEN = 'moonrise.viewmem.token'
 
 
 def _key(plugin, content):
@@ -34,32 +31,30 @@ def save(args):
         xbmc.executebuiltin('Skin.SetString(%s,%s)' % (_key(plugin, opts.get('content', '').strip()), view))
 
 
-def watch():
-    home = xbmcgui.Window(HOME)
-    token = '%.6f' % time.time()
-    home.setProperty(TOKEN, token)
-    monitor = xbmc.Monitor()
-    done = None  # folder path the saved view was applied to
-    while not monitor.abortRequested():
-        if home.getProperty(TOKEN) != token or not xbmc.getCondVisibility('Window.IsActive(videos)'):
-            break
-        if not xbmc.getCondVisibility('Container.IsUpdating'):
-            path = xbmc.getInfoLabel('Container.FolderPath')
-            if path != done:
-                done = path
-                plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
-                if plugin:
-                    view = xbmc.getInfoLabel('Skin.String(%s)' % _key(plugin, xbmc.getInfoLabel('Container.Content')))
-                    if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
-                        xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
-        if monitor.waitForAbort(TICK):
-            break
-    if home.getProperty(TOKEN) == token:
-        home.clearProperty(TOKEN)
+class ViewMemory(object):
+    """Call check() from a loop while the video window is in front."""
+
+    def __init__(self):
+        self.done = None    # folder path the saved view was applied to
+        self.plugin = ''    # plugin of that folder ('' outside add-ons)
+
+    def check(self):
+        """True while it matters to look again soon: a folder is loading or new, or inside an add-on
+        (its next page can come any moment)."""
+        if xbmc.getCondVisibility('Container.IsUpdating'):
+            return True
+        path = xbmc.getInfoLabel('Container.FolderPath')
+        if path == self.done:
+            return bool(self.plugin)
+        self.done = path
+        self.plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
+        if self.plugin:
+            view = xbmc.getInfoLabel('Skin.String(%s)' % _key(self.plugin, xbmc.getInfoLabel('Container.Content')))
+            if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
+                xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
+        return True
 
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'save':
         save(sys.argv[2:])
-    else:
-        watch()

@@ -4,6 +4,14 @@
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
+	<!-- cast, crew and the subtitle / audio lists (plugin calls) do not load while the OSD opens: cast and
+	     streams after a second,
+	     the crew once the cast row has focus (Includes_OSD_Moonrise.xml, MROSD_CastPath / MROSD_On_crew) -->
+	<onload>ClearProperty(moonrise.osd.cast,home)</onload>
+	<onload>ClearProperty(moonrise.osd.crew,home)</onload>
+	<onload>CancelAlarm(moonrise_osdcast,true)</onload>
+	<onload>AlarmClock(moonrise_osdcast,SetProperty(moonrise.osd.cast,1,home),00:01,silent)</onload>
+	<onunload>CancelAlarm(moonrise_osdcast,true)</onunload>
 	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
 	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
 	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">SetProperty(moonrise.osdplotkey,[B][/B],home)</onload>
@@ -30,7 +38,7 @@
 			</animation>
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
-				<include>Anim_FadeVisible</include>
+				<include content="Anim_OSDPanelSwap"><param name="from" value="134.2"/></include>
 				<include content="MROSD_Panel">
 					<param name="left" value="dlosd_panel_x"/>
 					<param name="width" value="dlosd_panel_w"/>
@@ -40,7 +48,7 @@
 			</control>
 			<control type="group">
 				<visible>Control.HasFocus(88)</visible>
-				<include>Anim_FadeVisible</include>
+				<include content="Anim_OSDPanelSwap"><param name="from" value="74.5"/></include>
 				<include content="MROSD_Panel">
 					<param name="left" value="dlosd_panel_x"/>
 					<param name="width" value="dlosd_panel_w"/>
@@ -50,7 +58,7 @@
 			</control>
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
-				<include>Anim_FadeVisible</include>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
 				<include content="MROSD_TitleRow">
 					<param name="top" value="526"/>
 					<param name="weather" value="true"/>
@@ -70,7 +78,7 @@
 			</control>
 			<control type="group">
 				<visible>Control.HasFocus(88)</visible>
-				<include>Anim_FadeVisible</include>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
 				<include content="MROSD_TitleRow">
 					<param name="top" value="346"/>
 					<param name="weather" value="true"/>
@@ -97,6 +105,7 @@
 				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
 				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
 				<visible>!Control.HasFocus(88)</visible>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
 			</control>
 			<control type="textbox">
 				<left>472</left>
@@ -107,7 +116,7 @@
 				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
 				<visible>Control.HasFocus(88)</visible>
-				<include>Anim_FadeVisible</include>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
 			</control>
 			<control type="label">
 				<left>352</left>
@@ -140,7 +149,7 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<animation type="Conditional" condition="Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="0,-180" time="180" tween="cubic" easing="out"/>
+					<effect type="slide" start="0,0" end="0,-180" time="340" tween="sine" easing="out"/>
 				</animation>
 				<animation type="Conditional" condition="Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
 					<effect type="slide" start="0,0" end="0,-180" time="0"/>

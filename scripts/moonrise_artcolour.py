@@ -37,8 +37,18 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-# idle poll: TMDb Helper itself needs ~1 s per colour, a quarter second is plenty
-TICK = 0.25
+# poll while something changes: TMDb Helper itself needs ~1 s per colour, a third of a second is plenty
+# (a new colour still shows on the second look, as SETTLE is shorter)
+TICK = 0.33
+# nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
+IDLE_AFTER = 3.0
+IDLE_TICK = 1.0
+# a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
+BARE_TICK = 2.0
+# settings and the mood change rarely: checked only every SLOW_EVERY seconds
+SLOW_EVERY = 5.0
+# the playing video's artwork may not be there at once: read again for this long after it started
+PLAYER_ART_WAIT = 10.0
 LAST = 'moonrise.art.last'
 SAVE_AFTER = 3.0
 # The page background (ground colour and glows) is not stepped by this loop: MR_Background has two
@@ -56,16 +66,21 @@ BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
 SETTLE = 0.3
-NOFADE = 'Skin.HasSetting(moonrise.reducemotion)'
+# Reduce motion, or Performance mode (implies it)
+NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
          ' + System.Time(22:00,06:00)]')
-PLAYING = 'Player.HasVideo'
+# full screen video without the OSD, the info or another dialog of the skin on top
+BARE_FULLSCREEN = ('Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo)'
+                   ' + !Window.IsVisible(1171) + !Window.IsVisible(seekbar) + !System.HasActiveModalDialog')
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-ENABLED = '!Skin.HasSetting(moonrise.noartcolour)'
+# off with Backdrop: Blur and in Performance mode as well
+ENABLED = ('!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)'
+           ' + !Skin.HasSetting(moonrise.perfmode)')
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
@@ -309,12 +324,23 @@ def clear(home):
             home.clearProperty('%s%s.%s' % (PREFIX, mood_key, name))
 
 
+def playing_file(player):
+    """The playing video's path, or '' (Player calls need no GUI lock, unlike info labels)."""
+    try:
+        return player.getPlayingFile() if player.isPlayingVideo() else ''
+    except RuntimeError:  # stopped between the two calls
+        return ''
+
+
 def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
-    played = None      # artwork of the playing video that player_rgb belongs to
+    player = xbmc.Player()
+    played_file = ''      # the playing video the colour below belongs to
+    played_art = ''
+    art_until = 0.0       # read its artwork again until then while it is still missing
     player_rgb = None
     cache = {}
     fader = Fader(home)
@@ -322,7 +348,9 @@ def main():
     saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
     changed = 0.0
     pending, pending_since = None, 0.0  # a focused colour waiting for SETTLE
-    current_mood = mood()
+    current_mood = new_mood = mood()
+    slow_due = time.time() + SLOW_EVERY
+    seen, seen_since = None, time.time()  # last value read from TMDb Helper, and since when it stands
 
     def show(rgb, mood_key, instant=False):
         backdrop.go(rgb, mood_key, instant)
@@ -335,25 +363,37 @@ def main():
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             return
-        if not xbmc.getCondVisibility(ENABLED):
-            break
+        now = time.time()
+        # settings and the mood: rarely
+        if now >= slow_due:
+            slow_due = now + SLOW_EVERY
+            if not xbmc.getCondVisibility(ENABLED):
+                break
+            new_mood = mood()
         rgb = None
         from_player = False
-        if xbmc.getCondVisibility(PLAYING):
-            art = player_art()
-            if art != played:
-                played = art
-                if art and art not in cache:
-                    cache[art] = image_colour(art)
-                player_rgb = cache.get(art) if art else None
+        current_file = playing_file(player)
+        if current_file:
+            # the playing video's colour: its artwork is read once per video, not on every tick
+            if current_file != played_file:
+                played_file, played_art, player_rgb = current_file, '', None
+                art_until = now + PLAYER_ART_WAIT
+            if not played_art and now < art_until:
+                played_art = player_art()
+                if played_art:
+                    if played_art not in cache:
+                        cache[played_art] = image_colour(played_art)
+                    player_rgb = cache[played_art]
             rgb = player_rgb
             from_player = bool(rgb)
         else:
-            played = player_rgb = None
-        # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
-        rgb = rgb or clean(home.getProperty(TARGET)) or clean(home.getProperty(SOURCE)) or last
-        new_mood = mood()
-        now = time.time()
+            played_file, played_art, player_rgb = '', '', None
+        if not rgb:
+            # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
+            value = home.getProperty(TARGET) or home.getProperty(SOURCE)
+            if value != seen:
+                seen, seen_since = value, now
+            rgb = clean(value) or last
         if rgb and rgb != last:
             if rgb != pending:  # a new colour: wait until it has stood SETTLE seconds
                 pending, pending_since = rgb, now
@@ -368,11 +408,22 @@ def main():
             if last and new_mood != current_mood:
                 current_mood = new_mood
                 show(last, current_mood, instant=True)
-        if last and last != saved and time.time() - changed > SAVE_AFTER:
+        if last and last != saved and now - changed > SAVE_AFTER:
             saved = last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
         fader.step()
-        if monitor.waitForAbort(FRAME if fader.busy or pending else TICK):
+        # how long to sleep: short while something moves, longer the calmer it is
+        if fader.busy or pending:
+            wait = FRAME
+        elif current_file and not (played_art or now >= art_until):
+            wait = TICK  # the playing video's artwork is still awaited
+        elif current_file and xbmc.getCondVisibility(BARE_FULLSCREEN):
+            wait = BARE_TICK
+        elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
+            wait = TICK
+        else:
+            wait = IDLE_TICK
+        if monitor.waitForAbort(wait):
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)

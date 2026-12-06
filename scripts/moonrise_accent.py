@@ -12,13 +12,14 @@ import xbmcgui
 
 AMBER = 'f2a65a'
 # bump when EVENING changes, so palettes stored for a custom accent are derived again
-PALETTE_VERSION = '2'
+PALETTE_VERSION = '3'
 EVENING = {
     'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
     'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffc5b6ac', 'ink3': 'ffa49183',
     'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
     'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
     'glowb': '29d67680', 'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
+    'veil': 'a62a2220',
 }
 TOKENS = list(EVENING) + ['accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'paneltint', 'version']
 
