@@ -2109,24 +2109,14 @@
 			<width>dlosd_panel_w</width>
 			<height>396</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<!-- down to the cast: the row rises from below in step with the OSD (340 ms, sine); reduced motion: fade -->
-			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110) + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,420" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="100" end="0" time="260" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110) + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="160"/>
+			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110)" reversible="true">
+				<effect type="fade" start="100" end="0" time="180"/>
 			</animation>
 			<!-- Besetzung and Regie & Crew share one place: down swaps the cards, the OSD does not move further -->
 			<control type="group">
 			<height>396</height>
-			<!-- cast <-> crew: the cards glide past each other (down: cast up and out, crew in from below) -->
-			<animation type="Conditional" condition="Control.HasFocus(7110) + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-80" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="100" end="0" time="240" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="Control.HasFocus(7110) + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="160"/>
+			<animation type="Conditional" condition="Control.HasFocus(7110)" reversible="true">
+				<effect type="fade" start="100" end="0" time="180"/>
 			</animation>
 			<include content="MR_Card">
 				<param name="color" value="$VAR[MR_Panel]"/>
@@ -2178,12 +2168,8 @@
 			</control>
 			<control type="group">
 				<height>396</height>
-				<animation type="Conditional" condition="!Control.HasFocus(7110) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="0,80" time="340" tween="sine" easing="out"/>
-					<effect type="fade" start="100" end="0" time="240" tween="sine" easing="out"/>
-				</animation>
-				<animation type="Conditional" condition="!Control.HasFocus(7110) + $EXP[ReduceMotion]" reversible="true">
-					<effect type="fade" start="100" end="0" time="160"/>
+				<animation type="Conditional" condition="!Control.HasFocus(7110)" reversible="true">
+					<effect type="fade" start="100" end="0" time="180"/>
 				</animation>
 				<!-- no <visible>: Kodi loads a list only while it is visible -->
 				<include content="MR_Card">
