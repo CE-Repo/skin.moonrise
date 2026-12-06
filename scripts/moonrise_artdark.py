@@ -28,7 +28,7 @@ TICK = 0.3
 # window in front -> (property, art box width / height as drawn in the skin)
 TARGETS = (
     ('Window.IsActive(movieinformation)', 'moonrise.dark.info', 1140.0 / 520.0),
-    ('Window.IsActive(home)', 'moonrise.dark.home', 1140.0 / 432.0),
+    ('Window.IsActive(home)', 'moonrise.dark.home', 1140.0 / 468.0),
 )
 # the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
 # buttons/chip span about x 1170-1640 of the box 540-1680 and y 75-93 % of its height

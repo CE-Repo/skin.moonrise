@@ -2,8 +2,8 @@
 <!-- Home window pieces. -->
 <includes>
 	<!-- constants -->
-	<constant name="home_hero_y">228</constant>
-	<constant name="home_hero_h">432</constant>
+	<constant name="home_hero_y">192</constant>
+	<constant name="home_hero_h">468</constant>
 	<constant name="home_hero_text_y">0</constant>
 	<constant name="home_cards_y">696</constant>
 	<constant name="home_rows_y">1140</constant>
@@ -279,7 +279,7 @@
 	<include name="Home_TopLine">
 		<control type="grouplist">
 			<left>page_margin</left>
-			<top>topbar_item_top</top>
+			<top>104</top>
 			<width>940</width>
 			<height>topbar_item_h</height>
 			<orientation>horizontal</orientation>
@@ -348,10 +348,10 @@
 	<include name="Home_Greeting">
 		<control type="label">
 			<left>116</left>
-			<top>112</top>
-			<width>1100</width>
-			<height>88</height>
-			<font>display_72</font>
+			<top>40</top>
+			<width>840</width>
+			<height>60</height>
+			<font>display_48</font>
 			<textcolor>$VAR[MR_Ink]</textcolor>
 			<label>$VAR[MR_Greeting]</label>
 		</control>
@@ -485,12 +485,15 @@
 				<height>home_hero_h</height>
 				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
 			</control>
-			<!-- one poster for both faces, so it crossfades like the art; poster like on the info page (setting moonrise.hero.hideposter); 206x309 so the ratings row fits underneath (366) -->
+			<!-- content layer (no offset: the hero grew by 36 and the poster, plot, buttons and ratings grew with it) -->
+			<control type="group">
+				<top>0</top>
+			<!-- one poster for both faces, so it crossfades like the art; poster like on the info page (setting moonrise.hero.hideposter); 242x363 so the ratings row fits underneath (414) -->
 			<control type="group">
 				<left>28</left>
 				<top>33</top>
-				<width>206</width>
-				<height>309</height>
+				<width>242</width>
+				<height>363</height>
 				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
@@ -524,7 +527,7 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="btns" value="true"/>
-				<param name="ratings_y" value="366"/>
+				<param name="ratings_y" value="414"/>
 				<param name="ratings_dy" value="0"/>
 				<param name="trailer" value="$EXP[Home_TrailerOn]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
@@ -536,16 +539,16 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="btns" value="false"/>
-				<param name="ratings_y" value="366"/>
+				<param name="ratings_y" value="414"/>
 				<param name="ratings_dy" value="0"/>
 				<param name="trailer" value="$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace) -->
 			<control type="group">
-				<!-- bottom right, right edge at 1640: same geometry as the segmented bar in Home_HeroFace (widest row 416), shifted right by what is missing -->
-				<left>1224</left>
-				<top>335</top>
+				<!-- bottom right, right edge at 1659: same geometry as the segmented bar in Home_HeroFace (widest row 416), shifted right by what is missing -->
+				<left>1243</left>
+				<top>383</top>
 				<width>416</width>
 				<height>64</height>
 				<animation effect="slide" start="0,0" end="60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
@@ -644,6 +647,7 @@
 					<label>$LOCALIZE[31227]</label>
 				</control>
 			</control>
+			</control>
 		</control>
 	</include>
 	<!-- hero faces. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI) -->
@@ -673,15 +677,15 @@
 					<left>28</left>
 					<top>home_hero_text_y</top>
 					<width>620</width>
-					<height>352</height>
+					<height>410</height>
 					<visible>$PARAM[has]</visible>
 					<!-- with the poster: title cap line level with the poster top (33) -->
-					<animation effect="slide" start="0,0" end="234,6" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="270,9" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<control type="grouplist">
 						<left>0</left>
 						<top>6</top>
 						<width>1000</width>
-						<height>342</height>
+						<height>400</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
@@ -691,7 +695,7 @@
 							<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
 						</include>
 						<control type="image">
-							<height>10</height>
+							<height>16</height>
 							<width>10</width>
 							<texture/>
 						</control>
@@ -753,13 +757,13 @@
 						</control>
 						<!-- gap above the plot: the card hero (no buttons) sits the plot midway between the pills and the ratings row -->
 						<control type="image">
-							<height>25</height>
+							<height>14</height>
 							<width>10</width>
 							<texture/>
 							<visible>String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="image">
-							<height>12</height>
+							<height>14</height>
 							<width>10</width>
 							<texture/>
 							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
@@ -776,7 +780,7 @@
 						</control>
 						<!-- the plot sits right under the tagline (4 px); the tagline itself sits 12 px under the pills -->
 						<control type="image">
-							<height>4</height>
+							<height>0</height>
 							<width>10</width>
 							<texture/>
 							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
@@ -785,7 +789,7 @@
 					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout) -->
 						<control type="textbox">
 							<width>540</width>
-							<height>162</height>
+							<height>214</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -794,7 +798,7 @@
 						</control>
 						<control type="textbox">
 							<width>540</width>
-							<height>135</height>
+							<height>187</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -803,7 +807,7 @@
 						</control>
 						<control type="textbox">
 							<width>540</width>
-							<height>135</height>
+							<height>160</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -812,7 +816,7 @@
 						</control>
 						<control type="textbox">
 							<width>540</width>
-							<height>109</height>
+							<height>134</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
@@ -833,7 +837,7 @@
 						</include>
 					</control>
 				</control>
-				<!-- bottom right where the buttons sit (right edge 1640, bottom 399): Regie · Genre while the focus is outside the hero -->
+				<!-- bottom right where the buttons sit (right edge 1659, bottom 447): Regie · Genre while the focus is outside the hero -->
 				<control type="group">
 					<visible>$PARAM[has] + ![$PARAM[btns] + $EXP[Home_HeroFocused]] + [!String.IsEmpty($PARAM[li].Director) | !String.IsEmpty($PARAM[li].Genre) | $EXP[Home_HeroHasStatus$PARAM[v]]]</visible>
 					<include content="Anim_HeroCornerSwap">
@@ -842,8 +846,8 @@
 					</include>
 					<!-- chip in three layers with the same label (so the same auto width): solid fill, the ground tone on dark art (MR_SegLift), then the text -->
 					<control type="grouplist">
-						<left>700</left>
-						<top>359</top>
+						<left>719</left>
+						<top>407</top>
 						<width>940</width>
 						<height>40</height>
 						<orientation>horizontal</orientation>
@@ -861,8 +865,8 @@
 						</control>
 					</control>
 					<control type="grouplist">
-						<left>700</left>
-						<top>359</top>
+						<left>719</left>
+						<top>407</top>
 						<width>940</width>
 						<height>40</height>
 						<orientation>horizontal</orientation>
@@ -882,8 +886,8 @@
 						</control>
 					</control>
 					<control type="grouplist">
-						<left>700</left>
-						<top>359</top>
+						<left>719</left>
+						<top>407</top>
 						<width>940</width>
 						<height>40</height>
 						<orientation>horizontal</orientation>
@@ -901,12 +905,12 @@
 						</control>
 					</control>
 				</control>
-				<!-- buttons as one segmented bar (right edge 1640, bottom 399): dark track (lifted a little on dark art, MR_SegTrack), the focused segment takes the accent fill.
+				<!-- buttons as one segmented bar (right edge 1659, bottom 447): dark track (lifted a little on dark art, MR_SegTrack), the focused segment takes the accent fill.
 				     Mehr and trailer are icon-only squares. Laid out for the widest row (resume 292 + 52 + 52 + 6 padding + 4 gaps = 416), shifted right by what is missing.
 				     rotating hero only and only while the hero has the focus; otherwise the Regie/Genre chip above -->
 				<control type="group">
-					<left>1224</left>
-					<top>335</top>
+					<left>1243</left>
+					<top>383</top>
 					<width>416</width>
 					<height>64</height>
 					<animation effect="slide" start="0,0" end="60,0" time="0" condition="!$PARAM[li].IsResumable">Conditional</animation>
@@ -1004,7 +1008,7 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$PARAM[ratings]</visible>
-					<!-- with the poster: bottom left, under the poster (ratings_y + ratings_dy = 366) -->
+					<!-- with the poster: bottom left, under the poster (ratings_y + ratings_dy = 414) -->
 					<animation effect="slide" start="0,0" end="0,$PARAM[ratings_dy]" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
 					<include>Anim_FadeVisible</include>
 					<include content="VidInfo_RatingSlot">
@@ -1562,15 +1566,15 @@
 				<control type="image">
 					<left>28</left>
 					<top>33</top>
-					<width>206</width>
-					<height>309</height>
+					<width>242</width>
+					<height>363</height>
 					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 				</control>
 			</control>
 			<control type="group">
 				<left>28</left>
 				<top>0</top>
-				<animation effect="slide" start="0,0" end="234,0" time="0" condition="$EXP[Home_HeroPosterOn]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="270,0" time="0" condition="$EXP[Home_HeroPosterOn]">Conditional</animation>
 				<control type="image">
 					<left>0</left>
 					<top>40</top>
@@ -1623,7 +1627,7 @@
 			</control>
 			<control type="image">
 				<left>1400</left>
-				<top>335</top>
+				<top>383</top>
 				<width>240</width>
 				<height>64</height>
 				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
