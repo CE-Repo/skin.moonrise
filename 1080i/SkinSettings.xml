@@ -9,6 +9,11 @@
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
+	<!-- nothing here for TMDb Helper's focus monitor to look up -->
+	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
+	<!-- online ratings only while the skin shows them -->
+	<onunload condition="Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.SetBool(TMDbHelper.DisableRatings)</onunload>
+	<onunload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onunload>
 	<controls>
 		<include>MR_Background</include>
 		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
@@ -438,46 +443,82 @@
 					<top>208</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9520"/>
-						<param name="label" value="$LOCALIZE[31760]"/>
-						<param name="hint" value="$LOCALIZE[31023]"/>
+						<param name="label" value="$LOCALIZE[31075]"/>
+						<param name="hint" value="$LOCALIZE[31076]"/>
 						<param name="enable" value="!Skin.HasSetting(moonrise.perfmode)"/>
 					</include>
-					<!-- On: the whole palette follows the film (scripts/moonrise_artcolour.py) -->
+					<!-- Backdrop: Colour (the whole palette follows the film, scripts/moonrise_artcolour.py),
+					     Blur (TMDb Helper's blurred fanart behind the page) or Off. OK / right: next, left: previous -->
 					<control type="button" id="9520">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9542</onup>
 						<ondown>9521</ondown>
 						<onback>9551</onback>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(moonrise.noartcolour)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(TMDbHelper.EnableColors)</onright>
-						<onleft condition="!Skin.HasSetting(moonrise.noartcolour)">SetFocus(9551)</onleft>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onright>
+						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.noartcolour)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.noartcolour)</onright>
+						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onright>
+						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
+						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onright>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
+						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onright>
+						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onright>
+						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
+						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onright>
+						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetFocus(9551)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onleft>
 						<enable>!Skin.HasSetting(moonrise.perfmode)</enable>
 					</control>
 					<include content="Dlg_SegOption">
-						<param name="left" value="730"/>
-						<param name="width" value="62"/>
-						<param name="label" value="$LOCALIZE[31548]"/>
-						<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="left" value="544"/>
+						<param name="width" value="104"/>
+						<param name="label" value="$LOCALIZE[31071]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="row" value="9520"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="648"/>
+						<param name="width" value="144"/>
+						<param name="label" value="$LOCALIZE[31073]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)"/>
 						<param name="row" value="9520"/>
 					</include>
 					<include content="Dlg_SegOption">
 						<param name="left" value="792"/>
 						<param name="width" value="68"/>
 						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="Skin.HasSetting(moonrise.noartcolour) | Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="selected" value="[Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)] | Skin.HasSetting(moonrise.perfmode)"/>
 						<param name="row" value="9520"/>
 					</include>
 					<include content="Dlg_SegFrame">
-						<param name="left" value="730"/>
-						<param name="width" value="130"/>
+						<param name="left" value="544"/>
+						<param name="width" value="316"/>
 					</include>
 				</control>
 				<control type="group">
@@ -717,8 +758,8 @@
 						<param name="width" value="130"/>
 					</include>
 				</control>
-				<!-- Performance mode: no borrowed colour (and with it no TMDb Helper colour work), no rain,
-				     Reduce motion; the two settings above keep their own values for when it is off again -->
+				<!-- Performance mode: plain backdrop (no borrowed colour or blur, and with them no TMDb Helper
+				     image work), no rain, Reduce motion; the settings above keep their own values for later -->
 				<control type="group">
 					<top>904</top>
 					<include content="Dlg_SkinRowChrome">
@@ -733,15 +774,21 @@
 						<onback>9551</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.SetBool(moonrise.perfmode)</onclick>
 						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.SetBool(moonrise.perfmode)</onright>
 						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableColors)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
 						<onleft condition="!Skin.HasSetting(moonrise.perfmode)">SetFocus(9551)</onleft>
 						<onclick condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
 						<onleft condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onleft>
 					</control>
 					<include content="Dlg_SegOption">
 						<param name="left" value="730"/>

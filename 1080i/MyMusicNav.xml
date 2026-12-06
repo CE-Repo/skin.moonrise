@@ -12,6 +12,10 @@
 	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
 	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(thumb)||Art(album.thumb)||Art(fanart),home)</onload>
+	<!-- Backdrop "Blur": TMDb Helper blurs the focused title's fanart -->
+	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(artist.fanart)||Art(thumb)||Art(album.thumb),home)</onload>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>504,508,507,50</views>
 	<controls>

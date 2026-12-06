@@ -3,7 +3,13 @@
 	<!-- bedtime countdown and OSD marker (Window(Home).Property(moonrise.bed.*)) -->
 	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
 	<!-- palettes stored for a custom accent by an older version are derived again -->
-	<onload condition="!$EXP[MR_EveAccentAmber] + !String.IsEqual(Skin.String(moonrise.eve.version),2)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
+	<onload condition="!$EXP[MR_EveAccentAmber] + !String.IsEqual(Skin.String(moonrise.eve.version),3)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
+	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
+	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
+	     online ratings while the skin hides them -->
+	<onload condition="!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
+	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
 	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
 	<controls>
 		<include>MR_Background</include>

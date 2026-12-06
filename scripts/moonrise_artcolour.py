@@ -66,8 +66,9 @@ PLAYING = 'Player.HasVideo'
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-# off in Performance mode as well
-ENABLED = '!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.perfmode)'
+# off with Backdrop: Blur and in Performance mode as well
+ENABLED = ('!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)'
+           ' + !Skin.HasSetting(moonrise.perfmode)')
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {

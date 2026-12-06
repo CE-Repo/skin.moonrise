@@ -10,6 +10,10 @@
 	<!-- borrowed colour: taken from the fanart -->
 	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
 	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<!-- Backdrop "Blur": TMDb Helper blurs the focused title's fanart -->
+	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb timeout watcher: after an error / no answer the Kodi rating shows (scripts/moonrise_studio.py) -->
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings)">RunScript(special://skin/scripts/moonrise_studio.py,videos)</onload>
 	<!-- empty folder: Kodi can't focus an empty view -->
