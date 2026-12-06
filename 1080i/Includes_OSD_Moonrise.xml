@@ -2027,6 +2027,11 @@
 			</control>
 		</definition>
 	</include>
+	<!-- statistics button: TinyPPI when it is installed and enabled (its service opens the overlay), else Kodi's player process info -->
+	<variable name="MROSD_StatsAction">
+		<value condition="System.AddonIsEnabled(script.tinyppi)">RunAddon(script.tinyppi)</value>
+		<value>Action(PlayerProcessInfo)</value>
+	</variable>
 	<!-- cast row (Video OSD) -->
 	<!-- Regie & Crew row (Video OSD), as the crew row of the info dialog (VidInfo_Path_crew_*) -->
 	<variable name="MROSD_TmdbIdent">
@@ -2370,7 +2375,7 @@
 						<param name="id" value="70051"/>
 						<param name="icon" value="moonrise/icons/22/stats.png"/>
 						<param name="label" value="$LOCALIZE[31616]"/>
-						<param name="onclick" value="Action(PlayerProcessInfo)"/>
+						<param name="onclick" value="$VAR[MROSD_StatsAction]"/>
 						<param name="onleft" value="70044"/>
 						<param name="onleft_if" value="$EXP[OSD_HasChapters]"/>
 						<param name="onleft2" value="70048"/>
