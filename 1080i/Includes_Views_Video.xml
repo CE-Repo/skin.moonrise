@@ -30,7 +30,8 @@
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
 	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
-	<expression name="VidView_ItemsFocused">Control.HasFocus(50) | Control.HasFocus(500) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(505) | Control.HasFocus(506) | Control.HasFocus(509)</expression>
+	<!-- the button bar (9000) shows only while it has focus: items, top menu or anything else -> faded out -->
+	<expression name="VidView_BarHidden">!ControlGroup(9000).HasFocus</expression>
 	<expression name="VidView_Wide">Control.IsVisible(501) | Control.IsVisible(502) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
 	<!-- variables -->
 	<variable name="VidView_Title">
@@ -1353,7 +1354,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
-					<visible>![$EXP[VidView_ItemsFocused] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<visible>![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				</control>
 				<control type="label">
 					<width max="720">auto</width>
@@ -1362,7 +1363,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
-					<visible>$EXP[VidView_ItemsFocused] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
+					<visible>$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
 				</control>
 			</control>
 		</control>
@@ -1412,16 +1413,17 @@
 			<orientation>horizontal</orientation>
 			<align>right</align>
 			<itemgap>10</itemgap>
+			<!-- reached with right from the items; left / down / back return to them -->
 			<onup>9400</onup>
 			<ondown>50</ondown>
-			<onleft>ActivateWindow(1160)</onleft>
+			<onleft>50</onleft>
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
-			<!-- out of the way while an item has focus; up brings it back (it stays focusable while faded) -->
-			<animation type="Conditional" condition="$EXP[VidView_ItemsFocused] + !$EXP[ReduceMotion]" reversible="true">
+			<!-- shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
+			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + !$EXP[ReduceMotion]" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="Conditional" condition="$EXP[VidView_ItemsFocused] + $EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + $EXP[ReduceMotion]" reversible="true">
 				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<control type="button" id="9323">
@@ -1926,10 +1928,10 @@
 				<width>vv_grid_w</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31312">icon</viewtype>
@@ -1967,10 +1969,10 @@
 				<width>1636</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
@@ -2098,10 +2100,10 @@
 				<width>1076</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31314">list</viewtype>
@@ -2128,10 +2130,10 @@
 				<width>1076</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
@@ -2163,10 +2165,10 @@
 				<width>1076</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="75" infoupdate="100">
@@ -2513,8 +2515,9 @@
 				<width>1637</width>
 				<height>290</height>
 				<orientation>horizontal</orientation>
-				<onup>9000</onup>
-				<ondown>noop</ondown>
+				<onup>9400</onup>
+				<!-- Spotlight: down brings in the button bar -->
+				<ondown>9000</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
@@ -2651,10 +2654,10 @@
 				<width>1636</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31321">wide</viewtype>
@@ -3151,10 +3154,10 @@
 				<width>1636</width>
 				<height>714</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
+				<onup>9400</onup>
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
-				<onright>ActivateWindow(1160)</onright>
+				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31322">biglist</viewtype>
@@ -3192,7 +3195,7 @@
 			<include content="MR_LibraryTopLine">
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>
-				<param name="ondown" value="9000"/>
+				<param name="ondown" value="50"/>
 			</include>
 		</control>
 	</include>
