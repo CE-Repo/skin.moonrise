@@ -57,10 +57,13 @@ SAVE_AFTER = 3.0
 SLOT = PREFIX + 'slot'
 BACKDROP = ('ground', 'glowa', 'main')
 CROSSFADE = 0.4
-# the other tokens (cards, lines, text, accent) are eased in by this loop: FADE seconds, FRAME seconds
-# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps
+# the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
+# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps)
 FADE = 0.4
 FRAME = 0.1
+# off: the tokens are written once, at the start of the backdrop's crossfade (much less GUI work per
+# film change, also with motion on); on: they are eased in FADE / FRAME steps as before
+STEP_TOKENS = False
 # tokens only the backdrop uses: not stepped at all
 BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
@@ -282,9 +285,11 @@ class Fader(object):
 
     def go(self, palette_map, instant=False):
         if not self.shown or instant:  # nothing shown yet: no fade from the plain palette's absence
-            self.shown = dict((k, _argb(v)) for k, v in palette_map.items())
             for key, value in palette_map.items():
-                self.home.setProperty(key, value)
+                argb = _argb(value)
+                if self.shown.get(key) != argb:  # unchanged tokens: no write, no GUI update
+                    self.shown[key] = argb
+                    self.home.setProperty(key, value)
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in palette_map.items()):
@@ -354,7 +359,10 @@ def main():
 
     def show(rgb, mood_key, instant=False):
         backdrop.go(rgb, mood_key, instant)
-        fader.go(full_palette(rgb, mood_key), instant=instant)
+        # cards, lines and text switch in one write round (STEP_TOKENS off): every round makes Kodi
+        # re-evaluate all colour variables of the page, so one round instead of FADE / FRAME of them.
+        # The backdrop still crossfades on the GPU, which carries the visible change
+        fader.go(full_palette(rgb, mood_key), instant=instant or not STEP_TOKENS)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
