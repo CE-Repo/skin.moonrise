@@ -48,6 +48,14 @@ IDLE_TICK = 1.0
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
+# the second page (Next Up, own rows) loads only once the spotlight is there, so the spotlight has the
+# box to itself first: ROWS_AFTER seconds after it loaded, at once when a card below gets focus,
+# at the latest ROWS_MAX seconds after Home opened (Home.xml also sets it by AlarmClock, in case)
+ROWS = 'moonrise.home.rows'
+ROWS_AFTER = 1.0
+ROWS_MAX = 4.0
+ROWS_NOW = 'Control.HasFocus(9120) | Control.HasFocus(9140)'
+HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
 
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
@@ -336,6 +344,7 @@ def home_main():
     secs = 10
     ratings_on = trailer_on = True
     last_uid = None
+    rows_at = None if home.getProperty(ROWS) else now + ROWS_MAX  # when the second page may load
     write_ratings(home, None, None, 'hero')
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
@@ -406,6 +415,14 @@ def home_main():
                 job.pause(dt)
         else:
             dark.update()  # button bar over dark art: one label read, PIL only for new art
+            if rows_at is not None:
+                if xbmc.getCondVisibility(ROWS_NOW):
+                    rows_at = now
+                elif rows_at - now > ROWS_AFTER and xbmc.getCondVisibility(HERO_LOADED):
+                    rows_at = now + ROWS_AFTER
+        if rows_at is not None and now >= rows_at:
+            home.setProperty(ROWS, '1')
+            rows_at = None
 
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
@@ -481,7 +498,7 @@ def home_main():
             cache.save()
             last_save = now
         # short ticks while something moves or waits: a plugin call, an item settling, rotation due soon
-        busy = (fetch.busy or prefetch.busy or trailer.busy or (key and not settled)
+        busy = (fetch.busy or prefetch.busy or trailer.busy or (key and not settled) or rows_at is not None
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now

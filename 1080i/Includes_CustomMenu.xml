@@ -2,7 +2,9 @@
 <!-- Own main-menu items (Skin settings > Custom menu items): a list of any length.
      The items live in script.skinvariables' shortcut file (scripts/moonrise_slots.py, cmenu:*). -->
 <includes>
+	<!-- no own items (counted by scripts/moonrise_slots.py, cmenu:count): no plugin call on every Home visit -->
 	<variable name="CustomMenu_Path">
+		<value condition="String.IsEqual(Skin.String(moonrise.cmenu.n),0)"></value>
 		<value>plugin://script.skinvariables/?info=get_shortcuts_node&amp;menu=custommenu&amp;skin=skin.moonrise&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</value>
 	</variable>
 	<!-- the bar holds one list; its width follows the number of items (up to four pills, then it scrolls) -->
