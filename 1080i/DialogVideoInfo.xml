@@ -64,11 +64,18 @@
 		</control>
 		<control type="group">
 			<description>page (slides up while the cast row has focus)</description>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="240" tween="cubic" easing="out"/>
 			</animation>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="0"/>
+			</animation>
+			<!-- person pages: the rows sit 312 higher (no lower cards), so the page goes up less: hero above the first row -->
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson] + !Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+				<effect type="slide" start="0,0" end="0,-128" time="240" tween="cubic" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson] + Skin.HasSetting(moonrise.reducemotion)" reversible="true">
+				<effect type="slide" start="0,0" end="0,-128" time="0"/>
 			</animation>
 			<include>VidInfo_RowsScroll</include>
 			<control type="group">

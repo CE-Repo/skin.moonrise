@@ -11,6 +11,9 @@
   slow connection), Window(Home).Property(moonrise.tmdb.timeout) gets its TMDb id; the skin then stops
   waiting and shows the Kodi rating (VidInfo_TmdbPending).
 
+- Person pages have no buttons to start on: the focus goes to the first person row that is shown
+  (films, else TV shows, else behind the camera), once per person.
+
 - Rows that are still loading can take focus (they pulse meanwhile). When such a row then turns out
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
@@ -39,6 +42,7 @@ RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
 # the info dialog's rows, top to bottom: (list id, id of the card group around it)
 ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
         (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
+PERSON_ROWS = ((9480, 9481), (9485, 9486), (9490, 9491))
 
 
 class TmdbWatch(object):
@@ -106,8 +110,36 @@ def rescue_focus():
             if xbmc.getCondVisibility('Control.IsVisible(%d)' % above_group):
                 xbmc.executebuiltin('SetFocus(%d)' % above)
                 return
-        xbmc.executebuiltin('SetFocus(%d)' % (9001 if xbmc.getCondVisibility('Control.IsVisible(9001)') else 9000))
+        # person pages: nothing above (no buttons), so the next row below
+        for below, below_group in ROWS[index + 1:]:
+            if xbmc.getCondVisibility('Control.IsVisible(%d)' % below_group):
+                xbmc.executebuiltin('SetFocus(%d)' % below)
+                return
+        for fallback in (9001, 9002):  # story card, person hero card
+            if xbmc.getCondVisibility('Control.IsVisible(%d)' % fallback):
+                xbmc.executebuiltin('SetFocus(%d)' % fallback)
+                return
+        xbmc.executebuiltin('SetFocus(9000)')
         return
+
+
+def person_focus(state):
+    """Person page: put the focus into the first person row that is shown, once per person."""
+    if xbmc.getInfoLabel('ListItem.Property(tmdb_type)') != 'person':
+        state['person'] = None
+        return
+    person = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+    if state.get('person') == person:
+        return
+    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
+    if focused in [list_id for list_id, _group in PERSON_ROWS]:
+        state['person'] = person
+        return
+    for list_id, group_id in PERSON_ROWS:
+        if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
+            xbmc.executebuiltin('SetFocus(%d)' % list_id)
+            state['person'] = person
+            return
 
 
 def first_studio(studio):
@@ -125,6 +157,7 @@ def main():
     watch = TmdbWatch(home)
     away = 0.0
     last = None
+    focus_state = {}
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             break
@@ -135,6 +168,7 @@ def main():
             labels = tuple(xbmc.getInfoLabel('ListItem.' + name) for name in ('Studio', 'Writer', 'Director')) if topmost else last
             if topmost:
                 lazy_pages(home)
+                person_focus(focus_state)
                 rescue_focus()
                 if xbmc.getCondVisibility(RATINGS_ON):
                     watch.tick()
