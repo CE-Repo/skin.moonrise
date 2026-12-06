@@ -8,6 +8,9 @@
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
+	<!-- custom rows: Home's row slots follow the number of rows once the settings are left, one skin reload
+	     for the whole visit (scripts/moonrise_rowsgen.py; nothing happens while the count is unchanged) -->
+	<onunload>AlarmClock(moonrise_rowsgen,RunScript(special://skin/scripts/moonrise_rowsgen.py),00:01,silent)</onunload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
 	<!-- nothing here for TMDb Helper's focus monitor to look up -->
 	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
