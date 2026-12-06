@@ -661,10 +661,7 @@
 	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0) | Integer.IsGreater(Container(9108).NumItems,0)</expression>
 	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
 	<expression name="MR_HeroNightTime">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]</expression>
-	<expression name="MR_HeroNight">$EXP[MR_HeroNightTime] | [$EXP[MR_FitsOn] + $EXP[MR_HeroMainEmpty]]</expression>
 	<expression name="MR_HeroChain">$EXP[MR_HeroNightTime] | $EXP[MR_HeroMainEmpty]</expression>
-	<expression name="MR_HeroFallbackDay">$EXP[MR_HeroChain] + !$EXP[MR_HeroNight]</expression>
-	<expression name="MR_HeroRewatch">$EXP[MR_HeroChain] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !Container(9101).ListItem.IsResumable</expression>
 	<variable name="MR_Probe_EpisodesFit">
 		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$INFO[Window(Home).Property(moonrise.bed.fitsmax)]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
@@ -695,10 +692,6 @@
 	<variable name="MR_HeroNight_AgainEp">
 		<value condition="$EXP[MR_HeroChain] + !$EXP[MR_HasUnwatchedFilm]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
-	<expression name="MR_HeroNightResume">$EXP[MR_HeroNight] + Container(9101).ListItem.IsResumable</expression>
-	<expression name="MR_HeroNightEpisode">$EXP[MR_HeroNight] + String.IsEqual(Container(9101).ListItem.DBType,episode)</expression>
-	<expression name="MR_HeroNightShort">$EXP[MR_HeroNight] + Integer.IsGreater(Container(9101).ListItem.Duration(mins),0) + Integer.IsLess(Container(9101).ListItem.Duration(mins),150)</expression>
-	<expression name="MR_HeroNightTomorrow">$EXP[MR_HeroNight] + !$EXP[MR_HeroNightResume] + !$EXP[MR_HeroNightEpisode] + !$EXP[MR_HeroNightShort] + !$EXP[MR_HeroRewatch]</expression>
 	<variable name="MR_Hero_PathMain">
 		<value condition="$EXP[MR_FitsOn]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$INFO[Window(Home).Property(moonrise.bed.fitsmax)]%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%226%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22random%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_HeroNightTime]"></value>

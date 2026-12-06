@@ -45,9 +45,9 @@ def watch():
             break
         if not xbmc.getCondVisibility('Container.IsUpdating'):
             path = xbmc.getInfoLabel('Container.FolderPath')
-            plugin = xbmc.getInfoLabel('Container.PluginName')
             if path != done:
                 done = path
+                plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
                 if plugin:
                     view = xbmc.getInfoLabel('Skin.String(%s)' % _key(plugin, xbmc.getInfoLabel('Container.Content')))
                     if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):

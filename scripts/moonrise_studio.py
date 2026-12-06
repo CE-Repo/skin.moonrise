@@ -53,8 +53,9 @@ class TmdbWatch(object):
         self.uid = None
         self.since = 0.0
 
-    def tick(self):
-        uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+    def tick(self, uid=None):
+        if uid is None:
+            uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
         if not uid or self.home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
             self.uid = None
             return
@@ -73,11 +74,10 @@ def _int(value, default=0):
         return default
 
 
-def lazy_pages(home):
+def lazy_pages(home, tmdb_type, person, focused):
     """Ask for the next page of a person row once the focus nears the end of what is loaded."""
-    if xbmc.getInfoLabel('ListItem.Property(tmdb_type)') != 'person':
+    if tmdb_type != 'person':
         return
-    person = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
     if not person:
         return
     if home.getProperty(LAZY + 'id') != person:
@@ -85,7 +85,7 @@ def lazy_pages(home):
             home.clearProperty(LAZY + row)
         home.setProperty(LAZY + 'id', person)
     for row, list_id in LAZY_ROWS:
-        if not xbmc.getCondVisibility('Control.HasFocus(%d)' % list_id):
+        if focused != list_id:
             continue
         pages = max(1, _int(home.getProperty(LAZY + row), 1))
         if pages >= PAGES:
@@ -98,9 +98,8 @@ def lazy_pages(home):
             home.setProperty(LAZY + row, str(pages + 1))
 
 
-def rescue_focus():
+def rescue_focus(focused):
     """Focus sits in a row whose card has just been hidden (it loaded empty): move it up."""
-    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
     for index, (list_id, group_id) in enumerate(ROWS):
         if list_id != focused:
             continue
@@ -123,23 +122,23 @@ def rescue_focus():
         return
 
 
-def person_focus(state):
-    """Person page: put the focus into the first person row that is shown, once per person."""
-    if xbmc.getInfoLabel('ListItem.Property(tmdb_type)') != 'person':
+def person_focus(state, tmdb_type, person, focused):
+    """Person page: put the focus into the first person row that is shown, once per person.
+    True when it moved the focus."""
+    if tmdb_type != 'person':
         state['person'] = None
-        return
-    person = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+        return False
     if state.get('person') == person:
-        return
-    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
+        return False
     if focused in [list_id for list_id, _group in PERSON_ROWS]:
         state['person'] = person
-        return
+        return False
     for list_id, group_id in PERSON_ROWS:
         if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
             xbmc.executebuiltin('SetFocus(%d)' % list_id)
             state['person'] = person
-            return
+            return True
+    return False
 
 
 def first_studio(studio):
@@ -167,11 +166,16 @@ def main():
             topmost = xbmc.getCondVisibility('Window.IsTopMost(movieinformation)')
             labels = tuple(xbmc.getInfoLabel('ListItem.' + name) for name in ('Studio', 'Writer', 'Director')) if topmost else last
             if topmost:
-                lazy_pages(home)
-                person_focus(focus_state)
-                rescue_focus()
+                # read once per tick for all helpers (each call takes the GUI lock)
+                tmdb_type = xbmc.getInfoLabel('ListItem.Property(tmdb_type)')
+                uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+                focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
+                lazy_pages(home, tmdb_type, uid, focused)
+                if person_focus(focus_state, tmdb_type, uid, focused):
+                    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
+                rescue_focus(focused)
                 if xbmc.getCondVisibility(RATINGS_ON):
-                    watch.tick()
+                    watch.tick(uid)
             if labels != last:
                 last = labels
                 for key, value in zip(('studio', 'writer', 'director'), labels or ('', '', '')):

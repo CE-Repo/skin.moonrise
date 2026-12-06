@@ -378,32 +378,22 @@
 		<value condition="$EXP[VidInfo_On_pcrew] + $EXP[VidInfo_Lazy_pcrew_15] + Integer.IsGreater(Container(9490).NumItems,279)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
-	<expression name="VidInfo_Row_tcast">$EXP[VidInfo_On_tcast] + Integer.IsGreater(Container(9405).NumItems,0)</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
-	<expression name="VidInfo_Row_crew">$EXP[VidInfo_On_crew] + Integer.IsGreater(Container(9410).NumItems,0)</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
-	<expression name="VidInfo_Row_set">$EXP[VidInfo_On_set] + Integer.IsGreater(Container(9420).NumItems,0)</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
 	<expression name="VidInfo_SetFromTmdb">String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_Show_set]</expression>
 	<variable name="VidInfo_SetRowHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31821]</value>
 	</variable>
-	<expression name="VidInfo_Row_recs">$EXP[VidInfo_On_recs] + Integer.IsGreater(Container(9430).NumItems,0)</expression>
 	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
-	<expression name="VidInfo_Row_similar">$EXP[VidInfo_On_similar] + Integer.IsGreater(Container(9440).NumItems,0)</expression>
 	<expression name="VidInfo_Show_similar">$EXP[VidInfo_On_similar] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating]</expression>
-	<expression name="VidInfo_Row_videos">$EXP[VidInfo_On_videos] + Integer.IsGreater(Container(9450).NumItems,0)</expression>
 	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating]</expression>
-	<expression name="VidInfo_Row_images">$EXP[VidInfo_On_images] + Integer.IsGreater(Container(9460).NumItems,0)</expression>
 	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
 	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0)</expression>
 	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) | !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))]</expression>
-	<expression name="VidInfo_Row_pmovies">$EXP[VidInfo_On_pmovies] + Integer.IsGreater(Container(9480).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
-	<expression name="VidInfo_Row_ptv">$EXP[VidInfo_On_ptv] + Integer.IsGreater(Container(9485).NumItems,0)</expression>
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
-	<expression name="VidInfo_Row_pcrew">$EXP[VidInfo_On_pcrew] + Integer.IsGreater(Container(9490).NumItems,0)</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
 	<!-- navigation targets: a row that has items or is still loading (an updating list can take focus; it pulses meanwhile) -->
 	<expression name="VidInfo_Nav_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
@@ -1365,9 +1355,6 @@
 	<!-- hero plot height: what the text column above it takes (title 80/116/148, pill rows 32 + 8 between,
 	     spacers 12 + 10, tagline 38) against the room above the ratings
 	     (296 with the buttons; once they fade the ratings sit level with the poster bottom and the plot is centred above them); small_20 = 24 px per line -->
-	<!-- the buttons sit bottom right and the ratings stay under the poster, so the text column always has the room it had
-	     with the buttons faded -->
-	<expression name="VidInfo_BtnInColumn">false</expression>
 	<!-- a clearlogo (MR_LogoInfo) takes the height of a two-line title -->
 	<expression name="VidInfo_HP_c1">!$EXP[MR_LogoInfo] + !Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_HP_c2">$EXP[MR_LogoInfo] | [Integer.IsGreater(Container(7701).NumPages,1) + !Integer.IsGreater(Container(7702).NumPages,1)]</expression>
@@ -2545,7 +2532,6 @@
 	<expression name="VidInfo_Fact_aired">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Premiered)</expression>
 	<expression name="VidInfo_Fact_budget">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.budget))</expression>
 	<expression name="VidInfo_Fact_revenue">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.revenue))</expression>
-	<expression name="VidInfo_FitsKicker">!String.IsEmpty(ListItem.Duration) + $EXP[MR_ItemFits]</expression>
 	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | $EXP[VidInfo_Fact_wri] | $EXP[VidInfo_Fact_dir] | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
 	<!-- audio tracks: names for the common codes, repeated languages (several tracks in English) once -->
 	<expression name="VidInfo_ALangProps">!String.IsEmpty(ListItem.Property(AudioLanguage.1))</expression>

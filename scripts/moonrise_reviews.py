@@ -13,6 +13,10 @@ them itself, while the info dialog is open, and writes them to Window(Home):
 
 The static list 9470 in Includes_VideoInfo.xml (VidInfo_ReviewItems) shows them. TMDb Helper's own
 API key is read from its add-on folder, so nothing has to be set up.
+
+Found reviews are also kept in Window(Home).Property(moonrise.reviews.cache) (JSON, the last CACHE_ITEMS
+titles), so opening the same title again in this Kodi session asks TMDb nothing. Titles without reviews
+(or a failed request) are not kept there and are asked for again next time, as before.
 RunScript(special://skin/scripts/moonrise_reviews.py)   (DialogVideoInfo.xml onload)
 """
 import json
@@ -33,6 +37,8 @@ TIMEOUT = 10
 API = 'https://api.themoviedb.org/3/'
 KEY_FILE = 'special://home/addons/plugin.video.themoviedb.helper/resources/tmdbhelper/lib/api/api_keys/tmdb.py'
 FIELDS = ('author', 'text', 'rating', 'date')
+CACHE_PROP = 'moonrise.reviews.cache'
+CACHE_ITEMS = 12  # review texts are long: keep the property small
 
 
 def _api_key():
@@ -126,12 +132,30 @@ def fetch(key, tmdb_type, tmdb_id):
     return reviews[:MAX]
 
 
-def show(home, reviews):
+def load_cache(home):
+    """{item: reviews} kept by earlier runs in this Kodi session."""
+    try:
+        return dict((tuple(item), reviews) for item, reviews in json.loads(home.getProperty(CACHE_PROP) or '[]'))
+    except (ValueError, TypeError):
+        return {}
+
+
+def save_cache(home, cache):
+    kept = [[list(item), reviews] for item, reviews in cache.items() if reviews][-CACHE_ITEMS:]
+    home.setProperty(CACHE_PROP, json.dumps(kept, separators=(',', ':')))
+
+
+def show(home, reviews, written):
+    """Write the review properties; `written` remembers what is set, so unchanged ones are not written again."""
+    values = {'moonrise.reviews.count': str(len(reviews))}
     for n in range(1, MAX + 1):
         review = reviews[n - 1] if n <= len(reviews) else {}
         for field in FIELDS:
-            home.setProperty('moonrise.review.%d.%s' % (n, field), review.get(field, ''))
-    home.setProperty('moonrise.reviews.count', str(len(reviews)))
+            values['moonrise.review.%d.%s' % (n, field)] = review.get(field, '')
+    for name, value in values.items():
+        if written.get(name) != value:
+            written[name] = value
+            home.setProperty(name, value)
 
 
 def main():
@@ -140,9 +164,10 @@ def main():
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
     key = _api_key()
-    cache = {}
+    cache = load_cache(home)
+    written = {}
     shown = None
-    show(home, [])
+    show(home, [], written)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token or not xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
             break
@@ -151,17 +176,21 @@ def main():
             item = current_item()
             if item != shown:
                 shown = item
-                show(home, [])
-                if item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)'):
+                wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
+                if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
+                    show(home, [], written)
+                if wanted:
                     if item not in cache:
                         home.setProperty('moonrise.reviews.loading', '1')
                         tmdb_id = resolve(key, item)
                         cache[item] = fetch(key, item[0], tmdb_id) if tmdb_id else []
                         home.clearProperty('moonrise.reviews.loading')
+                        if cache[item]:
+                            save_cache(home, cache)
                     if home.getProperty(TOKEN) != token:
                         break
                     if current_item() == item:
-                        show(home, cache[item])
+                        show(home, cache[item], written)
                     else:
                         shown = None
         if monitor.waitForAbort(TICK):
@@ -169,7 +198,7 @@ def main():
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
         home.clearProperty('moonrise.reviews.loading')
-        show(home, [])
+        show(home, [], written)
 
 
 if __name__ == '__main__':

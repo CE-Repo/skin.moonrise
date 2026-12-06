@@ -375,21 +375,22 @@ def home_main():
         settled = key and now - since >= SETTLE
 
         front = xbmc.getCondVisibility(FRONT)
+        ratings_on = xbmc.getCondVisibility(RATINGS_ON)  # once per tick (each call takes the GUI lock)
         if not front:
             for job in (fetch, prefetch, trailer):
                 job.pause(TICK)
 
         # awards (local database): written together with the ratings, so both switch at the same time
-        if key and done_awards != key and (done_ratings == key or not xbmc.getCondVisibility(RATINGS_ON)):
+        if key and done_awards != key and (done_ratings == key or not ratings_on):
             done_awards = key
-            if xbmc.getCondVisibility(RATINGS_ON):
+            if ratings_on:
                 write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
         elif not key and done_awards is not None:
             done_awards = None
             write_awards(home, None, {})
 
         # ratings
-        if settled and done_ratings != key and not fetch.busy and xbmc.getCondVisibility(RATINGS_ON):
+        if settled and done_ratings != key and not fetch.busy and ratings_on:
             fetch.start(key, details_path(tmdb_type, tmdb_id))
         if fetch.busy and front:
             state = fetch.poll()
@@ -426,8 +427,7 @@ def home_main():
                 trailer.stop()
 
         # prefetch the next spotlight item (rotation on, main fetch idle)
-        if (secs > 0 and settled and not fetch.busy and not prefetch.busy
-                and xbmc.getCondVisibility(RATINGS_ON)):
+        if secs > 0 and settled and not fetch.busy and not prefetch.busy and ratings_on:
             nkey, ntype, nid = hero_item(1)
             if nkey and nkey != key and cache.ratings(nkey) is None:
                 prefetch.start(nkey, details_path(ntype, nid))
@@ -439,7 +439,7 @@ def home_main():
                 prefetch.stop()
 
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
-        if front and xbmc.getCondVisibility(RATINGS_ON):
+        if front and ratings_on:
             uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
             if not uid or home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
                 tmdb_wait[0] = None
