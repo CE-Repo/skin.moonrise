@@ -10,6 +10,9 @@
 	<onload condition="!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
 	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
+	<!-- custom rows: as many row slots in the skin as there are rows (reloads the skin once when that changed,
+	     e.g. a row was removed last time or a skin update brought back all 18) -->
+	<onload>RunScript(special://skin/scripts/moonrise_rowsgen.py,startup)</onload>
 	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
 	<controls>
 		<include>MR_Background</include>
