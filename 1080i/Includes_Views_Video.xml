@@ -9,6 +9,11 @@
 	<constant name="vv_card_h">848</constant>
 	<constant name="vv_grid_x">702</constant>
 	<constant name="vv_grid_y">262</constant>
+	<!-- video views: whole rows only, a little higher than the music views -->
+	<constant name="vv_list_y">254</constant>
+	<!-- down to the card's bottom edge, so scrolling rows slide out at the edge; the few px past the
+	     last whole row only reach the next row's empty top padding -->
+	<constant name="vv_list_h">762</constant>
 	<constant name="vv_grid_w">1070</constant>
 	<constant name="vv_grid_h">754</constant>
 	<!-- expressions -->
@@ -25,8 +30,8 @@
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
 	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
+	<expression name="VidView_ItemsFocused">Control.HasFocus(50) | Control.HasFocus(500) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(505) | Control.HasFocus(506) | Control.HasFocus(509)</expression>
 	<expression name="VidView_Wide">Control.IsVisible(501) | Control.IsVisible(502) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
-	<expression name="VidView_WideFade">Control.IsVisible(501) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
 	<!-- variables -->
 	<variable name="VidView_Title">
 		<value condition="$EXP[VidView_IsMoviesRoot]">$LOCALIZE[31331]</value>
@@ -1312,24 +1317,6 @@
 			<include>MR_Card</include>
 		</control>
 	</include>
-	<include name="VidView_CardFade">
-		<control type="image">
-			<left>vv_card_x</left>
-			<top>866</top>
-			<width>vv_card_w</width>
-			<height>150</height>
-			<texture border="0,0,0,0" diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
-			<visible>!$EXP[VidView_Wide]</visible>
-		</control>
-		<control type="image">
-			<left>page_margin</left>
-			<top>866</top>
-			<width>page_width</width>
-			<height>150</height>
-			<texture diffuse="moonrise/mask_fade_wide.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
-			<visible>$EXP[VidView_WideFade]</visible>
-		</control>
-	</include>
 	<include name="VidView_CardHeader">
 		<control type="group">
 			<left>vv_card_x</left>
@@ -1347,16 +1334,18 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="label">
 					<width max="300">auto</width>
+					<top>-4</top>
 					<height>48</height>
 					<font>serif_34</font>
+					<aligny>center</aligny>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 				</control>
 				<control type="label">
 					<width max="300">auto</width>
-					<top>6</top>
-					<height>42</height>
+					<height>48</height>
 					<font>small_20_semibold</font>
+					<aligny>center</aligny>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
 				</control>
@@ -1373,16 +1362,18 @@
 			<visible>$EXP[VidView_Wide]</visible>
 			<control type="label">
 				<width max="500">auto</width>
+				<top>-4</top>
 				<height>48</height>
 				<font>serif_34</font>
+				<aligny>center</aligny>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[VidView_Title]</label>
 			</control>
 			<control type="label">
 				<width max="560">auto</width>
-				<top>6</top>
-				<height>42</height>
+				<height>48</height>
 				<font>small_20_semibold</font>
+				<aligny>center</aligny>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
 			</control>
@@ -1400,6 +1391,13 @@
 			<onleft>ActivateWindow(1160)</onleft>
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
+			<!-- out of the way while an item has focus; up brings it back (it stays focusable while faded) -->
+			<animation type="Conditional" condition="$EXP[VidView_ItemsFocused] + !$EXP[ReduceMotion]" reversible="true">
+				<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="$EXP[VidView_ItemsFocused] + $EXP[ReduceMotion]" reversible="true">
+				<effect type="fade" start="100" end="0" time="0"/>
+			</animation>
 			<control type="button" id="9323">
 				<include content="VidView_PillFixed">
 					<param name="w" value="128"/>
@@ -1792,9 +1790,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="500">
 				<left>vv_grid_x</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>vv_grid_w</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -1804,22 +1802,22 @@
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
-				<itemlayout width="214" height="306" infoupdate="100">
+				<itemlayout width="178" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
-						<param name="w" value="184"/>
-						<param name="h" value="276"/>
+						<param name="w" value="146"/>
+						<param name="h" value="219"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
-						<param name="pad" value="18"/>
+						<param name="pad" value="16"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="214" height="306" infoupdate="100">
+				<focusedlayout width="178" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
-						<param name="w" value="184"/>
-						<param name="h" value="276"/>
+						<param name="w" value="146"/>
+						<param name="h" value="219"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
-						<param name="pad" value="18"/>
+						<param name="pad" value="16"/>
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
@@ -1833,9 +1831,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="501">
 				<left>142</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>1636</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -1845,20 +1843,20 @@
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</visible>
-				<itemlayout width="204" height="292" infoupdate="100">
+				<itemlayout width="181" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="168"/>
-						<param name="h" value="252"/>
-						<param name="pad" value="18"/>
+						<param name="w" value="146"/>
+						<param name="h" value="219"/>
+						<param name="pad" value="16"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="204" height="292" infoupdate="100">
+				<focusedlayout width="181" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="168"/>
-						<param name="h" value="252"/>
-						<param name="pad" value="18"/>
+						<param name="w" value="146"/>
+						<param name="h" value="219"/>
+						<param name="pad" value="16"/>
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
@@ -1875,15 +1873,15 @@
 				<left>4</left>
 				<top>4</top>
 				<width>1068</width>
-				<height>160</height>
+				<height>142</height>
 				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<control type="group">
 				<left>22</left>
-				<top>21</top>
-				<width>224</width>
-				<height>126</height>
+				<top>22</top>
+				<width>188</width>
+				<height>106</height>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
 					<param name="label_visible" value="false"/>
@@ -1921,36 +1919,36 @@
 				</control>
 			</control>
 			<control type="label">
-				<left>272</left>
-				<top>20</top>
-				<width>780</width>
+				<left>236</left>
+				<top>16</top>
+				<width>816</width>
 				<height>26</height>
 				<font>small_20_bold</font>
 				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$VAR[VidView_EpKicker]</label>
 			</control>
 			<control type="label">
-				<left>272</left>
-				<top>46</top>
-				<width>780</width>
-				<height>36</height>
+				<left>236</left>
+				<top>40</top>
+				<width>816</width>
+				<height>34</height>
 				<font>ui_26_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
-				<left>272</left>
-				<top>84</top>
-				<width>780</width>
-				<height>28</height>
+				<left>236</left>
+				<top>74</top>
+				<width>816</width>
+				<height>26</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[VidView_EpLine]</label>
 			</control>
 			<control type="textbox">
-				<left>272</left>
-				<top>114</top>
-				<width>780</width>
+				<left>236</left>
+				<top>100</top>
+				<width>816</width>
 				<height>30</height>
 				<font>ui_22_reg</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
@@ -1964,9 +1962,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="503">
 				<left>702</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>1076</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -1976,10 +1974,10 @@
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31314">list</viewtype>
 				<visible>Container.Content(episodes)</visible>
-				<itemlayout width="1076" height="168" infoupdate="100">
+				<itemlayout width="1076" height="150" infoupdate="100">
 					<include>VidView_EpisodeRow</include>
 				</itemlayout>
-				<focusedlayout width="1076" height="168" infoupdate="100">
+				<focusedlayout width="1076" height="150" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="focused" value="true"/>
 					</include>
@@ -1994,9 +1992,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="509">
 				<left>702</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>1076</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -2006,13 +2004,13 @@
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
-				<itemlayout width="1076" height="168" infoupdate="100">
+				<itemlayout width="1076" height="150" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="id" value="509"/>
 						<param name="wide" value="true"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="1076" height="168" infoupdate="100">
+				<focusedlayout width="1076" height="150" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="509"/>
@@ -2029,9 +2027,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="50">
 				<left>702</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>1076</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -2039,10 +2037,10 @@
 				<onright>ActivateWindow(1160)</onright>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<viewtype label="535">list</viewtype>
-				<itemlayout width="1076" height="76" infoupdate="100">
+				<itemlayout width="1076" height="75" infoupdate="100">
 					<include>MR_LibListRow</include>
 				</itemlayout>
-				<focusedlayout width="1076" height="76" infoupdate="100">
+				<focusedlayout width="1076" height="75" infoupdate="100">
 					<include content="MR_LibListRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="50"/>
@@ -2378,9 +2376,9 @@
 		<definition>
 			<control type="group">
 				<left>18</left>
-				<top>18</top>
-				<width>373</width>
-				<height>210</height>
+				<top>16</top>
+				<width>290</width>
+				<height>163</height>
 				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
 					<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
 				</animation>
@@ -2425,9 +2423,9 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>240</top>
-				<width>373</width>
-				<height>30</height>
+				<top>187</top>
+				<width>290</width>
+				<height>28</height>
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
@@ -2435,9 +2433,9 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>270</top>
-				<width>373</width>
-				<height>26</height>
+				<top>215</top>
+				<width>290</width>
+				<height>24</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
@@ -2451,9 +2449,9 @@
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="505">
 				<left>142</left>
-				<top>vv_grid_y</top>
+				<top>vv_list_y</top>
 				<width>1636</width>
-				<height>vv_grid_h</height>
+				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -2462,10 +2460,10 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<viewtype label="31321">wide</viewtype>
-				<itemlayout width="409" height="306" infoupdate="100">
+				<itemlayout width="327" height="251" infoupdate="100">
 					<include>VidView_WideItem</include>
 				</itemlayout>
-				<focusedlayout width="409" height="306" infoupdate="100">
+				<focusedlayout width="327" height="251" infoupdate="100">
 					<include content="VidView_WideItem">
 						<param name="focused" value="true"/>
 					</include>
@@ -2953,7 +2951,7 @@
 				<left>142</left>
 				<top>300</top>
 				<width>1636</width>
-				<height>716</height>
+				<height>714</height>
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
@@ -2963,10 +2961,10 @@
 				<scrolltime tween="cubic" easing="out">220</scrolltime>
 				<viewtype label="31322">biglist</viewtype>
 				<visible>Container.Content(movies) | Container.Content(episodes) | Container.Content(musicvideos)</visible>
-				<itemlayout width="1636" height="96" infoupdate="100">
+				<itemlayout width="1636" height="102" infoupdate="100">
 					<include>VidView_TimeRow</include>
 				</itemlayout>
-				<focusedlayout width="1636" height="96" infoupdate="100">
+				<focusedlayout width="1636" height="102" infoupdate="100">
 					<include content="VidView_TimeRow">
 						<param name="focused" value="true"/>
 					</include>
@@ -2991,7 +2989,6 @@
 			<include>VidView_505_Wide</include>
 			<include>VidView_506_Time</include>
 			<include>VidView_50_List</include>
-			<include>VidView_CardFade</include>
 			<include>VidView_Empty</include>
 			<include>VidView_CardHeader</include>
 			<include content="MR_LibraryTopLine">
