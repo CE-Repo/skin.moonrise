@@ -13,6 +13,8 @@
 	<!-- TMDb timeout watcher: after an error / no answer the Kodi rating shows (scripts/moonrise_studio.py) -->
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings)">RunScript(special://skin/scripts/moonrise_studio.py,videos)</onload>
 	<!-- empty folder: Kodi can't focus an empty view -->
+	<!-- plugins: every page has its own path, so keep the view picked per add-on (moonrise_viewmem.py) -->
+	<onload>RunScript(special://skin/scripts/moonrise_viewmem.py)</onload>
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
 	<controls>
 		<include>VidView_Window</include>
