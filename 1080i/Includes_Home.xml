@@ -600,8 +600,10 @@
 		<param name="ratings_dy">0</param>
 		<definition>
 			<control type="group">
-				<visible>$PARAM[on]</visible>
-				<include>Anim_HeroFaceSwap</include>
+				<!-- both faces stay "visible"; the conditional fades show the one that is on (Anim_HeroFaceSwap) -->
+				<include content="Anim_HeroFaceSwap">
+					<param name="on" value="$PARAM[on]"/>
+				</include>
 				<control type="group">
 					<left>28</left>
 					<top>home_hero_text_y</top>
@@ -1165,9 +1167,9 @@
 				<font>serif_28</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
-				<visible>!Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
 			</control>
+			<!-- the accent title fades in over the plain one, which always stays: the title can no longer
+			     vanish when a visibility fade goes missing -->
 			<control type="label">
 				<left>68</left>
 				<top>26</top>
@@ -1177,6 +1179,7 @@
 				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>$PARAM[chevx]</left>

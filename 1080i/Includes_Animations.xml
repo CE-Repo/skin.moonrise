@@ -344,32 +344,39 @@
 	<include name="Anim_Ghost">
 		<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 	</include>
-	<!-- home hero: rotating spotlight <-> focused card item; the old face leaves first, the new one follows -->
+	<!-- home hero: rotating spotlight <-> focused card item; the old face leaves first, the new one follows.
+	     Conditional fades instead of <visible> + Visible / Hidden: those could end with the shown face stuck
+	     at alpha 0 (an empty hero) when the condition flickered, e.g. while a row reloads after playback.
+	     A conditional fade follows its condition on every frame and cannot get stuck; on window open
+	     Kodi applies it at once (no fade). Not reversible: each direction has its own timing. -->
 	<include name="Anim_HeroFaceSwap">
-		<animation type="Visible" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="0" end="100" time="460" delay="230" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Visible" condition="$EXP[MotionNormal]">
-			<effect type="fade" start="0" end="100" time="340" delay="170" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Visible" condition="$EXP[MotionFast]">
-			<effect type="fade" start="0" end="100" time="220" delay="110" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="110" delay="80"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="100" end="0" time="230" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionNormal]">
-			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionFast]">
-			<effect type="fade" start="100" end="0" time="110" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="110"/>
-		</animation>
+		<param name="on">true</param>
+		<definition>
+			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionSlow]">
+				<effect type="fade" start="100" end="0" time="230" tween="sine" easing="in"/>
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionSlow]">
+				<effect type="fade" start="0" end="100" time="460" delay="230" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionNormal]">
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionNormal]">
+				<effect type="fade" start="0" end="100" time="340" delay="170" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionFast]">
+				<effect type="fade" start="100" end="0" time="110" tween="sine" easing="in"/>
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionFast]">
+				<effect type="fade" start="0" end="100" time="220" delay="110" tween="sine" easing="out"/>
+			</animation>
+			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[ReduceMotion]">
+				<effect type="fade" start="100" end="0" time="80"/>
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[ReduceMotion]">
+				<effect type="fade" start="0" end="100" time="110" delay="80"/>
+			</animation>
+		</definition>
 	</include>
 	<!-- home hero bottom right: Regie/Genre chip <-> buttons share one spot; the old one sinks away first,
 	     the new one rises in after it (no crossfade of two differently wide elements) -->
