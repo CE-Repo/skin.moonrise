@@ -173,21 +173,24 @@
 	<variable name="VidInfo_Path_crew_crw">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
+	<!-- the lower rows start their TMDb Helper call 2 s after the dialog opened (or at once when a row gets focus): every
+	     row is a Python start of its own, and all of them at once made opening the dialog slow on small boxes (CoreELEC) -->
+	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(moonrise.info.late)) | ControlGroup(9400).HasFocus()</expression>
 	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
-		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_set] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_recs">!Skin.HasSetting(moonrise.info.hide.recs) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_recs">
-		<value condition="$EXP[VidInfo_On_recs]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=recommendations&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_recs] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=recommendations&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_similar">!Skin.HasSetting(moonrise.info.hide.similar) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_similar">
-		<value condition="$EXP[VidInfo_On_similar]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=similar&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_similar] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=similar&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_videos">!Skin.HasSetting(moonrise.info.hide.videos) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_videos">
-		<value condition="$EXP[VidInfo_On_videos]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_videos] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_images">!Skin.HasSetting(moonrise.info.hide.images) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_images">

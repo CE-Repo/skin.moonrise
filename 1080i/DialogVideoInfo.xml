@@ -8,6 +8,10 @@
 	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
 	<!-- person pages load their rows page by page (lazy loading, see moonrise_studio.py) -->
 	<onload>ClearProperty(moonrise.lazy.id,home)</onload>
+	<!-- lower rows: 2 s later (VidInfo_Late) -->
+	<onload>ClearProperty(moonrise.info.late,home)</onload>
+	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
+	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
 	<!-- reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<onload>RunScript(special://skin/scripts/moonrise_reviews.py)</onload>
