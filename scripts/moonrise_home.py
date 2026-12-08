@@ -11,8 +11,8 @@ Award counts
     Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
 
 TMDb cache
-    Ratings (TMDb Helper "details" with ratings=true) and the trailer of the spotlight item are
-    kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
+    Ratings (TMDb Helper "details" with ratings=true) of the item the hero shows (the spotlight item,
+    or a focused film / show card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
     film already seen never starts the TMDb Helper plugin again until the entry has expired.
     The skin reads the result from Window(Home).Property(moonrise.rt.*) / (moonrise.tr.*).
     Only an item missing from the cache is fetched, and only once it has stood for SETTLE seconds
@@ -306,6 +306,24 @@ def rotate_interval():
         return 10
 
 
+# a focused film / show card on Home (9120, 9140): the hero shows it ("card hero", $EXP[Home_CardHero] +
+# $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones stay while it loads
+CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
+        ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
+        ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)]')
+
+
+def card_item():
+    """(key, type, id) of the focused card while the hero shows it, else None."""
+    if not xbmc.getCondVisibility(CARD):
+        return None
+    tmdb_id = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+    tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(xbmc.getInfoLabel('ListItem.DBType'))
+    if not tmdb_id or not tmdb_type:
+        return None
+    return '%s:%s' % (tmdb_type, tmdb_id), tmdb_type, tmdb_id
+
+
 def hero_item(offset=0):
     label = 'Container(%d).ListItem(%d).' % (HERO, offset)
     tmdb_id = xbmc.getInfoLabel(label + 'UniqueID(tmdb)')
@@ -333,7 +351,8 @@ def home_main():
     away = 0.0
     waited = 0.0       # rotation timer
     last_pos = None
-    item = None        # (key, type, id) of the spotlight item
+    item = None        # (key, type, id) of the item the hero shows: the spotlight item or a focused card
+    is_card = False
     since = 0.0        # when it became the spotlight item
     done_ratings = done_trailer = done_awards = None
     last_save = time.time()
@@ -384,8 +403,10 @@ def home_main():
         else:
             waited += dt
 
-        # --- the spotlight item -------------------------------------------------------------
-        current = hero_item()
+        # --- the item the hero shows: a focused card, else the spotlight item ----------------------
+        card = card_item()
+        current = card or hero_item()
+        is_card = card is not None
         if current != item:
             item = current
             since = now
@@ -401,12 +422,13 @@ def home_main():
                 done_ratings = key
             elif not key:
                 write_ratings(home, None, None, 'hero')
-            url = cache.trailer(key) if key else None
+            # the trailer button belongs to the spotlight only: a card leaves it alone
+            url = cache.trailer(key) if key and not is_card else None
             if url is not None:
                 home.setProperty(TR + 'url', url)
                 home.setProperty(TR + 'tmdb_id', tmdb_id)
                 done_trailer = key
-            else:
+            elif not is_card:
                 home.clearProperty(TR + 'url')
                 home.clearProperty(TR + 'tmdb_id')
         key, tmdb_type, tmdb_id = item
@@ -454,7 +476,7 @@ def home_main():
                 fetch.stop()  # the spotlight moved on: drop it
 
         # trailer (only when the item has no trailer of its own)
-        if (settled and done_trailer != key and not trailer.busy and trailer_on
+        if (settled and not is_card and done_trailer != key and not trailer.busy and trailer_on
                 and not xbmc.getInfoLabel('Container(%d).ListItem.Trailer' % HERO)):
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
@@ -474,7 +496,7 @@ def home_main():
                 trailer.stop()
 
         # prefetch the next spotlight item (rotation on, main fetch idle)
-        if secs > 0 and settled and not fetch.busy and not prefetch.busy and ratings_on:
+        if secs > 0 and settled and not is_card and not fetch.busy and not prefetch.busy and ratings_on:
             nkey, ntype, nid = hero_item(1)
             if nkey and nkey != key and cache.ratings(nkey) is None:
                 prefetch.start(nkey, details_path(ntype, nid))
