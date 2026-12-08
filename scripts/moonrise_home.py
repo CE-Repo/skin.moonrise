@@ -137,6 +137,23 @@ class Cache(object):
     def save(self):
         if not self.dirty:
             return
+        # the library loop (moonrise_studio.py) keeps a cache of its own: merge, newer entries win
+        try:
+            with open(self.path, 'r', encoding='utf-8') as handle:
+                raw = json.load(handle)
+            disk = raw.get('items', {}) if raw.get('v') == CACHE_VERSION else {}
+        except (OSError, ValueError, AttributeError):
+            disk = {}
+        for key, entry in self.data.items():
+            old = disk.get(key)
+            if not isinstance(old, dict):
+                disk[key] = entry
+                continue
+            for stamp, value in (('rt', 'r'), ('trt', 'tr')):
+                if entry.get(stamp, 0) > old.get(stamp, 0):
+                    old[stamp] = entry[stamp]
+                    old[value] = entry.get(value)
+        self.data = disk
         if len(self.data) > CACHE_MAX:
             newest = sorted(self.data.items(), key=lambda kv: -max(kv[1].get('rt', 0), kv[1].get('trt', 0)))
             self.data = dict(newest[:CACHE_MAX])
@@ -320,22 +337,27 @@ CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(Lis
 CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
 
 
-def card_item():
-    """(key, type, id) of the focused card while the hero shows it, else None. The plugin path and the
-    card's identity (path, else label: VidInfo_RCardIs) go to CARD_ITEMS[key]."""
-    if not xbmc.getCondVisibility(CARD):
-        return None
+def listitem_item():
+    """(key, type, id) of the focused item (ListItem.*): film, show, season or episode. The plugin
+    path (None: nothing to ask TMDb) and the item's identity (path, else label: $EXP[VidInfo_RCardIs])
+    go to CARD_ITEMS[key]. Also used by moonrise_studio.py for the video library."""
     info = xbmc.getInfoLabel
     ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
     dbtype = info('ListItem.DBType')
     path = None
+    tmdb_type, tmdb_id = None, None
     if dbtype in ('movie', 'tvshow'):
         tmdb_type = 'movie' if dbtype == 'movie' else 'tv'
         tmdb_id = info('ListItem.UniqueID(tmdb)')
+        title, year = info('ListItem.Title'), info('ListItem.Year')
         if tmdb_id:
             key = '%s:%s' % (tmdb_type, tmdb_id)
             path = details_path(tmdb_type, tmdb_id)
-    else:
+        elif title:  # no TMDb id: TMDb Helper looks it up by title and year
+            key = 'q:%s:%s:%s' % (tmdb_type, title.lower(), year)
+            path = '%s?info=details&tmdb_type=%s&query=%s&year=%s&ratings=true' % (
+                PLUGIN, tmdb_type, quote(title, safe=''), year)
+    elif dbtype in ('season', 'episode'):
         tmdb_type, tmdb_id = dbtype, info('ListItem.Property(tvshow.tmdb_id)')
         show, season, episode = info('ListItem.TVShowTitle'), info('ListItem.Season'), info('ListItem.Episode')
         part = 's%s' % season + ('e%s' % episode if dbtype == 'episode' else '')
@@ -350,11 +372,17 @@ def card_item():
     if not path:  # nothing to ask TMDb for: no ratings (the skin shows the Kodi rating)
         tmdb_type, tmdb_id = None, None
         key = 'none:%s' % ident
-    CARD_ITEMS[key] = (path, ident)
     if len(CARD_ITEMS) > 500:
         CARD_ITEMS.clear()
-        CARD_ITEMS[key] = (path, ident)
+    CARD_ITEMS[key] = (path, ident)
     return key, tmdb_type, tmdb_id
+
+
+def card_item():
+    """(key, type, id) of the focused card while the hero shows it, else None."""
+    if not xbmc.getCondVisibility(CARD):
+        return None
+    return listitem_item()
 
 
 def hero_item(offset=0):
@@ -443,7 +471,11 @@ def home_main():
         current = card or hero_item()
         is_card = card is not None
         now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
-        if current != item or now_ident != item_ident:
+        # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
+        lib_wrote = home.getProperty(RT + 'src') == 'lib'
+        if lib_wrote:
+            write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
+        if current != item or now_ident != item_ident or lib_wrote:
             item, item_ident = current, now_ident
             since = now
             activity = now
@@ -492,7 +524,7 @@ def home_main():
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
             done_awards = key
-            if ratings_on and tmdb_type in ('movie', 'tv'):
+            if ratings_on and tmdb_type in ('movie', 'tv') and tmdb_id:
                 write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
             elif ratings_on:
                 write_awards(home, None, {})  # seasons, episodes: no award counts
