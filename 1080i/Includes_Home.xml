@@ -1334,7 +1334,9 @@
 				<height>250</height>
 				<visible>$PARAM[visible]</visible>
 				<include>Anim_FadeVisible</include>
-				<include>Anim_SkeletonPulse</include>
+				<include content="Anim_SkeletonPulse">
+					<param name="cond" value="$PARAM[visible]"/>
+				</include>
 				<control type="group">
 					<visible>!$PARAM[land]</visible>
 					<control type="image">
@@ -1447,7 +1449,9 @@
 		<control type="group">
 			<visible>!$EXP[Home_HasHero] + Container(9101).IsUpdating + !$EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
-			<include>Anim_SkeletonPulse</include>
+			<include content="Anim_SkeletonPulse">
+				<param name="cond" value="!$EXP[Home_HasHero] + Container(9101).IsUpdating + !$EXP[Home_CardHero]"/>
+			</include>
 			<control type="group">
 				<visible>$EXP[Home_HeroPosterOn]</visible>
 				<control type="image">

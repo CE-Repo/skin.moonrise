@@ -208,8 +208,12 @@
 			<effect type="fade" start="100" end="0" time="340" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- loading placeholders (Home): a slow breathing pulse -->
+	<!-- loading placeholders: a slow breathing pulse. cond = the placeholder's own visible condition: a conditional
+	     animation without a condition is always on, so a hidden placeholder kept pulsing and redrawing the screen -->
 	<include name="Anim_SkeletonPulse">
-		<animation effect="fade" start="100" end="45" time="900" tween="sine" easing="inout" pulse="true">Conditional</animation>
+		<param name="cond">false</param>
+		<definition>
+			<animation effect="fade" start="100" end="45" time="900" tween="sine" easing="inout" pulse="true" condition="$PARAM[cond]">Conditional</animation>
+		</definition>
 	</include>
 </includes>
