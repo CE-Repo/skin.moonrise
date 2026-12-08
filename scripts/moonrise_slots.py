@@ -9,10 +9,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   cmenu:edit:<i>              options of own menu item i (0-based)
   cmenu:commit:<i|new>        store the shortcut just picked into CustomMenu.Tmp as item i / a new item
   cmenu:focus:<i>             focus own menu item i in the main menu once its list has loaded
-  cmenu:migrate               move the old CustomMenu.1-8 slots into the list
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
-  migrate:<kind>              fill keys missing from a saved order (e.g. Atmos after audio)
-  migrate:rating              drop the old Kodi source from a saved ratings order
   osdpill:<n>                 move / show / hide pill n of the video OSD
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
@@ -192,7 +189,6 @@ CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 # number of items, so Home starts the skinvariables plugin only when there is something to show
 # (empty: not counted yet, Home loads the list and runs cmenu:count)
 CMENU_COUNT = 'moonrise.cmenu.n'
-OLD_MENU_SLOTS = 8
 
 
 def cmenu_load():
@@ -403,21 +399,6 @@ def cmenu_focus(index):
             return
 
 
-def cmenu_migrate():
-    """the eight fixed CustomMenu slots of older versions become the first items of the list"""
-    old = []
-    for n in range(1, OLD_MENU_SLOTS + 1):
-        slot = dict((f, skin_string('CustomMenu.%d.%s' % (n, f))) for f in CMENU_FIELDS)
-        if slot['Path']:
-            old.append(cmenu_item(slot['Path'], slot['Label'], slot['Target'], slot['Icon'], slot['Addon']))
-    if old:
-        cmenu_save(old + cmenu_load())
-    for n in range(1, OLD_MENU_SLOTS + 1):
-        for f in CMENU_FIELDS:
-            if skin_string('CustomMenu.%d.%s' % (n, f)):
-                builtin('Skin.Reset(CustomMenu.%d.%s)' % (n, f))
-
-
 def rating_order():
     # the own Kodi rating is no source of its own any more (TMDb / Kodi covers it): drop it from saved orders
     order = [skin_string('moonrise.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
@@ -425,19 +406,6 @@ def rating_order():
     if sorted(order) == sorted(RATING_DEFAULT):
         return order
     return list(RATING_DEFAULT)
-
-
-def migrate_rating():
-    """a 15-slot order (with "kodi"): drop it, Metacritic and Letterboxd go in front of the Oscars"""
-    order = rating_order()
-    for key in ('metacritic', 'letterboxd'):
-        order.remove(key)
-    at = order.index('oscar')
-    order[at:at] = ['metacritic', 'letterboxd']
-    for i, key in enumerate(order, 1):
-        builtin('Skin.SetString(moonrise.rating.%d,%s)' % (i, key))
-    for i in range(len(order) + 1, RATING_SLOTS + 1):
-        builtin('Skin.Reset(moonrise.rating.%d)' % i)
 
 
 def rating_bool(key):
@@ -512,25 +480,6 @@ def save_order(kind, order):
             builtin('Skin.Reset(%s.%d)' % (prefix, i))
 
 
-def migrate(kind):
-    """rewrite a saved order: add newer keys in place, drop keys that no longer exist"""
-    prefix = ORDER_KINDS[kind][0]
-    if kind == 'panelT' and not skin_string('moonrise.panelT.1'):
-        # the separate picture / sound orders (moonrise.panelA / panelB) become one technical row
-        order = kind_order_from('moonrise.panelA', ['res', 'hdr']) + kind_order_from('moonrise.panelB', ['audio', 'atmos'])
-        save_order('panelT', order)
-        for old in ('moonrise.panelA', 'moonrise.panelB'):
-            for i in range(1, 3):
-                builtin('Skin.Reset(%s.%d)' % (old, i))
-        return
-    if not skin_string('%s.1' % prefix):
-        return
-    if kind == 'pill' and not skin_string('moonrise.pill2.1'):
-        # one 7-pill order from before the two rows: its runtime / age / year part becomes row 2
-        save_order('pill2', kind_order_from('moonrise.pill', ORDER_KINDS['pill2'][1]))
-    save_order(kind, kind_order(kind))
-
-
 def order_item(kind, pos):
     """move / show / hide entry pos of an ordered on/off list (info pills)"""
     prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind][:5]
@@ -572,10 +521,6 @@ def main(args):
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
-    elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] == 'rating':
-        migrate_rating()
-    elif parts[0] == 'migrate' and len(parts) == 2 and parts[1] in ORDER_KINDS:
-        migrate(parts[1])
     elif parts[0] in ORDER_KINDS and len(parts) == 2:
         order_item(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
@@ -593,8 +538,6 @@ def main(args):
             cmenu_commit(parts[2])
         elif parts[1] == 'focus' and len(parts) == 3 and parts[2].isdigit():
             cmenu_focus(int(parts[2]))
-        elif parts[1] == 'migrate':
-            cmenu_migrate()
         elif parts[1] == 'count':
             cmenu_count()
 

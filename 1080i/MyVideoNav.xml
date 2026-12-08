@@ -4,17 +4,13 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>500,501,502,503,505,506,50,509</views>
-	<onload condition="$EXP[MR_ArtColourOn] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
+	<onload condition="!Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
+	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
+	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
 	<!-- borrowed colour: taken from the fanart -->
-	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
-	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
+	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(moonrise.leftmins,$VAR[MR_LeftMinsQ],home)</onload>
-	<!-- Backdrop "Blur": TMDb Helper blurs the focused title's fanart -->
-	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
-	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
-	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- one loop for the library (scripts/moonrise_studio.py): the ratings of the focused film, show, season or
 	     episode (TMDb cache, else TMDb Helper's service; the previous title's stay until the new ones are there), the TMDb timeout
 	     watcher for other items and the view remembered per add-on -->

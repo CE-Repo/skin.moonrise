@@ -186,8 +186,6 @@ def first_studio(studio):
 # own, so each new page fell back to the default view. The view picker (Custom_1161_ViewPicker.xml)
 # saves the picked view per plugin and content type in Skin.String(moonrise.view.<plugin id>.<content
 # type or "none">); the video library loop below applies it to each new plugin folder.
-# the watcher loop of older versions: ending it is enough to clear this property
-VIEWMEM_OLD_TOKEN = 'moonrise.viewmem.token'
 
 
 class ViewMemory(object):
@@ -529,7 +527,6 @@ def videos():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(VIDEOS_TOKEN, token)
-    home.clearProperty(VIEWMEM_OLD_TOKEN)  # the view memory ran as a loop of its own before
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
     views = ViewMemory()

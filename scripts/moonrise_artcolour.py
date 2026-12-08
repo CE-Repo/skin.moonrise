@@ -66,9 +66,6 @@ CROSSFADE = 0.3
 # FADE / FRAME = 4 rounds, in step with the backdrop's crossfade)
 FADE = 0.3
 FRAME = 0.075
-# on: the tokens are eased in FADE / FRAME steps (soft change of cards, lines and text); off: they are
-# written once, at the start of the backdrop's crossfade (a hard switch, but less GUI work per film change)
-STEP_TOKENS = True
 # tokens only the backdrop uses: not stepped at all
 BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
@@ -314,9 +311,6 @@ class Fader(object):
         if t >= 1.0:
             self.target = {}
 
-    def reset(self):
-        self.shown, self.start, self.target = {}, {}, {}
-
 
 def clear(home):
     for name in TOKENS:
@@ -325,9 +319,6 @@ def clear(home):
         for name in BACKDROP:
             home.clearProperty('%s%s.%s' % (PREFIX, slot, name))
     home.clearProperty(SLOT)
-    for mood_key in BASE:  # properties of older versions (both moods)
-        for name in TOKENS:
-            home.clearProperty('%s%s.%s' % (PREFIX, mood_key, name))
 
 
 def playing_file(player):
@@ -360,10 +351,10 @@ def main():
 
     def show(rgb, mood_key, instant=False):
         backdrop.go(rgb, mood_key, instant)
-        # cards, lines and text are eased in FADE / FRAME write rounds (STEP_TOKENS on); every round
+        # cards, lines and text are eased in FADE / FRAME write rounds ; every round
         # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
         # The backdrop crossfades on the GPU at the same time
-        fader.go(full_palette(rgb, mood_key), instant=instant or not STEP_TOKENS)
+        fader.go(full_palette(rgb, mood_key), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)

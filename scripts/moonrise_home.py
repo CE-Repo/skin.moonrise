@@ -135,8 +135,6 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
 #
 # Needs PIL (script.module.pil, which TMDb Helper depends on); without it nothing is set and the
 # bar keeps its normal tone.
-# the loop of older versions: ending it is enough to clear this property
-ARTDARK_OLD_TOKEN = 'moonrise.artdark.token'
 ART_LABEL = 9198
 HOME_PROP, HOME_ASPECT = 'moonrise.dark.home', 980.0 / 468.0
 INFO_PROP, INFO_ASPECT = 'moonrise.dark.info', 980.0 / 520.0
@@ -556,10 +554,6 @@ def home_main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
-    # older versions ran these as loops of their own: end them
-    home.clearProperty('moonrise.herorotate.token')
-    home.clearProperty('moonrise.heroawards.token')
-    home.clearProperty(ARTDARK_OLD_TOKEN)  # the dark-art check ran as a loop of its own before
     monitor = xbmc.Monitor()
     cache = Cache()
     db = awards_db()

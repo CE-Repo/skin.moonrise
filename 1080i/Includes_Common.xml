@@ -6,8 +6,8 @@
 		<control type="group">
 			<description>MR_Background</description>
 			<control type="group">
-				<visible>!$EXP[MR_ArtBackdropReady] + !$EXP[MR_BlurReady]</visible>
-				<!-- kept drawn while the blurred image fades in over it -->
+				<visible>!$EXP[MR_ArtBackdropReady]</visible>
+				<!-- kept drawn while the borrowed-colour backdrop fades in over it -->
 				<animation type="Hidden">
 					<effect type="fade" start="100" end="100" time="400"/>
 				</animation>
@@ -53,28 +53,6 @@
 					<include content="MR_ArtBackdrop">
 						<param name="slot" value="b"/>
 					</include>
-				</control>
-			</control>
-			<!-- Backdrop "Blur": TMDb Helper's blurred fanart (one opaque image) under a veil in the mood's
-			     ground colour, so text stays readable -->
-			<control type="group">
-				<visible>$EXP[MR_BlurReady]</visible>
-				<include>Anim_FadeVisible</include>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>screen_w</width>
-					<height>screen_h</height>
-					<aspectratio>scale</aspectratio>
-					<fadetime>490</fadetime>
-					<texture background="true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>screen_w</width>
-					<height>screen_h</height>
-					<texture colordiffuse="$VAR[MR_BlurVeil]">common/white.png</texture>
 				</control>
 			</control>
 			<control type="image">

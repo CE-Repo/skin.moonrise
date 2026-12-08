@@ -121,11 +121,6 @@
 		<value condition="$EXP[MR_IsNight]">n_ground</value>
 		<value>e_ground</value>
 	</variable>
-	<!-- veil over the blurred backdrop (Backdrop: Blur): the mood's ground, partly see-through -->
-	<variable name="MR_BlurVeil">
-		<value condition="$EXP[MR_IsNight]">n_veil</value>
-		<value>e_veil</value>
-	</variable>
 	<variable name="MR_ScrimTrack">
 		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.scrimtrack)]</value>
 		<value condition="$EXP[MR_IsNight]">n_scrimtrack</value>
@@ -202,17 +197,9 @@
 		<value condition="$EXP[MR_IsNight]">0.42</value>
 		<value>0.52</value>
 	</variable>
-	<!-- the backdrop is always "Borrowed colour" (Blur, Off and Performance mode are gone) -->
-	<expression name="MR_ArtColourOn">true</expression>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>
-	<!-- TMDb Helper's service (focus monitor): online ratings, borrowed colour, clearlogos (TMDb id check) and the show status -->
-	<expression name="MR_ServiceWanted">!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_ArtColourOn] | $EXP[MR_BlurOn] | $EXP[MR_LogoOn]</expression>
-	<!-- the Blur backdrop is gone: off for good (the reset lines that use it turn TMDb Helper's blur off) -->
-	<expression name="MR_BlurOn">false</expression>
-	<expression name="MR_BlurReady">$EXP[MR_BlurOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
-	<expression name="MR_ArtEverywhere">true</expression>
 	<!-- the film's colour for the page glows (the script's eased copy) -->
 	<!-- the last film's colour stays everywhere, settings included: the script keeps it when TMDb Helper
 	     clears its own and restores it after a restart -->
