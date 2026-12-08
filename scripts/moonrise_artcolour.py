@@ -23,6 +23,7 @@ RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
 import colorsys
 import io
+import math
 import time
 from urllib.parse import quote
 
@@ -37,12 +38,12 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-# poll while something changes: TMDb Helper itself needs ~1 s per colour, a third of a second is plenty
+# poll while something changes: TMDb Helper itself needs ~1 s per colour, a fifth of a second keeps the delay short
 # (a new colour still shows on the second look, as SETTLE is shorter)
-TICK = 0.33
+TICK = 0.2
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
-IDLE_TICK = 1.0
+IDLE_TICK = 0.5
 # a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
 BARE_TICK = 2.0
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
@@ -58,17 +59,18 @@ SLOT = PREFIX + 'slot'
 BACKDROP = ('ground', 'glowa', 'main')
 CROSSFADE = 0.4
 # the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
-# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps)
+# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps:
+# FADE / FRAME = 5 rounds, in step with the backdrop's crossfade)
 FADE = 0.4
-FRAME = 0.1
-# off: the tokens are written once, at the start of the backdrop's crossfade (much less GUI work per
-# film change, also with motion on); on: they are eased in FADE / FRAME steps as before
-STEP_TOKENS = False
+FRAME = 0.08
+# on: the tokens are eased in FADE / FRAME steps (soft change of cards, lines and text); off: they are
+# written once, at the start of the backdrop's crossfade (a hard switch, but less GUI work per film change)
+STEP_TOKENS = True
 # tokens only the backdrop uses: not stepped at all
 BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
-SETTLE = 0.3
+SETTLE = 0.15
 # Reduce motion, or Performance mode (implies it)
 NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
@@ -270,7 +272,8 @@ class Backdrop(object):
 
 
 class Fader(object):
-    """Eases the stored palette from what is shown now to a new target (ease-out cubic)."""
+    """Eases the stored palette from what is shown now to a new target (sine in-out, as the backdrop's
+    crossfade, so cards and text change at the same pace as the page behind them)."""
 
     def __init__(self, home):
         self.home = home
@@ -302,7 +305,7 @@ class Fader(object):
         if not self.target:
             return
         t = min(1.0, (time.time() - self.began) / FADE)
-        eased = 1.0 - (1.0 - t) ** 3
+        eased = 0.5 - 0.5 * math.cos(math.pi * t)
         for key, end in self.target.items():
             begin = self.start.get(key, end)
             value = _mix(begin, end, eased)
@@ -359,9 +362,9 @@ def main():
 
     def show(rgb, mood_key, instant=False):
         backdrop.go(rgb, mood_key, instant)
-        # cards, lines and text switch in one write round (STEP_TOKENS off): every round makes Kodi
-        # re-evaluate all colour variables of the page, so one round instead of FADE / FRAME of them.
-        # The backdrop still crossfades on the GPU, which carries the visible change
+        # cards, lines and text are eased in FADE / FRAME write rounds (STEP_TOKENS on); every round
+        # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
+        # The backdrop crossfades on the GPU at the same time
         fader.go(full_palette(rgb, mood_key), instant=instant or not STEP_TOKENS)
 
     if last:  # restore the last film's colour at once (after a restart)
