@@ -18,9 +18,11 @@
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
 
-- Info dialog hero: is the art dark under the button bar (moonrise_artdark.py, Window(Home).Property(moonrise.dark.info)).
+- Info dialog hero: is the art dark under the button bar (moonrise_home.DarkArt, Window(Home).Property(moonrise.dark.info)).
 
-- Video library: the view remembered per add-on (moonrise_viewmem.py), and the ratings of the focused
+- Reviews (formerly moonrise_reviews.py): fetched in a thread of their own next to this loop, see Reviews below.
+
+- Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
   film, show, season or episode from moonrise_home.py's TMDb cache (Window(Home).Property(moonrise.rt.*),
   src "lib"): a title in the cache shows at once, a new one is taken from TMDb Helper's service (which
   looks the focused item up anyway; no plugin call of our own) once it has finished it. Until then the
@@ -33,8 +35,13 @@ seconds once nothing has for IDLE_AFTER seconds.
 RunScript(special://skin/scripts/moonrise_studio.py)          info dialog
 RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library
 """
+import json
+import re
 import sys
+import threading
 import time
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 import xbmc
 import xbmcgui
@@ -42,9 +49,7 @@ import xbmcvfs
 
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
-from moonrise_artdark import DarkArt, INFO_PROP, INFO_ASPECT  # noqa: E402
-from moonrise_viewmem import ViewMemory, OLD_TOKEN as VIEWMEM_OLD_TOKEN  # noqa: E402
-import moonrise_home as mh  # noqa: E402  (TMDb cache, plugin calls, ratings / awards properties)
+import moonrise_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties, dark art)
 
 HOME = 10000
 LIBRARY = 10025
@@ -173,16 +178,250 @@ def first_studio(studio):
     return studio.strip()
 
 
+
+# ==============================================================================================
+# view per add-on (formerly moonrise_viewmem.py)
+# ==============================================================================================
+# Kodi stores the view per folder path, and every page or sub folder of a plugin has a path of its
+# own, so each new page fell back to the default view. The view picker (Custom_1161_ViewPicker.xml)
+# saves the picked view per plugin and content type in Skin.String(moonrise.view.<plugin id>.<content
+# type or "none">); the video library loop below applies it to each new plugin folder.
+# the watcher loop of older versions: ending it is enough to clear this property
+VIEWMEM_OLD_TOKEN = 'moonrise.viewmem.token'
+
+
+class ViewMemory(object):
+    """Call check() from a loop while the video window is in front."""
+
+    def __init__(self):
+        self.done = None    # folder path the saved view was applied to
+        self.plugin = ''    # plugin of that folder ('' outside add-ons)
+
+    def check(self):
+        """True while it matters to look again soon: a folder is loading or new, or inside an add-on
+        (its next page can come any moment)."""
+        if xbmc.getCondVisibility('Container.IsUpdating'):
+            return True
+        path = xbmc.getInfoLabel('Container.FolderPath')
+        if path == self.done:
+            return bool(self.plugin)
+        self.done = path
+        self.plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
+        if self.plugin:
+            content = xbmc.getInfoLabel('Container.Content') or 'none'
+            view = xbmc.getInfoLabel('Skin.String(moonrise.view.%s.%s)' % (self.plugin, content))
+            if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
+                xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
+        return True
+
+
+# ==============================================================================================
+# reviews (formerly moonrise_reviews.py; runs in a thread next to the info dialog loop)
+# ==============================================================================================
+# Reviews for the info dialog, in every language that is there (Kodi's language first, then English).
+#
+# TMDb Helper asks TMDb for reviews in Kodi's language only, and TMDb filters reviews by that language,
+# so most titles showed one review or none (nearly all reviews on TMDb are English). This loop fetches
+# them itself, while the info dialog is open, and writes them to Window(Home):
+#
+#     moonrise.reviews.count        number of reviews (0 while none / loading)
+#     moonrise.reviews.loading      '1' while they are fetched
+#     moonrise.review.<n>.author    n = 1 .. MAX
+#     moonrise.review.<n>.text
+#     moonrise.review.<n>.rating    "8.0" or empty
+#     moonrise.review.<n>.date      "24.12.2023" or empty
+#
+# The static list 9470 in Includes_VideoInfo.xml (VidInfo_ReviewItems) shows them. TMDb Helper's own
+# API key is read from its add-on folder, so nothing has to be set up.
+#
+# Found reviews are also kept in Window(Home).Property(moonrise.reviews.cache) (JSON, the last CACHE_ITEMS
+# titles), so opening the same title again in this Kodi session asks TMDb nothing. Titles without reviews
+# (or a failed request) are not kept there and are asked for again next time, as before.
+REVIEWS_TOKEN = 'moonrise.reviews.token'
+REVIEWS_MAX = 20
+REVIEWS_TIMEOUT = 10
+API = 'https://api.themoviedb.org/3/'
+KEY_FILE = 'special://home/addons/plugin.video.themoviedb.helper/resources/tmdbhelper/lib/api/api_keys/tmdb.py'
+REVIEW_FIELDS = ('author', 'text', 'rating', 'date')
+REVIEWS_CACHE = 'moonrise.reviews.cache'
+REVIEWS_CACHE_ITEMS = 12  # review texts are long: keep the property small
+
+
+def reviews_api_key():
+    try:
+        with xbmcvfs.File(KEY_FILE) as handle:
+            source = handle.read()
+        match = re.search(r"API_KEY\s*=\s*'([0-9a-f]{32})'", source)
+        return match.group(1) if match else ''
+    except Exception:
+        return ''
+
+
+def reviews_get(key, path, **params):
+    params['api_key'] = key
+    try:
+        with urlopen(API + path + '?' + urlencode(params), timeout=REVIEWS_TIMEOUT) as response:
+            return json.loads(response.read().decode('utf-8'))
+    except Exception as exc:
+        xbmc.log('moonrise_studio (reviews): %s failed (%s)' % (path, exc), xbmc.LOGDEBUG)
+        return {}
+
+
+def reviews_info(name):
+    return xbmc.getInfoLabel('ListItem.' + name)
+
+
+def reviews_current_item():
+    """(tmdb type, what identifies it) of the dialog's item, or None for items without reviews."""
+    dbtype = reviews_info('DBType')
+    if dbtype == 'movie':
+        return ('movie', reviews_info('UniqueID(tmdb)'), reviews_info('IMDBNumber'), reviews_info('Title'), reviews_info('Year'))
+    if dbtype == 'tvshow':
+        return ('tv', reviews_info('UniqueID(tmdb)'), '', reviews_info('Title'), reviews_info('Year'))
+    if dbtype in ('season', 'episode'):
+        return ('tv', reviews_info('Property(tvshow.tmdb_id)'), '', reviews_info('TVShowTitle'), '')
+    return None
+
+
+def reviews_resolve(key, item):
+    """The TMDb id of the item: its own, else found by IMDb number, else by title (and year)."""
+    tmdb_type, tmdb_id, imdb, title, year = item
+    if tmdb_id.isdigit():
+        return tmdb_id
+    if imdb.startswith('tt'):
+        found = reviews_get(key, 'find/' + imdb, external_source='imdb_id').get(tmdb_type + '_results') or []
+        if found:
+            return str(found[0]['id'])
+    if title:
+        params = {'query': title}
+        if year.isdigit():
+            params['year' if tmdb_type == 'movie' else 'first_air_date_year'] = year
+        found = reviews_get(key, 'search/' + tmdb_type, **params).get('results') or []
+        if found:
+            return str(found[0]['id'])
+    return ''
+
+
+def reviews_clean(text):
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
+    text = re.sub(r'<br\s*/?>', '\n', text, flags=re.I)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = re.sub(r'\*\*(.+?)\*\*', r'[B]\1[/B]', text, flags=re.S)
+    text = re.sub(r'(?<![\w*])[*_](\S.*?\S|\S)[*_](?![\w*])', r'[I]\1[/I]', text)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    return text.strip()
+
+
+def reviews_date(stamp):
+    match = re.match(r'(\d{4})-(\d{2})-(\d{2})', stamp or '')
+    return '%s.%s.%s' % (match.group(3), match.group(2), match.group(1)) if match else ''
+
+
+def reviews_fetch(key, tmdb_type, tmdb_id):
+    """Reviews in Kodi's language first, then English (newest first within each), at most REVIEWS_MAX."""
+    lang = xbmc.getLanguage(xbmc.ISO_639_1) or 'en'
+    reviews, seen = [], set()
+    for language in (lang, 'en') if lang != 'en' else ('en',):
+        results = reviews_get(key, '%s/%s/reviews' % (tmdb_type, tmdb_id), language=language).get('results') or []
+        for review in sorted(results, key=lambda r: r.get('created_at') or '', reverse=True):
+            if review.get('id') in seen or not (review.get('content') or '').strip():
+                continue
+            seen.add(review.get('id'))
+            details = review.get('author_details') or {}
+            rating = details.get('rating')
+            reviews.append({
+                'author': review.get('author') or details.get('username') or '',
+                'text': reviews_clean(review['content']),
+                'rating': '%.1f' % float(rating) if rating else '',
+                'date': reviews_date(review.get('created_at')),
+            })
+    return reviews[:REVIEWS_MAX]
+
+
+def reviews_load_cache(home):
+    """{item: reviews} kept by earlier runs in this Kodi session."""
+    try:
+        return dict((tuple(item), reviews) for item, reviews in json.loads(home.getProperty(REVIEWS_CACHE) or '[]'))
+    except (ValueError, TypeError):
+        return {}
+
+
+def reviews_save_cache(home, cache):
+    kept = [[list(item), reviews] for item, reviews in cache.items() if reviews][-REVIEWS_CACHE_ITEMS:]
+    home.setProperty(REVIEWS_CACHE, json.dumps(kept, separators=(',', ':')))
+
+
+def reviews_show(home, reviews, written):
+    """Write the review properties; `written` remembers what is set, so unchanged ones are not written again."""
+    values = {'moonrise.reviews.count': str(len(reviews))}
+    for n in range(1, REVIEWS_MAX + 1):
+        review = reviews[n - 1] if n <= len(reviews) else {}
+        for field in REVIEW_FIELDS:
+            values['moonrise.review.%d.%s' % (n, field)] = review.get(field, '')
+    for name, value in values.items():
+        if written.get(name) != value:
+            written[name] = value
+            home.setProperty(name, value)
+
+
+def reviews_main():
+    home = xbmcgui.Window(HOME)
+    token = '%.6f' % time.time()
+    home.setProperty(REVIEWS_TOKEN, token)
+    monitor = xbmc.Monitor()
+    key = reviews_api_key()
+    cache = reviews_load_cache(home)
+    written = {}
+    shown = None
+    activity = time.time()
+    reviews_show(home, [], written)
+    while not monitor.abortRequested():
+        if home.getProperty(REVIEWS_TOKEN) != token or not xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
+            break
+        # only the info dialog in front: not while a dialog on top of it (context menu, ...) changes ListItem
+        if xbmc.getCondVisibility('Window.IsTopMost(movieinformation)'):
+            item = reviews_current_item()
+            if item != shown:
+                shown = item
+                activity = time.time()
+                wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
+                if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
+                    reviews_show(home, [], written)
+                if wanted:
+                    if item not in cache:
+                        home.setProperty('moonrise.reviews.loading', '1')
+                        tmdb_id = reviews_resolve(key, item)
+                        cache[item] = reviews_fetch(key, item[0], tmdb_id) if tmdb_id else []
+                        home.clearProperty('moonrise.reviews.loading')
+                        if cache[item]:
+                            reviews_save_cache(home, cache)
+                    if home.getProperty(REVIEWS_TOKEN) != token:
+                        break
+                    if reviews_current_item() == item:
+                        reviews_show(home, cache[item], written)
+                    else:
+                        shown = None
+        if monitor.waitForAbort(TICK if time.time() - activity < IDLE_AFTER else IDLE_TICK):
+            break
+    if home.getProperty(REVIEWS_TOKEN) == token:
+        home.clearProperty(REVIEWS_TOKEN)
+        home.clearProperty('moonrise.reviews.loading')
+        reviews_show(home, [], written)
+
+
 def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
+    # the reviews have a loop of their own (a TMDb request can take seconds): a thread, not a second script
+    reviews = threading.Thread(target=reviews_main, name='moonrise_reviews')
+    reviews.start()
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
     away = 0.0
     last = None
     focus_state = {}
-    dark = DarkArt(home, INFO_PROP, INFO_ASPECT)
+    dark = mh.DarkArt(home, mh.INFO_PROP, mh.INFO_ASPECT)
     tick_at = activity = time.time()
     seen = None  # (item, focused control) of the last tick
     while not monitor.abortRequested():
@@ -226,6 +465,7 @@ def main():
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
+    reviews.join(3 * REVIEWS_TIMEOUT)  # it ends with the dialog (at most one request later)
 
 
 class LibRatings(object):
@@ -289,7 +529,7 @@ def videos():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(VIDEOS_TOKEN, token)
-    home.clearProperty(VIEWMEM_OLD_TOKEN)  # moonrise_viewmem.py ran as a loop of its own before
+    home.clearProperty(VIEWMEM_OLD_TOKEN)  # the view memory ran as a loop of its own before
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
     views = ViewMemory()

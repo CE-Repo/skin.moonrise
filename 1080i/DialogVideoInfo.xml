@@ -13,9 +13,8 @@
 	<onload>ClearProperty(moonrise.info.late,home)</onload>
 	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
 	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
+	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
-	<!-- reviews in all languages (TMDb Helper only fetches Kodi's language) -->
-	<onload>RunScript(special://skin/scripts/moonrise_reviews.py)</onload>
 	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
 	<include>Anim_DialogOpenClose</include>
