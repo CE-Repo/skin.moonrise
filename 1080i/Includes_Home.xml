@@ -636,13 +636,12 @@
 							<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]</visible>
 							<include>Anim_FadeVisible</include>
 							<include content="MR_PillSlots">
-								<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroRes$PARAM[v]][/UPPERCASE]"/>
+								<param name="set" value="Hero$PARAM[v]"/>
+								<param name="uo" value="[UPPERCASE]"/>
+								<param name="uc" value="[/UPPERCASE]"/>
 								<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
-								<param name="lbl_hdr" value="[UPPERCASE]$VAR[Home_HeroHDR$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
-								<param name="lbl_audio" value="[UPPERCASE]$VAR[Home_HeroAudio$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
-								<param name="lbl_atmos" value="ATMOS"/>
 								<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 								<param name="tex" value="moonrise/chip_32_soft.png"/>
 								<param name="texborder" value="8"/>
@@ -666,12 +665,12 @@
 							<itemgap>6</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
 							<visible>[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)]</visible>
-							<include content="MR_PillSlots">
-								<param name="lbl_runtime" value="[UPPERCASE]$VAR[Home_HeroRuntime$PARAM[v]][/UPPERCASE]"/>
+							<include content="MR_PillSlotsB">
+								<param name="set" value="Hero$PARAM[v]"/>
+								<param name="uo" value="[UPPERCASE]"/>
+								<param name="uc" value="[/UPPERCASE]"/>
 								<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
-								<param name="lbl_age" value="[UPPERCASE]$VAR[Home_HeroAge$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
-								<param name="lbl_year" value="[UPPERCASE]$VAR[Home_HeroYear$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
 								<param name="src_stars" value="$PARAM[li]"/>
 								<param name="vis_stars" value="Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
