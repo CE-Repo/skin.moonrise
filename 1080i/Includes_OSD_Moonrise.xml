@@ -435,8 +435,7 @@
 				<top>0</top>
 				<width>screen_w</width>
 				<height>240</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_top.png</texture>
 				<visible>$PARAM[top]</visible>
 			</control>
@@ -445,8 +444,7 @@
 				<top>520</top>
 				<width>screen_w</width>
 				<height>560</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<animation effect="fade" start="$PARAM[bottomalpha]" end="$PARAM[bottomalpha]" time="0" condition="true">Conditional</animation>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
@@ -463,8 +461,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<include content="MR_Card">
 					<param name="color" value="$VAR[MR_Panel]"/>
 				</include>
@@ -719,6 +716,7 @@
 				<width>6</width>
 				<height>30</height>
 				<visible>$EXP[MROSD_ShowBedtime] + !String.IsEmpty(Window(Home).Property(moonrise.bedpct))</visible>
+				<include>Anim_FadeVisible</include>
 				<include>MROSD_BedTickSlide</include>
 				<control type="image">
 					<left>0</left>
@@ -943,7 +941,7 @@
 				<width>$PARAM[width]</width>
 				<height>40</height>
 				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="120,0" time="340" tween="sine" easing="out"/>
+					<effect type="slide" start="0,0" end="120,0" time="460" tween="sine" easing="out"/>
 				</animation>
 				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
 					<effect type="slide" start="0,0" end="120,0" time="0"/>
@@ -951,6 +949,7 @@
 				<control type="group">
 					<top>4</top>
 					<visible>!$EXP[OSD_HasNext]</visible>
+					<include>Anim_FadeVisible</include>
 					<include content="VidView_RatingsBar">
 						<param name="width" value="$PARAM[ratings_w]"/>
 						<param name="limit" value="false"/>
@@ -959,6 +958,7 @@
 				<control type="group">
 					<top>4</top>
 					<visible>$EXP[OSD_HasNext]</visible>
+					<include>Anim_FadeVisible</include>
 					<include content="VidView_RatingsBar">
 						<param name="width" value="$PARAM[withnext_w]"/>
 						<param name="limit" value="false"/>
@@ -1075,7 +1075,7 @@
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="106" center="auto" time="120" tween="cubic" easing="out"/>
+					<effect type="zoom" start="100" end="106" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -1103,6 +1103,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -1111,6 +1112,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -1119,6 +1121,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
 					<visible>![$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 		</definition>
@@ -1589,7 +1592,7 @@
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<animation type="Conditional" condition="[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)" reversible="true">
-				<effect type="fade" start="100" end="0" time="120"/>
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1718,7 +1721,7 @@
 					<width>516</width>
 					<height>300</height>
 					<orientation>vertical</orientation>
-					<scrolltime tween="cubic" easing="out">160</scrolltime>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>7203</onup>
 					<ondown>70046</ondown>
 					<onleft>70049</onleft>
@@ -1750,7 +1753,7 @@
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<animation type="Conditional" condition="[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)" reversible="true">
-				<effect type="fade" start="100" end="0" time="120"/>
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1838,7 +1841,7 @@
 					<width>516</width>
 					<height>360</height>
 					<orientation>vertical</orientation>
-					<scrolltime tween="cubic" easing="out">160</scrolltime>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>noop</onup>
 					<ondown>70049</ondown>
 					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
@@ -1892,7 +1895,7 @@
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
 				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]] + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -1921,6 +1924,7 @@
 					<height>64</height>
 					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texture>
 					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
@@ -1937,6 +1941,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<top>21</top>
@@ -1944,6 +1949,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<top>21</top>
@@ -1951,6 +1957,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
 						<visible>![$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1961,6 +1968,7 @@
 						<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 						<label>$PARAM[label]</label>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1970,6 +1978,7 @@
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1979,6 +1988,7 @@
 						<textcolor>$VAR[MR_Disabled]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>![$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 				</control>
 			</control>
@@ -2009,7 +2019,7 @@
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -2110,13 +2120,13 @@
 			<height>396</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110)" reversible="true">
-				<effect type="fade" start="100" end="0" time="180"/>
+				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 			</animation>
 			<!-- Besetzung and Regie & Crew share one place: down swaps the cards, the OSD does not move further -->
 			<control type="group">
 			<height>396</height>
 			<animation type="Conditional" condition="Control.HasFocus(7110)" reversible="true">
-				<effect type="fade" start="100" end="0" time="180"/>
+				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 			</animation>
 			<include content="MR_Card">
 				<param name="color" value="$VAR[MR_Panel]"/>
@@ -2137,7 +2147,7 @@
 				<height>320</height>
 				<orientation>horizontal</orientation>
 				<preloaditems>1</preloaditems>
-				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 				<onfocus>SetProperty(moonrise.osd.crew,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
@@ -2169,7 +2179,7 @@
 			<control type="group">
 				<height>396</height>
 				<animation type="Conditional" condition="!Control.HasFocus(7110)" reversible="true">
-					<effect type="fade" start="100" end="0" time="180"/>
+					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 				</animation>
 				<!-- no <visible>: Kodi loads a list only while it is visible -->
 				<include content="MR_Card">
@@ -2191,7 +2201,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 					<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 					<onup condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</onup>
@@ -2411,10 +2421,11 @@
 					<width>244</width>
 					<height>64</height>
 					<animation type="Conditional" condition="Control.HasFocus(70060) + !$EXP[ReduceMotion]" reversible="true">
-						<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+						<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 					</animation>
 					<control type="group">
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 						<control type="image">
 							<left>-24</left>
 							<top>-14</top>
@@ -2453,6 +2464,7 @@
 						<height>24</height>
 						<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/sleep.png</texture>
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<left>22</left>
@@ -2461,6 +2473,7 @@
 						<height>24</height>
 						<texture colordiffuse="$VAR[MROSD_SleepInk]">moonrise/icons/sleep.png</texture>
 						<visible>!Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<left>56</left>
@@ -2472,6 +2485,7 @@
 						<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<left>56</left>
@@ -2482,6 +2496,7 @@
 						<textcolor>$VAR[MROSD_SleepInk]</textcolor>
 						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>!Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 				</control>
 			</control>

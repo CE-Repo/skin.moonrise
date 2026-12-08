@@ -41,6 +41,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
+- Soft motion: every animation eases in and out gently (sine). While a video plays – usually with the display switched to the film's 24 Hz – windows, dialogs and panels use longer fades instead of slides and zooms, which judder at 24 frames a second; the film fades in slowly from black after the refresh-rate switch.
 - "Reduce motion": replaces zooms and slides with short fades.
 - "Performance mode" (*Skin settings → Look*): for slow boxes such as CoreELEC devices – a plain backdrop (no Borrowed colour or Blur, and with them no image work in TMDb Helper), no rain, and reduced motion. Your own Backdrop and Reduce motion settings come back when you turn it off.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.

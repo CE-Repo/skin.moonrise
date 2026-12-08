@@ -155,8 +155,8 @@ def grid(rows):
                '\t     always sits where the cards row of the first screen sits (696) and only the next line is revealed -->')
     out.append('\t<include name="Home_CustomRowsPageAnim">')
     for cond in ['$EXP[Home_RowsFocus]'] + ['$EXP[Home_GLineFrom%d]' % k for k in range(1, lines + 1)]:
-        time_ = 300 if cond == '$EXP[Home_RowsFocus]' else 240
-        out.append('\t\t<animation effect="slide" start="0,0" end="0,-384" time="%d" tween="cubic" easing="out" condition="%s + !$EXP[ReduceMotion]">Conditional</animation>' % (time_, cond))
+        time_ = 420 if cond == '$EXP[Home_RowsFocus]' else 340
+        out.append('\t\t<animation effect="slide" start="0,0" end="0,-384" time="%d" tween="sine" easing="out" condition="%s + !$EXP[ReduceMotion]">Conditional</animation>' % (time_, cond))
         out.append('\t\t<animation effect="slide" start="0,0" end="0,-384" time="0" condition="%s + $EXP[ReduceMotion]">Conditional</animation>' % cond)
     out.append('\t</include>')
     return out

@@ -1,113 +1,177 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Animations. Every animation has a Reduce motion variant.
-     Durations (ms): 120 fast (focus, small fades), 180 normal (panels, rows), 240 slow (dialogs, hero),
-     300-350 full-screen moves and background crossfades, 80 the short fades of Reduce motion. -->
+     Soft by design: sine easing everywhere (no sharp start or stop), durations (ms):
+     170-180 fast (focus, closing fades), 250 normal (panels, rows, opening fades), 340 slow (dialogs, hero),
+     420-490 full-screen moves and background crossfades, 110 the short fades of Reduce motion.
+
+     During video playback the display usually runs at the film's rate (24 Hz): one frame lasts ~42 ms
+     instead of ~17 ms, so a short animation is only 3-4 frames and a moving edge judders. The common
+     window, dialog, panel and focus animations therefore have a playback variant ($EXP[MotionVideo]):
+     longer, sine in-out, and fades instead of slides and zooms (a fade stays smooth at 24 frames a
+     second, a moving edge does not). $EXP[MotionUI] is the variant without a playing video. -->
 <includes>
 	<include name="Anim_WindowOpenClose">
-		<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
-			<effect type="zoom" start="98" end="100" center="auto" time="180" tween="cubic" easing="out"/>
+		<animation type="WindowOpen" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+			<effect type="zoom" start="98" end="100" center="auto" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="WindowClose" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<include name="Anim_DialogOpenClose">
-		<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
-			<effect type="zoom" start="98" end="100" center="auto" time="180" tween="cubic" easing="out"/>
+		<animation type="WindowOpen" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+			<effect type="zoom" start="98" end="100" center="auto" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="WindowClose" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
+			<effect type="fade" start="100" end="0" time="110"/>
+		</animation>
+	</include>
+	<!-- plain fade in / out of a dialog (no zoom): small dialogs, OSD pop-ups, bars -->
+	<include name="Anim_DialogFade">
+		<animation type="WindowOpen" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
+			<effect type="fade" start="0" end="100" time="110"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<include name="Anim_SidePanel">
 		<param name="offset" default="80"/>
 		<definition>
-			<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
-				<effect type="slide" start="$PARAM[offset],0" end="0,0" time="180" tween="cubic" easing="out"/>
+			<animation type="WindowOpen" condition="$EXP[MotionUI]">
+				<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+				<effect type="slide" start="$PARAM[offset],0" end="0,0" time="250" tween="sine" easing="out"/>
+			</animation>
+			<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+				<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 			</animation>
 			<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="80"/>
+				<effect type="fade" start="0" end="100" time="110"/>
 			</animation>
-			<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
-				<effect type="slide" start="0,0" end="$PARAM[offset],0" time="120" tween="cubic" easing="in"/>
+			<animation type="WindowClose" condition="$EXP[MotionUI]">
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+				<effect type="slide" start="0,0" end="$PARAM[offset],0" time="170" tween="sine" easing="in"/>
+			</animation>
+			<animation type="WindowClose" condition="$EXP[MotionVideo]">
+				<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 			</animation>
 			<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" time="80"/>
+				<effect type="fade" start="100" end="0" time="110"/>
 			</animation>
 		</definition>
 	</include>
 	<include name="Anim_Toast">
-		<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
+		<animation type="WindowOpen" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="WindowClose" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
-	<!-- OSD open / close: a soft fade with a short glide, sine easing (no sharp start or stop);
-	     reduced motion / performance mode: fade only -->
+	<!-- OSD open / close (only shown during playback, so already tuned for 24 Hz): a long soft fade with
+	     a short, slow glide, sine easing; reduced motion / performance mode: fade only -->
 	<include name="Anim_OSDSlideUp">
 		<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="320" tween="sine" easing="out"/>
-			<effect type="slide" start="0,24" end="0,0" time="360" tween="sine" easing="out"/>
+			<effect type="fade" start="0" end="100" time="420" tween="sine" easing="out"/>
+			<effect type="slide" start="0,24" end="0,0" time="480" tween="sine" easing="out"/>
 		</animation>
 		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="220" tween="sine" easing="out"/>
+			<effect type="fade" start="0" end="100" time="300" tween="sine" easing="out"/>
 		</animation>
 		<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="260" tween="sine" easing="in"/>
-			<effect type="slide" start="0,0" end="0,16" time="260" tween="sine" easing="in"/>
+			<effect type="fade" start="100" end="0" time="360" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,16" time="360" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="180" tween="sine" easing="in"/>
+			<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 		</animation>
 	</include>
 	<include name="Anim_TopStrip">
-		<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
-			<effect type="slide" start="0,-24" end="0,0" time="180" tween="cubic" easing="out"/>
+		<animation type="WindowOpen" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+			<effect type="slide" start="0,-24" end="0,0" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="WindowOpen" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
-			<effect type="slide" start="0,-24" end="0,0" time="180" tween="cubic" easing="out"/>
+		<animation type="Visible" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+			<effect type="slide" start="0,-24" end="0,0" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="Visible" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
-			<effect type="slide" start="0,0" end="0,-24" time="120" tween="cubic" easing="in"/>
+		<animation type="Hidden" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+			<effect type="slide" start="0,0" end="0,-24" time="170" tween="sine" easing="in"/>
 		</animation>
-		<animation type="WindowClose" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="Hidden" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="WindowClose" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<!-- Video OSD, plot expander (button 88): the panel grows upwards from its bottom edge (1016) by 180 px,
@@ -117,18 +181,18 @@
 		<param name="from">74.5</param>
 		<definition>
 			<animation type="Visible" condition="!$EXP[ReduceMotion]">
-				<effect type="zoom" start="100,$PARAM[from]" end="100,100" center="960,1016" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="0" end="100" time="200" tween="sine" easing="out"/>
+				<effect type="zoom" start="100,$PARAM[from]" end="100,100" center="960,1016" time="460" tween="sine" easing="inout"/>
+				<effect type="fade" start="0" end="100" time="280" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="100" end="0" delay="200" time="140"/>
+				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="460" tween="sine" easing="inout"/>
+				<effect type="fade" start="100" end="0" delay="280" time="180" tween="sine" easing="inout"/>
 			</animation>
 			<animation type="Visible" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="160"/>
+				<effect type="fade" start="0" end="100" time="220" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Hidden" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" delay="160" time="1"/>
+				<effect type="fade" start="100" end="0" delay="220" time="1"/>
 			</animation>
 		</definition>
 	</include>
@@ -136,30 +200,39 @@
 		<param name="from">0,180</param>
 		<definition>
 			<animation type="Visible" condition="!$EXP[ReduceMotion]">
-				<effect type="slide" start="$PARAM[from]" end="0,0" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="0" end="100" delay="80" time="260" tween="sine" easing="out"/>
+				<effect type="slide" start="$PARAM[from]" end="0,0" time="460" tween="sine" easing="inout"/>
+				<effect type="fade" start="0" end="100" delay="110" time="350" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-				<effect type="slide" start="0,0" end="$PARAM[from]" time="340" tween="sine" easing="out"/>
-				<effect type="fade" start="100" end="0" time="160" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="$PARAM[from]" time="460" tween="sine" easing="inout"/>
+				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Visible" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="160"/>
+				<effect type="fade" start="0" end="100" time="220" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Hidden" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" time="120"/>
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 		</definition>
 	</include>
 	<include name="Anim_FadeVisible">
-		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="180" tween="cubic" easing="out"/>
+		<animation type="Visible" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+		</animation>
+		<animation type="Visible" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80"/>
+			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="Hidden">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="Hidden" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
+		</animation>
+		<animation type="Hidden" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="Hidden" condition="$EXP[ReduceMotion]">
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<!-- invisible but still taking its room in a grouplist (layout twins that measure where things land) -->
@@ -169,69 +242,76 @@
 	<!-- home hero: rotating spotlight <-> focused card item; the old face leaves first, the new one follows -->
 	<include name="Anim_HeroFaceSwap">
 		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="240" delay="120" tween="sine" easing="out"/>
+			<effect type="fade" start="0" end="100" time="340" delay="170" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80" delay="60"/>
+			<effect type="fade" start="0" end="100" time="110" delay="80"/>
 		</animation>
 		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="sine" easing="in"/>
+			<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 		</animation>
 		<animation type="Hidden" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
+			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<!-- home hero bottom right: Regie/Genre chip <-> buttons share one spot; the old one sinks away first,
 	     the new one rises in after it (no crossfade of two differently wide elements) -->
 	<include name="Anim_HeroCornerSwap">
 		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="220" delay="130" tween="cubic" easing="out"/>
-			<effect type="slide" start="0,$PARAM[dy]" end="0,0" time="300" delay="130" tween="cubic" easing="out"/>
-			<effect type="zoom" start="$PARAM[zoom]" end="100" center="auto" time="300" delay="130" tween="cubic" easing="out"/>
+			<effect type="fade" start="0" end="100" time="310" delay="180" tween="sine" easing="out"/>
+			<effect type="slide" start="0,$PARAM[dy]" end="0,0" time="420" delay="180" tween="sine" easing="out"/>
+			<effect type="zoom" start="$PARAM[zoom]" end="100" center="auto" time="420" delay="180" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="80" delay="60"/>
+			<effect type="fade" start="0" end="100" time="110" delay="80"/>
 		</animation>
 		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="130" tween="sine" easing="in"/>
-			<effect type="slide" start="0,0" end="0,8" time="130" tween="sine" easing="in"/>
+			<effect type="fade" start="100" end="0" time="180" tween="sine" easing="in"/>
+			<effect type="slide" start="0,0" end="0,8" time="180" tween="sine" easing="in"/>
 		</animation>
 		<animation type="Hidden" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="60"/>
+			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_RowStagger">
 		<param name="delay" default="0"/>
 		<definition>
 			<animation type="WindowOpen" condition="!$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
-				<effect type="slide" start="0,12" end="0,0" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="fade" start="0" end="100" time="250" delay="$PARAM[delay]" tween="sine" easing="out"/>
+				<effect type="slide" start="0,12" end="0,0" time="250" delay="$PARAM[delay]" tween="sine" easing="out"/>
 			</animation>
 			<animation type="WindowOpen" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="80"/>
+				<effect type="fade" start="0" end="100" time="110"/>
 			</animation>
 			<animation type="Visible" condition="!$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
-				<effect type="slide" start="0,12" end="0,0" time="180" delay="$PARAM[delay]" tween="cubic" easing="out"/>
+				<effect type="fade" start="0" end="100" time="250" delay="$PARAM[delay]" tween="sine" easing="out"/>
+				<effect type="slide" start="0,12" end="0,0" time="250" delay="$PARAM[delay]" tween="sine" easing="out"/>
 			</animation>
 			<animation type="Visible" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="80"/>
+				<effect type="fade" start="0" end="100" time="110"/>
 			</animation>
 			<animation type="Hidden">
-				<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 		</definition>
 	</include>
-	<!-- accent fill of a standalone button: fades in over its raised face instead of switching -->
+	<!-- accent fill of a standalone button, and the focused / unfocused faces of icons and labels:
+	     fades in over the raised face instead of switching -->
 	<include name="Anim_FocusFill">
-		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="120" tween="cubic" easing="out"/>
+		<animation type="Visible" condition="$EXP[MotionUI]">
+			<effect type="fade" start="0" end="100" time="180" tween="sine" easing="out"/>
 		</animation>
-		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="120" tween="cubic" easing="in"/>
+		<animation type="Visible" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="0" end="100" time="240" tween="sine" easing="inout"/>
+		</animation>
+		<animation type="Hidden" condition="$EXP[MotionUI]">
+			<effect type="fade" start="100" end="0" time="180" tween="sine" easing="in"/>
+		</animation>
+		<animation type="Hidden" condition="$EXP[MotionVideo]">
+			<effect type="fade" start="100" end="0" time="240" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- borrowed-colour backdrop b (MR_Background): 400 ms, as moonrise_artcolour.py's CROSSFADE; none with Reduce motion -->
+	<!-- borrowed-colour backdrop b (MR_Background): 300 ms, as moonrise_artcolour.py's CROSSFADE; none with Reduce motion -->
 	<include name="Anim_ArtCrossfade">
 		<animation type="Visible" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="0" end="100" time="300" tween="sine" easing="inout"/>
@@ -241,28 +321,31 @@
 		</animation>
 	</include>
 	<include name="Anim_FocusZoom">
-		<animation type="Focus" reversible="true" condition="!$EXP[ReduceMotion]">
-			<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+		<animation type="Focus" reversible="true" condition="$EXP[MotionUI]">
+			<effect type="zoom" start="100" end="105" center="auto" time="180" tween="sine" easing="out"/>
+		</animation>
+		<animation type="Focus" reversible="true" condition="$EXP[MotionVideo]">
+			<effect type="zoom" start="100" end="105" center="auto" time="260" tween="sine" easing="inout"/>
 		</animation>
 	</include>
 	<include name="Anim_BackgroundCrossfade">
 		<include condition="!$EXP[ReduceMotion]">Anim_BackgroundCrossfade_Normal</include>
 		<include condition="$EXP[ReduceMotion]">Anim_BackgroundCrossfade_Reduced</include>
 		<animation type="Visible" condition="!$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="350" tween="cubic" easing="out"/>
+			<effect type="fade" start="0" end="100" time="490" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="0" end="100" time="120"/>
+			<effect type="fade" start="0" end="100" time="170"/>
 		</animation>
 		<animation type="Hidden">
-			<effect type="fade" start="100" end="0" time="240" tween="cubic" easing="in"/>
+			<effect type="fade" start="100" end="0" time="340" tween="sine" easing="inout"/>
 		</animation>
 	</include>
 	<include name="Anim_BackgroundCrossfade_Normal">
-		<fadetime>350</fadetime>
+		<fadetime>490</fadetime>
 	</include>
 	<include name="Anim_BackgroundCrossfade_Reduced">
-		<fadetime>120</fadetime>
+		<fadetime>170</fadetime>
 	</include>
 	<!-- loading placeholders (Home): a slow breathing pulse; still with Reduce motion -->
 	<include name="Anim_SkeletonPulse">
