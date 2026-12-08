@@ -45,9 +45,9 @@ PLAYER_TOKEN = 'moonrise.player.token'
 # the playing file whose OSD ratings are written and need nothing more: the OSD does not start this
 # script again for it (MROSD_PlayerDone), so opening the OSD starts no Python at all
 PLAYER_DONE = 'moonrise.player.done'
-TICK = 0.33           # while something moves (focus, spotlight, a plugin call)
+TICK = 0.2            # while something moves (focus, spotlight, a plugin call)
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
-IDLE_TICK = 1.0
+IDLE_TICK = 0.5       # a new title is noticed within this time (its cached ratings then show)
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
