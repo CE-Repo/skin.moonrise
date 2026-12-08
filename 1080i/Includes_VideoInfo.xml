@@ -449,7 +449,11 @@
 	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [!$EXP[VidInfo_RHero] | String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
 	<!-- TMDb Helper's service has data for exactly this item -->
-	<expression name="VidInfo_RatingsFresh">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
+	<!-- TMDb Helper's ratings of the focused item. Not for the Home spotlight: TMDb Helper names the new
+	     title before its ratings are there, so the row dropped the previous ratings and showed only the
+	     Kodi rating for a moment. The spotlight reads moonrise_home.py's cache only (VidInfo_RHeroList),
+	     which writes a title's ratings all at once; the previous ones stay until then. -->
+	<expression name="VidInfo_RatingsFresh">$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
 	<!-- ... or, while the new item is still loading, still the previous item's: its ratings stay until the new
 	     ones are there (no empty row while switching titles) -->
 	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
