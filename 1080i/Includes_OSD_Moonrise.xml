@@ -1005,9 +1005,10 @@
 		</control>
 	</include>
 	<!-- ratings and awards of the playing video are already written (scripts/moonrise_home.py, player): no
-	     Python start on every OSD opening. Awards share their properties with the Home spotlight, so a
+	     Python start on every OSD opening. Only while the ratings are still the player's: Home or the
+	     library (during playback) write theirs into the same properties. Awards share their properties with the Home spotlight, so a
 	     film's awards must still be its own -->
-	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
+	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.src),player) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
 	<include name="MROSD_AwardsOnload">
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">SetProperty(moonrise.player.token,pending,home)</onload>
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>

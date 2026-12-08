@@ -706,7 +706,8 @@ def home_main():
         if key and done_ratings != key and ratings_on and front and not fetch.busy:
             got = service.poll(key)
             if got is not None:
-                cache.set_ratings(key, got)
+                if got:  # an empty answer may only mean the service was not done: show it, do not cache it
+                    cache.set_ratings(key, got)
                 write_ratings(home, got, tmdb_id, 'hero', ident)
                 done_ratings = key
             elif now - since >= FETCH_TIMEOUT and fetch_tried != key:
@@ -841,8 +842,11 @@ def _player(home, token):
         key, path, tmdb_id = player_item()
     cache = Cache() if key else None
     cached = cache.ratings(key) if key else None
-    write_ratings(home, cached, tmdb_id, 'player')
-    if cached is not None or not key:
+    # an empty cache entry (e.g. taken from TMDb Helper's service before it had the ratings) is not
+    # trusted here: the OSD asks TMDb Helper itself, once per file (MROSD_PlayerDone)
+    # no key: written as "nothing" (not cleared), so moonrise.rt.src stays "player" (MROSD_PlayerDone)
+    write_ratings(home, (cached or None) if key else {}, tmdb_id, 'player')
+    if cached or not key:
         home.clearProperty(RT + 'osdpath')  # nothing to fetch: no plugin call
         home.setProperty(PLAYER_DONE, playing)
         return

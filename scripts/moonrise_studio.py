@@ -508,7 +508,8 @@ class LibRatings(object):
         if self.done != key:
             got = self.service.poll(key)
             if got is not None:
-                self.cache.set_ratings(key, got)
+                if got:  # an empty answer may only mean the service was not done: not cached
+                    self.cache.set_ratings(key, got)
                 self._write(got)
             elif now - self.since >= mh.FETCH_TIMEOUT:
                 self._write({})  # the service has not answered: the Kodi rating, not cached
