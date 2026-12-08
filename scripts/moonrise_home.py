@@ -12,7 +12,7 @@ Award counts
 
 TMDb cache
     Ratings (TMDb Helper "details" with ratings=true) of the item the hero shows (the spotlight item,
-    or a focused film / show card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
+    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
     film already seen never starts the TMDb Helper plugin again until the entry has expired.
     The skin reads the result from Window(Home).Property(moonrise.rt.*) / (moonrise.tr.*).
     Only an item missing from the cache is fetched, and only once it has stood for SETTLE seconds
@@ -181,7 +181,8 @@ class Cache(object):
         self.dirty = True
 
 
-def write_ratings(home, ratings, tmdb_id, src):
+def write_ratings(home, ratings, tmdb_id, src, item=''):
+    """item: what the skin compares a focused card with (its path, else its label; see card_item)."""
     for name in RATINGS:
         value = (ratings or {}).get(name)
         if value:
@@ -191,7 +192,9 @@ def write_ratings(home, ratings, tmdb_id, src):
     if ratings is None:
         home.clearProperty(RT + 'tmdb_id')
         home.clearProperty(RT + 'src')
+        home.clearProperty(RT + 'item')
     else:
+        home.setProperty(RT + 'item', item or '')
         home.setProperty(RT + 'tmdb_id', tmdb_id or '-')
         home.setProperty(RT + 'src', src)
 
@@ -306,22 +309,52 @@ def rotate_interval():
         return 10
 
 
-# a focused film / show card on Home (9120, 9140): the hero shows it ("card hero", $EXP[Home_CardHero] +
-# $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones stay while it loads
+# a focused card on Home (9120, 9140): film, show, season or episode. The hero shows it ("card hero",
+# $EXP[Home_CardHero] + $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones
+# stay while it loads. Seasons and episodes: TMDb Helper's details of that season / episode of the show
+# (by the show's TMDb id when the item has it, else by the show's title).
 CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
         ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
-        ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)]')
+        ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
+        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
+CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
 
 
 def card_item():
-    """(key, type, id) of the focused card while the hero shows it, else None."""
+    """(key, type, id) of the focused card while the hero shows it, else None. The plugin path and the
+    card's identity (path, else label: VidInfo_RCardIs) go to CARD_ITEMS[key]."""
     if not xbmc.getCondVisibility(CARD):
         return None
-    tmdb_id = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
-    tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(xbmc.getInfoLabel('ListItem.DBType'))
-    if not tmdb_id or not tmdb_type:
-        return None
-    return '%s:%s' % (tmdb_type, tmdb_id), tmdb_type, tmdb_id
+    info = xbmc.getInfoLabel
+    ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
+    dbtype = info('ListItem.DBType')
+    path = None
+    if dbtype in ('movie', 'tvshow'):
+        tmdb_type = 'movie' if dbtype == 'movie' else 'tv'
+        tmdb_id = info('ListItem.UniqueID(tmdb)')
+        if tmdb_id:
+            key = '%s:%s' % (tmdb_type, tmdb_id)
+            path = details_path(tmdb_type, tmdb_id)
+    else:
+        tmdb_type, tmdb_id = dbtype, info('ListItem.Property(tvshow.tmdb_id)')
+        show, season, episode = info('ListItem.TVShowTitle'), info('ListItem.Season'), info('ListItem.Episode')
+        part = 's%s' % season + ('e%s' % episode if dbtype == 'episode' else '')
+        extra = '&season=%s' % season + ('&episode=%s' % episode if dbtype == 'episode' else '')
+        if season and (dbtype == 'season' or episode):
+            if tmdb_id:
+                key = 'tv:%s:%s' % (tmdb_id, part)
+                path = '%s?info=details&tmdb_type=tv&tmdb_id=%s%s&ratings=true' % (PLUGIN, tmdb_id, extra)
+            elif show:
+                key = 'q:tv:%s:%s' % (show.lower(), part)
+                path = '%s?info=details&tmdb_type=tv&query=%s%s&ratings=true' % (PLUGIN, quote(show, safe=''), extra)
+    if not path:  # nothing to ask TMDb for: no ratings (the skin shows the Kodi rating)
+        tmdb_type, tmdb_id = None, None
+        key = 'none:%s' % ident
+    CARD_ITEMS[key] = (path, ident)
+    if len(CARD_ITEMS) > 500:
+        CARD_ITEMS.clear()
+        CARD_ITEMS[key] = (path, ident)
+    return key, tmdb_type, tmdb_id
 
 
 def hero_item(offset=0):
@@ -353,6 +386,8 @@ def home_main():
     last_pos = None
     item = None        # (key, type, id) of the item the hero shows: the spotlight item or a focused card
     is_card = False
+    item_ident = ''    # the card's identity (the same film can sit on two cards: each its own)
+    card_path, ident = None, ''
     since = 0.0        # when it became the spotlight item
     done_ratings = done_trailer = done_awards = None
     last_save = time.time()
@@ -407,8 +442,9 @@ def home_main():
         card = card_item()
         current = card or hero_item()
         is_card = card is not None
-        if current != item:
-            item = current
+        now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
+        if current != item or now_ident != item_ident:
+            item, item_ident = current, now_ident
             since = now
             activity = now
             done_ratings = done_trailer = done_awards = None
@@ -416,9 +452,13 @@ def home_main():
             # cached: shown at once. Not cached yet: the previous item's ratings stay until the new ones
             # are there (the skin shows them only while nothing newer exists, see VidInfo_RHeroList),
             # so the row never goes empty while switching titles. No TMDb id: nothing to show.
+            card_path, ident = CARD_ITEMS.get(key, (None, '')) if is_card else (None, '')
             cached = cache.ratings(key) if key else None
-            if cached is not None:
-                write_ratings(home, cached, tmdb_id, 'hero')
+            if is_card and not card_path:
+                write_ratings(home, {}, None, 'hero', ident)  # nothing to ask TMDb: the Kodi rating
+                done_ratings = key
+            elif cached is not None:
+                write_ratings(home, cached, tmdb_id, 'hero', ident)
                 done_ratings = key
             elif not key:
                 write_ratings(home, None, None, 'hero')
@@ -452,15 +492,17 @@ def home_main():
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
             done_awards = key
-            if ratings_on:
+            if ratings_on and tmdb_type in ('movie', 'tv'):
                 write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
+            elif ratings_on:
+                write_awards(home, None, {})  # seasons, episodes: no award counts
         elif not key and done_awards is not None:
             done_awards = None
             write_awards(home, None, {})
 
         # ratings
         if settled and done_ratings != key and not fetch.busy and ratings_on:
-            fetch.start(key, details_path(tmdb_type, tmdb_id))
+            fetch.start(key, card_path if is_card else details_path(tmdb_type, tmdb_id))
         if fetch.busy and front:
             state = fetch.poll()
             if state:
@@ -469,7 +511,7 @@ def home_main():
                 if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
                     cache.set_ratings(fetch.key, result)
                 if fetch.key == key:
-                    write_ratings(home, result, tmdb_id, 'hero')
+                    write_ratings(home, result, tmdb_id, 'hero', ident)
                     done_ratings = key
                 fetch.stop()
             elif fetch.key != key and now - fetch.began > 1.0:
