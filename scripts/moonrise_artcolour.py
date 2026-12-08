@@ -57,12 +57,12 @@ SAVE_AFTER = 3.0
 # crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
 SLOT = PREFIX + 'slot'
 BACKDROP = ('ground', 'glowa', 'main')
-CROSSFADE = 0.6
+CROSSFADE = 0.3
 # the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
 # per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps:
-# FADE / FRAME = 6 rounds, in step with the backdrop's crossfade)
-FADE = 0.6
-FRAME = 0.1
+# FADE / FRAME = 4 rounds, in step with the backdrop's crossfade)
+FADE = 0.3
+FRAME = 0.075
 # on: the tokens are eased in FADE / FRAME steps (soft change of cards, lines and text); off: they are
 # written once, at the start of the backdrop's crossfade (a hard switch, but less GUI work per film change)
 STEP_TOKENS = True
