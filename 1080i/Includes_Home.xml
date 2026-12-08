@@ -716,15 +716,14 @@
 						</control>
 						<!-- plot: 540 wide, so it stays clear of the art on the right; heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
 					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout).
-					     A long plot scrolls rarely, and not at all once nobody has touched the remote for 30 s: every scroll
-					     redraws the screen for 3 s, and an idle Home should cost nothing -->
+					     A long plot scrolls every 15 s (each scroll redraws the screen for 3 s) -->
 						<control type="textbox">
 							<width>540</width>
 							<height>214</height>
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
-							<autoscroll delay="10000" time="3000" repeat="15000">!System.IdleTime(30)</autoscroll>
+							<autoscroll delay="10000" time="3000" repeat="15000">true</autoscroll>
 							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
@@ -733,7 +732,7 @@
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
-							<autoscroll delay="10000" time="3000" repeat="15000">!System.IdleTime(30)</autoscroll>
+							<autoscroll delay="10000" time="3000" repeat="15000">true</autoscroll>
 							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
@@ -742,7 +741,7 @@
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
-							<autoscroll delay="10000" time="3000" repeat="15000">!System.IdleTime(30)</autoscroll>
+							<autoscroll delay="10000" time="3000" repeat="15000">true</autoscroll>
 							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<control type="textbox">
@@ -751,7 +750,7 @@
 							<font>ui_22_reg</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
-							<autoscroll delay="10000" time="3000" repeat="15000">!System.IdleTime(30)</autoscroll>
+							<autoscroll delay="10000" time="3000" repeat="15000">true</autoscroll>
 							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 					</control>
@@ -1663,7 +1662,7 @@
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[Container($PARAM[id]).ListItem.Plot]</label>
-					<autoscroll delay="10000" time="3000" repeat="15000">!System.IdleTime(30)</autoscroll>
+					<autoscroll delay="10000" time="3000" repeat="15000">true</autoscroll>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
