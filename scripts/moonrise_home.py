@@ -15,11 +15,13 @@ TMDb cache
     or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
     film already seen never starts the TMDb Helper plugin again until the entry has expired.
     The skin reads the result from Window(Home).Property(moonrise.rt.*) / (moonrise.tr.*).
-    Only an item missing from the cache is fetched, and only once it has stood for SETTLE seconds
-    (scrolling through the spotlight starts no plugin calls): the script then puts the plugin path
-    into Window(Home).Property(moonrise.rt.path) (hidden list 9102) and reads the item back.
-    With rotation on, the next spotlight item is fetched in advance (list 9103,
-    moonrise.rt.nextpath) so its ratings are there the moment it shows.
+    An item missing from the cache is not looked up by this script: TMDb Helper's service already
+    looks up the focused item (the spotlight, TMDbHelper.WidgetContainer 9101, or the focused row,
+    which the rows set on focus), so its ratings are taken from Window(Home).Property(TMDbHelper.ListItem.*)
+    once the service has finished that very item (ServiceRatings) and cached. Starting the plugin for it
+    as well cost a second Python start per title, which slow boxes (CoreELEC) feel. Only the spotlight
+    falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
+    not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
 import json
 import os
@@ -223,6 +225,68 @@ def write_ratings(home, ratings, tmdb_id, src, item=''):
         home.setProperty(RT + 'src', src)
 
 
+# TMDb Helper's service: what it has looked up (set before the details), and whether it is done
+SVC = 'TMDbHelper.ListItem.'
+SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
+            ' + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdatingRatings))')
+
+
+def service_key(home):
+    """The cache key (as listitem_item / hero_item build it) of the item TMDb Helper's service shows."""
+    tmdb_id = home.getProperty(SVC + 'monitor.tmdb_id')
+    tmdb_type = home.getProperty(SVC + 'monitor.tmdb_type')
+    if not tmdb_id or not tmdb_type:
+        return None
+    tmdb_type = 'movie' if tmdb_type == 'movie' else 'tv'
+    key = '%s:%s' % (tmdb_type, tmdb_id)
+    season = home.getProperty(SVC + 'monitor.season')
+    if tmdb_type == 'tv' and season:
+        episode = home.getProperty(SVC + 'monitor.episode')
+        key += ':s%s' % season + ('e%s' % episode if episode else '')
+    return key
+
+
+def service_matches(home, key):
+    """True when the service's item is the one behind key (an id key, or a title query key)."""
+    if not key.startswith('q:'):
+        return service_key(home) == key
+    tmdb_type, rest = key[2:].split(':', 1)
+    name, last = rest.rsplit(':', 1)
+    if last.startswith('s') and last[1:2].isdigit():  # season / episode of a show without a TMDb id
+        part = 's%s' % home.getProperty(SVC + 'monitor.season')
+        episode = home.getProperty(SVC + 'monitor.episode')
+        part += 'e%s' % episode if episode else ''
+        return part == last and home.getProperty(SVC + 'tvshowtitle').lower() == name
+    return home.getProperty(SVC + 'title').lower() == name
+
+
+class ServiceRatings(object):
+    """The ratings TMDb Helper's service has written for the item behind key: a dict once the
+    service has finished it (two looks in a row, so a ratings thread that is only starting is
+    not taken for a finished one), else None."""
+
+    def __init__(self, home):
+        self.home = home
+        self.key = None
+        self.seen = 0
+
+    def poll(self, key):
+        if key != self.key:
+            self.key, self.seen = key, 0
+        if service_matches(self.home, key) and xbmc.getCondVisibility(SVC_DONE):
+            self.seen += 1
+        else:
+            self.seen = 0
+        if self.seen < 2:
+            return None
+        out = {}
+        for name in RATINGS:
+            value = self.home.getProperty(SVC + name)
+            if value:
+                out[name] = value
+        return out
+
+
 def read_list(list_id):
     """The first item of a hidden data list as ratings dict."""
     out = {}
@@ -412,8 +476,8 @@ def home_main():
     monitor = xbmc.Monitor()
     cache = Cache()
     db = awards_db()
-    fetch = Fetch(home, RT + 'path', 9102)
-    prefetch = Fetch(home, RT + 'nextpath', 9103)
+    fetch = Fetch(home, RT + 'path', 9102)  # the spotlight's fallback when the service does not answer
+    service = ServiceRatings(home)
     trailer = Fetch(home, TR + 'path', 9157)
 
     away = 0.0
@@ -425,6 +489,7 @@ def home_main():
     card_path, ident = None, ''
     since = 0.0        # when it became the spotlight item
     done_ratings = done_trailer = done_awards = None
+    fetch_tried = None
     last_save = time.time()
 
     tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
@@ -531,7 +596,7 @@ def home_main():
 
         front = xbmc.getCondVisibility(FRONT)
         if not front:
-            for job in (fetch, prefetch, trailer):
+            for job in (fetch, trailer):
                 job.pause(dt)
         else:
             dark.update()  # button bar over dark art: one label read, PIL only for new art
@@ -555,9 +620,21 @@ def home_main():
             done_awards = None
             write_awards(home, None, {})
 
-        # ratings
-        if settled and done_ratings != key and not fetch.busy and ratings_on:
-            fetch.start(key, card_path if is_card else details_path(tmdb_type, tmdb_id))
+        # ratings: from TMDb Helper's service, which looks the item up anyway; the spotlight falls back
+        # to a plugin call of its own when the service has not answered within FETCH_TIMEOUT seconds
+        if key and done_ratings != key and ratings_on and front and not fetch.busy:
+            got = service.poll(key)
+            if got is not None:
+                cache.set_ratings(key, got)
+                write_ratings(home, got, tmdb_id, 'hero', ident)
+                done_ratings = key
+            elif now - since >= FETCH_TIMEOUT and fetch_tried != key:
+                fetch_tried = key
+                if is_card:
+                    write_ratings(home, {}, tmdb_id, 'hero', ident)  # the Kodi rating, not cached
+                    done_ratings = key
+                else:
+                    fetch.start(key, details_path(tmdb_type, tmdb_id))
         if fetch.busy and front:
             state = fetch.poll()
             if state:
@@ -592,18 +669,6 @@ def home_main():
             elif trailer.key != key and now - trailer.began > 1.0:
                 trailer.stop()
 
-        # prefetch the next spotlight item (rotation on, main fetch idle)
-        if secs > 0 and settled and not is_card and not fetch.busy and not prefetch.busy and ratings_on:
-            nkey, ntype, nid = hero_item(1)
-            if nkey and nkey != key and cache.ratings(nkey) is None:
-                prefetch.start(nkey, details_path(ntype, nid))
-        if prefetch.busy and front:
-            state = prefetch.poll()
-            if state:
-                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
-                    cache.set_ratings(prefetch.key, read_list(9103) if state == 'done' else {})
-                prefetch.stop()
-
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
         if front and ratings_on:
             uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
@@ -620,7 +685,8 @@ def home_main():
             cache.save()
             last_save = now
         # short ticks while something moves or waits: a plugin call, an item settling, rotation due soon
-        busy = (fetch.busy or prefetch.busy or trailer.busy or (key and not settled) or rows_at is not None
+        busy = (fetch.busy or trailer.busy or (key and ratings_on and done_ratings != key and front)
+                or (key and not settled) or rows_at is not None
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now
@@ -636,7 +702,7 @@ def home_main():
     if resting:
         home.clearProperty(PAUSE)
     cache.save()
-    for job in (fetch, prefetch, trailer):
+    for job in (fetch, trailer):
         job.stop()
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)

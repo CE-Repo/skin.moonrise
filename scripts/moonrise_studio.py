@@ -22,8 +22,8 @@
 
 - Video library: the view remembered per add-on (moonrise_viewmem.py), and the ratings of the focused
   film, show, season or episode from moonrise_home.py's TMDb cache (Window(Home).Property(moonrise.rt.*),
-  src "lib"): a title in the cache shows at once, a new one is fetched once it has stood for LIB_SETTLE
-  seconds (hidden list 9158 in the library, moonrise.rt.libpath). Until the new ratings are written the
+  src "lib"): a title in the cache shows at once, a new one is taken from TMDb Helper's service (which
+  looks the focused item up anyway; no plugin call of our own) once it has finished it. Until then the
   previous title's stay, so the row never drops to the Kodi rating while switching titles. Other items
   (sets, folders): the TMDb timeout above.
 
@@ -64,8 +64,6 @@ RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
-LIB_SETTLE = 0.4      # seconds an item must stand before TMDb Helper is asked (scrolling asks nothing)
-LIB_LIST = 9158
 # the info dialog's rows, top to bottom: (list id, id of the card group around it)
 ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
         (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
@@ -231,16 +229,16 @@ def main():
 
 
 class LibRatings(object):
-    """Ratings of the focused library item through moonrise_home.py's cache (see the module doc)."""
+    """Ratings of the focused library item: from the cache at once, else from TMDb Helper's service
+    (it looks the focused item up anyway) once it has finished that item; see the module doc."""
 
     def __init__(self, home):
         self.home = home
         self.cache = mh.Cache()
         self.db = mh.awards_db()
-        self.fetch = mh.Fetch(home, mh.RT + 'libpath', LIB_LIST)
+        self.service = mh.ServiceRatings(home)
         self.item = None          # (key, type, id)
         self.ident = ''
-        self.path = None
         self.since = 0.0
         self.done = None          # key whose ratings are written
         self.last_save = time.time()
@@ -255,40 +253,33 @@ class LibRatings(object):
         self.done = key
 
     def tick(self, now):
-        """True while something is going on (short ticks)."""
+        """True while the focused item's ratings are still awaited (short ticks)."""
         current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
         if current is None:
             return False
         path, ident = mh.CARD_ITEMS.get(current[0], (None, ''))
         if current != self.item or ident != self.ident:
-            self.item, self.ident, self.path, self.since, self.done = current, ident, path, now, None
+            self.item, self.ident, self.since, self.done = current, ident, now, None
             if not path:
-                self._write({})  # nothing to ask TMDb: the Kodi rating
+                self._write({})  # nothing TMDb could know: the Kodi rating
             else:
                 cached = self.cache.ratings(current[0])
                 if cached is not None:
                     self._write(cached)
         key = self.item[0]
-        if self.done != key and not self.fetch.busy and now - self.since >= LIB_SETTLE:
-            self.fetch.start(key, self.path)
-        if self.fetch.busy:
-            state = self.fetch.poll()
-            if state:
-                result = mh.read_list(LIB_LIST) if state == 'done' else {}
-                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(mh.ONLINE)):
-                    self.cache.set_ratings(self.fetch.key, result)
-                if self.fetch.key == key:
-                    self._write(result)  # an error: "nothing" (the Kodi rating), not cached
-                self.fetch.stop()
-            elif self.fetch.key != key and now - self.fetch.began > 1.0:
-                self.fetch.stop()  # the focus moved on: drop it
+        if self.done != key:
+            got = self.service.poll(key)
+            if got is not None:
+                self.cache.set_ratings(key, got)
+                self._write(got)
+            elif now - self.since >= mh.FETCH_TIMEOUT:
+                self._write({})  # the service has not answered: the Kodi rating, not cached
         if self.cache.dirty and now - self.last_save > 10:
             self.cache.save()
             self.last_save = now
-        return self.fetch.busy or self.done != key
+        return self.done != key
 
     def close(self):
-        self.fetch.stop()
         self.cache.save()
 
 
@@ -338,13 +329,11 @@ def videos():
                     ident = xbmc.getInfoLabel('ListItem.FileNameAndPath') or xbmc.getInfoLabel('ListItem.Label')
                     if ident != seen:
                         seen, activity = ident, now
-                else:
-                    lib.fetch.pause(dt)
             else:
                 away += dt
                 if away > 3:
                     break
-            if (now - activity >= IDLE_AFTER and not lib.fetch.busy and (watch.uid is None or home.getProperty('moonrise.tmdb.timeout') == watch.uid)
+            if (now - activity >= IDLE_AFTER and (watch.uid is None or home.getProperty('moonrise.tmdb.timeout') == watch.uid)
                     and xbmc.getCondVisibility(rest_cond)):
                 resting = True
                 library.setProperty(mh.PAUSE, 'True')
