@@ -8,8 +8,14 @@
 		<include>MR_ClockOnly</include>
 		<control type="group">
 			<description>page (slides up while the list has focus)</description>
-			<animation type="Conditional" condition="Control.HasFocus(50) + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="340" tween="sine" easing="out"/>
+			<animation type="Conditional" condition="Control.HasFocus(50) + $EXP[MotionSlow]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-440" time="650" tween="sine" easing="inout"/>
+			</animation>
+			<animation type="Conditional" condition="Control.HasFocus(50) + $EXP[MotionNormal]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-440" time="480" tween="sine" easing="inout"/>
+			</animation>
+			<animation type="Conditional" condition="Control.HasFocus(50) + $EXP[MotionFast]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-440" time="310" tween="sine" easing="inout"/>
 			</animation>
 			<animation type="Conditional" condition="Control.HasFocus(50) + $EXP[ReduceMotion]" reversible="true">
 				<effect type="slide" start="0,0" end="0,-440" time="0"/>
