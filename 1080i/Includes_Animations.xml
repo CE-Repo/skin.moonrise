@@ -322,29 +322,13 @@
 	<include name="Anim_HeroFaceSwap">
 		<param name="on">true</param>
 		<definition>
-			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionSlow]">
-				<effect type="fade" start="100" end="0" time="230" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionSlow]">
-				<effect type="fade" start="0" end="100" time="460" delay="230" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionNormal]">
+			<!-- one pair, the same at every speed: a speed or Reduce motion part in these conditions would flash
+			     the hidden face when the setting changes (its non-reversible fade resets to full opacity) -->
+			<animation type="Conditional" condition="![$PARAM[on]]">
 				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
-			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionNormal]">
+			<animation type="Conditional" condition="[$PARAM[on]]">
 				<effect type="fade" start="0" end="100" time="340" delay="170" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[MotionFast]">
-				<effect type="fade" start="100" end="0" time="110" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[MotionFast]">
-				<effect type="fade" start="0" end="100" time="220" delay="110" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="![$PARAM[on]] + $EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" time="80"/>
-			</animation>
-			<animation type="Conditional" condition="[$PARAM[on]] + $EXP[ReduceMotion]">
-				<effect type="fade" start="0" end="100" time="110" delay="80"/>
 			</animation>
 		</definition>
 	</include>
