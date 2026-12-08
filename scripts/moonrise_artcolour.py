@@ -74,8 +74,6 @@ BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
 SETTLE = 0.08
-# Reduce motion, or Performance mode (implies it)
-NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
@@ -86,9 +84,6 @@ BARE_FULLSCREEN = ('Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoos
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-# off with Backdrop: Blur and in Performance mode as well
-ENABLED = ('!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)'
-           ' + !Skin.HasSetting(moonrise.perfmode)')
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
@@ -381,8 +376,6 @@ def main():
         # settings and the mood: rarely
         if now >= slow_due:
             slow_due = now + SLOW_EVERY
-            if not xbmc.getCondVisibility(ENABLED):
-                break
             new_mood = mood()
         rgb = None
         from_player = False
@@ -416,7 +409,7 @@ def main():
                 last, pending = rgb, None
                 changed = now
                 current_mood = new_mood
-                show(rgb, current_mood, instant=xbmc.getCondVisibility(NOFADE))
+                show(rgb, current_mood)
         else:
             pending = None
             if last and new_mood != current_mood:

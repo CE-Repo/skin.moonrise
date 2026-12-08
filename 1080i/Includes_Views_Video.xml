@@ -1191,7 +1191,7 @@
 				<right>0</right>
 				<bottom>0</bottom>
 				<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
-				<include content="MR_FadeTime"><param name="t" value="$PARAM[fade]"/></include>
+				<fadetime>$PARAM[fade]</fadetime>
 				<texture background="true" diffuse="$PARAM[mask]" colordiffuse="$PARAM[color]">$PARAM[art]</texture>
 				<visible>$PARAM[visible] + !ListItem.IsParentFolder</visible>
 			</control>
@@ -1267,7 +1267,7 @@
 				<top>$PARAM[pad]</top>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
 					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
@@ -1422,11 +1422,8 @@
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
 			<!-- shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
-			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + !$EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
 				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<control type="button" id="9323">
 				<include content="VidView_PillFixed">
@@ -1940,7 +1937,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="300"/></include>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
 				<itemlayout width="178" height="251" infoupdate="100">
@@ -1981,7 +1978,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="300"/></include>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</visible>
 				<itemlayout width="181" height="251" infoupdate="100">
@@ -2112,7 +2109,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="260"/></include>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31314">list</viewtype>
 				<visible>Container.Content(episodes)</visible>
 				<itemlayout width="1076" height="150" infoupdate="100">
@@ -2142,7 +2139,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="260"/></include>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
 				<itemlayout width="1076" height="150" infoupdate="100">
@@ -2176,7 +2173,7 @@
 				<ondown>Action(firstpage)</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
-				<include content="MR_ScrollTime"><param name="t" value="240"/></include>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="75" infoupdate="100">
 					<include>MR_LibListRow</include>
@@ -2337,7 +2334,7 @@
 				<width>1140</width>
 				<height>580</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<include content="MR_FadeTime"><param name="t" value="340"/></include>
+				<fadetime>340</fadetime>
 				<texture background="true" diffuse="moonrise/mask_spot_580.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 				<include>Anim_FadeVisible</include>
@@ -2462,7 +2459,7 @@
 				<top>18</top>
 				<width>140</width>
 				<height>210</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
 					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
@@ -2533,7 +2530,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>Action(firstpage)</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="300"/></include>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
 				<itemlayout width="162" height="312" infoupdate="100">
@@ -2592,7 +2589,7 @@
 				<top>16</top>
 				<width>290</width>
 				<height>163</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
 					<effect type="zoom" start="100" end="104" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
@@ -2671,7 +2668,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="300"/></include>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
 				<itemlayout width="327" height="251" infoupdate="100">
 					<include>VidView_WideItem</include>
@@ -3171,7 +3168,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="260"/></include>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31322">biglist</viewtype>
 				<visible>Container.Content(movies) | Container.Content(episodes) | Container.Content(musicvideos)</visible>
 				<itemlayout width="1636" height="102" infoupdate="100">

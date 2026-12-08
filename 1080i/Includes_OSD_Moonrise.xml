@@ -940,11 +940,8 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>40</height>
-				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
+				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88)" reversible="true">
 					<effect type="slide" start="0,0" end="120,0" time="460" tween="sine" easing="out"/>
-				</animation>
-				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="120,0" time="0"/>
 				</animation>
 				<control type="group">
 					<top>4</top>
@@ -1074,7 +1071,7 @@
 				<width>64</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="106" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
@@ -1591,11 +1588,8 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="[[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)] + !$EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="[[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)]" reversible="true">
 				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1724,7 +1718,7 @@
 					<width>516</width>
 					<height>300</height>
 					<orientation>vertical</orientation>
-					<include content="MR_ScrollTime"><param name="t" value="200"/></include>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>7203</onup>
 					<ondown>70046</ondown>
 					<onleft>70049</onleft>
@@ -1755,11 +1749,8 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="[[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)] + !$EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="[[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)]" reversible="true">
 				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1847,7 +1838,7 @@
 					<width>516</width>
 					<height>360</height>
 					<orientation>vertical</orientation>
-					<include content="MR_ScrollTime"><param name="t" value="200"/></include>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>noop</onup>
 					<ondown>70049</ondown>
 					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
@@ -1900,7 +1891,7 @@
 				<width>$PARAM[width]</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]] + !$EXP[ReduceMotion]" reversible="true">
+				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]]" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
@@ -2024,7 +2015,7 @@
 				<width>$PARAM[width]</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
@@ -2125,20 +2116,14 @@
 			<width>dlosd_panel_w</width>
 			<height>396</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)] + !$EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<!-- Besetzung and Regie & Crew share one place: down swaps the cards, the OSD does not move further -->
 			<control type="group">
 			<height>396</height>
-			<animation type="Conditional" condition="[Control.HasFocus(7110)] + !$EXP[ReduceMotion]" reversible="true">
+			<animation type="Conditional" condition="[Control.HasFocus(7110)]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
-			</animation>
-			<animation type="Conditional" condition="[Control.HasFocus(7110)] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
 			</animation>
 			<include content="MR_Card">
 				<param name="color" value="$VAR[MR_Panel]"/>
@@ -2159,7 +2144,7 @@
 				<height>320</height>
 				<orientation>horizontal</orientation>
 				<preloaditems>1</preloaditems>
-				<include content="MR_ScrollTime"><param name="t" value="260"/></include>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 				<onfocus>SetProperty(moonrise.osd.crew,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
@@ -2190,11 +2175,8 @@
 			</control>
 			<control type="group">
 				<height>396</height>
-				<animation type="Conditional" condition="[!Control.HasFocus(7110)] + !$EXP[ReduceMotion]" reversible="true">
+				<animation type="Conditional" condition="[!Control.HasFocus(7110)]" reversible="true">
 					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
-				</animation>
-				<animation type="Conditional" condition="[!Control.HasFocus(7110)] + $EXP[ReduceMotion]" reversible="true">
-					<effect type="fade" start="100" end="0" time="0"/>
 				</animation>
 				<!-- no <visible>: Kodi loads a list only while it is visible -->
 				<include content="MR_Card">
@@ -2216,7 +2198,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<include content="MR_ScrollTime"><param name="t" value="260"/></include>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 					<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 					<onup condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</onup>
@@ -2435,7 +2417,7 @@
 					<top>0</top>
 					<width>244</width>
 					<height>64</height>
-					<animation type="Conditional" condition="Control.HasFocus(70060) + !$EXP[ReduceMotion]" reversible="true">
+					<animation type="Conditional" condition="Control.HasFocus(70060)" reversible="true">
 						<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 					</animation>
 					<control type="group">
