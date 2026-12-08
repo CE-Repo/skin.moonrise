@@ -2,11 +2,6 @@
 <window>
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
-	<onload condition="String.IsEmpty(Skin.String(moonrise.panelT.1)) + [!String.IsEmpty(Skin.String(moonrise.panelA.1)) | !String.IsEmpty(Skin.String(moonrise.panelB.1))]">RunScript(special://skin/scripts/moonrise_slots.py,migrate:panelT)</onload>
-	<!-- ratings order saved before the Kodi source existed: put "kodi" in front of the Oscars -->
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
 	<onload>SetProperty(moonrise.skincat,time,home)</onload>
 	<!-- custom rows: Home's row slots follow the number of rows once the settings are left, one skin reload
 	     for the whole visit (scripts/moonrise_rowsgen.py; nothing happens while the count is unchanged) -->
@@ -34,7 +29,7 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<control type="label">
 					<left>28</left>
 					<top>0</top>
@@ -65,10 +60,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31754]"/>
 					<param name="key" value="look"/>
-					<param name="onright" value="9520"/>
-					<!-- performance mode: Backdrop (9520) and Motion (9540) are locked, start at the next row -->
-					<param name="onright_skip" value="Skin.HasSetting(moonrise.perfmode)"/>
-					<param name="onright_skipto" value="9521"/>
+					<param name="onright" value="9521"/>
 					<param name="onup" value="9550"/>
 					<param name="ondown" value="9552"/>
 					<param name="h" value="56"/>
@@ -322,8 +314,8 @@
 					</include>
 					<control type="button" id="9510">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9513</onup>
-						<ondown>9511</ondown>
+						<onup>9512</onup>
+						<ondown>9512</ondown>
 						<onback>9550</onback>
 						<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
 						<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
@@ -363,35 +355,14 @@
 				<control type="group">
 					<top>324</top>
 					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9511"/>
-						<param name="label" value="$LOCALIZE[31613]"/>
-						<param name="hint" value="$LOCALIZE[31758]"/>
-					</include>
-					<control type="button" id="9511">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9510</onup>
-						<ondown>9512</ondown>
-						<onback>9550</onback>
-						<onclick>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onclick>
-						<onright>Skin.SetString(moonrise.bedtime,$VAR[MR_NextBedtime])</onright>
-						<onleft>Skin.SetString(moonrise.bedtime,$VAR[MR_PrevBedtime])</onleft>
-					</control>
-					<include content="Dlg_StepValue">
-						<param name="row" value="9511"/>
-						<param name="label" value="$VAR[MR_BedtimeLabelLong]"/>
-					</include>
-				</control>
-				<control type="group">
-					<top>440</top>
-					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9512"/>
 						<param name="label" value="$LOCALIZE[31759]"/>
 						<param name="hint" value="$VAR[MR_WeatherHint]"/>
 					</include>
 					<control type="button" id="9512">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9511</onup>
-						<ondown>9513</ondown>
+						<onup>9510</onup>
+						<ondown>9510</ondown>
 						<onback>9550</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onright>
@@ -418,28 +389,6 @@
 						<param name="width" value="130"/>
 					</include>
 				</control>
-				<control type="group">
-					<top>556</top>
-					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9513"/>
-						<param name="label" value="$LOCALIZE[31996]"/>
-						<param name="hint" value="$LOCALIZE[31997]"/>
-					</include>
-					<control type="button" id="9513">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9512</onup>
-						<ondown>9510</ondown>
-						<onback>9550</onback>
-						<onleft>SetFocus(9550)</onleft>
-						<onright>noop</onright>
-						<onclick>RunScript(special://skin/scripts/moonrise_accent.py,pick)</onclick>
-					</control>
-					<include>Dlg_EveAccentSwatch</include>
-					<include content="Dlg_TextValue">
-						<param name="row" value="9513"/>
-						<param name="label" value="$VAR[MR_EveAccentName]"/>
-					</include>
-				</control>
 			</control>
 			<control type="group">
 				<left>600</left>
@@ -448,96 +397,13 @@
 				<control type="group">
 					<top>208</top>
 					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9520"/>
-						<param name="label" value="$LOCALIZE[31075]"/>
-						<param name="hint" value="$LOCALIZE[31076]"/>
-						<param name="enable" value="!Skin.HasSetting(moonrise.perfmode)"/>
-					</include>
-					<!-- Backdrop: Colour (the whole palette follows the film, scripts/moonrise_artcolour.py),
-					     Blur (TMDb Helper's blurred fanart behind the page) or Off. OK / right: next, left: previous -->
-					<control type="button" id="9520">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9542</onup>
-						<ondown>9521</ondown>
-						<onback>9551</onback>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onright>
-						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.noartcolour)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.noartcolour)</onright>
-						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onright>
-						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
-						<onright condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onright>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
-						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onright>
-						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onright>
-						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
-						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onright>
-						<onright condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onright>
-						<onleft condition="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetFocus(9551)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableBlur)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.noartcolour)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(moonrise.backdrop.blur)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(TMDbHelper.EnableColors)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onleft>
-						<enable>!Skin.HasSetting(moonrise.perfmode)</enable>
-					</control>
-					<include content="Dlg_SegOption">
-						<param name="left" value="544"/>
-						<param name="width" value="104"/>
-						<param name="label" value="$LOCALIZE[31071]"/>
-						<param name="selected" value="!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9520"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="648"/>
-						<param name="width" value="144"/>
-						<param name="label" value="$LOCALIZE[31073]"/>
-						<param name="selected" value="Skin.HasSetting(moonrise.backdrop.blur) + !Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9520"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="792"/>
-						<param name="width" value="68"/>
-						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="[Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)] | Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9520"/>
-					</include>
-					<include content="Dlg_SegFrame">
-						<param name="left" value="544"/>
-						<param name="width" value="316"/>
-					</include>
-				</control>
-				<control type="group">
-					<top>324</top>
-					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9521"/>
 						<param name="label" value="$LOCALIZE[31055]"/>
 						<param name="hint" value="$LOCALIZE[31762]"/>
 					</include>
 					<control type="button" id="9521">
 						<include>Dlg_SkinRowButton</include>
-						<onup condition="!Skin.HasSetting(moonrise.perfmode)">9520</onup>
-						<onup condition="Skin.HasSetting(moonrise.perfmode)">9542</onup>
+						<onup>9524</onup>
 						<ondown>9522</ondown>
 						<onback>9551</onback>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
@@ -586,7 +452,7 @@
 					</include>
 				</control>
 				<control type="group">
-					<top>440</top>
+					<top>324</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9522"/>
 						<param name="label" value="$LOCALIZE[31054]"/>
@@ -623,7 +489,7 @@
 					</include>
 				</control>
 				<control type="group">
-					<top>556</top>
+					<top>440</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9523"/>
 						<param name="label" value="$LOCALIZE[31091]"/>
@@ -632,8 +498,7 @@
 					<control type="button" id="9523">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9522</onup>
-						<ondown condition="!Skin.HasSetting(moonrise.perfmode)">9540</ondown>
-						<ondown condition="Skin.HasSetting(moonrise.perfmode)">9524</ondown>
+						<ondown>9524</ondown>
 						<onback>9551</onback>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.herorotate),0)">Skin.SetString(moonrise.herorotate,5)</onright>
@@ -691,46 +556,7 @@
 					</include>
 				</control>
 				<control type="group">
-					<top>672</top>
-					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9540"/>
-						<param name="label" value="$LOCALIZE[31058]"/>
-						<param name="hint" value="$LOCALIZE[31770]"/>
-						<param name="enable" value="!Skin.HasSetting(moonrise.perfmode)"/>
-					</include>
-					<control type="button" id="9540">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9523</onup>
-						<ondown>9524</ondown>
-						<onback>9551</onback>
-						<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
-						<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
-						<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9551)</onleft>
-						<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
-						<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
-						<enable>!Skin.HasSetting(moonrise.perfmode)</enable>
-					</control>
-					<include content="Dlg_SegOption">
-						<param name="left" value="730"/>
-						<param name="width" value="68"/>
-						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9540"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="798"/>
-						<param name="width" value="62"/>
-						<param name="label" value="$LOCALIZE[31548]"/>
-						<param name="selected" value="Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9540"/>
-					</include>
-					<include content="Dlg_SegFrame">
-						<param name="left" value="730"/>
-						<param name="width" value="130"/>
-					</include>
-				</control>
-				<control type="group">
-					<top>788</top>
+					<top>556</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9524"/>
 						<param name="label" value="$LOCALIZE[31009]"/>
@@ -738,9 +564,8 @@
 					</include>
 					<control type="button" id="9524">
 						<include>Dlg_SkinRowButton</include>
-						<onup condition="!Skin.HasSetting(moonrise.perfmode)">9540</onup>
-						<onup condition="Skin.HasSetting(moonrise.perfmode)">9523</onup>
-						<ondown>9542</ondown>
+						<onup>9523</onup>
+						<ondown>9521</ondown>
 						<onback>9551</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.hero.hideposter)">Skin.SetBool(moonrise.hero.hideposter)</onright>
@@ -761,58 +586,6 @@
 						<param name="label" value="$LOCALIZE[31072]"/>
 						<param name="selected" value="Skin.HasSetting(moonrise.hero.hideposter)"/>
 						<param name="row" value="9524"/>
-					</include>
-					<include content="Dlg_SegFrame">
-						<param name="left" value="730"/>
-						<param name="width" value="130"/>
-					</include>
-				</control>
-				<!-- Performance mode: plain backdrop (no borrowed colour or blur, and with them no TMDb Helper
-				     image work), no rain, Reduce motion; the settings above keep their own values for later -->
-				<control type="group">
-					<top>904</top>
-					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9542"/>
-						<param name="label" value="$LOCALIZE[31069]"/>
-						<param name="hint" value="$LOCALIZE[31070]"/>
-					</include>
-					<control type="button" id="9542">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9524</onup>
-						<ondown condition="!Skin.HasSetting(moonrise.perfmode)">9520</ondown>
-						<ondown condition="Skin.HasSetting(moonrise.perfmode)">9521</ondown>
-						<onback>9551</onback>
-						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.SetBool(moonrise.perfmode)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
-						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.SetBool(moonrise.perfmode)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableColors)</onright>
-						<onright condition="!Skin.HasSetting(moonrise.perfmode)">Skin.Reset(TMDbHelper.EnableBlur)</onright>
-						<onleft condition="!Skin.HasSetting(moonrise.perfmode)">SetFocus(9551)</onleft>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onclick>
-						<onclick condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableColors)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + !Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)">RunScript(special://skin/scripts/moonrise_artcolour.py)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onleft>
-						<onleft condition="Skin.HasSetting(moonrise.perfmode) + Skin.HasSetting(moonrise.backdrop.blur)">Skin.SetBool(TMDbHelper.EnableBlur)</onleft>
-					</control>
-					<include content="Dlg_SegOption">
-						<param name="left" value="730"/>
-						<param name="width" value="68"/>
-						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="!Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9542"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="798"/>
-						<param name="width" value="62"/>
-						<param name="label" value="$LOCALIZE[31548]"/>
-						<param name="selected" value="Skin.HasSetting(moonrise.perfmode)"/>
-						<param name="row" value="9542"/>
 					</include>
 					<include content="Dlg_SegFrame">
 						<param name="left" value="730"/>
@@ -1188,7 +961,7 @@
 					<onleft>SetFocus(9554)</onleft>
 					<onright>noop</onright>
 					<onback>9554</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1261,7 +1034,7 @@
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
 					<onback>9555</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="list" value="9580"/>
@@ -1318,7 +1091,7 @@
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
 					<onback>9556</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="CustomMenu_SettingsItem">
 							<param name="focused" value="false"/>
@@ -1354,7 +1127,7 @@
 					<onleft>SetFocus(9557)</onleft>
 					<onright>noop</onright>
 					<onback>9557</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1414,7 +1187,7 @@
 					<onleft>SetFocus(9558)</onleft>
 					<onright>noop</onright>
 					<onback>9558</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1493,7 +1266,7 @@
 					<onleft>SetFocus(9559)</onleft>
 					<onright>noop</onright>
 					<onback>9559</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1646,7 +1419,7 @@
 					<onleft>SetFocus(9549)</onleft>
 					<onright>noop</onright>
 					<onback>9549</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1702,7 +1475,7 @@
 					<onleft>SetFocus(9549)</onleft>
 					<onright>noop</onright>
 					<onback>9549</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1768,7 +1541,7 @@
 					<onleft>SetFocus(9546)</onleft>
 					<onright>noop</onright>
 					<onback>9546</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1829,7 +1602,7 @@
 					<onleft>SetFocus(9546)</onleft>
 					<onright>noop</onright>
 					<onback>9546</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1878,7 +1651,7 @@
 					<onleft>SetFocus(9547)</onleft>
 					<onright>noop</onright>
 					<onback>9547</onback>
-					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>

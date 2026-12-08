@@ -83,12 +83,9 @@
 	<variable name="Home_HeroRuntime">
 		<value>$VAR[MR_DurHero]</value>
 	</variable>
-	<!-- ratings: only an item missing from the TMDb cache is fetched (scripts/moonrise_home.py) -->
+	<!-- ratings: the spotlight's fallback when TMDb Helper's service has not answered (scripts/moonrise_home.py) -->
 	<variable name="Home_HeroRatingsPath">
 		<value>$INFO[Window(Home).Property(moonrise.rt.path)]</value>
-	</variable>
-	<variable name="Home_HeroRatingsPathNext">
-		<value>$INFO[Window(Home).Property(moonrise.rt.nextpath)]</value>
 	</variable>
 	<variable name="Home_PlayLine2">
 		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
@@ -209,8 +206,7 @@
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
-		<value condition="$EXP[MR_FitsOn] + $EXP[MR_BedMidnight]">$LOCALIZE[31350]</value>
-		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31351]</value>
+		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31350]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
 	<!-- caption below the posters of the two cards: title (default) or runtime / date (moonrise.caption.A / .C = info) -->
@@ -390,7 +386,7 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>MR_Card</include>
-			<!-- the art shown here, for moonrise_artdark.py (Control.GetLabel(9198)): lifts the button bar over dark art -->
+			<!-- the art shown here, for moonrise_home.DarkArt (Control.GetLabel(9198)): lifts the button bar over dark art -->
 			<control type="label" id="9198">
 				<left>0</left>
 				<top>0</top>
@@ -444,7 +440,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPosterNow]</texture>
 				</control>
 			</control>
@@ -556,6 +552,7 @@
 				<width>1000</width>
 				<height>home_hero_h</height>
 				<visible>!$EXP[Home_HasHero] + !Container(9101).IsUpdating + !$EXP[Home_CardHero]</visible>
+				<include>Anim_FadeVisible</include>
 				<control type="label">
 					<left>0</left>
 					<top>110</top>
@@ -599,8 +596,10 @@
 		<param name="ratings_dy">0</param>
 		<definition>
 			<control type="group">
-				<visible>$PARAM[on]</visible>
-				<include>Anim_HeroFaceSwap</include>
+				<!-- both faces stay "visible"; the conditional fades show the one that is on (Anim_HeroFaceSwap) -->
+				<include content="Anim_HeroFaceSwap">
+					<param name="on" value="$PARAM[on]"/>
+				</include>
 				<control type="group">
 					<left>28</left>
 					<top>home_hero_text_y</top>
@@ -635,14 +634,14 @@
 							<itemgap>6</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
 							<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]</visible>
+							<include>Anim_FadeVisible</include>
 							<include content="MR_PillSlots">
-								<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroRes$PARAM[v]][/UPPERCASE]"/>
+								<param name="set" value="Hero$PARAM[v]"/>
+								<param name="uo" value="[UPPERCASE]"/>
+								<param name="uc" value="[/UPPERCASE]"/>
 								<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
-								<param name="lbl_hdr" value="[UPPERCASE]$VAR[Home_HeroHDR$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
-								<param name="lbl_audio" value="[UPPERCASE]$VAR[Home_HeroAudio$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
-								<param name="lbl_atmos" value="ATMOS"/>
 								<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 								<param name="tex" value="moonrise/chip_32_soft.png"/>
 								<param name="texborder" value="8"/>
@@ -666,14 +665,14 @@
 							<itemgap>6</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
 							<visible>[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)]</visible>
-							<include content="MR_PillSlots">
-								<param name="lbl_runtime" value="[UPPERCASE]$VAR[Home_HeroRuntime$PARAM[v]][/UPPERCASE]"/>
+							<include content="MR_PillSlotsB">
+								<param name="set" value="Hero$PARAM[v]"/>
+								<param name="uo" value="[UPPERCASE]"/>
+								<param name="uc" value="[/UPPERCASE]"/>
 								<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
-								<param name="lbl_age" value="[UPPERCASE]$VAR[Home_HeroAge$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
-								<param name="lbl_year" value="[UPPERCASE]$VAR[Home_HeroYear$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
-								<param name="src_stars" value="$PARAM[li]"/>
+								<param name="sk_stars" value="H$PARAM[v]"/>
 								<param name="vis_stars" value="Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
 								<param name="tex" value="moonrise/chip_32_soft.png"/>
 								<param name="texborder" value="8"/>
@@ -714,7 +713,8 @@
 							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
 						<!-- plot: 540 wide, so it stays clear of the art on the right; heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
-					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout) -->
+					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout).
+					     A long plot scrolls by itself -->
 						<control type="textbox">
 							<width>540</width>
 							<height>214</height>
@@ -1163,8 +1163,9 @@
 				<font>serif_28</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
-				<visible>!Control.HasFocus($PARAM[id])</visible>
 			</control>
+			<!-- the accent title fades in over the plain one, which always stays: the title can no longer
+			     vanish when a visibility fade goes missing -->
 			<control type="label">
 				<left>68</left>
 				<top>26</top>
@@ -1174,6 +1175,7 @@
 				<textcolor>$VAR[MR_AccentText]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>$PARAM[chevx]</left>
@@ -1332,7 +1334,9 @@
 				<height>250</height>
 				<visible>$PARAM[visible]</visible>
 				<include>Anim_FadeVisible</include>
-				<include>Anim_SkeletonPulse</include>
+				<include content="Anim_SkeletonPulse">
+					<param name="cond" value="$PARAM[visible]"/>
+				</include>
 				<control type="group">
 					<visible>!$PARAM[land]</visible>
 					<control type="image">
@@ -1445,7 +1449,9 @@
 		<control type="group">
 			<visible>!$EXP[Home_HasHero] + Container(9101).IsUpdating + !$EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
-			<include>Anim_SkeletonPulse</include>
+			<include content="Anim_SkeletonPulse">
+				<param name="cond" value="!$EXP[Home_HasHero] + Container(9101).IsUpdating + !$EXP[Home_CardHero]"/>
+			</include>
 			<control type="group">
 				<visible>$EXP[Home_HeroPosterOn]</visible>
 				<control type="image">
@@ -1550,6 +1556,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[empty]</label>
 					<visible>!$PARAM[has] + !Container($PARAM[id]).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
 				</control>
 				<include content="Home_SkeletonRow">
 					<param name="visible" value="!$PARAM[has] + Container($PARAM[id]).IsUpdating"/>
@@ -1569,7 +1576,7 @@
 					<onback>9000</onback>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
-					<scrolltime tween="cubic" easing="out">240</scrolltime>
+					<scrolltime tween="sine" easing="out">280</scrolltime>
 						<itemlayout width="156" height="272" condition="!$PARAM[land]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
@@ -1625,7 +1632,7 @@
 				<right>28</right>
 				<height>240</height>
 				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder]</visible>
-				<animation effect="fade" start="0" end="100" time="240">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="340" tween="sine" easing="out">Visible</animation>
 				<control type="image">
 					<left>-16</left>
 					<top>0</top>
@@ -1672,6 +1679,7 @@
 						<height>20</height>
 						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/20/clock.png</texture>
 						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
+						<include>Anim_FadeVisible</include>
 					</control>
 					<control type="label">
 						<width max="300">auto</width>
@@ -1847,7 +1855,7 @@
 				<onback>9000</onback>
 				<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">240</scrolltime>
+				<scrolltime tween="sine" easing="out">280</scrolltime>
 				<visible>$PARAM[listvis]</visible>
 				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
 				<itemlayout width="254" height="272" condition="$EXP[Home_LandB]" infoupdate="100">
@@ -1966,7 +1974,7 @@
 					<onback>9000</onback>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<preloaditems>2</preloaditems>
-					<scrolltime tween="cubic" easing="out">240</scrolltime>
+					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>
 					<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
 					<itemlayout width="396" height="272" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">

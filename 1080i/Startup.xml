@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<!-- bedtime countdown and OSD marker (Window(Home).Property(moonrise.bed.*)) -->
-	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
-	<!-- palettes stored for a custom accent by an older version are derived again -->
-	<onload condition="!$EXP[MR_EveAccentAmber] + !String.IsEqual(Skin.String(moonrise.eve.version),3)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
+	<!-- settings that are gone (Backdrop Blur / Off, Performance mode, Animation speed / Off, Day accent): cleared -->
+	<onload condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onload>
+	<onload condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onload>
+	<onload condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onload>
+	<onload condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.animspeed))">Skin.Reset(moonrise.animspeed)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.eveningaccent))">Skin.Reset(moonrise.eveningaccent)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.eve.accent))">Skin.Reset(moonrise.eve.accent)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.bedtime))">Skin.Reset(moonrise.bedtime)</onload>
+	<onload condition="Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
 	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
 	     online ratings while the skin hides them -->

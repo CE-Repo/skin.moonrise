@@ -266,105 +266,184 @@
 		</include>
 		</definition>
 	</include>
-	<!-- one slot of the OSD pill order: p = slot number (MROSD_P<p>_*) -->
+	<!-- OSD pill slots: one chip per slot; its text and visibility follow the kind in moonrise.osdpill.<p> -->
+	<variable name="MROSD_PL1">
+		<value condition="$EXP[MROSD_P1_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P1_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC1">[$EXP[MROSD_P1_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P1_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P1_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P1_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM1">[$EXP[MROSD_P1_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P1_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P1_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P1_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P1_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P1_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL2">
+		<value condition="$EXP[MROSD_P2_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P2_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC2">[$EXP[MROSD_P2_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P2_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P2_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P2_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM2">[$EXP[MROSD_P2_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P2_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P2_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P2_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P2_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P2_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL3">
+		<value condition="$EXP[MROSD_P3_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P3_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC3">[$EXP[MROSD_P3_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P3_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P3_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P3_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM3">[$EXP[MROSD_P3_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P3_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P3_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P3_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P3_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P3_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL4">
+		<value condition="$EXP[MROSD_P4_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P4_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC4">[$EXP[MROSD_P4_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P4_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P4_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P4_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM4">[$EXP[MROSD_P4_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P4_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P4_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P4_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P4_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P4_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL5">
+		<value condition="$EXP[MROSD_P5_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P5_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC5">[$EXP[MROSD_P5_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P5_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P5_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P5_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM5">[$EXP[MROSD_P5_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P5_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P5_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P5_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P5_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P5_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL6">
+		<value condition="$EXP[MROSD_P6_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P6_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC6">[$EXP[MROSD_P6_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P6_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P6_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P6_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM6">[$EXP[MROSD_P6_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P6_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P6_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P6_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P6_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P6_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL7">
+		<value condition="$EXP[MROSD_P7_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P7_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC7">[$EXP[MROSD_P7_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P7_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P7_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P7_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM7">[$EXP[MROSD_P7_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P7_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P7_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P7_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P7_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P7_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL8">
+		<value condition="$EXP[MROSD_P8_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P8_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC8">[$EXP[MROSD_P8_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P8_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P8_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P8_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM8">[$EXP[MROSD_P8_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P8_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P8_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P8_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P8_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P8_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL9">
+		<value condition="$EXP[MROSD_P9_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P9_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC9">[$EXP[MROSD_P9_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P9_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P9_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P9_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM9">[$EXP[MROSD_P9_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P9_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P9_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P9_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P9_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P9_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL10">
+		<value condition="$EXP[MROSD_P10_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P10_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC10">[$EXP[MROSD_P10_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P10_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P10_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P10_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM10">[$EXP[MROSD_P10_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P10_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P10_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P10_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P10_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P10_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL11">
+		<value condition="$EXP[MROSD_P11_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P11_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC11">[$EXP[MROSD_P11_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P11_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P11_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P11_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM11">[$EXP[MROSD_P11_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P11_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P11_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P11_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P11_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P11_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<variable name="MROSD_PL12">
+		<value condition="$EXP[MROSD_P12_res]">[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_hdr]">[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_audio]">[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_atmos]">ATMOS</value>
+		<value condition="$EXP[MROSD_P12_episode]">[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
+	</variable>
+	<expression name="MROSD_PC12">[$EXP[MROSD_P12_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)] | [$EXP[MROSD_P12_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]] | [$EXP[MROSD_P12_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)] | [$EXP[MROSD_P12_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos]]</expression>
+	<expression name="MROSD_PM12">[$EXP[MROSD_P12_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum]] | [$EXP[MROSD_P12_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)] | [$EXP[MROSD_P12_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist)] | [$EXP[MROSD_P12_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album)] | [$EXP[MROSD_P12_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)] | [$EXP[MROSD_P12_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)]</expression>
+	<!-- one slot of the OSD pill order: p = slot number (MROSD_P<p>_*, MROSD_PL<p> / PC<p> / PM<p>) -->
 	<include name="MROSD_PillSlot">
 		<param name="p"/>
 		<param name="codec"/>
 		<param name="meta"/>
 		<definition>
 		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$VAR[MROSD_Res][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_res] + !Skin.HasSetting(moonrise.osdpill.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution) + $PARAM[codec]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$VAR[MROSD_HDR][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_hdr] + !Skin.HasSetting(moonrise.osdpill.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)] + $PARAM[codec]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$VAR[MROSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_audio] + !Skin.HasSetting(moonrise.osdpill.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec) + $PARAM[codec]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="ATMOS"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_atmos] + !Skin.HasSetting(moonrise.osdpill.hide.atmos) + $EXP[MROSD_SegAtmos] + $PARAM[codec]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E,][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_episode] + !Skin.HasSetting(moonrise.osdpill.hide.episode) + $EXP[MROSD_SegEpNum] + $PARAM[meta]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_eptitle] + !Skin.HasSetting(moonrise.osdpill.hide.eptitle) + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title) + $PARAM[meta]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_artist] + !Skin.HasSetting(moonrise.osdpill.hide.artist) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Artist) + $PARAM[meta]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_album] + !Skin.HasSetting(moonrise.osdpill.hide.album) + VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Album) + $PARAM[meta]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_age] + !Skin.HasSetting(moonrise.osdpill.hide.age) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated) + $PARAM[meta]"/>
-			<param name="tex" value="moonrise/chip_32_soft.png"/>
-			<param name="texborder" value="8"/>
-			<param name="texcol" value="$VAR[MR_Ink]"/>
-			<param name="font" value="small_20_bold"/>
-			<param name="txtcol" value="$VAR[MR_Ink]"/>
-			<param name="pad" value="12"/>
-		</include>
-		<include content="MR_Chip">
-			<param name="label" value="[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]"/>
-			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_year] + !Skin.HasSetting(moonrise.osdpill.hide.year) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year) + $PARAM[meta]"/>
+			<param name="label" value="$VAR[MROSD_PL$PARAM[p]]"/>
+			<param name="visible" value="[$EXP[MROSD_PC$PARAM[p]] + $PARAM[codec]] | [$EXP[MROSD_PM$PARAM[p]] + $PARAM[meta]]"/>
 			<param name="tex" value="moonrise/chip_32_soft.png"/>
 			<param name="texborder" value="8"/>
 			<param name="texcol" value="$VAR[MR_Ink]"/>
@@ -373,7 +452,7 @@
 			<param name="pad" value="12"/>
 		</include>
 		<include content="MR_StarsChip">
-			<param name="src" value="VideoPlayer"/>
+			<param name="sk" value="VP"/>
 			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_rating] + !Skin.HasSetting(moonrise.osdpill.hide.rating) + $EXP[MROSD_SegStar] + $PARAM[meta]"/>
 			<param name="tex" value="moonrise/chip_32_soft.png"/>
 			<param name="texborder" value="8"/>
@@ -435,8 +514,7 @@
 				<top>0</top>
 				<width>screen_w</width>
 				<height>240</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_top.png</texture>
 				<visible>$PARAM[top]</visible>
 			</control>
@@ -445,8 +523,7 @@
 				<top>520</top>
 				<width>screen_w</width>
 				<height>560</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<animation effect="fade" start="$PARAM[bottomalpha]" end="$PARAM[bottomalpha]" time="0" condition="true">Conditional</animation>
 				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
 			</control>
@@ -463,8 +540,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<animation effect="fade" start="0" end="100" time="180">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+				<include>Anim_DialogFade</include>
 				<include content="MR_Card">
 					<param name="color" value="$VAR[MR_Panel]"/>
 				</include>
@@ -719,6 +795,7 @@
 				<width>6</width>
 				<height>30</height>
 				<visible>$EXP[MROSD_ShowBedtime] + !String.IsEmpty(Window(Home).Property(moonrise.bedpct))</visible>
+				<include>Anim_FadeVisible</include>
 				<include>MROSD_BedTickSlide</include>
 				<control type="image">
 					<left>0</left>
@@ -803,6 +880,10 @@
 				</control>
 			</control>
 		</definition>
+	</include>
+	<include name="MROSD_BedTickOnload">
+		<onload>SetProperty(moonrise.bedpast,$VAR[MR_BedPastMins],home)</onload>
+		<onload>SetProperty(moonrise.bedpct,$VAR[MR_BedPct],home)</onload>
 	</include>
 	<include name="MROSD_BubbleSlide">
 		<animation effect="slide" end="14.1,0" time="0" condition="Integer.IsGreater(Player.SeekBar,0)">Conditional</animation>
@@ -924,9 +1005,10 @@
 		</control>
 	</include>
 	<!-- ratings and awards of the playing video are already written (scripts/moonrise_home.py, player): no
-	     Python start on every OSD opening. Awards share their properties with the Home spotlight, so a
+	     Python start on every OSD opening. Only while the ratings are still the player's: Home or the
+	     library (during playback) write theirs into the same properties. Awards share their properties with the Home spotlight, so a
 	     film's awards must still be its own -->
-	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
+	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.src),player) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
 	<include name="MROSD_AwardsOnload">
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">SetProperty(moonrise.player.token,pending,home)</onload>
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>
@@ -942,15 +1024,13 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>40</height>
-				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="120,0" time="340" tween="sine" easing="out"/>
-				</animation>
-				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88) + $EXP[ReduceMotion]" reversible="true">
-					<effect type="slide" start="0,0" end="120,0" time="0"/>
+				<animation type="Conditional" condition="$PARAM[slide] + Control.HasFocus(88)" reversible="true">
+					<effect type="slide" start="0,0" end="120,0" time="460" tween="sine" easing="out"/>
 				</animation>
 				<control type="group">
 					<top>4</top>
 					<visible>!$EXP[OSD_HasNext]</visible>
+					<include>Anim_FadeVisible</include>
 					<include content="VidView_RatingsBar">
 						<param name="width" value="$PARAM[ratings_w]"/>
 						<param name="limit" value="false"/>
@@ -959,6 +1039,7 @@
 				<control type="group">
 					<top>4</top>
 					<visible>$EXP[OSD_HasNext]</visible>
+					<include>Anim_FadeVisible</include>
 					<include content="VidView_RatingsBar">
 						<param name="width" value="$PARAM[withnext_w]"/>
 						<param name="limit" value="false"/>
@@ -1074,8 +1155,8 @@
 				<width>64</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="106" center="auto" time="120" tween="cubic" easing="out"/>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
+					<effect type="zoom" start="100" end="106" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -1103,6 +1184,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -1111,6 +1193,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="image">
 					<centerleft>32</centerleft>
@@ -1119,6 +1202,7 @@
 					<height>$PARAM[icon_size]</height>
 					<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
 					<visible>![$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 		</definition>
@@ -1588,8 +1672,8 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)" reversible="true">
-				<effect type="fade" start="100" end="0" time="120"/>
+			<animation type="Conditional" condition="[[!Control.HasFocus(70046) + !Control.HasFocus(7201) + !Control.HasFocus(7203)] | !Integer.IsGreater(Container(7201).NumItems,0)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1718,7 +1802,7 @@
 					<width>516</width>
 					<height>300</height>
 					<orientation>vertical</orientation>
-					<scrolltime tween="cubic" easing="out">160</scrolltime>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>7203</onup>
 					<ondown>70046</ondown>
 					<onleft>70049</onleft>
@@ -1749,8 +1833,8 @@
 			<width>540</width>
 			<height>1080</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)" reversible="true">
-				<effect type="fade" start="100" end="0" time="120"/>
+			<animation type="Conditional" condition="[[!Control.HasFocus(70049) + !Control.HasFocus(7202)] | !Integer.IsGreater(Container(7202).NumItems,0)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 			<animation effect="slide" end="-80,0" time="0" condition="!$EXP[MROSD_ShowPrevNext]">Conditional</animation>
 			<control type="group">
@@ -1838,7 +1922,7 @@
 					<width>516</width>
 					<height>360</height>
 					<orientation>vertical</orientation>
-					<scrolltime tween="cubic" easing="out">160</scrolltime>
+					<scrolltime tween="sine" easing="out">200</scrolltime>
 					<onup>noop</onup>
 					<ondown>70049</ondown>
 					<onleft condition="$EXP[OSD_HasPrevNext]">607</onleft>
@@ -1891,8 +1975,8 @@
 				<width>$PARAM[width]</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]] + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]]" reversible="true">
+					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -1921,6 +2005,7 @@
 					<height>64</height>
 					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texture>
 					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
@@ -1937,6 +2022,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<top>21</top>
@@ -1944,6 +2030,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<top>21</top>
@@ -1951,6 +2038,7 @@
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
 						<visible>![$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1961,6 +2049,7 @@
 						<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 						<label>$PARAM[label]</label>
 						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1970,6 +2059,7 @@
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -1979,6 +2069,7 @@
 						<textcolor>$VAR[MR_Disabled]</textcolor>
 						<label>$PARAM[label]</label>
 						<visible>![$PARAM[enable]]</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 				</control>
 			</control>
@@ -2008,8 +2099,8 @@
 				<width>$PARAM[width]</width>
 				<height>64</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
+					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
@@ -2109,14 +2200,14 @@
 			<width>dlosd_panel_w</width>
 			<height>396</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
-			<animation type="Conditional" condition="!Control.HasFocus(7100) + !Control.HasFocus(7110)" reversible="true">
-				<effect type="fade" start="100" end="0" time="180"/>
+			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 			</animation>
 			<!-- Besetzung and Regie & Crew share one place: down swaps the cards, the OSD does not move further -->
 			<control type="group">
 			<height>396</height>
-			<animation type="Conditional" condition="Control.HasFocus(7110)" reversible="true">
-				<effect type="fade" start="100" end="0" time="180"/>
+			<animation type="Conditional" condition="[Control.HasFocus(7110)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 			</animation>
 			<include content="MR_Card">
 				<param name="color" value="$VAR[MR_Panel]"/>
@@ -2137,7 +2228,7 @@
 				<height>320</height>
 				<orientation>horizontal</orientation>
 				<preloaditems>1</preloaditems>
-				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 				<onfocus>SetProperty(moonrise.osd.crew,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
@@ -2168,8 +2259,8 @@
 			</control>
 			<control type="group">
 				<height>396</height>
-				<animation type="Conditional" condition="!Control.HasFocus(7110)" reversible="true">
-					<effect type="fade" start="100" end="0" time="180"/>
+				<animation type="Conditional" condition="[!Control.HasFocus(7110)]" reversible="true">
+					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 				</animation>
 				<!-- no <visible>: Kodi loads a list only while it is visible -->
 				<include content="MR_Card">
@@ -2191,7 +2282,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
 					<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 					<onup condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</onup>
@@ -2410,11 +2501,12 @@
 					<top>0</top>
 					<width>244</width>
 					<height>64</height>
-					<animation type="Conditional" condition="Control.HasFocus(70060) + !$EXP[ReduceMotion]" reversible="true">
-						<effect type="zoom" start="100" end="105" center="auto" time="120" tween="cubic" easing="out"/>
+					<animation type="Conditional" condition="Control.HasFocus(70060)" reversible="true">
+						<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 					</animation>
 					<control type="group">
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 						<control type="image">
 							<left>-24</left>
 							<top>-14</top>
@@ -2453,6 +2545,7 @@
 						<height>24</height>
 						<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/sleep.png</texture>
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="image">
 						<left>22</left>
@@ -2461,6 +2554,7 @@
 						<height>24</height>
 						<texture colordiffuse="$VAR[MROSD_SleepInk]">moonrise/icons/sleep.png</texture>
 						<visible>!Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<left>56</left>
@@ -2472,6 +2566,7 @@
 						<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<left>56</left>
@@ -2482,6 +2577,7 @@
 						<textcolor>$VAR[MROSD_SleepInk]</textcolor>
 						<label>$VAR[MROSD_SleepLabel]</label>
 						<visible>!Control.HasFocus(70060)</visible>
+						<include>Anim_FocusFill</include>
 					</control>
 				</control>
 			</control>

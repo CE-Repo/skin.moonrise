@@ -11,16 +11,19 @@ Award counts
     Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
 
 TMDb cache
-    Ratings (TMDb Helper "details" with ratings=true) and the trailer of the spotlight item are
-    kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
+    Ratings (TMDb Helper "details" with ratings=true) of the item the hero shows (the spotlight item,
+    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.moonrise/), so a
     film already seen never starts the TMDb Helper plugin again until the entry has expired.
     The skin reads the result from Window(Home).Property(moonrise.rt.*) / (moonrise.tr.*).
-    Only an item missing from the cache is fetched, and only once it has stood for SETTLE seconds
-    (scrolling through the spotlight starts no plugin calls): the script then puts the plugin path
-    into Window(Home).Property(moonrise.rt.path) (hidden list 9102) and reads the item back.
-    With rotation on, the next spotlight item is fetched in advance (list 9103,
-    moonrise.rt.nextpath) so its ratings are there the moment it shows.
+    An item missing from the cache is not looked up by this script: TMDb Helper's service already
+    looks up the focused item (the spotlight, TMDbHelper.WidgetContainer 9101, or the focused row,
+    which the rows set on focus), so its ratings are taken from Window(Home).Property(TMDbHelper.ListItem.*)
+    once the service has finished that very item (ServiceRatings) and cached. Starting the plugin for it
+    as well cost a second Python start per title, which slow boxes (CoreELEC) feel. Only the spotlight
+    falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
+    not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
+import io
 import json
 import os
 import sqlite3
@@ -34,9 +37,6 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-# the skin's scripts folder, for the helper module below (Kodi does not always add it to sys.path)
-sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
-from moonrise_artdark import DarkArt, HOME_PROP, HOME_ASPECT, OLD_TOKEN as ARTDARK_OLD_TOKEN  # noqa: E402
 
 HOME = 10000
 HERO = 9101
@@ -45,11 +45,18 @@ PLAYER_TOKEN = 'moonrise.player.token'
 # the playing file whose OSD ratings are written and need nothing more: the OSD does not start this
 # script again for it (MROSD_PlayerDone), so opening the OSD starts no Python at all
 PLAYER_DONE = 'moonrise.player.done'
-TICK = 0.33           # while something moves (focus, spotlight, a plugin call)
+TICK = 0.2            # while something moves (focus, spotlight, a plugin call)
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
-IDLE_TICK = 1.0
+IDLE_TICK = 0.5       # a new title is noticed within this time (its cached ratings then show)
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
+# rest: nobody has touched the remote for REST_IDLE seconds and nothing loads -> the loop only checks
+# whether that is still so (one condition per tick), and TMDb Helper's service skips its focus lookups
+# (TMDbHelper.ServicePause on the window, as in Moonrise's own dialogs; its properties, the logo and the
+# colour stay). The first key press ends it within IDLE_TICK seconds.
+REST_IDLE = 15
+REST_LEAD = 1.0       # the rest ends this long before the spotlight rotates, so TMDb Helper sees the new item
+PAUSE = 'TMDbHelper.ServicePause'
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
 # the second page (Next Up, own rows) loads only once the spotlight is there, so the spotlight has the
 # box to itself first: ROWS_AFTER seconds after it loaded, at once when a card below gets focus,
@@ -109,6 +116,93 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
            GROUP BY category.award, nomination.is_winner'''
 
 
+
+# ==============================================================================================
+# dark art under the hero buttons (formerly moonrise_artdark.py)
+# ==============================================================================================
+# Is the artwork dark where the hero's buttons sit? Then the skin lifts the button bar and the
+# Regie/Genre chip to a lighter tone, so they do not sink into black art.
+#
+# No loop of its own: the loops that already run there call DarkArt.update() -
+# moonrise_home.py on Home, moonrise_studio.py in the info dialog. The art each hero shows is read
+# from a hidden label with id ART_LABEL (Control.GetLabel, so the window in front decides): the home
+# hero (Includes_Home.xml, Home_Hero) and the video info hero (Includes_VideoInfo.xml, VidInfo_Hero).
+# The average brightness of the corner under the buttons (REGION, as a share of the art box, mapped
+# through the "scale" crop of that box) decides:
+#
+#     Window(Home).Property(moonrise.dark.home)   '1' while the home hero art is dark there
+#     Window(Home).Property(moonrise.dark.info)   '1' while the info dialog art is dark there
+#
+# Needs PIL (script.module.pil, which TMDb Helper depends on); without it nothing is set and the
+# bar keeps its normal tone.
+ART_LABEL = 9198
+HOME_PROP, HOME_ASPECT = 'moonrise.dark.home', 980.0 / 468.0
+INFO_PROP, INFO_ASPECT = 'moonrise.dark.info', 980.0 / 520.0
+# the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
+# buttons/chip span about x 1170-1640 of the box 700-1680 and y 75-93 % of its height
+REGION = (0.48, 0.74, 0.96, 0.95)
+# average brightness (0-255) below which the bar would vanish into the art
+DARK_BELOW = 56
+
+
+def _open(path):
+    """Read an artwork path through Kodi's texture cache (as TMDb Helper does)."""
+    from PIL import Image
+    if not path.startswith('image://'):
+        path = 'image://%s/' % quote(path, safe='')
+    with xbmcvfs.File(path, 'rb') as handle:
+        data = handle.readBytes()
+    return Image.open(io.BytesIO(bytes(data)))
+
+
+def corner_brightness(path, box_aspect):
+    """Average brightness (0-255) of REGION of the art as the skin shows it, or None."""
+    try:
+        img = _open(path)
+        img.draft('L', (320, 320))  # JPEG: decode at reduced size
+        img = img.convert('L')
+        w, h = img.size
+        img_aspect = float(w) / h
+        x0, y0, x1, y1 = REGION
+        # aspectratio "scale": the art fills the box, the overhang is cut off evenly on both sides
+        if img_aspect > box_aspect:   # wider than the box: sides cut
+            k = box_aspect / img_aspect
+            x0, x1 = 0.5 + (x0 - 0.5) * k, 0.5 + (x1 - 0.5) * k
+        else:                         # taller than the box: top and bottom cut
+            k = img_aspect / box_aspect
+            y0, y1 = 0.5 + (y0 - 0.5) * k, 0.5 + (y1 - 0.5) * k
+        crop = img.crop((int(x0 * w), int(y0 * h), max(int(x1 * w), int(x0 * w) + 1), max(int(y1 * h), int(y0 * h) + 1)))
+        value = sum(i * n for i, n in enumerate(crop.histogram())) / float(crop.size[0] * crop.size[1])
+        img.close()
+        return value
+    except Exception as exc:  # no PIL, unreadable image, ...
+        xbmc.log('moonrise_home (dark art): no brightness for %s (%s)' % (path, exc), xbmc.LOGDEBUG)
+        return None
+
+
+class DarkArt(object):
+    """Keeps one Window(Home).Property(moonrise.dark.*) in step with the art of one hero."""
+
+    def __init__(self, home, prop, aspect):
+        self.home = home
+        self.prop = prop
+        self.aspect = aspect
+        self.shown = None   # art path the property was last set for
+        self.cache = {}
+
+    def update(self):
+        """Call while the hero's window is in front: one label read, PIL only for new art."""
+        path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
+        if not path or path == self.shown:
+            return
+        if path not in self.cache:
+            if len(self.cache) > 400:
+                self.cache.clear()
+            self.cache[path] = corner_brightness(path, self.aspect)
+        value = self.cache[path]
+        self.home.setProperty(self.prop, '1' if value is not None and value < DARK_BELOW else '')
+        self.shown = path
+
 def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log('Moonrise home: %s' % msg, level)
 
@@ -137,6 +231,23 @@ class Cache(object):
     def save(self):
         if not self.dirty:
             return
+        # the library loop (moonrise_studio.py) keeps a cache of its own: merge, newer entries win
+        try:
+            with open(self.path, 'r', encoding='utf-8') as handle:
+                raw = json.load(handle)
+            disk = raw.get('items', {}) if raw.get('v') == CACHE_VERSION else {}
+        except (OSError, ValueError, AttributeError):
+            disk = {}
+        for key, entry in self.data.items():
+            old = disk.get(key)
+            if not isinstance(old, dict):
+                disk[key] = entry
+                continue
+            for stamp, value in (('rt', 'r'), ('trt', 'tr')):
+                if entry.get(stamp, 0) > old.get(stamp, 0):
+                    old[stamp] = entry[stamp]
+                    old[value] = entry.get(value)
+        self.data = disk
         if len(self.data) > CACHE_MAX:
             newest = sorted(self.data.items(), key=lambda kv: -max(kv[1].get('rt', 0), kv[1].get('trt', 0)))
             self.data = dict(newest[:CACHE_MAX])
@@ -181,7 +292,8 @@ class Cache(object):
         self.dirty = True
 
 
-def write_ratings(home, ratings, tmdb_id, src):
+def write_ratings(home, ratings, tmdb_id, src, item=''):
+    """item: what the skin compares a focused card with (its path, else its label; see card_item)."""
     for name in RATINGS:
         value = (ratings or {}).get(name)
         if value:
@@ -191,9 +303,73 @@ def write_ratings(home, ratings, tmdb_id, src):
     if ratings is None:
         home.clearProperty(RT + 'tmdb_id')
         home.clearProperty(RT + 'src')
+        home.clearProperty(RT + 'item')
     else:
+        home.setProperty(RT + 'item', item or '')
         home.setProperty(RT + 'tmdb_id', tmdb_id or '-')
         home.setProperty(RT + 'src', src)
+
+
+# TMDb Helper's service: what it has looked up (set before the details), and whether it is done
+SVC = 'TMDbHelper.ListItem.'
+SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
+            ' + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdatingRatings))')
+
+
+def service_key(home):
+    """The cache key (as listitem_item / hero_item build it) of the item TMDb Helper's service shows."""
+    tmdb_id = home.getProperty(SVC + 'monitor.tmdb_id')
+    tmdb_type = home.getProperty(SVC + 'monitor.tmdb_type')
+    if not tmdb_id or not tmdb_type:
+        return None
+    tmdb_type = 'movie' if tmdb_type == 'movie' else 'tv'
+    key = '%s:%s' % (tmdb_type, tmdb_id)
+    season = home.getProperty(SVC + 'monitor.season')
+    if tmdb_type == 'tv' and season:
+        episode = home.getProperty(SVC + 'monitor.episode')
+        key += ':s%s' % season + ('e%s' % episode if episode else '')
+    return key
+
+
+def service_matches(home, key):
+    """True when the service's item is the one behind key (an id key, or a title query key)."""
+    if not key.startswith('q:'):
+        return service_key(home) == key
+    tmdb_type, rest = key[2:].split(':', 1)
+    name, last = rest.rsplit(':', 1)
+    if last.startswith('s') and last[1:2].isdigit():  # season / episode of a show without a TMDb id
+        part = 's%s' % home.getProperty(SVC + 'monitor.season')
+        episode = home.getProperty(SVC + 'monitor.episode')
+        part += 'e%s' % episode if episode else ''
+        return part == last and home.getProperty(SVC + 'tvshowtitle').lower() == name
+    return home.getProperty(SVC + 'title').lower() == name
+
+
+class ServiceRatings(object):
+    """The ratings TMDb Helper's service has written for the item behind key: a dict once the
+    service has finished it (two looks in a row, so a ratings thread that is only starting is
+    not taken for a finished one), else None."""
+
+    def __init__(self, home):
+        self.home = home
+        self.key = None
+        self.seen = 0
+
+    def poll(self, key):
+        if key != self.key:
+            self.key, self.seen = key, 0
+        if service_matches(self.home, key) and xbmc.getCondVisibility(SVC_DONE):
+            self.seen += 1
+        else:
+            self.seen = 0
+        if self.seen < 2:
+            return None
+        out = {}
+        for name in RATINGS:
+            value = self.home.getProperty(SVC + name)
+            if value:
+                out[name] = value
+        return out
 
 
 def read_list(list_id):
@@ -306,6 +482,65 @@ def rotate_interval():
         return 10
 
 
+# a focused card on Home (9120, 9140): film, show, season or episode. The hero shows it ("card hero",
+# $EXP[Home_CardHero] + $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones
+# stay while it loads. Seasons and episodes: TMDb Helper's details of that season / episode of the show
+# (by the show's TMDb id when the item has it, else by the show's title).
+CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
+        ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
+        ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
+        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
+CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
+
+
+def listitem_item():
+    """(key, type, id) of the focused item (ListItem.*): film, show, season or episode. The plugin
+    path (None: nothing to ask TMDb) and the item's identity (path, else label: $EXP[VidInfo_RCardIs])
+    go to CARD_ITEMS[key]. Also used by moonrise_studio.py for the video library."""
+    info = xbmc.getInfoLabel
+    ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
+    dbtype = info('ListItem.DBType')
+    path = None
+    tmdb_type, tmdb_id = None, None
+    if dbtype in ('movie', 'tvshow'):
+        tmdb_type = 'movie' if dbtype == 'movie' else 'tv'
+        tmdb_id = info('ListItem.UniqueID(tmdb)')
+        title, year = info('ListItem.Title'), info('ListItem.Year')
+        if tmdb_id:
+            key = '%s:%s' % (tmdb_type, tmdb_id)
+            path = details_path(tmdb_type, tmdb_id)
+        elif title:  # no TMDb id: TMDb Helper looks it up by title and year
+            key = 'q:%s:%s:%s' % (tmdb_type, title.lower(), year)
+            path = '%s?info=details&tmdb_type=%s&query=%s&year=%s&ratings=true' % (
+                PLUGIN, tmdb_type, quote(title, safe=''), year)
+    elif dbtype in ('season', 'episode'):
+        tmdb_type, tmdb_id = dbtype, info('ListItem.Property(tvshow.tmdb_id)')
+        show, season, episode = info('ListItem.TVShowTitle'), info('ListItem.Season'), info('ListItem.Episode')
+        part = 's%s' % season + ('e%s' % episode if dbtype == 'episode' else '')
+        extra = '&season=%s' % season + ('&episode=%s' % episode if dbtype == 'episode' else '')
+        if season and (dbtype == 'season' or episode):
+            if tmdb_id:
+                key = 'tv:%s:%s' % (tmdb_id, part)
+                path = '%s?info=details&tmdb_type=tv&tmdb_id=%s%s&ratings=true' % (PLUGIN, tmdb_id, extra)
+            elif show:
+                key = 'q:tv:%s:%s' % (show.lower(), part)
+                path = '%s?info=details&tmdb_type=tv&query=%s%s&ratings=true' % (PLUGIN, quote(show, safe=''), extra)
+    if not path:  # nothing to ask TMDb for: no ratings (the skin shows the Kodi rating)
+        tmdb_type, tmdb_id = None, None
+        key = 'none:%s' % ident
+    if len(CARD_ITEMS) > 500:
+        CARD_ITEMS.clear()
+    CARD_ITEMS[key] = (path, ident)
+    return key, tmdb_type, tmdb_id
+
+
+def card_item():
+    """(key, type, id) of the focused card while the hero shows it, else None."""
+    if not xbmc.getCondVisibility(CARD):
+        return None
+    return listitem_item()
+
+
 def hero_item(offset=0):
     label = 'Container(%d).ListItem(%d).' % (HERO, offset)
     tmdb_id = xbmc.getInfoLabel(label + 'UniqueID(tmdb)')
@@ -319,23 +554,23 @@ def home_main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
-    # older versions ran these as loops of their own: end them
-    home.clearProperty('moonrise.herorotate.token')
-    home.clearProperty('moonrise.heroawards.token')
-    home.clearProperty(ARTDARK_OLD_TOKEN)  # moonrise_artdark.py ran as a loop of its own before
     monitor = xbmc.Monitor()
     cache = Cache()
     db = awards_db()
-    fetch = Fetch(home, RT + 'path', 9102)
-    prefetch = Fetch(home, RT + 'nextpath', 9103)
+    fetch = Fetch(home, RT + 'path', 9102)  # the spotlight's fallback when the service does not answer
+    service = ServiceRatings(home)
     trailer = Fetch(home, TR + 'path', 9157)
 
     away = 0.0
     waited = 0.0       # rotation timer
     last_pos = None
-    item = None        # (key, type, id) of the spotlight item
+    item = None        # (key, type, id) of the item the hero shows: the spotlight item or a focused card
+    is_card = False
+    item_ident = ''    # the card's identity (the same film can sit on two cards: each its own)
+    card_path, ident = None, ''
     since = 0.0        # when it became the spotlight item
     done_ratings = done_trailer = done_awards = None
+    fetch_tried = None
     last_save = time.time()
 
     tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
@@ -351,12 +586,28 @@ def home_main():
     write_ratings(home, None, None, 'hero')
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
+    resting = False
+    rest_cond = ('System.IdleTime(%d) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + %s'
+                 % (REST_IDLE, FRONT))
 
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             break
         now = time.time()
         dt, tick_at = now - tick_at, now
+
+        # --- rest: one condition per tick until a key is pressed or the spotlight is about to rotate
+        if resting:
+            due = secs > 0 and secs - (waited + dt) < REST_LEAD
+            if not due and xbmc.getCondVisibility(rest_cond):
+                if secs > 0:
+                    waited += dt
+                if monitor.waitForAbort(IDLE_TICK):
+                    break
+                continue
+            resting = False
+            home.clearProperty(PAUSE)
+            activity = now
         if xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0
         else:
@@ -384,10 +635,17 @@ def home_main():
         else:
             waited += dt
 
-        # --- the spotlight item -------------------------------------------------------------
-        current = hero_item()
-        if current != item:
-            item = current
+        # --- the item the hero shows: a focused card, else the spotlight item ----------------------
+        card = card_item()
+        current = card or hero_item()
+        is_card = card is not None
+        now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
+        # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
+        lib_wrote = home.getProperty(RT + 'src') == 'lib'
+        if lib_wrote:
+            write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
+        if current != item or now_ident != item_ident or lib_wrote:
+            item, item_ident = current, now_ident
             since = now
             activity = now
             done_ratings = done_trailer = done_awards = None
@@ -395,18 +653,23 @@ def home_main():
             # cached: shown at once. Not cached yet: the previous item's ratings stay until the new ones
             # are there (the skin shows them only while nothing newer exists, see VidInfo_RHeroList),
             # so the row never goes empty while switching titles. No TMDb id: nothing to show.
+            card_path, ident = CARD_ITEMS.get(key, (None, '')) if is_card else (None, '')
             cached = cache.ratings(key) if key else None
-            if cached is not None:
-                write_ratings(home, cached, tmdb_id, 'hero')
+            if is_card and not card_path:
+                write_ratings(home, {}, None, 'hero', ident)  # nothing to ask TMDb: the Kodi rating
+                done_ratings = key
+            elif cached is not None:
+                write_ratings(home, cached, tmdb_id, 'hero', ident)
                 done_ratings = key
             elif not key:
                 write_ratings(home, None, None, 'hero')
-            url = cache.trailer(key) if key else None
+            # the trailer button belongs to the spotlight only: a card leaves it alone
+            url = cache.trailer(key) if key and not is_card else None
             if url is not None:
                 home.setProperty(TR + 'url', url)
                 home.setProperty(TR + 'tmdb_id', tmdb_id)
                 done_trailer = key
-            else:
+            elif not is_card:
                 home.clearProperty(TR + 'url')
                 home.clearProperty(TR + 'tmdb_id')
         key, tmdb_type, tmdb_id = item
@@ -414,7 +677,7 @@ def home_main():
 
         front = xbmc.getCondVisibility(FRONT)
         if not front:
-            for job in (fetch, prefetch, trailer):
+            for job in (fetch, trailer):
                 job.pause(dt)
         else:
             dark.update()  # button bar over dark art: one label read, PIL only for new art
@@ -430,15 +693,30 @@ def home_main():
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
             done_awards = key
-            if ratings_on:
+            if ratings_on and tmdb_type in ('movie', 'tv') and tmdb_id:
                 write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
+            elif ratings_on:
+                write_awards(home, None, {})  # seasons, episodes: no award counts
         elif not key and done_awards is not None:
             done_awards = None
             write_awards(home, None, {})
 
-        # ratings
-        if settled and done_ratings != key and not fetch.busy and ratings_on:
-            fetch.start(key, details_path(tmdb_type, tmdb_id))
+        # ratings: from TMDb Helper's service, which looks the item up anyway; the spotlight falls back
+        # to a plugin call of its own when the service has not answered within FETCH_TIMEOUT seconds
+        if key and done_ratings != key and ratings_on and front and not fetch.busy:
+            got = service.poll(key)
+            if got is not None:
+                if got:  # an empty answer may only mean the service was not done: show it, do not cache it
+                    cache.set_ratings(key, got)
+                write_ratings(home, got, tmdb_id, 'hero', ident)
+                done_ratings = key
+            elif now - since >= FETCH_TIMEOUT and fetch_tried != key:
+                fetch_tried = key
+                if is_card:
+                    write_ratings(home, {}, tmdb_id, 'hero', ident)  # the Kodi rating, not cached
+                    done_ratings = key
+                else:
+                    fetch.start(key, details_path(tmdb_type, tmdb_id))
         if fetch.busy and front:
             state = fetch.poll()
             if state:
@@ -447,14 +725,14 @@ def home_main():
                 if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
                     cache.set_ratings(fetch.key, result)
                 if fetch.key == key:
-                    write_ratings(home, result, tmdb_id, 'hero')
+                    write_ratings(home, result, tmdb_id, 'hero', ident)
                     done_ratings = key
                 fetch.stop()
             elif fetch.key != key and now - fetch.began > 1.0:
                 fetch.stop()  # the spotlight moved on: drop it
 
         # trailer (only when the item has no trailer of its own)
-        if (settled and done_trailer != key and not trailer.busy and trailer_on
+        if (settled and not is_card and done_trailer != key and not trailer.busy and trailer_on
                 and not xbmc.getInfoLabel('Container(%d).ListItem.Trailer' % HERO)):
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
@@ -473,18 +751,6 @@ def home_main():
             elif trailer.key != key and now - trailer.began > 1.0:
                 trailer.stop()
 
-        # prefetch the next spotlight item (rotation on, main fetch idle)
-        if secs > 0 and settled and not fetch.busy and not prefetch.busy and ratings_on:
-            nkey, ntype, nid = hero_item(1)
-            if nkey and nkey != key and cache.ratings(nkey) is None:
-                prefetch.start(nkey, details_path(ntype, nid))
-        if prefetch.busy and front:
-            state = prefetch.poll()
-            if state:
-                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
-                    cache.set_ratings(prefetch.key, read_list(9103) if state == 'done' else {})
-                prefetch.stop()
-
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
         if front and ratings_on:
             uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
@@ -501,15 +767,24 @@ def home_main():
             cache.save()
             last_save = now
         # short ticks while something moves or waits: a plugin call, an item settling, rotation due soon
-        busy = (fetch.busy or prefetch.busy or trailer.busy or (key and not settled) or rows_at is not None
+        busy = (fetch.busy or trailer.busy or (key and ratings_on and done_ratings != key and front)
+                or (key and not settled) or rows_at is not None
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now
+        elif now - activity >= IDLE_AFTER and xbmc.getCondVisibility(rest_cond):
+            resting = True
+            home.setProperty(PAUSE, 'True')
+            if cache.dirty:
+                cache.save()
+                last_save = now
         if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
             break
 
+    if resting:
+        home.clearProperty(PAUSE)
     cache.save()
-    for job in (fetch, prefetch, trailer):
+    for job in (fetch, trailer):
         job.stop()
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
@@ -567,8 +842,11 @@ def _player(home, token):
         key, path, tmdb_id = player_item()
     cache = Cache() if key else None
     cached = cache.ratings(key) if key else None
-    write_ratings(home, cached, tmdb_id, 'player')
-    if cached is not None or not key:
+    # an empty cache entry (e.g. taken from TMDb Helper's service before it had the ratings) is not
+    # trusted here: the OSD asks TMDb Helper itself, once per file (MROSD_PlayerDone)
+    # no key: written as "nothing" (not cleared), so moonrise.rt.src stays "player" (MROSD_PlayerDone)
+    write_ratings(home, (cached or None) if key else {}, tmdb_id, 'player')
+    if cached or not key:
         home.clearProperty(RT + 'osdpath')  # nothing to fetch: no plugin call
         home.setProperty(PLAYER_DONE, playing)
         return

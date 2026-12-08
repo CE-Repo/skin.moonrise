@@ -3,29 +3,18 @@
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill2.4)) | String.IsEqual(Skin.String(moonrise.pill2.1),stars) | String.IsEqual(Skin.String(moonrise.pill2.2),stars) | String.IsEqual(Skin.String(moonrise.pill2.3),stars)">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill2)</onload>
-	<!-- ratings order saved before the Kodi source existed: put "kodi" in front of the Oscars -->
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.rating.15))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:rating)</onload>
-	<onload condition="!String.IsEmpty(Skin.String(moonrise.pill.5))">RunScript(special://skin/scripts/moonrise_slots.py,migrate:pill)</onload>
-	<onload condition="$EXP[MR_ArtColourOn] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
-	<onload condition="!$EXP[MR_ArtColourOn] + Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
+	<!-- moonrise_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
+	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
+	<onload condition="!Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
+	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
+	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
 	<!-- borrowed colour: taken from the fanart -->
-	<onload condition="$EXP[MR_ArtEverywhere]">SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
-	<onload condition="$EXP[MR_ArtEverywhere]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
-	<onload condition="$EXP[MR_ArtColourOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<onload condition="$EXP[MR_LogoOn] | $EXP[MR_DesatOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
+	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
 	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
-	<!-- an early blurred backdrop used another setting name: switch off what it may have turned on -->
-	<onload condition="Skin.HasSetting(moonrise.bg.blur)">Skin.Reset(moonrise.bg.blur)</onload>
-	<!-- Backdrop "Blur": TMDb Helper blurs the focused title's fanart -->
-	<onload condition="$EXP[MR_BlurOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
-	<onload condition="!$EXP[MR_BlurOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
-	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
-	<onload condition="$EXP[MR_BlurOn]">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
 	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
 	     online ratings while the skin hides them -->
@@ -36,11 +25,7 @@
 	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
-	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
-	<onload condition="$EXP[MR_ServiceWanted] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
-	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(TMDbHelper.Service)</onload>
-	<onload condition="!$EXP[MR_ServiceWanted] + Skin.HasSetting(moonrise.ratingsservice.owned)">Skin.Reset(moonrise.ratingsservice.owned)</onload>
-	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<onload condition="!Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
@@ -52,12 +37,9 @@
 	<onunload condition="$EXP[Home_RowsFocus]">SetProperty(moonrise.home.keeprows,1,home)</onunload>
 	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(moonrise.home.keeprows,home)</onunload>
 	<!-- own menu items not counted yet (older versions): count them once -->
-	<onload condition="String.IsEmpty(Skin.String(moonrise.cmenu.n)) + !$EXP[CustomMenu_Migrate]">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:count)</onload>
+	<onload condition="String.IsEmpty(Skin.String(moonrise.cmenu.n))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:count)</onload>
 	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
 	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
-	<!-- bedtime arithmetic; ends at once when it already runs (started by Startup.xml) -->
-	<onload>RunScript(special://skin/scripts/moonrise_clock.py)</onload>
-	<onload condition="$EXP[CustomMenu_Migrate]">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:migrate)</onload>
 	<!-- back from an own menu item: focus it again once the list has loaded -->
 	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
@@ -72,15 +54,6 @@
 			<itemlayout width="1" height="1"/>
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$VAR[Home_HeroRatingsPath]</content>
-		</control>
-		<control type="list" id="9103">
-			<left>-20</left>
-			<top>-20</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content target="videos" limit="1">$VAR[Home_HeroRatingsPathNext]</content>
 		</control>
 		<!-- hidden data lists: keep them "visible", Kodi does not load hidden containers -->
 		<control type="list" id="9104">

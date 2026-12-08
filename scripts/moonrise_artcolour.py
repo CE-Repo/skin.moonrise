@@ -23,6 +23,7 @@ RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
 import colorsys
 import io
+import math
 import time
 from urllib.parse import quote
 
@@ -37,12 +38,15 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-# poll while something changes: TMDb Helper itself needs ~1 s per colour, a third of a second is plenty
+# poll while something changes: TMDb Helper itself needs ~1 s per colour, a tenth of a second keeps the delay short
 # (a new colour still shows on the second look, as SETTLE is shorter)
-TICK = 0.33
+TICK = 0.1
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
-IDLE_TICK = 1.0
+IDLE_TICK = 0.25
+# nobody has touched the remote for REST_IDLE seconds (moonrise_home.py then pauses TMDb Helper too): REST_TICK
+REST = 'System.IdleTime(15)'
+REST_TICK = 0.5
 # a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
 BARE_TICK = 2.0
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
@@ -56,21 +60,17 @@ SAVE_AFTER = 3.0
 # crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
 SLOT = PREFIX + 'slot'
 BACKDROP = ('ground', 'glowa', 'main')
-CROSSFADE = 0.4
+CROSSFADE = 0.3
 # the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
-# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps)
-FADE = 0.4
-FRAME = 0.1
-# off: the tokens are written once, at the start of the backdrop's crossfade (much less GUI work per
-# film change, also with motion on); on: they are eased in FADE / FRAME steps as before
-STEP_TOKENS = False
+# per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps:
+# FADE / FRAME = 4 rounds, in step with the backdrop's crossfade)
+FADE = 0.3
+FRAME = 0.075
 # tokens only the backdrop uses: not stepped at all
 BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
-SETTLE = 0.3
-# Reduce motion, or Performance mode (implies it)
-NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
+SETTLE = 0.08
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
@@ -81,9 +81,6 @@ BARE_FULLSCREEN = ('Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoos
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-# off with Backdrop: Blur and in Performance mode as well
-ENABLED = ('!Skin.HasSetting(moonrise.noartcolour) + !Skin.HasSetting(moonrise.backdrop.blur)'
-           ' + !Skin.HasSetting(moonrise.perfmode)')
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
@@ -270,7 +267,8 @@ class Backdrop(object):
 
 
 class Fader(object):
-    """Eases the stored palette from what is shown now to a new target (ease-out cubic)."""
+    """Eases the stored palette from what is shown now to a new target (sine in-out, as the backdrop's
+    crossfade, so cards and text change at the same pace as the page behind them)."""
 
     def __init__(self, home):
         self.home = home
@@ -302,7 +300,7 @@ class Fader(object):
         if not self.target:
             return
         t = min(1.0, (time.time() - self.began) / FADE)
-        eased = 1.0 - (1.0 - t) ** 3
+        eased = 0.5 - 0.5 * math.cos(math.pi * t)
         for key, end in self.target.items():
             begin = self.start.get(key, end)
             value = _mix(begin, end, eased)
@@ -313,9 +311,6 @@ class Fader(object):
         if t >= 1.0:
             self.target = {}
 
-    def reset(self):
-        self.shown, self.start, self.target = {}, {}, {}
-
 
 def clear(home):
     for name in TOKENS:
@@ -324,9 +319,6 @@ def clear(home):
         for name in BACKDROP:
             home.clearProperty('%s%s.%s' % (PREFIX, slot, name))
     home.clearProperty(SLOT)
-    for mood_key in BASE:  # properties of older versions (both moods)
-        for name in TOKENS:
-            home.clearProperty('%s%s.%s' % (PREFIX, mood_key, name))
 
 
 def playing_file(player):
@@ -359,10 +351,10 @@ def main():
 
     def show(rgb, mood_key, instant=False):
         backdrop.go(rgb, mood_key, instant)
-        # cards, lines and text switch in one write round (STEP_TOKENS off): every round makes Kodi
-        # re-evaluate all colour variables of the page, so one round instead of FADE / FRAME of them.
-        # The backdrop still crossfades on the GPU, which carries the visible change
-        fader.go(full_palette(rgb, mood_key), instant=instant or not STEP_TOKENS)
+        # cards, lines and text are eased in FADE / FRAME write rounds ; every round
+        # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
+        # The backdrop crossfades on the GPU at the same time
+        fader.go(full_palette(rgb, mood_key), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
@@ -375,8 +367,6 @@ def main():
         # settings and the mood: rarely
         if now >= slow_due:
             slow_due = now + SLOW_EVERY
-            if not xbmc.getCondVisibility(ENABLED):
-                break
             new_mood = mood()
         rgb = None
         from_player = False
@@ -410,7 +400,7 @@ def main():
                 last, pending = rgb, None
                 changed = now
                 current_mood = new_mood
-                show(rgb, current_mood, instant=xbmc.getCondVisibility(NOFADE))
+                show(rgb, current_mood)
         else:
             pending = None
             if last and new_mood != current_mood:
@@ -430,7 +420,7 @@ def main():
         elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
             wait = TICK
         else:
-            wait = IDLE_TICK
+            wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
         if monitor.waitForAbort(wait):
             break
     if home.getProperty(TOKEN) == token:

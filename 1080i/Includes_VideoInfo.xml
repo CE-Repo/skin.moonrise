@@ -173,21 +173,24 @@
 	<variable name="VidInfo_Path_crew_crw">
 		<value condition="$EXP[VidInfo_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
+	<!-- the lower rows start their TMDb Helper call 2 s after the dialog opened (or at once when a row gets focus): every
+	     row is a Python start of its own, and all of them at once made opening the dialog slow on small boxes (CoreELEC) -->
+	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(moonrise.info.late)) | ControlGroup(9400).HasFocus()</expression>
 	<expression name="VidInfo_On_set">!Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
-		<value condition="$EXP[VidInfo_On_set]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_set] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_recs">!Skin.HasSetting(moonrise.info.hide.recs) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_recs">
-		<value condition="$EXP[VidInfo_On_recs]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=recommendations&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_recs] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=recommendations&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_similar">!Skin.HasSetting(moonrise.info.hide.similar) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_similar">
-		<value condition="$EXP[VidInfo_On_similar]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=similar&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_similar] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=similar&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_videos">!Skin.HasSetting(moonrise.info.hide.videos) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_videos">
-		<value condition="$EXP[VidInfo_On_videos]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[VidInfo_On_videos] + $EXP[VidInfo_Late]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=videos&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_images">!Skin.HasSetting(moonrise.info.hide.images) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_images">
@@ -440,19 +443,33 @@
 	     and the Kodi star rating (MROSD_SegStar) flash up for the length of the fade -->
 	<expression name="VidInfo_ROSD">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)</expression>
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
-	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
+	<!-- Home hero showing a focused film / show / season / episode card (9120, 9140): its ratings come from moonrise_home.py's cache
+	     like the spotlight's, so the previous ones stay while the new ones load (no Kodi rating in between) -->
+	<expression name="VidInfo_RCard">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<!-- the focused film, show, season or episode in the video library: its ratings come from moonrise_studio.py (src "lib", item = its path, else label), the previous title's stay until they are there -->
+	<expression name="VidInfo_RLib">Window.IsActive(videos) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<!-- a card on Home or an item in the library: ratings per focused item ($EXP[VidInfo_RCardIs]) -->
+	<expression name="VidInfo_RItem">[$EXP[VidInfo_RCard] | $EXP[VidInfo_RLib]]</expression>
+	<!-- the cached ratings are this card's: moonrise_home.py writes the card's path (else its label) to
+	     moonrise.rt.item (episodes and seasons often have no TMDb id of their own) -->
+	<expression name="VidInfo_RCardIs">[!String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.item),ListItem.FileNameAndPath)] | [String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.item),ListItem.Label)]</expression>
+	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(moonrise.home.hideratings)] | $EXP[VidInfo_RLib] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<!-- ratings of the spotlight item / the playing video, from the TMDb cache (scripts/moonrise_home.py) -->
-	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_id)) + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero) + [String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [!$EXP[VidInfo_RatingsFresh] + $EXP[VidInfo_Online]]]] | [$EXP[VidInfo_ROSD] + String.IsEqual(Window(Home).Property(moonrise.rt.src),player)]]</expression>
+	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_id)) + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RCard] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RLib] + String.IsEqual(Window(Home).Property(moonrise.rt.src),lib)] | [$EXP[VidInfo_ROSD] + String.IsEqual(Window(Home).Property(moonrise.rt.src),player)]]</expression>
 	<!-- Video OSD, title not in the TMDb cache yet: read the hidden list 9102 directly (a script cannot read a
 	     dialog's list); scripts/moonrise_home.py,player stores it in the cache when it can -->
 	<expression name="VidInfo_ROSDList">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
-	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [!$EXP[VidInfo_RHero] | String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]</expression>
-	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
+	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem]] | [$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_RItem] + $EXP[VidInfo_RCardIs]]]</expression>
+	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_RItem] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
 	<!-- TMDb Helper's service has data for exactly this item -->
-	<expression name="VidInfo_RatingsFresh">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]]</expression>
+	<!-- TMDb Helper's ratings of the focused item. Not for the Home spotlight: TMDb Helper names the new
+	     title before its ratings are there, so the row dropped the previous ratings and showed only the
+	     Kodi rating for a moment. The spotlight reads moonrise_home.py's cache only (VidInfo_RHeroList),
+	     which writes a title's ratings all at once; the previous ones stay until then. -->
+	<expression name="VidInfo_RatingsFresh">$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
 	<!-- ... or, while the new item is still loading, still the previous item's: its ratings stay until the new
 	     ones are there (no empty row while switching titles) -->
-	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
+	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
 	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
 	<expression name="VidInfo_Has_tmdb">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]</expression>
 	<expression name="VidInfo_Has_metacritic">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
@@ -463,13 +480,13 @@
 	<expression name="VidInfo_Has_metacriticuser">Skin.HasSetting(moonrise.rating.show.metacriticuser) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacriticuser_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacriticuser_rating))]]]</expression>
 	<expression name="VidInfo_Has_rogerebert">Skin.HasSetting(moonrise.rating.show.rogerebert) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rogerebert_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))]]]</expression>
 	<expression name="VidInfo_Has_myanimelist">!Skin.HasSetting(moonrise.rating.hide.myanimelist) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))]]]</expression>
-	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
+	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
 	<variable name="VidInfo_Top250">
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))">  #$INFO[Window(Home).Property(moonrise.rt.top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))">  #$INFO[Container(9102).ListItem.Property(top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_ROSD] + Integer.IsGreater(VideoPlayer.Top250,0)">  #$INFO[VideoPlayer.Top250]</value>
-		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
+		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
 	<!-- the Kodi (library) rating is there for this context -->
@@ -481,11 +498,10 @@
 	     Never while offline, and not after a timeout / error: then the Kodi rating shows (also with the Kodi
 	     source switched off). Timeouts: scripts/moonrise_home.py (spotlight, player) and moonrise_studio.py
 	     (info page, library) set Window(Home).Property(moonrise.tmdb.timeout) / clear the player token. -->
-	<expression name="VidInfo_TmdbPending">$EXP[VidInfo_Online] + [[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroFresh] + !$EXP[VidInfo_RatingsFresh]] | [$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + !String.IsEmpty(Window(Home).Property(moonrise.player.token))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsFresh] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]]</expression>
+	<expression name="VidInfo_TmdbPending">[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_RItem] + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_Online] + [[$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + !String.IsEmpty(Window(Home).Property(moonrise.player.token))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsFresh] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]]]</expression>
 	<!-- in the TMDb slot: the Kodi rating only when TMDb has no rating of its own (and the Kodi source is not shown by itself) -->
 	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(moonrise.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]</expression>
 	<!-- the Kodi rating as a source of its own (off by default) -->
-	<expression name="VidInfo_Has_kodiown">false</expression>
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_ROSD]">$INFO[VideoPlayer.Rating]</value>
@@ -574,7 +590,7 @@
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_nominated)]</value>
 	</variable>
 	<expression name="VidInfo_AwardShields">$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</expression>
-	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_kodiown] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
+	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">!$EXP[VidInfo_IsPerson] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
 	<variable name="VidInfo_Age">
@@ -708,10 +724,9 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $PARAM[flat] + $PARAM[split] + $EXP[VidPan_Tech]</visible>
 				<include content="MR_PanelSlotsT">
-					<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroResLI][/UPPERCASE]"/>
-					<param name="lbl_hdr" value="[UPPERCASE]$VAR[Home_HeroHDRLI][/UPPERCASE]"/>
-					<param name="lbl_audio" value="[UPPERCASE]$VAR[Home_HeroAudioLI][/UPPERCASE]"/>
-					<param name="lbl_atmos" value="ATMOS"/>
+					<param name="set" value="HeroLI"/>
+					<param name="uo" value="[UPPERCASE]"/>
+					<param name="uc" value="[/UPPERCASE]"/>
 					<param name="vis_res" value="$EXP[VidPan_Res]"/>
 					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
 					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
@@ -733,10 +748,9 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $PARAM[flat] + !$PARAM[split] + $EXP[VidInfo_HasMedia]</visible>
 				<include content="MR_PillSlots">
-					<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroResLI][/UPPERCASE]"/>
-					<param name="lbl_hdr" value="[UPPERCASE]$VAR[Home_HeroHDRLI][/UPPERCASE]"/>
-					<param name="lbl_audio" value="[UPPERCASE]$VAR[Home_HeroAudioLI][/UPPERCASE]"/>
-					<param name="lbl_atmos" value="ATMOS"/>
+					<param name="set" value="HeroLI"/>
+					<param name="uo" value="[UPPERCASE]"/>
+					<param name="uc" value="[/UPPERCASE]"/>
 					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
 					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
@@ -797,13 +811,12 @@
 					<param name="pad" value="$PARAM[pad]"/>
 				</include>
 				<include content="MR_PanelSlotsC">
-					<param name="src_stars" value="ListItem"/>
+					<param name="set" value="VidPan"/>
+					<param name="uo" value="$PARAM[uo]"/>
+					<param name="uc" value="$PARAM[uc]"/>
 					<param name="vis_stars" value="$EXP[VidPan_Stars]"/>
-					<param name="lbl_runtime" value="$PARAM[uo]$VAR[MR_DurItem]$PARAM[uc]"/>
 					<param name="vis_runtime" value="$EXP[VidPan_Runtime]"/>
-					<param name="lbl_age" value="$PARAM[uo]$VAR[VidInfo_Age]$PARAM[uc]"/>
 					<param name="vis_age" value="$EXP[VidPan_Age]"/>
-					<param name="lbl_year" value="$PARAM[uo]$VAR[VidPan_YearLabel]$PARAM[uc]"/>
 					<param name="vis_year" value="$EXP[VidPan_Year]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
@@ -860,13 +873,10 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $PARAM[split] + ![$PARAM[flat]] + $EXP[VidPan_Tech]</visible>
 				<include content="MR_PanelSlotsT">
-					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="set" value="VidS"/>
 					<param name="vis_res" value="$EXP[VidPan_Res]"/>
-					<param name="lbl_hdr" value="$VAR[VidInfo_HDRShort]"/>
 					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
-					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
 					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
-					<param name="lbl_atmos" value="Atmos"/>
 					<param name="vis_atmos" value="$EXP[VidPan_Atmos]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
@@ -914,14 +924,13 @@
 					<param name="txtcol" value="$PARAM[txtcol]"/>
 					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_PillSlots">
-					<param name="src_stars" value="ListItem"/>
+				<include content="MR_PillSlotsB">
+					<param name="set" value="VidMeta"/>
+					<param name="uo" value="$PARAM[uo]"/>
+					<param name="uc" value="$PARAM[uc]"/>
 					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
-					<param name="lbl_runtime" value="$PARAM[uo]$VAR[MR_DurItem]$PARAM[uc]"/>
 					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
-					<param name="lbl_age" value="$PARAM[uo]$VAR[VidInfo_Age]$PARAM[uc]"/>
 					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
-					<param name="lbl_year" value="$PARAM[uo]$VAR[VidMeta_YearLabel]$PARAM[uc]"/>
 					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
@@ -978,12 +987,9 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + !$PARAM[split] + ![$PARAM[flat]] + $EXP[VidInfo_HasMedia]</visible>
 				<include content="MR_PillSlots">
-					<param name="lbl_res" value="$VAR[VidInfo_FlagRes]"/>
+					<param name="set" value="VidN"/>
 					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
-					<param name="lbl_hdr" value="$VAR[VidInfo_HDRName]"/>
 					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
-					<param name="lbl_audio" value="$VAR[VidInfo_AudioCodec]$VAR[VidInfo_AudioChannels]"/>
-					<param name="lbl_atmos" value="Atmos"/>
 					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 					<param name="tex" value="$PARAM[tex]"/>
@@ -1113,8 +1119,8 @@
 				<width>$PARAM[width]</width>
 				<height>button_h</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !$EXP[ReduceMotion]" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
+					<effect type="zoom" start="100" end="105" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<control type="group">
 					<visible>Control.HasFocus($PARAM[id])</visible>
@@ -1588,7 +1594,7 @@
 				<param name="gap" value="$VAR[MR_Ground]"/>
 				<param name="visible" value="Control.HasFocus(9002)"/>
 			</include>
-			<!-- the art shown here, for moonrise_artdark.py (Control.GetLabel(9198)): lifts the button bar over dark art -->
+			<!-- the art shown here, for moonrise_home.DarkArt (Control.GetLabel(9198)): lifts the button bar over dark art -->
 			<control type="label" id="9198">
 				<left>0</left>
 				<top>0</top>
@@ -1855,8 +1861,7 @@
 	<include name="VidInfo_Buttons">
 		<!-- track of the segmented bar, one width per button set: segments (resume 292 / play, folder, person 232; icons 52) + 4 per gap + 6 padding each side -->
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !$EXP[ReduceMotion]">Conditional</animation>
-			<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[VidInfo_ButtonsShown] + $EXP[ReduceMotion]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
 			<include content="MR_SegTrack">
 				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
 				<param name="left" value="1187"/>
@@ -1895,8 +1900,7 @@
 		</control>
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
-			<animation effect="fade" start="100" end="0" time="180" tween="cubic" easing="out" condition="!$EXP[VidInfo_ButtonsShown] + !$EXP[ReduceMotion]">Conditional</animation>
-			<animation effect="fade" start="100" end="0" time="0" condition="!$EXP[VidInfo_ButtonsShown] + $EXP[ReduceMotion]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
 			<!-- bottom right like the home hero: one segmented bar, track 435-499 with right edge 1659 (MR_SegTrack above);
 				     the segments end 6 px inside it (1653) and each sits 4 px after the previous one -->
 			<left>359</left>
@@ -3077,71 +3081,38 @@
 		</control>
 	</include>
 	<include name="VidInfo_RowsScroll">
-		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-387" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-332" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
+		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-366" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-387" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-387" time="0"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-332" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-332" time="0"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-366" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-366" time="0"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + !$EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="240" tween="cubic" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)] + $EXP[ReduceMotion]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="0"/>
+		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)]" reversible="true">
+			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
 		</animation>
 	</include>
 	<include name="VidInfo_Rows">
@@ -3155,7 +3126,7 @@
 			<orientation>vertical</orientation>
 			<itemgap>-10</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<scrolltime tween="sine" easing="out">280</scrolltime>
 			<!-- person pages have no lower cards: the rows start right under the hero -->
 			<animation effect="slide" start="0,0" end="0,-312" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<control type="group" id="9406">
@@ -3192,7 +3163,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -3400,7 +3373,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="Control.IsVisible(9001)">9001</onup>
 					<onup condition="!Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
 					<onup condition="!Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
@@ -3467,7 +3440,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_tcast]">9405</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
@@ -3522,7 +3495,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -3730,7 +3705,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_cast]">50</onup>
 					<onup condition="!$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + Control.IsVisible(9001)">9001</onup>
@@ -3798,7 +3773,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4006,7 +3983,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_cast]">50</onup>
 					<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_tcast]">9405</onup>
@@ -4073,7 +4050,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4281,7 +4260,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_crew]">9410</onup>
 					<onup condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_cast]">50</onup>
@@ -4348,7 +4327,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4556,7 +4537,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_recs]">9430</onup>
 					<onup condition="!$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_set]">9420</onup>
 					<onup condition="!$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_crew]">9410</onup>
@@ -4623,7 +4604,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4713,7 +4696,7 @@
 					<height>271</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_similar]">9440</onup>
 					<onup condition="!$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_recs]">9430</onup>
 					<onup condition="!$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_set]">9420</onup>
@@ -4770,7 +4753,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4825,7 +4810,7 @@
 					<height>216</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_videos]">9450</onup>
 					<onup condition="!$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_similar]">9440</onup>
 					<onup condition="!$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_recs]">9430</onup>
@@ -4882,7 +4867,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) + !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) + !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -4922,7 +4909,7 @@
 					<height>250</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_images]">9460</onup>
 					<onup condition="!$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_videos]">9450</onup>
 					<onup condition="!$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_similar]">9440</onup>
@@ -4979,7 +4966,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -5187,7 +5176,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_reviews]">9470</onup>
 					<onup condition="!$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_images]">9460</onup>
 					<onup condition="!$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_videos]">9450</onup>
@@ -5286,7 +5275,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -5494,7 +5485,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_pmovies]">9480</onup>
 					<onup condition="!$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_reviews]">9470</onup>
 					<onup condition="!$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_images]">9460</onup>
@@ -5593,7 +5584,9 @@
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
-					<include>Anim_SkeletonPulse</include>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating"/>
+					</include>
 					<control type="image">
 						<left>18</left>
 						<top>18</top>
@@ -5801,7 +5794,7 @@
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
-					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<scrolltime tween="sine" easing="out">260</scrolltime>
 					<onup condition="$EXP[VidInfo_Nav_ptv]">9485</onup>
 					<onup condition="!$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pmovies]">9480</onup>
 					<onup condition="!$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_reviews]">9470</onup>
@@ -5961,7 +5954,7 @@
 	<expression name="VidInfo_RIs1_globe">String.IsEqual(Skin.String(moonrise.rating.1),globe)</expression>
 	<expression name="VidInfo_RIs1_bafta">String.IsEqual(Skin.String(moonrise.rating.1),bafta)</expression>
 	<expression name="VidInfo_RIs1_emmy">String.IsEqual(Skin.String(moonrise.rating.1),emmy)</expression>
-	<expression name="VidInfo_RShow1">[$EXP[VidInfo_RIs1_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs1_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs1_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs1_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs1_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs1_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs1_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs1_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs1_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs1_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs1_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs1_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs1_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs1_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs1_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow1">$EXP[VidInfo_RIs1_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs1_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs1_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs1_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs1_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs1_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs1_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs1_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs1_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs1_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs1_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs1_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs1_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs1_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide1">$EXP[VidInfo_RIs1_imdb] | $EXP[VidInfo_RIs1_myanimelist]</expression>
 	<expression name="VidInfo_RDim1">[$EXP[VidInfo_RIs1_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs1_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs1_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs1_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon1">
@@ -6057,7 +6050,7 @@
 	<expression name="VidInfo_RIs2_globe">String.IsEqual(Skin.String(moonrise.rating.2),globe)</expression>
 	<expression name="VidInfo_RIs2_bafta">String.IsEqual(Skin.String(moonrise.rating.2),bafta)</expression>
 	<expression name="VidInfo_RIs2_emmy">String.IsEqual(Skin.String(moonrise.rating.2),emmy)</expression>
-	<expression name="VidInfo_RShow2">[$EXP[VidInfo_RIs2_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs2_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs2_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs2_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs2_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs2_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs2_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs2_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs2_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs2_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs2_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs2_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs2_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs2_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs2_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow2">$EXP[VidInfo_RIs2_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs2_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs2_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs2_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs2_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs2_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs2_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs2_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs2_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs2_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs2_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs2_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs2_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs2_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide2">$EXP[VidInfo_RIs2_imdb] | $EXP[VidInfo_RIs2_myanimelist]</expression>
 	<expression name="VidInfo_RDim2">[$EXP[VidInfo_RIs2_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs2_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs2_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs2_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon2">
@@ -6153,7 +6146,7 @@
 	<expression name="VidInfo_RIs3_globe">String.IsEqual(Skin.String(moonrise.rating.3),globe)</expression>
 	<expression name="VidInfo_RIs3_bafta">String.IsEqual(Skin.String(moonrise.rating.3),bafta)</expression>
 	<expression name="VidInfo_RIs3_emmy">String.IsEqual(Skin.String(moonrise.rating.3),emmy)</expression>
-	<expression name="VidInfo_RShow3">[$EXP[VidInfo_RIs3_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs3_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs3_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs3_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs3_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs3_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs3_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs3_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs3_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs3_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs3_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs3_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs3_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs3_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs3_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow3">$EXP[VidInfo_RIs3_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs3_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs3_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs3_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs3_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs3_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs3_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs3_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs3_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs3_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs3_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs3_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs3_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs3_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide3">$EXP[VidInfo_RIs3_imdb] | $EXP[VidInfo_RIs3_myanimelist]</expression>
 	<expression name="VidInfo_RDim3">[$EXP[VidInfo_RIs3_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs3_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs3_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs3_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon3">
@@ -6249,7 +6242,7 @@
 	<expression name="VidInfo_RIs4_globe">String.IsEqual(Skin.String(moonrise.rating.4),globe)</expression>
 	<expression name="VidInfo_RIs4_bafta">String.IsEqual(Skin.String(moonrise.rating.4),bafta)</expression>
 	<expression name="VidInfo_RIs4_emmy">String.IsEqual(Skin.String(moonrise.rating.4),emmy)</expression>
-	<expression name="VidInfo_RShow4">[$EXP[VidInfo_RIs4_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs4_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs4_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs4_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs4_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs4_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs4_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs4_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs4_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs4_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs4_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs4_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs4_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs4_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs4_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow4">$EXP[VidInfo_RIs4_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs4_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs4_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs4_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs4_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs4_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs4_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs4_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs4_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs4_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs4_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs4_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs4_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs4_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide4">$EXP[VidInfo_RIs4_imdb] | $EXP[VidInfo_RIs4_myanimelist]</expression>
 	<expression name="VidInfo_RDim4">[$EXP[VidInfo_RIs4_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs4_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs4_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs4_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon4">
@@ -6345,7 +6338,7 @@
 	<expression name="VidInfo_RIs5_globe">String.IsEqual(Skin.String(moonrise.rating.5),globe)</expression>
 	<expression name="VidInfo_RIs5_bafta">String.IsEqual(Skin.String(moonrise.rating.5),bafta)</expression>
 	<expression name="VidInfo_RIs5_emmy">String.IsEqual(Skin.String(moonrise.rating.5),emmy)</expression>
-	<expression name="VidInfo_RShow5">[$EXP[VidInfo_RIs5_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs5_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs5_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs5_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs5_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs5_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs5_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs5_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs5_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs5_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs5_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs5_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs5_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs5_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs5_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow5">$EXP[VidInfo_RIs5_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs5_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs5_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs5_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs5_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs5_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs5_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs5_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs5_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs5_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs5_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs5_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs5_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs5_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide5">$EXP[VidInfo_RIs5_imdb] | $EXP[VidInfo_RIs5_myanimelist]</expression>
 	<expression name="VidInfo_RDim5">[$EXP[VidInfo_RIs5_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs5_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs5_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs5_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon5">
@@ -6441,7 +6434,7 @@
 	<expression name="VidInfo_RIs6_globe">String.IsEqual(Skin.String(moonrise.rating.6),globe)</expression>
 	<expression name="VidInfo_RIs6_bafta">String.IsEqual(Skin.String(moonrise.rating.6),bafta)</expression>
 	<expression name="VidInfo_RIs6_emmy">String.IsEqual(Skin.String(moonrise.rating.6),emmy)</expression>
-	<expression name="VidInfo_RShow6">[$EXP[VidInfo_RIs6_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs6_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs6_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs6_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs6_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs6_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs6_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs6_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs6_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs6_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs6_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs6_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs6_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs6_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs6_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow6">$EXP[VidInfo_RIs6_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs6_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs6_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs6_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs6_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs6_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs6_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs6_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs6_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs6_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs6_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs6_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs6_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs6_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide6">$EXP[VidInfo_RIs6_imdb] | $EXP[VidInfo_RIs6_myanimelist]</expression>
 	<expression name="VidInfo_RDim6">[$EXP[VidInfo_RIs6_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs6_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs6_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs6_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon6">
@@ -6537,7 +6530,7 @@
 	<expression name="VidInfo_RIs7_globe">String.IsEqual(Skin.String(moonrise.rating.7),globe)</expression>
 	<expression name="VidInfo_RIs7_bafta">String.IsEqual(Skin.String(moonrise.rating.7),bafta)</expression>
 	<expression name="VidInfo_RIs7_emmy">String.IsEqual(Skin.String(moonrise.rating.7),emmy)</expression>
-	<expression name="VidInfo_RShow7">[$EXP[VidInfo_RIs7_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs7_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs7_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs7_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs7_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs7_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs7_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs7_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs7_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs7_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs7_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs7_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs7_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs7_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs7_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow7">$EXP[VidInfo_RIs7_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs7_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs7_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs7_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs7_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs7_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs7_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs7_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs7_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs7_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs7_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs7_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs7_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs7_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide7">$EXP[VidInfo_RIs7_imdb] | $EXP[VidInfo_RIs7_myanimelist]</expression>
 	<expression name="VidInfo_RDim7">[$EXP[VidInfo_RIs7_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs7_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs7_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs7_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon7">
@@ -6633,7 +6626,7 @@
 	<expression name="VidInfo_RIs8_globe">String.IsEqual(Skin.String(moonrise.rating.8),globe)</expression>
 	<expression name="VidInfo_RIs8_bafta">String.IsEqual(Skin.String(moonrise.rating.8),bafta)</expression>
 	<expression name="VidInfo_RIs8_emmy">String.IsEqual(Skin.String(moonrise.rating.8),emmy)</expression>
-	<expression name="VidInfo_RShow8">[$EXP[VidInfo_RIs8_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs8_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs8_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs8_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs8_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs8_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs8_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs8_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs8_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs8_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs8_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs8_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs8_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs8_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs8_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow8">$EXP[VidInfo_RIs8_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs8_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs8_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs8_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs8_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs8_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs8_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs8_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs8_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs8_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs8_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs8_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs8_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs8_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide8">$EXP[VidInfo_RIs8_imdb] | $EXP[VidInfo_RIs8_myanimelist]</expression>
 	<expression name="VidInfo_RDim8">[$EXP[VidInfo_RIs8_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs8_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs8_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs8_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon8">
@@ -6729,7 +6722,7 @@
 	<expression name="VidInfo_RIs9_globe">String.IsEqual(Skin.String(moonrise.rating.9),globe)</expression>
 	<expression name="VidInfo_RIs9_bafta">String.IsEqual(Skin.String(moonrise.rating.9),bafta)</expression>
 	<expression name="VidInfo_RIs9_emmy">String.IsEqual(Skin.String(moonrise.rating.9),emmy)</expression>
-	<expression name="VidInfo_RShow9">[$EXP[VidInfo_RIs9_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs9_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs9_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs9_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs9_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs9_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs9_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs9_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs9_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs9_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs9_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs9_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs9_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs9_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs9_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow9">$EXP[VidInfo_RIs9_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs9_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs9_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs9_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs9_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs9_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs9_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs9_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs9_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs9_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs9_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs9_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs9_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs9_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide9">$EXP[VidInfo_RIs9_imdb] | $EXP[VidInfo_RIs9_myanimelist]</expression>
 	<expression name="VidInfo_RDim9">[$EXP[VidInfo_RIs9_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs9_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs9_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs9_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon9">
@@ -6825,7 +6818,7 @@
 	<expression name="VidInfo_RIs10_globe">String.IsEqual(Skin.String(moonrise.rating.10),globe)</expression>
 	<expression name="VidInfo_RIs10_bafta">String.IsEqual(Skin.String(moonrise.rating.10),bafta)</expression>
 	<expression name="VidInfo_RIs10_emmy">String.IsEqual(Skin.String(moonrise.rating.10),emmy)</expression>
-	<expression name="VidInfo_RShow10">[$EXP[VidInfo_RIs10_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs10_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs10_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs10_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs10_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs10_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs10_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs10_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs10_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs10_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs10_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs10_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs10_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs10_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs10_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow10">$EXP[VidInfo_RIs10_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs10_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs10_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs10_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs10_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs10_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs10_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs10_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs10_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs10_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs10_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs10_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs10_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs10_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide10">$EXP[VidInfo_RIs10_imdb] | $EXP[VidInfo_RIs10_myanimelist]</expression>
 	<expression name="VidInfo_RDim10">[$EXP[VidInfo_RIs10_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs10_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs10_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs10_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon10">
@@ -6921,7 +6914,7 @@
 	<expression name="VidInfo_RIs11_globe">String.IsEqual(Skin.String(moonrise.rating.11),globe)</expression>
 	<expression name="VidInfo_RIs11_bafta">String.IsEqual(Skin.String(moonrise.rating.11),bafta)</expression>
 	<expression name="VidInfo_RIs11_emmy">String.IsEqual(Skin.String(moonrise.rating.11),emmy)</expression>
-	<expression name="VidInfo_RShow11">[$EXP[VidInfo_RIs11_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs11_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs11_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs11_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs11_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs11_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs11_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs11_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs11_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs11_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs11_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs11_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs11_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs11_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs11_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow11">$EXP[VidInfo_RIs11_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs11_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs11_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs11_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs11_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs11_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs11_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs11_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs11_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs11_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs11_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs11_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs11_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs11_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide11">$EXP[VidInfo_RIs11_imdb] | $EXP[VidInfo_RIs11_myanimelist]</expression>
 	<expression name="VidInfo_RDim11">[$EXP[VidInfo_RIs11_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs11_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs11_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs11_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon11">
@@ -7017,7 +7010,7 @@
 	<expression name="VidInfo_RIs12_globe">String.IsEqual(Skin.String(moonrise.rating.12),globe) | String.IsEmpty(Skin.String(moonrise.rating.12))</expression>
 	<expression name="VidInfo_RIs12_bafta">String.IsEqual(Skin.String(moonrise.rating.12),bafta)</expression>
 	<expression name="VidInfo_RIs12_emmy">String.IsEqual(Skin.String(moonrise.rating.12),emmy)</expression>
-	<expression name="VidInfo_RShow12">[$EXP[VidInfo_RIs12_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs12_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs12_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs12_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs12_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs12_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs12_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs12_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs12_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs12_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs12_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs12_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs12_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs12_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs12_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow12">$EXP[VidInfo_RIs12_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs12_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs12_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs12_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs12_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs12_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs12_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs12_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs12_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs12_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs12_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs12_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs12_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs12_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide12">$EXP[VidInfo_RIs12_imdb] | $EXP[VidInfo_RIs12_myanimelist]</expression>
 	<expression name="VidInfo_RDim12">[$EXP[VidInfo_RIs12_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs12_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs12_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs12_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon12">
@@ -7113,7 +7106,7 @@
 	<expression name="VidInfo_RIs13_globe">String.IsEqual(Skin.String(moonrise.rating.13),globe)</expression>
 	<expression name="VidInfo_RIs13_bafta">String.IsEqual(Skin.String(moonrise.rating.13),bafta) | String.IsEmpty(Skin.String(moonrise.rating.13))</expression>
 	<expression name="VidInfo_RIs13_emmy">String.IsEqual(Skin.String(moonrise.rating.13),emmy)</expression>
-	<expression name="VidInfo_RShow13">[$EXP[VidInfo_RIs13_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs13_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs13_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs13_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs13_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs13_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs13_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs13_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs13_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs13_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs13_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs13_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs13_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs13_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs13_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow13">$EXP[VidInfo_RIs13_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs13_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs13_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs13_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs13_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs13_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs13_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs13_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs13_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs13_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs13_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs13_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs13_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs13_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide13">$EXP[VidInfo_RIs13_imdb] | $EXP[VidInfo_RIs13_myanimelist]</expression>
 	<expression name="VidInfo_RDim13">[$EXP[VidInfo_RIs13_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs13_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs13_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs13_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon13">
@@ -7209,7 +7202,7 @@
 	<expression name="VidInfo_RIs14_globe">String.IsEqual(Skin.String(moonrise.rating.14),globe)</expression>
 	<expression name="VidInfo_RIs14_bafta">String.IsEqual(Skin.String(moonrise.rating.14),bafta)</expression>
 	<expression name="VidInfo_RIs14_emmy">String.IsEqual(Skin.String(moonrise.rating.14),emmy) | String.IsEmpty(Skin.String(moonrise.rating.14))</expression>
-	<expression name="VidInfo_RShow14">[$EXP[VidInfo_RIs14_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs14_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs14_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs14_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs14_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs14_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs14_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs14_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs14_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs14_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs14_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs14_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs14_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs14_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs14_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow14">$EXP[VidInfo_RIs14_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs14_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs14_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs14_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs14_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs14_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs14_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs14_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs14_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs14_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs14_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs14_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs14_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs14_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide14">$EXP[VidInfo_RIs14_imdb] | $EXP[VidInfo_RIs14_myanimelist]</expression>
 	<expression name="VidInfo_RDim14">[$EXP[VidInfo_RIs14_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs14_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs14_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs14_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon14">
@@ -7305,7 +7298,7 @@
 	<expression name="VidInfo_RIs15_globe">String.IsEqual(Skin.String(moonrise.rating.15),globe)</expression>
 	<expression name="VidInfo_RIs15_bafta">String.IsEqual(Skin.String(moonrise.rating.15),bafta)</expression>
 	<expression name="VidInfo_RIs15_emmy">String.IsEqual(Skin.String(moonrise.rating.15),emmy)</expression>
-	<expression name="VidInfo_RShow15">[$EXP[VidInfo_RIs15_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]]] | [$EXP[VidInfo_RIs15_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]]] | [$EXP[VidInfo_RIs15_metacritic] + [$EXP[VidInfo_Has_metacritic]]] | [$EXP[VidInfo_RIs15_rottentomatoes] + [$EXP[VidInfo_Has_rottentomatoes]]] | [$EXP[VidInfo_RIs15_popcorn] + [$EXP[VidInfo_Has_popcorn]]] | [$EXP[VidInfo_RIs15_trakt] + [$EXP[VidInfo_Has_trakt]]] | [$EXP[VidInfo_RIs15_letterboxd] + [$EXP[VidInfo_Has_letterboxd]]] | [$EXP[VidInfo_RIs15_metacriticuser] + [$EXP[VidInfo_Has_metacriticuser]]] | [$EXP[VidInfo_RIs15_rogerebert] + [$EXP[VidInfo_Has_rogerebert]]] | [$EXP[VidInfo_RIs15_myanimelist] + [$EXP[VidInfo_Has_myanimelist]]] | [$EXP[VidInfo_RIs15_kodi] + [$EXP[VidInfo_Has_kodiown]]] | [$EXP[VidInfo_RIs15_oscar] + [$EXP[VidInfo_Has_oscar]]] | [$EXP[VidInfo_RIs15_globe] + [$EXP[VidInfo_Has_globe]]] | [$EXP[VidInfo_RIs15_bafta] + [$EXP[VidInfo_Has_bafta]]] | [$EXP[VidInfo_RIs15_emmy] + [$EXP[VidInfo_Has_emmy]]]</expression>
+	<expression name="VidInfo_RShow15">$EXP[VidInfo_RIs15_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs15_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs15_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs15_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs15_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs15_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs15_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs15_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs15_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs15_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs15_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs15_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs15_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs15_emmy] + $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RWide15">$EXP[VidInfo_RIs15_imdb] | $EXP[VidInfo_RIs15_myanimelist]</expression>
 	<expression name="VidInfo_RDim15">[$EXP[VidInfo_RIs15_oscar] + !$EXP[VidInfo_Won_oscar]] | [$EXP[VidInfo_RIs15_globe] + !$EXP[VidInfo_Won_globe]] | [$EXP[VidInfo_RIs15_bafta] + !$EXP[VidInfo_Won_bafta]] | [$EXP[VidInfo_RIs15_emmy] + !$EXP[VidInfo_Won_emmy]]</expression>
 	<variable name="VidInfo_RIcon15">
@@ -7531,7 +7524,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- reviews row: up to 20 reviews fetched by scripts/moonrise_reviews.py (all languages, Kodi's first) -->
+	<!-- reviews row: up to 20 reviews fetched by scripts/moonrise_studio.py (all languages, Kodi's first) -->
 	<include name="VidInfo_ReviewItems">
 		<content>
 			<item>
@@ -7943,7 +7936,7 @@
 				<width>1600</width>
 				<height>900</height>
 				<aspectratio>keep</aspectratio>
-				<fadetime>180</fadetime>
+				<fadetime>250</fadetime>
 				<texture background="true">$INFO[Container(9460).ListItem.Art(thumb)]</texture>
 			</control>
 			<control type="label">

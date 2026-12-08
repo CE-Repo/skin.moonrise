@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
+	<onload>SetProperty(moonrise.leftmins,$VAR[MR_LeftMinsQ],home)</onload>
 	<onload>SetProperty(moonrise.origin.dbid,$INFO[ListItem.DBID],home)</onload>
 	<onload>SetProperty(moonrise.origin.type,$VAR[VidInfo_OriginType],home)</onload>
 	<onload>SetProperty(moonrise.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
@@ -8,10 +9,12 @@
 	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
 	<!-- person pages load their rows page by page (lazy loading, see moonrise_studio.py) -->
 	<onload>ClearProperty(moonrise.lazy.id,home)</onload>
+	<!-- lower rows: 2 s later (VidInfo_Late) -->
+	<onload>ClearProperty(moonrise.info.late,home)</onload>
+	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
+	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
+	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
-	<!-- reviews in all languages (TMDb Helper only fetches Kodi's language) -->
-	<onload>RunScript(special://skin/scripts/moonrise_reviews.py)</onload>
-	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(moonrise.ratingsservice.owned)</onload>
 	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
@@ -64,18 +67,12 @@
 		</control>
 		<control type="group">
 			<description>page (slides up while the cast row has focus)</description>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson] + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="240" tween="cubic" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="0"/>
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-440" time="480" tween="sine" easing="inout"/>
 			</animation>
 			<!-- person pages: the rows sit 312 higher (no lower cards), so the page goes up less: hero above the first row -->
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson] + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-128" time="240" tween="cubic" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-128" time="0"/>
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-128" time="480" tween="sine" easing="inout"/>
 			</animation>
 			<include>VidInfo_RowsScroll</include>
 			<control type="group">

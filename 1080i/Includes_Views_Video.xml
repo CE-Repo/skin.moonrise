@@ -1267,8 +1267,8 @@
 				<top>$PARAM[pad]</top>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="106" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="$PARAM[mask]"/>
@@ -1355,6 +1355,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
 					<visible>![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<include>Anim_FadeVisible</include>
 				</control>
 				<control type="label">
 					<width max="720">auto</width>
@@ -1394,6 +1395,7 @@
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
 				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="label">
 				<width max="752">auto</width>
@@ -1420,11 +1422,8 @@
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
 			<!-- shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
-			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + !$EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out"/>
-			</animation>
-			<animation type="Conditional" condition="$EXP[VidView_BarHidden] + $EXP[ReduceMotion]" reversible="true">
-				<effect type="fade" start="100" end="0" time="0"/>
+			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
+				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
 			</animation>
 			<control type="button" id="9323">
 				<include content="VidView_PillFixed">
@@ -1571,6 +1570,7 @@
 				<height>2</height>
 				<texture/>
 				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1641,6 +1641,7 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
+				<include>Anim_FadeVisible</include>
 				<include content="VidView_DetailFlow">
 					<param name="ghost" value="true"/>
 				</include>
@@ -1656,6 +1657,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
 					<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)</visible>
+					<include>Anim_FadeVisible</include>
 				</control>
 				<control type="label">
 					<width>vv_panel_w</width>
@@ -1683,6 +1685,7 @@
 	</include>
 	<include name="VidView_Detail">
 		<control type="group">
+			<include>Anim_ScrollDim</include>
 			<left>page_margin</left>
 			<top>vv_top</top>
 			<width>vv_panel_w</width>
@@ -1700,6 +1703,7 @@
 				<width>vv_panel_w</width>
 				<height>28</height>
 				<visible>![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]</visible>
+				<include>Anim_FadeVisible</include>
 				<control type="image">
 					<left>0</left>
 					<top>9</top>
@@ -1933,7 +1937,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
 				<itemlayout width="178" height="251" infoupdate="100">
@@ -1974,7 +1978,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</visible>
 				<itemlayout width="181" height="251" infoupdate="100">
@@ -2105,7 +2109,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31314">list</viewtype>
 				<visible>Container.Content(episodes)</visible>
 				<itemlayout width="1076" height="150" infoupdate="100">
@@ -2135,7 +2139,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
 				<itemlayout width="1076" height="150" infoupdate="100">
@@ -2169,7 +2173,7 @@
 				<ondown>Action(firstpage)</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="75" infoupdate="100">
 					<include>MR_LibListRow</include>
@@ -2265,6 +2269,7 @@
 				<height>2</height>
 				<texture/>
 				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- 4 lines under a one-line title, 3 under a two-line title or a logo (so Regie / Genre still fit);
 			     a collection has no tagline, ratings or credits: 9 / 7 lines -->
@@ -2329,9 +2334,10 @@
 				<width>1140</width>
 				<height>580</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>240</fadetime>
+				<fadetime>340</fadetime>
 				<texture background="true" diffuse="moonrise/mask_spot_580.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="group">
 				<left>1300</left>
@@ -2353,6 +2359,7 @@
 				</include>
 			</control>
 			<control type="grouplist">
+				<include>Anim_ScrollDim</include>
 				<left>40</left>
 				<top>32</top>
 				<width>760</width>
@@ -2364,6 +2371,7 @@
 			</control>
 			<!-- Regie / Genre docked right above the posters: bottom-aligned twin of the block above + credits -->
 			<control type="grouplist">
+				<include>Anim_ScrollDim</include>
 				<left>40</left>
 				<top>32</top>
 				<width>760</width>
@@ -2429,6 +2437,7 @@
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="group">
+				<include>Anim_ScrollDim</include>
 				<left>40</left>
 				<top>25</top>
 				<width>670</width>
@@ -2450,8 +2459,8 @@
 				<top>18</top>
 				<width>140</width>
 				<height>210</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="106" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_poster_140x210.png"/>
@@ -2521,7 +2530,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>Action(firstpage)</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
 				<itemlayout width="162" height="312" infoupdate="100">
@@ -2580,8 +2589,8 @@
 				<top>16</top>
 				<width>290</width>
 				<height>163</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="104" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="104" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="moonrise/mask_land_373x210.png"/>
@@ -2659,7 +2668,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
 				<itemlayout width="327" height="251" infoupdate="100">
 					<include>VidView_WideItem</include>
@@ -3159,7 +3168,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31322">biglist</viewtype>
 				<visible>Container.Content(movies) | Container.Content(episodes) | Container.Content(musicvideos)</visible>
 				<itemlayout width="1636" height="102" infoupdate="100">

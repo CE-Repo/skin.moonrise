@@ -45,8 +45,8 @@
 				<top>18</top>
 				<width>184</width>
 				<height>184</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="106" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
 					<param name="mask" value="masks/square_round8_184.png"/>
@@ -98,7 +98,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years) | Container.Content(songs)</visible>
 				<itemlayout width="214" height="282" infoupdate="100">
@@ -188,7 +188,7 @@
 				<ondown>noop</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>ActivateWindow(1160)</onright>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="76" condition="Container.Content(songs)" infoupdate="100">
 					<include>MusicView_SongRow</include>
@@ -222,8 +222,8 @@
 				<top>18</top>
 				<width>168</width>
 				<height>168</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="106" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ParentTile">
 					<param name="icon" value="36"/>
@@ -260,7 +260,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="moonrise/mask_circle.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -270,7 +270,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="masks/square_round8_168.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -342,7 +342,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years)</visible>
 				<itemlayout width="204" height="262" infoupdate="100">
@@ -400,9 +400,10 @@
 				<width>1140</width>
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>240</fadetime>
+				<fadetime>340</fadetime>
 				<texture background="true" diffuse="moonrise/mask_spot.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_SpotFanart]</texture>
 				<visible>$EXP[MusicView_SpotHasFanart]</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="group">
 				<left>1250</left>
@@ -424,7 +425,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="moonrise/mask_circle_340.png" colordiffuse="$VAR[MR_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
 					<visible>String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -434,7 +435,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="masks/square_round8_340.png" colordiffuse="$VAR[MR_ArtDim]">$INFO[ListItem.Art(thumb)]</texture>
 					<visible>!String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -486,6 +487,7 @@
 				<label>$VAR[MusicView_SpotKicker]</label>
 			</control>
 			<control type="grouplist">
+				<include>Anim_ScrollDim</include>
 				<left>40</left>
 				<top>140</top>
 				<width>760</width>
@@ -533,6 +535,7 @@
 				</control>
 			</control>
 			<control type="group">
+				<include>Anim_ScrollDim</include>
 				<left>40</left>
 				<top>140</top>
 				<width>760</width>
@@ -551,8 +554,8 @@
 				<top>18</top>
 				<width>150</width>
 				<height>150</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused] + !$EXP[ReduceMotion]">
-					<effect type="zoom" start="100" end="106" center="auto" time="180" tween="cubic" easing="out"/>
+				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
+					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ParentTile">
 					<param name="icon" value="32"/>
@@ -589,7 +592,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="moonrise/mask_circle_150.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -599,7 +602,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<aspectratio scalediffuse="false">scale</aspectratio>
-					<fadetime>180</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" diffuse="masks/square_round8_150.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
@@ -671,7 +674,7 @@
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>ActivateWindow(1160)</onright>
 				<preloaditems>2</preloaditems>
-				<scrolltime tween="cubic" easing="out">260</scrolltime>
+				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</visible>
 				<itemlayout width="180" height="270" infoupdate="100">
@@ -735,6 +738,7 @@
 				<label>$VAR[MusicView_Kicker]</label>
 			</control>
 			<control type="grouplist">
+				<include>Anim_ScrollDim</include>
 				<left>0</left>
 				<top>410</top>
 				<width>500</width>
