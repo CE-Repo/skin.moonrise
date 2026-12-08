@@ -1366,7 +1366,7 @@
 	</include>
 	<!-- five stars in an outlined chip (own Kodi rating first) -->
 	<include name="MR_StarsChip">
-		<param name="src">ListItem</param>
+		<param name="sk"></param>
 		<param name="visible">true</param>
 		<param name="tex">moonrise/chip_28_line.png</param>
 		<param name="texborder">10</param>
@@ -1384,7 +1384,7 @@
 				<control type="group">
 					<left>13</left>
 					<include content="MR_StarsInline">
-						<param name="src" value="$PARAM[src]"/>
+						<param name="sk" value="$PARAM[sk]"/>
 					</include>
 				</control>
 			</control>
@@ -1637,7 +1637,7 @@
 		<param name="vis_runtime">false</param>
 		<param name="vis_age">false</param>
 		<param name="vis_year">false</param>
-		<param name="src_stars">ListItem</param>
+		<param name="sk_stars"></param>
 		<param name="vis_stars">false</param>
 		<param name="tex">moonrise/chip_28_line.png</param>
 		<param name="texborder">10</param>
@@ -1647,7 +1647,7 @@
 		<param name="pad">11</param>
 		<definition>
 			<include content="MR_StarsChip">
-				<param name="src" value="$PARAM[src_stars]"/>
+				<param name="sk" value="$PARAM[sk_stars]"/>
 				<param name="visible" value="$PARAM[vis_stars]"/>
 				<param name="tex" value="$PARAM[tex]"/>
 				<param name="texborder" value="$PARAM[texborder]"/>
@@ -1751,7 +1751,7 @@
 		<param name="vis_runtime">false</param>
 		<param name="vis_age">false</param>
 		<param name="vis_year">false</param>
-		<param name="src_stars">ListItem</param>
+		<param name="sk_stars"></param>
 		<param name="vis_stars">false</param>
 		<param name="tex">moonrise/chip_28_line.png</param>
 		<param name="texborder">10</param>
@@ -1761,7 +1761,7 @@
 		<param name="pad">11</param>
 		<definition>
 			<include content="MR_StarsChip">
-				<param name="src" value="$PARAM[src_stars]"/>
+				<param name="sk" value="$PARAM[sk_stars]"/>
 				<param name="visible" value="$PARAM[vis_stars]"/>
 				<param name="tex" value="$PARAM[tex]"/>
 				<param name="texborder" value="$PARAM[texborder]"/>
@@ -1799,9 +1799,58 @@
 			</include>
 		</definition>
 	</include>
-	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; src = ListItem / Container(id).ListItem -->
+	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see MR_StarsTex) -->
+	<!-- lit half stars as one strip (media/moonrise/stars/1-10.png = 0.5-5 stars); key per source: none ListItem, H home spotlight, HLI home card, VP player -->
+	<variable name="MR_StarsTex">
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/10.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,9)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,9) | [Integer.IsEqual(ListItem.Rating,8) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/9.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,8)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,8) | [Integer.IsEqual(ListItem.Rating,7) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/8.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,7)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,7) | [Integer.IsEqual(ListItem.Rating,6) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/7.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,6)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,6) | [Integer.IsEqual(ListItem.Rating,5) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/6.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,5)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,5) | [Integer.IsEqual(ListItem.Rating,4) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/5.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,4)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,4) | [Integer.IsEqual(ListItem.Rating,3) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/4.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,3)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,3) | [Integer.IsEqual(ListItem.Rating,2) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/3.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,2)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,2) | [Integer.IsEqual(ListItem.Rating,1) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/2.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,1)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,1) | [Integer.IsEqual(ListItem.Rating,0) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/1.png</value>
+	</variable>
+	<variable name="MR_StarsTexH">
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,10)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,10) | [Integer.IsEqual(Container(9101).ListItem.Rating,9) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/10.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,9)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,9) | [Integer.IsEqual(Container(9101).ListItem.Rating,8) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/9.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,8)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,8) | [Integer.IsEqual(Container(9101).ListItem.Rating,7) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/8.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,7)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,7) | [Integer.IsEqual(Container(9101).ListItem.Rating,6) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/7.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,6)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,6) | [Integer.IsEqual(Container(9101).ListItem.Rating,5) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/6.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,5)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,5) | [Integer.IsEqual(Container(9101).ListItem.Rating,4) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/5.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,4)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,4) | [Integer.IsEqual(Container(9101).ListItem.Rating,3) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/4.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,3)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,3) | [Integer.IsEqual(Container(9101).ListItem.Rating,2) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/3.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,2)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,2) | [Integer.IsEqual(Container(9101).ListItem.Rating,1) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/2.png</value>
+		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,1)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,1) | [Integer.IsEqual(Container(9101).ListItem.Rating,0) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">moonrise/stars/1.png</value>
+	</variable>
+	<variable name="MR_StarsTexHLI">
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/10.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,9)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,9) | [Integer.IsEqual(ListItem.Rating,8) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/9.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,8)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,8) | [Integer.IsEqual(ListItem.Rating,7) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/8.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,7)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,7) | [Integer.IsEqual(ListItem.Rating,6) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/7.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,6)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,6) | [Integer.IsEqual(ListItem.Rating,5) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/6.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,5)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,5) | [Integer.IsEqual(ListItem.Rating,4) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/5.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,4)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,4) | [Integer.IsEqual(ListItem.Rating,3) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/4.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,3)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,3) | [Integer.IsEqual(ListItem.Rating,2) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/3.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,2)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,2) | [Integer.IsEqual(ListItem.Rating,1) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/2.png</value>
+		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,1)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,1) | [Integer.IsEqual(ListItem.Rating,0) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/1.png</value>
+	</variable>
+	<variable name="MR_StarsTexVP">
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,10)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,10) | [Integer.IsEqual(VideoPlayer.Rating,9) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/10.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,9)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,9) | [Integer.IsEqual(VideoPlayer.Rating,8) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/9.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,8)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,8) | [Integer.IsEqual(VideoPlayer.Rating,7) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/8.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,7)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,7) | [Integer.IsEqual(VideoPlayer.Rating,6) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/7.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,6)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,6) | [Integer.IsEqual(VideoPlayer.Rating,5) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/6.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,5)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,5) | [Integer.IsEqual(VideoPlayer.Rating,4) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/5.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,4)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,4) | [Integer.IsEqual(VideoPlayer.Rating,3) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/4.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,3)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,3) | [Integer.IsEqual(VideoPlayer.Rating,2) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/3.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,2)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,2) | [Integer.IsEqual(VideoPlayer.Rating,1) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/2.png</value>
+		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,1)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,1) | [Integer.IsEqual(VideoPlayer.Rating,0) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/1.png</value>
+	</variable>
 	<include name="MR_StarsInline">
-		<param name="src">ListItem</param>
+		<param name="sk"></param>
 		<param name="visible">true</param>
 		<definition>
 			<control type="group">
@@ -1809,119 +1858,16 @@
 				<height>32</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="image">
-					<left>0</left>
 					<top>5</top>
-					<width>22</width>
+					<width>122</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/stars/10.png</texture>
 				</control>
 				<control type="image">
-					<left>0</left>
 					<top>5</top>
-					<width>22</width>
+					<width>122</width>
 					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,1)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,1) | [Integer.IsEqual($PARAM[src].Rating,0) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,2)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,2) | [Integer.IsEqual($PARAM[src].Rating,1) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>25</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
-				</control>
-				<control type="image">
-					<left>25</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,3)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,3) | [Integer.IsEqual($PARAM[src].Rating,2) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>25</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,4)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,4) | [Integer.IsEqual($PARAM[src].Rating,3) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>50</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
-				</control>
-				<control type="image">
-					<left>50</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,5)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,5) | [Integer.IsEqual($PARAM[src].Rating,4) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>50</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,6)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,6) | [Integer.IsEqual($PARAM[src].Rating,5) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>75</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
-				</control>
-				<control type="image">
-					<left>75</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,7)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,7) | [Integer.IsEqual($PARAM[src].Rating,6) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>75</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,8)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,8) | [Integer.IsEqual($PARAM[src].Rating,7) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>100</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/star.png</texture>
-				</control>
-				<control type="image">
-					<left>100</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star_left.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,9)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,9) | [Integer.IsEqual($PARAM[src].Rating,8) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
-				</control>
-				<control type="image">
-					<left>100</left>
-					<top>5</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">moonrise/icons/20/star.png</texture>
-					<visible>[[Integer.IsGreater($PARAM[src].UserRating,0) + Integer.IsGreaterOrEqual($PARAM[src].UserRating,10)] | [!Integer.IsGreater($PARAM[src].UserRating,0) + [Integer.IsGreaterOrEqual($PARAM[src].Rating,10) | [Integer.IsEqual($PARAM[src].Rating,9) + [String.Contains($PARAM[src].Rating,.5) | String.Contains($PARAM[src].Rating,.6) | String.Contains($PARAM[src].Rating,.7) | String.Contains($PARAM[src].Rating,.8) | String.Contains($PARAM[src].Rating,.9)]]]]]</visible>
+					<texture colordiffuse="$VAR[MR_Ink]">$VAR[MR_StarsTex$PARAM[sk]]</texture>
 				</control>
 			</control>
 		</definition>
