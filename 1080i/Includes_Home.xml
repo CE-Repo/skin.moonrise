@@ -556,6 +556,7 @@
 				<width>1000</width>
 				<height>home_hero_h</height>
 				<visible>!$EXP[Home_HasHero] + !Container(9101).IsUpdating + !$EXP[Home_CardHero]</visible>
+				<include>Anim_FadeVisible</include>
 				<control type="label">
 					<left>0</left>
 					<top>110</top>
@@ -635,6 +636,7 @@
 							<itemgap>6</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
 							<visible>[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]</visible>
+							<include>Anim_FadeVisible</include>
 							<include content="MR_PillSlots">
 								<param name="lbl_res" value="[UPPERCASE]$VAR[Home_HeroRes$PARAM[v]][/UPPERCASE]"/>
 								<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
@@ -1164,6 +1166,7 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
 				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<include>Anim_FocusFill</include>
 			</control>
 			<control type="label">
 				<left>68</left>
@@ -1550,6 +1553,7 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[empty]</label>
 					<visible>!$PARAM[has] + !Container($PARAM[id]).IsUpdating</visible>
+					<include>Anim_FadeVisible</include>
 				</control>
 				<include content="Home_SkeletonRow">
 					<param name="visible" value="!$PARAM[has] + Container($PARAM[id]).IsUpdating"/>
@@ -1672,6 +1676,7 @@
 						<height>20</height>
 						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/20/clock.png</texture>
 						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
+						<include>Anim_FadeVisible</include>
 					</control>
 					<control type="label">
 						<width max="300">auto</width>
