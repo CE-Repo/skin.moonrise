@@ -11,7 +11,14 @@
 
      Animation speed (Skin settings, Look): every animation exists three times, $EXP[MotionSlow] (x1.35),
      $EXP[MotionNormal] and $EXP[MotionFast] (x0.65); the times in these comments are the normal ones.
-     The Reduce motion variants ($EXP[ReduceMotion]) stay as they are. -->
+     The Reduce motion variants ($EXP[ReduceMotion]) stay as they are.
+
+     ONE Hidden and ONE Focus animation per control, never speed / Reduce motion variants of them: when a
+     control shows again, Kodi resets only the FIRST Hidden animation it has (the first Focus one on
+     unfocus), whatever its condition. A later variant that did run would stay applied, and the control
+     would stay invisible (or zoomed) for good. Hidden and Focus therefore run at the normal speed, and
+     not at all with Reduce motion. Visible, WindowOpen / WindowClose and Conditional animations may have
+     variants (Visible ends at full opacity, so a left-over one is harmless). -->
 <includes>
 	<include name="Anim_WindowOpenClose">
 		<animation type="WindowOpen" condition="$EXP[MotionSlow]">
@@ -206,14 +213,8 @@
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
 			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="Hidden" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="100" end="0" time="400" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionNormal]">
+		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionFast]">
-			<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 		</animation>
 		<animation type="WindowClose" condition="$EXP[MotionSlow]">
 			<effect type="fade" start="100" end="0" time="400" tween="sine" easing="inout"/>
@@ -246,23 +247,12 @@
 				<effect type="zoom" start="100,$PARAM[from]" end="100,100" center="960,1016" time="300" tween="sine" easing="inout"/>
 				<effect type="fade" start="0" end="100" time="180" tween="sine" easing="out"/>
 			</animation>
-			<animation type="Hidden" condition="$EXP[MotionSlow]">
-				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="620" tween="sine" easing="inout"/>
-				<effect type="fade" start="100" end="0" delay="380" time="240" tween="sine" easing="inout"/>
-			</animation>
-			<animation type="Hidden" condition="$EXP[MotionNormal]">
+			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="460" tween="sine" easing="inout"/>
 				<effect type="fade" start="100" end="0" delay="280" time="180" tween="sine" easing="inout"/>
 			</animation>
-			<animation type="Hidden" condition="$EXP[MotionFast]">
-				<effect type="zoom" start="100,100" end="100,$PARAM[from]" center="960,1016" time="300" tween="sine" easing="inout"/>
-				<effect type="fade" start="100" end="0" delay="180" time="120" tween="sine" easing="inout"/>
-			</animation>
 			<animation type="Visible" condition="$EXP[ReduceMotion]">
 				<effect type="fade" start="0" end="100" time="220" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Hidden" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" delay="220" time="1"/>
 			</animation>
 		</definition>
 	</include>
@@ -281,23 +271,12 @@
 				<effect type="slide" start="$PARAM[from]" end="0,0" time="300" tween="sine" easing="inout"/>
 				<effect type="fade" start="0" end="100" delay="70" time="230" tween="sine" easing="out"/>
 			</animation>
-			<animation type="Hidden" condition="$EXP[MotionSlow]">
-				<effect type="slide" start="0,0" end="$PARAM[from]" time="620" tween="sine" easing="inout"/>
-				<effect type="fade" start="100" end="0" time="300" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Hidden" condition="$EXP[MotionNormal]">
+			<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 				<effect type="slide" start="0,0" end="$PARAM[from]" time="460" tween="sine" easing="inout"/>
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="out"/>
 			</animation>
-			<animation type="Hidden" condition="$EXP[MotionFast]">
-				<effect type="slide" start="0,0" end="$PARAM[from]" time="300" tween="sine" easing="inout"/>
-				<effect type="fade" start="100" end="0" time="140" tween="sine" easing="out"/>
-			</animation>
 			<animation type="Visible" condition="$EXP[ReduceMotion]">
 				<effect type="fade" start="0" end="100" time="220" tween="sine" easing="out"/>
-			</animation>
-			<animation type="Hidden" condition="$EXP[ReduceMotion]">
-				<effect type="fade" start="100" end="0" time="170" tween="sine" easing="in"/>
 			</animation>
 		</definition>
 	</include>
@@ -314,17 +293,8 @@
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
 			<effect type="fade" start="0" end="100" time="110"/>
 		</animation>
-		<animation type="Hidden" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="100" end="0" time="400" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionNormal]">
+		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionFast]">
-			<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="110"/>
 		</animation>
 	</include>
 	<!-- library detail and spotlight text: dims while the list moves, back up when it rests, so the text
@@ -399,20 +369,9 @@
 		<animation type="Visible" condition="$EXP[ReduceMotion]">
 			<effect type="fade" start="0" end="100" time="110" delay="80"/>
 		</animation>
-		<animation type="Hidden" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="100" end="0" time="240" tween="sine" easing="in"/>
-			<effect type="slide" start="0,0" end="0,8" time="240" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionNormal]">
+		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="100" end="0" time="180" tween="sine" easing="in"/>
 			<effect type="slide" start="0,0" end="0,8" time="180" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionFast]">
-			<effect type="fade" start="100" end="0" time="120" tween="sine" easing="in"/>
-			<effect type="slide" start="0,0" end="0,8" time="120" tween="sine" easing="in"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[ReduceMotion]">
-			<effect type="fade" start="100" end="0" time="80"/>
 		</animation>
 	</include>
 	<include name="Anim_RowStagger">
@@ -465,14 +424,8 @@
 		<animation type="Visible" condition="$EXP[MotionFast]">
 			<effect type="fade" start="0" end="100" time="160" tween="sine" easing="inout"/>
 		</animation>
-		<animation type="Hidden" condition="$EXP[MotionSlow]">
-			<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionNormal]">
+		<animation type="Hidden" condition="!$EXP[ReduceMotion]">
 			<effect type="fade" start="100" end="0" time="240" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Hidden" condition="$EXP[MotionFast]">
-			<effect type="fade" start="100" end="0" time="160" tween="sine" easing="inout"/>
 		</animation>
 	</include>
 	<!-- borrowed-colour backdrop b (MR_Background): 300 ms, as moonrise_artcolour.py's CROSSFADE; none with Reduce motion -->
@@ -485,14 +438,8 @@
 		</animation>
 	</include>
 	<include name="Anim_FocusZoom">
-		<animation type="Focus" reversible="true" condition="$EXP[MotionSlow]">
-			<effect type="zoom" start="100" end="105" center="auto" time="350" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Focus" reversible="true" condition="$EXP[MotionNormal]">
+		<animation type="Focus" reversible="true" condition="!$EXP[ReduceMotion]">
 			<effect type="zoom" start="100" end="105" center="auto" time="260" tween="sine" easing="inout"/>
-		</animation>
-		<animation type="Focus" reversible="true" condition="$EXP[MotionFast]">
-			<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="inout"/>
 		</animation>
 	</include>
 	<include name="Anim_BackgroundCrossfade">
