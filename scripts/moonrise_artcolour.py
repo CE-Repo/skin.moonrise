@@ -38,12 +38,12 @@ SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 # reading the target directly lets this loop do one short fade of its own
 TARGET = 'TMDbHelper.ListItem.colorsimage'
 PREFIX = 'moonrise.art.'
-# poll while something changes: TMDb Helper itself needs ~1 s per colour, a fifth of a second keeps the delay short
+# poll while something changes: TMDb Helper itself needs ~1 s per colour, 0.15 s keeps the delay short
 # (a new colour still shows on the second look, as SETTLE is shorter)
-TICK = 0.2
+TICK = 0.15
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
-IDLE_TICK = 0.5
+IDLE_TICK = 0.33
 # a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
 BARE_TICK = 2.0
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
@@ -57,12 +57,12 @@ SAVE_AFTER = 3.0
 # crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
 SLOT = PREFIX + 'slot'
 BACKDROP = ('ground', 'glowa', 'main')
-CROSSFADE = 0.4
+CROSSFADE = 0.3
 # the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
 # per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps:
-# FADE / FRAME = 5 rounds, in step with the backdrop's crossfade)
-FADE = 0.4
-FRAME = 0.08
+# FADE / FRAME = 4 rounds, in step with the backdrop's crossfade)
+FADE = 0.3
+FRAME = 0.075
 # on: the tokens are eased in FADE / FRAME steps (soft change of cards, lines and text); off: they are
 # written once, at the start of the backdrop's crossfade (a hard switch, but less GUI work per film change)
 STEP_TOKENS = True
@@ -70,7 +70,7 @@ STEP_TOKENS = True
 BACKDROP_ONLY = ('glowa', 'main')
 # a focused film's colour must stand this long before the palette follows it: scrolling through a
 # row recolours once, when it stops, instead of once per film passed
-SETTLE = 0.15
+SETTLE = 0.1
 # Reduce motion, or Performance mode (implies it)
 NOFADE = 'Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)'
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
