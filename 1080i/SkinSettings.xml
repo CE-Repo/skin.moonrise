@@ -694,39 +694,63 @@
 					<top>672</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9540"/>
-						<param name="label" value="$LOCALIZE[31058]"/>
-						<param name="hint" value="$LOCALIZE[31770]"/>
+						<param name="label" value="$LOCALIZE[31163]"/>
+						<param name="hint" value="$LOCALIZE[31164]"/>
 						<param name="enable" value="!Skin.HasSetting(moonrise.perfmode)"/>
 					</include>
+					<!-- animation speed: slow, normal, fast, or Reduce motion (short fades only); Right / Left step
+					     through them, OK goes round. Expressions MotionSlow / MotionNormal / MotionFast -->
 					<control type="button" id="9540">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9523</onup>
 						<ondown>9524</ondown>
 						<onback>9551</onback>
-						<onclick condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onclick>
-						<onright condition="!Skin.HasSetting(moonrise.reducemotion)">Skin.SetBool(moonrise.reducemotion)</onright>
-						<onleft condition="!Skin.HasSetting(moonrise.reducemotion)">SetFocus(9551)</onleft>
+						<onclick condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),slow)">Skin.Reset(moonrise.animspeed)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.reducemotion) + !String.IsEqual(Skin.String(moonrise.animspeed),slow) + !String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.SetString(moonrise.animspeed,fast)</onclick>
+						<onclick condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.SetBool(moonrise.reducemotion)</onclick>
+						<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.SetString(moonrise.animspeed,slow)</onclick>
 						<onclick condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),slow)">Skin.Reset(moonrise.animspeed)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.reducemotion) + !String.IsEqual(Skin.String(moonrise.animspeed),slow) + !String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.SetString(moonrise.animspeed,fast)</onright>
+						<onright condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.SetBool(moonrise.reducemotion)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),slow)">SetFocus(9551)</onleft>
+						<onleft condition="!Skin.HasSetting(moonrise.reducemotion) + !String.IsEqual(Skin.String(moonrise.animspeed),slow) + !String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.SetString(moonrise.animspeed,slow)</onleft>
+						<onleft condition="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),fast)">Skin.Reset(moonrise.animspeed)</onleft>
+						<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.SetString(moonrise.animspeed,fast)</onleft>
 						<onleft condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onleft>
 						<enable>!Skin.HasSetting(moonrise.perfmode)</enable>
 					</control>
 					<include content="Dlg_SegOption">
-						<param name="left" value="730"/>
-						<param name="width" value="68"/>
-						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="left" value="472"/>
+						<param name="width" value="100"/>
+						<param name="label" value="$LOCALIZE[31165]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),slow) + !Skin.HasSetting(moonrise.perfmode)"/>
 						<param name="row" value="9540"/>
 					</include>
 					<include content="Dlg_SegOption">
-						<param name="left" value="798"/>
-						<param name="width" value="62"/>
-						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="left" value="572"/>
+						<param name="width" value="92"/>
+						<param name="label" value="$LOCALIZE[31166]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion) + !String.IsEqual(Skin.String(moonrise.animspeed),slow) + !String.IsEqual(Skin.String(moonrise.animspeed),fast) + !Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="row" value="9540"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="664"/>
+						<param name="width" value="92"/>
+						<param name="label" value="$LOCALIZE[31167]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.reducemotion) + String.IsEqual(Skin.String(moonrise.animspeed),fast) + !Skin.HasSetting(moonrise.perfmode)"/>
+						<param name="row" value="9540"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="756"/>
+						<param name="width" value="104"/>
+						<param name="label" value="$LOCALIZE[31168]"/>
 						<param name="selected" value="Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)"/>
 						<param name="row" value="9540"/>
 					</include>
 					<include content="Dlg_SegFrame">
-						<param name="left" value="730"/>
-						<param name="width" value="130"/>
+						<param name="left" value="472"/>
+						<param name="width" value="388"/>
 					</include>
 				</control>
 				<control type="group">

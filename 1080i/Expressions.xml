@@ -6,10 +6,10 @@
 	<expression name="ShowWatchedMarkers">String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both) | String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)</expression>
 	<!-- Performance mode implies Reduce motion -->
 	<expression name="ReduceMotion">Skin.HasSetting(moonrise.reducemotion) | Skin.HasSetting(moonrise.perfmode)</expression>
-	<!-- motion with and without a playing video (Includes_Animations.xml): during playback the display
-	     usually runs at the film's rate (24 Hz), where animations need longer, softer variants -->
-	<expression name="MotionUI">!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode) + !Player.HasVideo</expression>
-	<expression name="MotionVideo">!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode) + Player.HasVideo</expression>
+	<!-- animation speed (Skin settings, Look; Includes_Animations.xml): slow, normal (empty) or fast -->
+	<expression name="MotionSlow">!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode) + String.IsEqual(Skin.String(moonrise.animspeed),slow)</expression>
+	<expression name="MotionNormal">!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode) + !String.IsEqual(Skin.String(moonrise.animspeed),slow) + !String.IsEqual(Skin.String(moonrise.animspeed),fast)</expression>
+	<expression name="MotionFast">!Skin.HasSetting(moonrise.reducemotion) + !Skin.HasSetting(moonrise.perfmode) + String.IsEqual(Skin.String(moonrise.animspeed),fast)</expression>
 	<expression name="ListItemIsVideoFile">!ListItem.IsFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</expression>
 	<expression name="ListItemUnwatched">Integer.IsEqual(ListItem.PlayCount,0) + !ListItem.IsResumable</expression>
 	<expression name="ListItemWatched">Integer.IsGreater(ListItem.PlayCount,0)</expression>
