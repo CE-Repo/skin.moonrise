@@ -47,6 +47,7 @@ from moonrise_viewmem import ViewMemory, OLD_TOKEN as VIEWMEM_OLD_TOKEN  # noqa:
 import moonrise_home as mh  # noqa: E402  (TMDb cache, plugin calls, ratings / awards properties)
 
 HOME = 10000
+LIBRARY = 10025
 TOKEN = 'moonrise.studio.token'
 VIDEOS_TOKEN = 'moonrise.studio.videos.token'
 TICK = 0.33           # while something changes
@@ -305,12 +306,26 @@ def videos():
     away = 0.0
     tick_at = activity = time.time()
     seen = None
+    # rest (as on Home, see moonrise_home.REST_IDLE): one condition per tick, TMDb Helper paused on this window
+    library = xbmcgui.Window(LIBRARY)
+    resting = False
+    rest_cond = ('System.IdleTime(%d) + Window.IsTopMost(videos) + !System.HasActiveModalDialog'
+                 ' + !System.HasVisibleModalDialog + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
+                 % mh.REST_IDLE)
     try:
         while not monitor.abortRequested():
             if home.getProperty(VIDEOS_TOKEN) != token:
                 break
             now = time.time()
             dt, tick_at = now - tick_at, now
+            if resting:
+                if xbmc.getCondVisibility(rest_cond):
+                    if monitor.waitForAbort(mh.IDLE_TICK):
+                        break
+                    continue
+                resting = False
+                library.clearProperty(mh.PAUSE)
+                activity = now
             if xbmc.getCondVisibility('Window.IsActive(videos)'):
                 away = 0.0
                 if views.check():  # a new folder
@@ -329,10 +344,17 @@ def videos():
                 away += dt
                 if away > 3:
                     break
+            if (now - activity >= IDLE_AFTER and not lib.fetch.busy and (watch.uid is None or home.getProperty('moonrise.tmdb.timeout') == watch.uid)
+                    and xbmc.getCondVisibility(rest_cond)):
+                resting = True
+                library.setProperty(mh.PAUSE, 'True')
+                lib.cache.save()
             if monitor.waitForAbort(mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK):
                 break
     finally:
         lib.close()
+        if resting:
+            library.clearProperty(mh.PAUSE)
     if home.getProperty(VIDEOS_TOKEN) == token:
         home.clearProperty(VIDEOS_TOKEN)
 

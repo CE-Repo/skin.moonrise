@@ -44,6 +44,9 @@ TICK = 0.1
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
+# nobody has touched the remote for REST_IDLE seconds (moonrise_home.py then pauses TMDb Helper too): REST_TICK
+REST = 'System.IdleTime(15)'
+REST_TICK = 0.5
 # a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
 BARE_TICK = 2.0
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
@@ -433,7 +436,7 @@ def main():
         elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
             wait = TICK
         else:
-            wait = IDLE_TICK
+            wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
         if monitor.waitForAbort(wait):
             break
     if home.getProperty(TOKEN) == token:

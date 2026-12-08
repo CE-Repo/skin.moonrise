@@ -50,6 +50,13 @@ IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK sec
 IDLE_TICK = 0.5       # a new title is noticed within this time (its cached ratings then show)
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
+# rest: nobody has touched the remote for REST_IDLE seconds and nothing loads -> the loop only checks
+# whether that is still so (one condition per tick), and TMDb Helper's service skips its focus lookups
+# (TMDbHelper.ServicePause on the window, as in Moonrise's own dialogs; its properties, the logo and the
+# colour stay). The first key press ends it within IDLE_TICK seconds.
+REST_IDLE = 15
+REST_LEAD = 1.0       # the rest ends this long before the spotlight rotates, so TMDb Helper sees the new item
+PAUSE = 'TMDbHelper.ServicePause'
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
 # the second page (Next Up, own rows) loads only once the spotlight is there, so the spotlight has the
 # box to itself first: ROWS_AFTER seconds after it loaded, at once when a card below gets focus,
@@ -433,12 +440,28 @@ def home_main():
     write_ratings(home, None, None, 'hero')
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
+    resting = False
+    rest_cond = ('System.IdleTime(%d) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + %s'
+                 % (REST_IDLE, FRONT))
 
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
             break
         now = time.time()
         dt, tick_at = now - tick_at, now
+
+        # --- rest: one condition per tick until a key is pressed or the spotlight is about to rotate
+        if resting:
+            due = secs > 0 and secs - (waited + dt) < REST_LEAD
+            if not due and xbmc.getCondVisibility(rest_cond):
+                if secs > 0:
+                    waited += dt
+                if monitor.waitForAbort(IDLE_TICK):
+                    break
+                continue
+            resting = False
+            home.clearProperty(PAUSE)
+            activity = now
         if xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0
         else:
@@ -601,9 +624,17 @@ def home_main():
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now
+        elif now - activity >= IDLE_AFTER and xbmc.getCondVisibility(rest_cond):
+            resting = True
+            home.setProperty(PAUSE, 'True')
+            if cache.dirty:
+                cache.save()
+                last_save = now
         if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
             break
 
+    if resting:
+        home.clearProperty(PAUSE)
     cache.save()
     for job in (fetch, prefetch, trailer):
         job.stop()
