@@ -12,6 +12,11 @@
 	     for the whole visit (scripts/moonrise_rowsgen.py; nothing happens while the count is unchanged) -->
 	<onunload>AlarmClock(moonrise_rowsgen,RunScript(special://skin/scripts/moonrise_rowsgen.py),00:01,silent)</onunload>
 	<onload>ClearProperty(moonrise.resetarmed,home)</onload>
+	<!-- Animations "Off" (or Performance mode) changed: list scrolling and artwork fades are picked when a window loads
+	     (Includes_Animations.xml, MR_ScrollTime / MR_FadeTime) and Kodi keeps Home and others loaded: reload the skin -->
+	<onload condition="$EXP[ReduceMotion]">SetProperty(moonrise.rm.was,1,home)</onload>
+	<onload condition="!$EXP[ReduceMotion]">ClearProperty(moonrise.rm.was,home)</onload>
+	<onunload condition="[$EXP[ReduceMotion] + String.IsEmpty(Window(Home).Property(moonrise.rm.was))] | [!$EXP[ReduceMotion] + !String.IsEmpty(Window(Home).Property(moonrise.rm.was))]">AlarmClock(moonrise_motionreload,ReloadSkin(),00:02,silent)</onunload>
 	<!-- nothing here for TMDb Helper's focus monitor to look up -->
 	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
 	<!-- online ratings only while the skin shows them -->
@@ -34,7 +39,7 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 				<control type="label">
 					<left>28</left>
 					<top>0</top>
@@ -1212,7 +1217,7 @@
 					<onleft>SetFocus(9554)</onleft>
 					<onright>noop</onright>
 					<onback>9554</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1285,7 +1290,7 @@
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
 					<onback>9555</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="list" value="9580"/>
@@ -1342,7 +1347,7 @@
 					<onleft>SetFocus(9556)</onleft>
 					<onright>noop</onright>
 					<onback>9556</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="CustomMenu_SettingsItem">
 							<param name="focused" value="false"/>
@@ -1378,7 +1383,7 @@
 					<onleft>SetFocus(9557)</onleft>
 					<onright>noop</onright>
 					<onback>9557</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1438,7 +1443,7 @@
 					<onleft>SetFocus(9558)</onleft>
 					<onright>noop</onright>
 					<onback>9558</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1517,7 +1522,7 @@
 					<onleft>SetFocus(9559)</onleft>
 					<onright>noop</onright>
 					<onback>9559</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1670,7 +1675,7 @@
 					<onleft>SetFocus(9549)</onleft>
 					<onright>noop</onright>
 					<onback>9549</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1726,7 +1731,7 @@
 					<onleft>SetFocus(9549)</onleft>
 					<onright>noop</onright>
 					<onback>9549</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1792,7 +1797,7 @@
 					<onleft>SetFocus(9546)</onleft>
 					<onright>noop</onright>
 					<onback>9546</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1853,7 +1858,7 @@
 					<onleft>SetFocus(9546)</onleft>
 					<onright>noop</onright>
 					<onback>9546</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>
@@ -1902,7 +1907,7 @@
 					<onleft>SetFocus(9547)</onleft>
 					<onright>noop</onright>
 					<onback>9547</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<include content="MR_ScrollTime"><param name="t" value="240"/></include>
 					<itemlayout width="908" height="88" infoupdate="100">
 						<include content="Dlg_MenuOrderItem">
 							<param name="focused" value="false"/>

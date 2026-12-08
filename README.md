@@ -42,7 +42,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – warm evening 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
 - Soft motion: every animation eases in and out gently (sine). Windows, dialogs and panels fade instead of sliding and zooming, tuned for the 24 Hz the display usually runs at during playback (where slides judder), and the film fades in slowly from black after the refresh-rate switch. In the library, the details of the focused title dim softly while the list moves.
-- "Animations" (*Skin settings → Look*): slow, normal or fast – or reduced, short fades only.
+- "Animations" (*Skin settings → Look*): slow, normal or fast – or off: no animations at all (no fades, slides or zooms, lists jump instead of scrolling, artwork switches without a fade). Only the playback curtain (it hides the refresh-rate switch) and the buffering spinner's short delay stay. Turning it on or off reloads the skin when you leave the skin settings, as Kodi keeps windows such as Home loaded. Reduce motion and Performance mode switch it off too.
 - "Performance mode" (*Skin settings → Look*): for slow boxes such as CoreELEC devices – a plain backdrop (no Borrowed colour or Blur, and with them no image work in TMDb Helper), no rain, and reduced motion. Your own Backdrop and Reduce motion settings come back when you turn it off.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
 - Languages: English and German.
