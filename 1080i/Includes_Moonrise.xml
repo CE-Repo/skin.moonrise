@@ -242,88 +242,26 @@
 		<value condition="$EXP[MR_TimeLateMorning]">$INFO[System.Date(DDDD)]$LOCALIZE[31411]</value>
 		<value>$INFO[System.Date(DDDD)]$LOCALIZE[31419]</value>
 	</variable>
-	<!-- bedtime -->
-	<expression name="MR_Bed2100">String.IsEqual(Skin.String(moonrise.bedtime),21:00)</expression>
-	<expression name="MR_Bed2130">String.IsEqual(Skin.String(moonrise.bedtime),21:30)</expression>
-	<expression name="MR_Bed2200">String.IsEqual(Skin.String(moonrise.bedtime),22:00)</expression>
-	<expression name="MR_Bed2230">String.IsEqual(Skin.String(moonrise.bedtime),22:30)</expression>
-	<expression name="MR_Bed2300">String.IsEqual(Skin.String(moonrise.bedtime),23:00)</expression>
-	<expression name="MR_Bed2330">String.IsEqual(Skin.String(moonrise.bedtime),23:30)</expression>
-	<expression name="MR_Bed0000">String.IsEmpty(Skin.String(moonrise.bedtime)) | String.IsEqual(Skin.String(moonrise.bedtime),00:00)</expression>
-	<expression name="MR_Bed0030">String.IsEqual(Skin.String(moonrise.bedtime),00:30)</expression>
-	<expression name="MR_Bed0100">String.IsEqual(Skin.String(moonrise.bedtime),01:00)</expression>
-	<expression name="MR_Bed0130">String.IsEqual(Skin.String(moonrise.bedtime),01:30)</expression>
-	<expression name="MR_Bed0200">String.IsEqual(Skin.String(moonrise.bedtime),02:00)</expression>
-	<expression name="MR_BedMidnight">String.IsEmpty(Skin.String(moonrise.bedtime)) | String.IsEqual(Skin.String(moonrise.bedtime),00:00)</expression>
+	<!-- bedtime: always midnight -->
 	<variable name="MR_BedWord">
-		<value condition="$EXP[MR_BedMidnight]">$LOCALIZE[31343]</value>
-		<value>$LOCALIZE[31344]</value>
+		<value>$LOCALIZE[31343]</value>
 	</variable>
 	<variable name="MR_BedWordYour">
-		<value condition="$EXP[MR_BedMidnight]">$LOCALIZE[31343]</value>
-		<value>$LOCALIZE[31345]</value>
+		<value>$LOCALIZE[31343]</value>
 	</variable>
 	<variable name="MR_BedUntil">
-		<value condition="$EXP[MR_BedMidnight]">$LOCALIZE[31346]</value>
-		<value>$LOCALIZE[31347]</value>
+		<value>$LOCALIZE[31346]</value>
 	</variable>
 	<variable name="MR_BedRightAt">
-		<value condition="$EXP[MR_BedMidnight]">$LOCALIZE[31348]</value>
-		<value>$LOCALIZE[31349]</value>
+		<value>$LOCALIZE[31348]</value>
 	</variable>
 	<variable name="MR_BedtimeLabel">
-		<value condition="$EXP[MR_Bed2100] + $EXP[MR_Is12h]">9:00 PM</value>
-		<value condition="$EXP[MR_Bed2100]">[B][/B]21:00</value>
-		<value condition="$EXP[MR_Bed2130] + $EXP[MR_Is12h]">9:30 PM</value>
-		<value condition="$EXP[MR_Bed2130]">[B][/B]21:30</value>
-		<value condition="$EXP[MR_Bed2200] + $EXP[MR_Is12h]">10:00 PM</value>
-		<value condition="$EXP[MR_Bed2200]">[B][/B]22:00</value>
-		<value condition="$EXP[MR_Bed2230] + $EXP[MR_Is12h]">10:30 PM</value>
-		<value condition="$EXP[MR_Bed2230]">[B][/B]22:30</value>
-		<value condition="$EXP[MR_Bed2300] + $EXP[MR_Is12h]">11:00 PM</value>
-		<value condition="$EXP[MR_Bed2300]">[B][/B]23:00</value>
-		<value condition="$EXP[MR_Bed2330] + $EXP[MR_Is12h]">11:30 PM</value>
-		<value condition="$EXP[MR_Bed2330]">[B][/B]23:30</value>
-		<value condition="$EXP[MR_Bed0000] + $EXP[MR_Is12h]">12:00 AM</value>
-		<value condition="$EXP[MR_Bed0000]">[B][/B]00:00</value>
-		<value condition="$EXP[MR_Bed0030] + $EXP[MR_Is12h]">12:30 AM</value>
-		<value condition="$EXP[MR_Bed0030]">[B][/B]00:30</value>
-		<value condition="$EXP[MR_Bed0100] + $EXP[MR_Is12h]">1:00 AM</value>
-		<value condition="$EXP[MR_Bed0100]">[B][/B]01:00</value>
-		<value condition="$EXP[MR_Bed0130] + $EXP[MR_Is12h]">1:30 AM</value>
-		<value condition="$EXP[MR_Bed0130]">[B][/B]01:30</value>
-		<value condition="$EXP[MR_Bed0200] + $EXP[MR_Is12h]">2:00 AM</value>
-		<value condition="$EXP[MR_Bed0200]">[B][/B]02:00</value>
+		<value condition="$EXP[MR_Is12h]">12:00 AM</value>
+		<value>[B][/B]00:00</value>
 	</variable>
-	<variable name="MR_NextBedtime">
-		<value condition="$EXP[MR_Bed2100]">21:30</value>
-		<value condition="$EXP[MR_Bed2130]">22:00</value>
-		<value condition="$EXP[MR_Bed2200]">22:30</value>
-		<value condition="$EXP[MR_Bed2230]">23:00</value>
-		<value condition="$EXP[MR_Bed2300]">23:30</value>
-		<value condition="$EXP[MR_Bed2330]">00:00</value>
-		<value condition="$EXP[MR_Bed0000]">00:30</value>
-		<value condition="$EXP[MR_Bed0030]">01:00</value>
-		<value condition="$EXP[MR_Bed0100]">01:30</value>
-		<value condition="$EXP[MR_Bed0130]">02:00</value>
-		<value condition="$EXP[MR_Bed0200]">21:00</value>
-	</variable>
-	<variable name="MR_PrevBedtime">
-		<value condition="$EXP[MR_Bed2100]">02:00</value>
-		<value condition="$EXP[MR_Bed2130]">21:00</value>
-		<value condition="$EXP[MR_Bed2200]">21:30</value>
-		<value condition="$EXP[MR_Bed2230]">22:00</value>
-		<value condition="$EXP[MR_Bed2300]">22:30</value>
-		<value condition="$EXP[MR_Bed2330]">23:00</value>
-		<value condition="$EXP[MR_Bed0000]">23:30</value>
-		<value condition="$EXP[MR_Bed0030]">00:00</value>
-		<value condition="$EXP[MR_Bed0100]">00:30</value>
-		<value condition="$EXP[MR_Bed0130]">01:00</value>
-		<value condition="$EXP[MR_Bed0200]">01:30</value>
-	</variable>
-	<expression name="MR_CountdownOn">[$EXP[MR_Bed2100] + System.Time(13:00,21:00)] | [$EXP[MR_Bed2130] + System.Time(13:30,21:30)] | [$EXP[MR_Bed2200] + System.Time(14:00,22:00)] | [$EXP[MR_Bed2230] + System.Time(14:30,22:30)] | [$EXP[MR_Bed2300] + System.Time(15:00,23:00)] | [$EXP[MR_Bed2330] + System.Time(15:30,23:30)] | [$EXP[MR_Bed0000] + System.Time(16:00,00:00)] | [$EXP[MR_Bed0030] + System.Time(16:30,00:30)] | [$EXP[MR_Bed0100] + System.Time(17:00,01:00)] | [$EXP[MR_Bed0130] + System.Time(17:30,01:30)] | [$EXP[MR_Bed0200] + System.Time(18:00,02:00)]</expression>
-	<expression name="MR_FitsOn">[[$EXP[MR_Bed2100] + System.Time(13:00,20:16)] | [$EXP[MR_Bed2130] + System.Time(13:30,20:46)] | [$EXP[MR_Bed2200] + System.Time(14:00,21:16)] | [$EXP[MR_Bed2230] + System.Time(14:30,21:46)] | [$EXP[MR_Bed2300] + System.Time(15:00,22:16)] | [$EXP[MR_Bed2330] + System.Time(15:30,22:46)] | [$EXP[MR_Bed0000] + System.Time(16:00,23:16)] | [$EXP[MR_Bed0030] + System.Time(16:30,23:46)] | [$EXP[MR_Bed0100] + System.Time(17:00,00:16)] | [$EXP[MR_Bed0130] + System.Time(17:30,00:46)] | [$EXP[MR_Bed0200] + System.Time(18:00,01:16)]] + !String.IsEmpty(Window(Home).Property(moonrise.bed.fitsmax))</expression>
-	<expression name="MR_PastBedtime">[$EXP[MR_Bed2100] + System.Time(21:00,03:00)] | [$EXP[MR_Bed2130] + System.Time(21:30,03:30)] | [$EXP[MR_Bed2200] + System.Time(22:00,04:00)] | [$EXP[MR_Bed2230] + System.Time(22:30,04:30)] | [$EXP[MR_Bed2300] + System.Time(23:00,05:00)] | [$EXP[MR_Bed2330] + System.Time(23:30,05:30)] | [$EXP[MR_Bed0000] + System.Time(00:00,06:00)] | [$EXP[MR_Bed0030] + System.Time(00:30,06:30)] | [$EXP[MR_Bed0100] + System.Time(01:00,07:00)] | [$EXP[MR_Bed0130] + System.Time(01:30,07:30)] | [$EXP[MR_Bed0200] + System.Time(02:00,08:00)]</expression>
+	<expression name="MR_CountdownOn">System.Time(16:00,00:00)</expression>
+	<expression name="MR_FitsOn">System.Time(16:00,23:16) + !String.IsEmpty(Window(Home).Property(moonrise.bed.fitsmax))</expression>
+	<expression name="MR_PastBedtime">System.Time(00:00,06:00)</expression>
 	<!-- bedtime arithmetic: numbers from scripts/moonrise_clock.py, the words from the language files -->
 	<variable name="MR_LeftH">
 		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.bed.lefth))">$INFO[Window(Home).Property(moonrise.bed.lefth)] $LOCALIZE[31089] </value>

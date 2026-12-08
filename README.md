@@ -4,13 +4,13 @@
 
 ![Moonrise](fanart.png)
 
-Moonrise is soft, rounded and calm. Its colours follow the day – the colour of the focused film (amber until one is known) by day, a dim deep blue at night – and Home suggests what fits right now: films that end before your bedtime, the next episode, or something long when it's raining outside.
+Moonrise is soft, rounded and calm. Its colours follow the day – the colour of the focused film (amber until one is known) by day, a dim deep blue at night – and Home suggests what fits right now: films that end before midnight, the next episode, or something long when it's raining outside.
 
 ## Features
 
 ### Time & mood
 - **Automatic mood:** warm day colours from 6:00 to 22:00, a dim deep-blue night from 22:00 to 6:00. You can also pin one mood for the whole day.
-- **Bedtime:** Home counts down to your bedtime, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
+- **Midnight:** Home counts down to midnight, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
 - **"Sleep after this":** put the system to sleep once the current title ends.
 
 ### Home
@@ -70,7 +70,7 @@ The weather features need a weather add-on, set up in Kodi under **Settings → 
 
 Open the skin settings via the gear in the main menu → **Moonrise settings**:
 
-- **Time & mood** – mood, bedtime, weather row
+- **Time & mood** – mood, weather row
 - **Rows** – main menu, custom rows and custom menu items
 - **Playback** – trailer button, watched indicators, OSD auto-hide
 - **Artwork** – titles as text or clearlogo (library and player separately), watched in greyscale

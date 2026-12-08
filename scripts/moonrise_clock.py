@@ -1,4 +1,4 @@
-"""Moonrise clock: the bedtime arithmetic the skin cannot do in XML.
+"""Moonrise clock: the bedtime arithmetic the skin cannot do in XML. Bedtime is always midnight.
 
 RunScript(special://skin/scripts/moonrise_clock.py)   started by Startup.xml and Home.xml (one instance)
 
@@ -25,15 +25,13 @@ Player.FinishTime(hh) gives the same answer as a 24-hour one.
 """
 import time
 
-BEDTIMES = ('21:00', '21:30', '22:00', '22:30', '23:00', '23:30', '00:00', '00:30', '01:00', '01:30', '02:00')
-DEFAULT_BEDTIME = '00:00'
+BEDTIME = 0                       # midnight, minute of the day
 HOME = 10000
 TOKEN = 'moonrise.clock.token'
 BEAT = 'moonrise.clock.beat'
-# the numbers change once a minute: without a video the loop wakes at the next full minute, at the
-# latest after IDLE_TICK seconds (a new bedtime from the settings shows that soon); during a video
-# every PLAYING_TICK seconds (pausing moves the finish time)
-IDLE_TICK = 5.0
+# the numbers change once a minute: without a video the loop wakes just after the next full minute;
+# during a video every PLAYING_TICK seconds (pausing moves the finish time)
+BEAT_MAX = 75.0                   # an instance whose beat is younger than this still runs
 PLAYING_TICK = 2.0
 PROPS = ('moonrise.bed.lefth', 'moonrise.bed.leftm', 'moonrise.bed.fitsmax', 'moonrise.leftmins',
          'moonrise.bed.state', 'moonrise.bed.pasth', 'moonrise.bed.pastm', 'moonrise.bedpast', 'moonrise.bedpct')
@@ -41,15 +39,6 @@ PROPS = ('moonrise.bed.lefth', 'moonrise.bed.leftm', 'moonrise.bed.fitsmax', 'mo
 DAY = 24 * 60
 DIAL = 12 * 60
 EVENING = (17 * 60, 5 * 60)       # the OSD speaks about bedtime from 17:00 to 05:00
-
-
-def bedtime_minutes(value):
-    """Skin.String(moonrise.bedtime) -> minute of the day, None for an unknown value."""
-    value = (value or '').strip() or DEFAULT_BEDTIME
-    if value not in BEDTIMES:
-        return None
-    hours, minutes = value.split(':')
-    return int(hours) * 60 + int(minutes)
 
 
 def _num(value):
@@ -119,9 +108,9 @@ def main():
     import xbmcgui
 
     home = xbmcgui.Window(HOME)
-    # one instance: another one beat less than three seconds ago
+    # one instance: another one beat less than BEAT_MAX seconds ago
     try:
-        if time.time() - float(home.getProperty(BEAT) or 0) < 3 * IDLE_TICK:
+        if time.time() - float(home.getProperty(BEAT) or 0) < BEAT_MAX:
             return
     except ValueError:
         pass
@@ -137,7 +126,7 @@ def main():
         home.setProperty(BEAT, '%.3f' % time.time())
         clock = time.localtime()
         now = clock.tm_hour * 60 + clock.tm_min
-        bed = bedtime_minutes(xbmc.getInfoLabel('Skin.String(moonrise.bedtime)'))
+        bed = BEDTIME
         values = home_values(bed, now)
         playing = player.isPlayingVideo()  # no GUI lock, unlike Player.HasVideo
         if playing:
@@ -156,7 +145,7 @@ def main():
         if playing:
             wait = PLAYING_TICK
         else:
-            wait = min(IDLE_TICK, 60.2 - time.time() % 60)  # just after the next full minute
+            wait = 60.2 - time.time() % 60  # just after the next full minute
         if monitor.waitForAbort(wait):
             break
 
