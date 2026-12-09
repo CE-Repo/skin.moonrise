@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<!-- settings that are gone (Backdrop Blur / Off, Performance mode, Animation speed / Off, Day accent): cleared -->
+	<!-- colour strength: once back to the default 100 % (the slider's scale changed) -->
+	<onload condition="!Skin.HasSetting(moonrise.colour.scale2)">Skin.Reset(moonrise.colour.strength)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.colour.scale2)">Skin.SetBool(moonrise.colour.scale2)</onload>
+	<!-- the old "hero does not follow" setting: following is now off unless switched on -->
+	<onload condition="Skin.HasSetting(moonrise.hero.nofollow)">Skin.Reset(moonrise.hero.nofollow)</onload>
 	<!-- colour strength: the earlier three steps become slider values -->
 	<onload condition="String.IsEqual(Skin.String(moonrise.colour.strength),subtle)">Skin.SetString(moonrise.colour.strength,35)</onload>
 	<onload condition="String.IsEqual(Skin.String(moonrise.colour.strength),normal)">Skin.SetString(moonrise.colour.strength,65)</onload>
