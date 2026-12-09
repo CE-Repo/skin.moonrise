@@ -1857,7 +1857,9 @@
 				<onleft>$VAR[Home_GLeft1]</onleft>
 				<onright>$VAR[Home_GRight1]</onright>
 				<onback>9000</onback>
-				<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+				<!-- as the cards above: TMDb Helper (the colour) follows Next Up only while the hero follows the cards -->
+				<onfocus condition="Skin.HasSetting(moonrise.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+				<onfocus condition="!Skin.HasSetting(moonrise.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">280</scrolltime>
 				<visible>$PARAM[listvis]</visible>
