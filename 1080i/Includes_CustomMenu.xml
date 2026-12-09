@@ -73,12 +73,6 @@
 				<orientation>horizontal</orientation>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<ondown>$PARAM[ondown]</ondown>
-				<!-- a list keeps the item it had: coming in from the left that would skip the items before it.
-				     So it starts at its first item, unless the clock (moonrise.navkeep = last: its last item) or
-				     moonrise_slots.cmenu_focus (= keep: the item it sets) asked for another one -->
-				<onfocus condition="String.IsEmpty(Window(Home).Property(moonrise.navkeep))">SetFocus($PARAM[id],0,absolute)</onfocus>
-				<onfocus condition="String.IsEqual(Window(Home).Property(moonrise.navkeep),last)">Action(lastpage)</onfocus>
-				<onfocus>ClearProperty(moonrise.navkeep,home)</onfocus>
 				<itemlayout width="150" height="52">
 					<include content="MR_CustomMenuPillItem">
 						<param name="id" value="$PARAM[id]"/>

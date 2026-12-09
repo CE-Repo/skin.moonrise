@@ -398,7 +398,6 @@ def cmenu_focus(index):
         return
     for _ in range(40):
         if xbmc.getInfoLabel('Container(%d).NumItems' % list_id) == str(count):
-            builtin('SetProperty(moonrise.navkeep,keep,home)')  # the list's onfocus would go to its first item
             builtin('SetFocus(%d,%d,absolute)' % (list_id, index))
             return
         if monitor.waitForAbort(0.05):
