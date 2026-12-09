@@ -260,28 +260,16 @@ def rows_part():
     return out
 
 
-PILL = '''			<control type="group">
-				<width>dl_nav_pill_w</width>
-				<height>52</height>
+PILL = '''			<control type="button" id="{id}">
+				<include>MR_NavPillLook</include>
+				<texturefocus border="26,0,26,0" colordiffuse="$VAR[CustomMenu_PillInk{i}]">moonrise/pill_52_soft.png</texturefocus>
+				<label>$INFO[{li}.Label]</label>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
+				<onclick condition="!String.IsEmpty({li}.Property(target))">ActivateWindow($INFO[{li}.Property(target)],"$INFO[{li}.Property(path)]",return)</onclick>
+				<onclick condition="String.IsEmpty({li}.Property(target))">$INFO[{li}.Property(path)]</onclick>
+				<ondown>$PARAM[ondown]</ondown>
 				<visible>Integer.IsGreater(Container(9098).NumItems,{i})</visible>
-				<control type="image">
-					<width>dl_nav_pill_w</width>
-					<height>52</height>
-					<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[CustomMenu_PillTex{i}]</texture>
-					<visible>Control.HasFocus({id})</visible>
-				</control>
-				<control type="button" id="{id}">
-					<include>MR_NavPillLook</include>
-					<texturefocus/>
-					<label>$INFO[{li}.Label]</label>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
-					<onclick condition="!String.IsEmpty({li}.Property(target))">ActivateWindow($INFO[{li}.Property(target)],"$INFO[{li}.Property(path)]",return)</onclick>
-					<onclick condition="String.IsEmpty({li}.Property(target))">$INFO[{li}.Property(path)]</onclick>
-					<ondown>$PARAM[ondown]</ondown>
-					<!-- also on the button: the nine slots' focus pills ask Control.IsVisible(60001) -->
-					<visible>Integer.IsGreater(Container(9098).NumItems,{i})</visible>
-				</control>
 			</control>'''
 
 
@@ -298,12 +286,17 @@ def pills_part(pills):
         out.append('\t\t<value condition="Integer.IsEqual(Container(9098).NumItems,%d)">SetFocus(%d)</value>' % (i, PILL_BASE + i - 1))
     out.append('\t\t<value>%s</value>' % ('SetFocus(%d)' % (PILL_BASE + pills - 1) if pills else ''))
     out.append('\t</variable>')
-    # the last item's pill meets the clock: its focus pill is rounded on the left only
+    # the last item's pill meets the clock: its focus pill is rounded on the left only. A button texture takes
+    # no $VAR, so its own focus pill turns transparent and MR_NavPills draws the left-capped one
+    # (the pills stay direct children of the grouplist: it only links its direct children for left/right)
     for i in range(pills):
-        out.append('\t<variable name="CustomMenu_PillTex%d">' % i)
-        out.append('\t\t<value condition="Integer.IsEqual(Container(9098).NumItems,%d)">moonrise/pill_52_soft_lcap.png</value>' % (i + 1))
-        out.append('\t\t<value>moonrise/pill_52_soft.png</value>')
+        out.append('\t<variable name="CustomMenu_PillInk%d">' % i)
+        out.append('\t\t<value condition="Integer.IsEqual(Container(9098).NumItems,%d)">00FFFFFF</value>' % (i + 1))
+        out.append('\t\t<value>$VAR[MR_Ink]</value>')
         out.append('\t</variable>')
+    last = ' | '.join('[Integer.IsEqual(Container(9098).NumItems,%d) + Control.HasFocus(%d)]' % (i + 1, PILL_BASE + i)
+                      for i in range(pills))
+    out.append('\t<expression name="CustomMenu_LastFocused">%s</expression>' % (last or 'false'))
     return out
 
 

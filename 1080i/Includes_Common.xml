@@ -90,15 +90,27 @@
 		</definition>
 	</include>
 	<include name="MR_RainOverlay">
-		<!-- still streaks: a looping slide kept the whole screen redrawing every frame while it rained -->
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
+		<!-- falling streaks: two screens of rain slide down in a loop -->
+		<control type="group">
 			<visible>$EXP[MR_RainOverlay]</visible>
 			<include>Anim_FadeVisible</include>
+			<control type="group">
+				<animation effect="slide" start="0,-1080" end="0,0" time="14000" reversible="false" loop="true" condition="true">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>screen_h</top>
+					<width>screen_w</width>
+					<height>screen_h</height>
+					<texture colordiffuse="$VAR[MR_RainTint]">moonrise/rain.png</texture>
+				</control>
+			</control>
 		</control>
 	</include>
 	<include name="MR_Rule">
@@ -584,42 +596,53 @@
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<!-- focus pill: the last pill in the bar is rounded on the left only, the clock next to it on the right only.
-	     own menu items (Home only, pill 60001 on) come after the nine slots -->
-	<variable name="MR_NavFocusTex1">
-		<value condition="!$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	     own menu items (Home only, pill 60001 on) come after the nine slots. A button texture takes no $VAR, so the
+	     last pill's own focus pill turns transparent and MR_NavPills draws the left-capped one at the bar's right end
+	     (the buttons stay direct children of the grouplist: it only links its direct children for left/right) -->
+	<expression name="MR_NavLast1">!$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk1">
+		<value condition="$EXP[MR_NavLast1]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex2">
-		<value condition="!$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast2">!$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk2">
+		<value condition="$EXP[MR_NavLast2]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex3">
-		<value condition="!$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast3">!$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk3">
+		<value condition="$EXP[MR_NavLast3]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex4">
-		<value condition="!$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast4">!$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk4">
+		<value condition="$EXP[MR_NavLast4]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex5">
-		<value condition="!$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast5">!$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk5">
+		<value condition="$EXP[MR_NavLast5]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex6">
-		<value condition="!$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast6">!$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk6">
+		<value condition="$EXP[MR_NavLast6]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex7">
-		<value condition="!$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast7">!$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk7">
+		<value condition="$EXP[MR_NavLast7]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex8">
-		<value condition="!$EXP[MR_NavShown9] + !Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast8">!$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk8">
+		<value condition="$EXP[MR_NavLast8]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<variable name="MR_NavFocusTex9">
-		<value condition="!Control.IsVisible(60001)">moonrise/pill_52_soft_lcap.png</value>
-		<value>moonrise/pill_52_soft.png</value>
+	<expression name="MR_NavLast9">!Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk9">
+		<value condition="$EXP[MR_NavLast9]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
 	</variable>
 	<include name="MR_NavPills">
 		<param name="click1">ActivateWindow(Home)</param>
@@ -657,6 +680,20 @@
 					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/20/chevron_right.png</texture>
 					<visible>Container($PARAM[gid]0).HasNext + ControlGroup($PARAM[gid]).HasFocus + Container($PARAM[gid]0).Position(3)</visible>
 				</control>
+				<!-- the last pill's focus pill, rounded on the left only: the focused last pill sits at the bar's right end -->
+				<control type="group">
+					<left>dl_nav_x</left>
+					<top>topbar_item_top</top>
+					<width>dl_nav_w</width>
+					<height>52</height>
+					<control type="image">
+						<right>0</right>
+						<width>dl_nav_pill_w</width>
+						<height>52</height>
+						<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft_lcap.png</texture>
+					</control>
+					<visible>[Control.HasFocus($PARAM[p]31) + $EXP[MR_NavLast1]] | [Control.HasFocus($PARAM[p]32) + $EXP[MR_NavLast2]] | [Control.HasFocus($PARAM[p]33) + $EXP[MR_NavLast3]] | [Control.HasFocus($PARAM[p]34) + $EXP[MR_NavLast4]] | [Control.HasFocus($PARAM[p]35) + $EXP[MR_NavLast5]] | [Control.HasFocus($PARAM[p]36) + $EXP[MR_NavLast6]] | [Control.HasFocus($PARAM[p]37) + $EXP[MR_NavLast7]] | [Control.HasFocus($PARAM[p]38) + $EXP[MR_NavLast8]] | [Control.HasFocus($PARAM[p]39) + $EXP[MR_NavLast9]] | [$PARAM[custom] + $EXP[CustomMenu_LastFocused]]</visible>
+				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
 					<top>topbar_item_top</top>
@@ -683,257 +720,158 @@
 						<enable>!Skin.HasSetting(HideMenu.Search)</enable>
 						<visible allowhiddenfocus="true">Control.HasFocus($PARAM[p]30) | Window.IsActive(1150)</visible>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]31">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk1]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName1]</label>
+						<textcolor>$VAR[MR_NavInkSlot1]</textcolor>
+						<onclick condition="$EXP[MR_NavIs1_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown1]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex1]</texture>
-							<visible>Control.HasFocus($PARAM[p]31)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]31">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName1]</label>
-							<textcolor>$VAR[MR_NavInkSlot1]</textcolor>
-							<onclick condition="$EXP[MR_NavIs1_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs1_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]32">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk2]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName2]</label>
+						<textcolor>$VAR[MR_NavInkSlot2]</textcolor>
+						<onclick condition="$EXP[MR_NavIs2_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown2]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex2]</texture>
-							<visible>Control.HasFocus($PARAM[p]32)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]32">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName2]</label>
-							<textcolor>$VAR[MR_NavInkSlot2]</textcolor>
-							<onclick condition="$EXP[MR_NavIs2_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs2_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]33">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk3]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName3]</label>
+						<textcolor>$VAR[MR_NavInkSlot3]</textcolor>
+						<onclick condition="$EXP[MR_NavIs3_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown3]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex3]</texture>
-							<visible>Control.HasFocus($PARAM[p]33)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]33">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName3]</label>
-							<textcolor>$VAR[MR_NavInkSlot3]</textcolor>
-							<onclick condition="$EXP[MR_NavIs3_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs3_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]34">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk4]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName4]</label>
+						<textcolor>$VAR[MR_NavInkSlot4]</textcolor>
+						<onclick condition="$EXP[MR_NavIs4_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown4]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex4]</texture>
-							<visible>Control.HasFocus($PARAM[p]34)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]34">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName4]</label>
-							<textcolor>$VAR[MR_NavInkSlot4]</textcolor>
-							<onclick condition="$EXP[MR_NavIs4_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs4_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]35">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk5]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName5]</label>
+						<textcolor>$VAR[MR_NavInkSlot5]</textcolor>
+						<onclick condition="$EXP[MR_NavIs5_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown5]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex5]</texture>
-							<visible>Control.HasFocus($PARAM[p]35)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]35">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName5]</label>
-							<textcolor>$VAR[MR_NavInkSlot5]</textcolor>
-							<onclick condition="$EXP[MR_NavIs5_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs5_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]36">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk6]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName6]</label>
+						<textcolor>$VAR[MR_NavInkSlot6]</textcolor>
+						<onclick condition="$EXP[MR_NavIs6_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown6]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex6]</texture>
-							<visible>Control.HasFocus($PARAM[p]36)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]36">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName6]</label>
-							<textcolor>$VAR[MR_NavInkSlot6]</textcolor>
-							<onclick condition="$EXP[MR_NavIs6_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs6_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]37">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk7]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName7]</label>
+						<textcolor>$VAR[MR_NavInkSlot7]</textcolor>
+						<onclick condition="$EXP[MR_NavIs7_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown7]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex7]</texture>
-							<visible>Control.HasFocus($PARAM[p]37)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]37">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName7]</label>
-							<textcolor>$VAR[MR_NavInkSlot7]</textcolor>
-							<onclick condition="$EXP[MR_NavIs7_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs7_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]38">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk8]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName8]</label>
+						<textcolor>$VAR[MR_NavInkSlot8]</textcolor>
+						<onclick condition="$EXP[MR_NavIs8_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown8]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex8]</texture>
-							<visible>Control.HasFocus($PARAM[p]38)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]38">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName8]</label>
-							<textcolor>$VAR[MR_NavInkSlot8]</textcolor>
-							<onclick condition="$EXP[MR_NavIs8_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs8_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
-					<!-- a group: the focus pill is an image, a button texture takes no $VAR -->
-					<control type="group">
-						<width>dl_nav_pill_w</width>
-						<height>52</height>
+					<control type="button" id="$PARAM[p]39">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk9]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName9]</label>
+						<textcolor>$VAR[MR_NavInkSlot9]</textcolor>
+						<onclick condition="$EXP[MR_NavIs9_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_search]">$PARAM[open](1150)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown9]</visible>
-						<control type="image">
-							<width>dl_nav_pill_w</width>
-							<height>52</height>
-							<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[MR_NavFocusTex9]</texture>
-							<visible>Control.HasFocus($PARAM[p]39)</visible>
-						</control>
-						<control type="button" id="$PARAM[p]39">
-							<include>MR_NavPillLook</include>
-							<texturefocus/>
-							<label>$VAR[MR_NavName9]</label>
-							<textcolor>$VAR[MR_NavInkSlot9]</textcolor>
-							<onclick condition="$EXP[MR_NavIs9_home]">$PARAM[click1]</onclick>
-							<onclick condition="$EXP[MR_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_search]">$PARAM[open](1150)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_livetv]">$PARAM[open](TVChannels)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_pictures]">$PARAM[open](Pictures)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
-							<onclick condition="$EXP[MR_NavIs9_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
-							<ondown>$PARAM[ondown]</ondown>
-						</control>
 					</control>
 					<include content="MR_CustomMenuPills" condition="$PARAM[custom]">
 						<param name="ondown" value="$PARAM[ondown]"/>
