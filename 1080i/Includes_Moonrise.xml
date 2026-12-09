@@ -734,6 +734,21 @@
 		<value condition="$EXP[MR_WeatherRow]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2202%3A30%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://recentlyaddedmovies/</value>
 	</variable>
+	<!-- the weather card is always filled: when its own films (probe 9109, Home.xml) are fewer than 6, the next
+	     films by length follow - the longest of the rest by day, the shortest at night. The rules are exactly
+	     the rest of the main rule, so no film shows twice -->
+	<expression name="MR_RowC_Few">$EXP[MR_WeatherRow] + !Container(9109).IsUpdating + Integer.IsLess(Container(9109).NumItems,6)</expression>
+	<variable name="MR_RowC_Probe">
+		<value condition="$EXP[MR_WeatherRow]">$VAR[MR_RowC_Path]</value>
+	</variable>
+	<variable name="MR_RowC_Path2">
+		<value condition="$EXP[MR_RowC_Few] + !$EXP[MR_Snow] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22or%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A59%3A59%22%7D%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
+		<value condition="$EXP[MR_RowC_Few]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22or%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A30%3A01%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
+	</variable>
+	<variable name="MR_RowC_Order2">
+		<value condition="!$EXP[MR_Snow] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]">ascending</value>
+		<value>descending</value>
+	</variable>
 	<expression name="MR_RowC_IsAdded">!$EXP[MR_WeatherRow]</expression>
 	<variable name="MR_RowC_Sort">
 		<value condition="$EXP[MR_WeatherRow]">rating</value>
