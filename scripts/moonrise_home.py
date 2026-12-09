@@ -92,7 +92,9 @@ READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisi
          ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
          ' + !Skin.HasSetting(HideMenu.Movies)'
          ' + Integer.IsGreater(Container(9101).NumItems,1)'
-         ' + !Control.HasFocus(9110) + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
+         # without hero buttons (moonrise.hero.nobuttons) the spotlight also turns while it has the focus
+         ' + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)]'
+         ' + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
          ' + !Control.HasFocus(9101) + !Control.HasFocus(9120) + !Control.HasFocus(9140)')
 # Container(id) is read from the window in front: Home's hidden lists only while Home is in front
 FRONT = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
