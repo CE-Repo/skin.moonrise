@@ -13,15 +13,15 @@ settings are left: one reload for a whole visit, however many rows were added or
   SkinSettings.xml <onunload>, Startup.xml <onload>:
   RunScript(special://skin/scripts/moonrise_rowsgen.py)
 
-A skin update ships the file with all 18 slots, so the first start after it builds once. If the
-skin folder cannot be written, the 18 slots simply stay.
+The file in the repository is built for 0 rows and 0 pills, so the first start after an update builds
+it once for the rows and items in use. If the skin folder cannot be written, the file stays as it is.
 
 The same file holds the pills of the own main-menu items (Skin settings > Custom menu items): one
 button per item, as many as Skin.String(moonrise.cmenu.n) counts (scripts/moonrise_slots.py keeps it),
 so the bar scrolls one pill at a time and the number of items has no limit. A new count reloads the
 skin the same way, together with the row slots.
 
-Outside Kodi: python3 moonrise_rowsgen.py <slots> <file> [<pills>] writes the file (the shipped one has 18).
+Outside Kodi: python3 moonrise_rowsgen.py <slots> <file> [<pills>] writes the file (the shipped one: 0 0).
 """
 import os
 import sys
@@ -33,8 +33,8 @@ HEADER = '<!-- moonrise row slots: %d -->'
 PILLS_HEADER = '<!-- moonrise menu pills: %d -->'
 PILL_BASE = 60001     # control id of the pill of own menu item 0 (moonrise_slots.cmenu_focus uses it too)
 CMENU_COUNT = 'moonrise.cmenu.n'
-# Skin.String with "<slots>:<time>" of the last build that reloaded the skin: never twice in a row
-# for the same count (a build that did not take would otherwise reload forever)
+# Skin.String with "<slots>/<pills>:<time>" of the last build that reloaded the skin: never twice in a row
+# for the same counts (a build that did not take would otherwise reload forever)
 GUARD = 'moonrise.rowsgen.last'
 GUARD_SECS = 120
 LOCK = 'moonrise.rowsgen.running'
