@@ -99,15 +99,19 @@ def nav_toggle(key):
 
 
 def menu(pos):
+    """Move or switch the item at slot pos. Search keeps a slot of its own in the saved order but is not
+    listed (it sits fixed at the far left of the bar): moving steps over it, list positions leave it out."""
     order = nav_order()
-    if not 1 <= pos <= len(order):
+    if not 1 <= pos <= len(order) or order[pos - 1] == 'search':
         return
     key = order[pos - 1]
+    listed = [i for i, k in enumerate(order, 1) if k != 'search']
+    at = listed.index(pos)
     options, actions = [], []
-    if pos > 1:
+    if at > 0:
         options.append(loc(31001))
         actions.append('up')
-    if pos < len(order):
+    if at < len(listed) - 1:
         options.append(loc(31002))
         actions.append('down')
     if key in NAV_BOOL:
@@ -121,10 +125,11 @@ def menu(pos):
     if action == 'toggle':
         nav_toggle(key)
         return
-    other = pos - 1 if action == 'up' else pos + 1
+    to = at - 1 if action == 'up' else at + 1
+    other = listed[to]
     order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
     save_nav(order)
-    builtin('SetFocus(%d,%d,absolute)' % (MENU_LIST, other - 1))
+    builtin('SetFocus(%d,%d,absolute)' % (MENU_LIST, to))
 
 
 def read_slot(kind, num):
