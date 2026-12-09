@@ -189,15 +189,14 @@
 		<value condition="$EXP[MR_IsNight]">n_panel</value>
 		<value>e_panel</value>
 	</variable>
-	<!-- luminance / saturation for TMDb Helper's colour functions (darker at night), set on a window's load
-	     only when they differ: every Skin.SetString saves the settings, on a box's flash storage that holds
-	     up the window -->
-	<include name="MR_TMDbColorsOnLoad">
-		<onload condition="$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Luminance),0.30)">Skin.SetString(TMDbHelper.Colors.Luminance,0.30)</onload>
-		<onload condition="!$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Luminance),0.46)">Skin.SetString(TMDbHelper.Colors.Luminance,0.46)</onload>
-		<onload condition="$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Saturation),0.42)">Skin.SetString(TMDbHelper.Colors.Saturation,0.42)</onload>
-		<onload condition="!$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Saturation),0.52)">Skin.SetString(TMDbHelper.Colors.Saturation,0.52)</onload>
-	</include>
+	<variable name="MR_ColorLum">
+		<value condition="$EXP[MR_IsNight]">0.30</value>
+		<value>0.46</value>
+	</variable>
+	<variable name="MR_ColorSat">
+		<value condition="$EXP[MR_IsNight]">0.42</value>
+		<value>0.52</value>
+	</variable>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>

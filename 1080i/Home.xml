@@ -6,13 +6,11 @@
 	<!-- moonrise_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
 	<onload condition="!Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
-	<include>MR_TMDbColorsOnLoad</include>
+	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
+	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
 	<!-- borrowed colour: taken from the fanart -->
-	<!-- the script waits until the window is open and an item focused, then gives TMDb Helper the image;
-	     on leaving, TMDb Helper stops (no colour work while the next window opens); the colours stay -->
-	<!-- the scripts start a second late (AlarmClock): Python starting up costs nothing while the window opens -->
-	<onload>AlarmClock(moonrise_artlate,&quot;RunScript(special://skin/scripts/moonrise_artcolour.py)&quot;,00:01,silent)</onload>
-	<onunload>ClearProperty(TMDbHelper.Colors.SourceImage,home)</onunload>
+	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
+	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
 	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
@@ -41,7 +39,7 @@
 	<!-- own menu items not counted yet (older versions): count them once -->
 	<onload condition="String.IsEmpty(Skin.String(moonrise.cmenu.n))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:count)</onload>
 	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
-	<onload>AlarmClock(moonrise_homelate,&quot;RunScript(special://skin/scripts/moonrise_home.py)&quot;,00:01,silent)</onload>
+	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
 	<!-- back from an own menu item: focus it again once the list has loaded -->
 	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
