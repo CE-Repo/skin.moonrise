@@ -58,13 +58,12 @@ PLAYER_ART_WAIT = 10.0
 LAST = 'moonrise.art.last'
 LAST_MEM = 'moonrise.art.lastrgb'
 SAVE_AFTER = 3.0
-# Start late: the window's own onload only starts this script. It first waits until the window has opened
-# (OPEN_MIN, the open fade) and its list is loaded with an item focused (READY), at most OPEN_MAX seconds;
+# Start late: the window's onload starts this script a second late (AlarmClock), then it waits
+# until the window's list is loaded with an item focused (READY), at most OPEN_MAX seconds;
 # only then is TMDb Helper given the image to take the colour from (COLOUR_IMAGE). Nothing of the colour work
 # runs while the window builds. The window's onunload clears COLOUR_IMAGE, so TMDb Helper pauses while the
 # next window opens; the instance still running keeps the last colour (an empty value changes nothing) until
 # the new one takes TOKEN over
-OPEN_MIN = 0.4
 OPEN_MAX = 4.0
 READY = '!Window.IsActive(busydialog) + !Container.IsUpdating + !String.IsEmpty(ListItem.Label)'
 COLOUR_IMAGE = 'TMDbHelper.Colors.SourceImage'
@@ -349,10 +348,8 @@ def main():
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     monitor = xbmc.Monitor()
-    # wait for the window first (see OPEN_MIN)
-    if monitor.waitForAbort(OPEN_MIN):
-        return
-    give_up = time.time() + OPEN_MAX - OPEN_MIN
+    # wait for the window's list first (see READY)
+    give_up = time.time() + OPEN_MAX
     while not xbmc.getCondVisibility(READY) and time.time() < give_up:
         if monitor.waitForAbort(TICK) or home.getProperty(TOKEN) != token:
             return

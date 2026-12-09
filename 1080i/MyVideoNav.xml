@@ -9,7 +9,8 @@
 	<!-- borrowed colour: taken from the fanart -->
 	<!-- the script waits until the window is open and an item focused, then gives TMDb Helper the image;
 	     on leaving, TMDb Helper stops (no colour work while the next window opens); the colours stay -->
-	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<!-- the scripts start a second late (AlarmClock): Python starting up costs nothing while the window opens -->
+	<onload>AlarmClock(moonrise_artlate,&quot;RunScript(special://skin/scripts/moonrise_artcolour.py)&quot;,00:01,silent)</onload>
 	<onunload>ClearProperty(TMDbHelper.Colors.SourceImage,home)</onunload>
 	<onload>SetProperty(moonrise.leftmins,$VAR[MR_LeftMinsQ],home)</onload>
 	<!-- one loop for the library (scripts/moonrise_studio.py): the ratings of the focused film, show, season or
@@ -17,7 +18,7 @@
 	     watcher for other items and the view remembered per add-on -->
 	<!-- moonrise_studio.py pauses TMDb Helper while the library rests: never start paused -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,10025)</onload>
-	<onload>RunScript(special://skin/scripts/moonrise_studio.py,videos)</onload>
+	<onload>AlarmClock(moonrise_studiolate,&quot;RunScript(special://skin/scripts/moonrise_studio.py,videos)&quot;,00:01,silent)</onload>
 	<!-- empty folder: Kodi can't focus an empty view -->
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
 	<controls>
