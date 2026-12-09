@@ -14,9 +14,11 @@ even after autoplay, a playlist or a start from outside the library. That needs 
 (script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
 
 The last colour stays everywhere (settings included) until another film brings a new one: when
-TMDb Helper clears its colour, the palette keeps the last one. It is also saved in
-Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it comes back after
-a restart.
+TMDb Helper clears its colour, the palette keeps the last one. Once it has stood for SAVE_AFTER
+seconds it is kept in Window(Home).Property(moonrise.art.lastrgb) (memory, for the next window's run)
+and, at most every DISK_EVERY seconds and when Kodi quits, in Skin.String(moonrise.art.last) so it
+comes back after a restart: every Skin.SetString writes Kodi's settings files, which on a box's flash
+storage holds up the GUI, so not on every new colour.
 
 One instance at a time: a new start takes over and the old loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
@@ -54,7 +56,9 @@ SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
 PLAYER_ART_WAIT = 10.0
 LAST = 'moonrise.art.last'
+LAST_MEM = 'moonrise.art.lastrgb'
 SAVE_AFTER = 3.0
+DISK_EVERY = 600.0
 # The page background (ground colour and glows) is not stepped by this loop: MR_Background has two
 # backdrops, a and b. The new colours go to the hidden one and moonrise.art.slot flips, so Kodi
 # crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
@@ -342,7 +346,9 @@ def main():
     cache = {}
     fader = Fader(home)
     backdrop = Backdrop(home)
-    saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+    stored = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))  # what the settings file holds
+    stored_at = time.time()
+    saved = last = clean(home.getProperty(LAST_MEM)) or stored    # what memory holds
     changed = 0.0
     pending, pending_since = None, 0.0  # a focused colour waiting for SETTLE
     current_mood = new_mood = mood()
@@ -408,7 +414,10 @@ def main():
                 show(last, current_mood, instant=True)
         if last and last != saved and now - changed > SAVE_AFTER:
             saved = last
-            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+            home.setProperty(LAST_MEM, last)
+        if saved and saved != stored and now - stored_at >= DISK_EVERY:
+            stored, stored_at = saved, now
+            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, saved))
         fader.step()
         # how long to sleep: short while something moves, longer the calmer it is
         if fader.busy or pending:
@@ -422,6 +431,8 @@ def main():
         else:
             wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
         if monitor.waitForAbort(wait):
+            if saved and saved != stored:  # Kodi quits: keep the colour for the next start
+                xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, saved))
             break
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
