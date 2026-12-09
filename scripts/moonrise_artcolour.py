@@ -113,12 +113,14 @@ ACCENT_SAT = 0.76
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
 # colour strength (Skin.String(moonrise.colour.strength), 0-100 %): factor on the saturation of the
 # borrowed palette (neutrals, text tints, the page glow) and, milder, of the accent so buttons and the
-# focus stay recognisable even at 0 %
+# focus stay recognisable
 STRENGTH = 'moonrise.colour.strength'
 RECHECK = 'moonrise.art.recheck'
 # values of the earlier three-step setting
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
+# saturation factor at 0 % on the slider (below half the colour the palette turns a flat grey)
+SLIDER_FLOOR = 0.5
 
 
 def strength():
@@ -177,7 +179,8 @@ RED_DARKEN = {'e': 0.10, 'n': 0.14}
 def palette(mood, rgb, level=1.0):
     """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays. level
     (0.0-1.0, the colour strength slider) scales how much of the film's colour shows."""
-    k = max(0.0, min(1.0, level))
+    # the slider covers the useful half: 0 % = half the film's colour, 100 % = all of it
+    k = SLIDER_FLOOR + (1.0 - SLIDER_FLOOR) * max(0.0, min(1.0, level))
     k_accent = ACCENT_FLOOR + (1.0 - ACCENT_FLOOR) * k
     base = BASE[mood]
     hue = warp(_hls(rgb)[0])
