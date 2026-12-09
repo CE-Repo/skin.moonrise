@@ -279,6 +279,8 @@ PILL = '''			<control type="group">
 					<onclick condition="!String.IsEmpty({li}.Property(target))">ActivateWindow($INFO[{li}.Property(target)],"$INFO[{li}.Property(path)]",return)</onclick>
 					<onclick condition="String.IsEmpty({li}.Property(target))">$INFO[{li}.Property(path)]</onclick>
 					<ondown>$PARAM[ondown]</ondown>
+					<!-- also on the button: the nine slots' focus pills ask Control.IsVisible(60001) -->
+					<visible>Integer.IsGreater(Container(9098).NumItems,{i})</visible>
 				</control>
 			</control>'''
 
