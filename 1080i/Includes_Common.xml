@@ -4,66 +4,63 @@
 	<!-- page -->
 	<include name="MR_Background">
 		<control type="group">
-			<description>MR_Background</description>
+			<visible>!$EXP[MR_ArtBackdropReady]</visible>
+			<!-- kept drawn while the borrowed-colour backdrop fades in over it -->
+			<animation type="Hidden">
+				<effect type="fade" start="100" end="100" time="400"/>
+			</animation>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>-985</left>
+				<top>-726</top>
+				<width>2200</width>
+				<height>1280</height>
+				<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
+			</control>
+			<control type="image">
+				<left>790</left>
+				<top>-196</top>
+				<width>1800</width>
+				<height>1040</height>
+				<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
+			</control>
+		</control>
+		<!-- "Borrowed colour": two backdrops, a and b (scripts/moonrise_artcolour.py). The script paints the
+		     hidden one and flips moonrise.art.slot; b fades in over a, or out to reveal a, so the
+		     change is one GPU crossfade instead of many property writes. a hides once b covers it. -->
+		<control type="group">
+			<visible>$EXP[MR_ArtBackdropReady]</visible>
 			<control type="group">
-				<visible>!$EXP[MR_ArtBackdropReady]</visible>
-				<!-- kept drawn while the borrowed-colour backdrop fades in over it -->
+				<visible>!String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
 				<animation type="Hidden">
 					<effect type="fade" start="100" end="100" time="400"/>
 				</animation>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>screen_w</width>
-					<height>screen_h</height>
-					<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
-				</control>
-				<control type="image">
-					<left>-985</left>
-					<top>-726</top>
-					<width>2200</width>
-					<height>1280</height>
-					<texture colordiffuse="$VAR[MR_GlowA]">moonrise/glow.png</texture>
-				</control>
-				<control type="image">
-					<left>790</left>
-					<top>-196</top>
-					<width>1800</width>
-					<height>1040</height>
-					<texture colordiffuse="$VAR[MR_GlowB]">moonrise/glow.png</texture>
-				</control>
+				<include content="MR_ArtBackdrop">
+					<param name="slot" value="a"/>
+				</include>
 			</control>
-			<!-- "Borrowed colour": two backdrops, a and b (scripts/moonrise_artcolour.py). The script paints the
-			     hidden one and flips moonrise.art.slot; b fades in over a, or out to reveal a, so the
-			     change is one GPU crossfade instead of many property writes. a hides once b covers it. -->
 			<control type="group">
-				<visible>$EXP[MR_ArtBackdropReady]</visible>
-				<control type="group">
-					<visible>!String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
-					<animation type="Hidden">
-						<effect type="fade" start="100" end="100" time="400"/>
-					</animation>
-					<include content="MR_ArtBackdrop">
-						<param name="slot" value="a"/>
-					</include>
-				</control>
-				<control type="group">
-					<visible>String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
-					<include>Anim_ArtCrossfade</include>
-					<include content="MR_ArtBackdrop">
-						<param name="slot" value="b"/>
-					</include>
-				</control>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.art.slot),b)</visible>
+				<include>Anim_ArtCrossfade</include>
+				<include content="MR_ArtBackdrop">
+					<param name="slot" value="b"/>
+				</include>
 			</control>
-			<control type="image">
-				<left>-440</left>
-				<top>710</top>
-				<width>2800</width>
-				<height>1000</height>
-				<texture colordiffuse="$VAR[MR_FloorShade]">moonrise/glow_soft.png</texture>
-			</control>
-			<include>MR_RainOverlay</include>
 		</control>
+		<control type="image">
+			<left>-440</left>
+			<top>710</top>
+			<width>2800</width>
+			<height>1000</height>
+			<texture colordiffuse="$VAR[MR_FloorShade]">moonrise/glow_soft.png</texture>
+		</control>
+		<include>MR_RainOverlay</include>
 	</include>
 	<include name="MR_ArtBackdrop">
 		<definition>
@@ -882,28 +879,59 @@
 		<definition>
 			<control type="group">
 				<visible>$PARAM[visible]</visible>
-				<control type="image">
-					<left>-44</left>
-					<top>-44</top>
-					<right>-44</right>
-					<bottom>-44</bottom>
-					<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
-					<texture border="60" colordiffuse="$VAR[MR_Halo]">moonrise/ring_glow_$PARAM[r].png</texture>
-				</control>
-				<control type="image">
-					<left>-5</left>
-					<top>-5</top>
-					<right>-5</right>
-					<bottom>-5</bottom>
-					<texture border="32" colordiffuse="$PARAM[gap]">moonrise/ring_gap_$PARAM[r].png</texture>
-				</control>
-				<control type="image">
-					<left>-9</left>
-					<top>-9</top>
-					<right>-9</right>
-					<bottom>-9</bottom>
-					<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r].png</texture>
-				</control>
+				<include content="MR_FocusRingImages">
+					<param name="r" value="$PARAM[r]"/>
+					<param name="gap" value="$PARAM[gap]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- the same ring at a box of its own (no extra group around it just to place it) -->
+	<include name="MR_FocusRingAt">
+		<param name="visible">true</param>
+		<param name="r">20</param>
+		<param name="gap">$VAR[MR_Surface]</param>
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible]</visible>
+				<include content="MR_FocusRingImages">
+					<param name="r" value="$PARAM[r]"/>
+					<param name="gap" value="$PARAM[gap]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_FocusRingImages">
+		<param name="r">20</param>
+		<param name="gap">$VAR[MR_Surface]</param>
+		<definition>
+			<control type="image">
+				<left>-44</left>
+				<top>-44</top>
+				<right>-44</right>
+				<bottom>-44</bottom>
+				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
+				<texture border="60" colordiffuse="$VAR[MR_Halo]">moonrise/ring_glow_$PARAM[r].png</texture>
+			</control>
+			<control type="image">
+				<left>-5</left>
+				<top>-5</top>
+				<right>-5</right>
+				<bottom>-5</bottom>
+				<texture border="32" colordiffuse="$PARAM[gap]">moonrise/ring_gap_$PARAM[r].png</texture>
+			</control>
+			<control type="image">
+				<left>-9</left>
+				<top>-9</top>
+				<right>-9</right>
+				<bottom>-9</bottom>
+				<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r].png</texture>
 			</control>
 		</definition>
 	</include>
@@ -1381,11 +1409,19 @@
 					<height>32</height>
 					<texture border="$PARAM[texborder]" colordiffuse="$PARAM[texcol]">$PARAM[tex]</texture>
 				</control>
-				<control type="group">
+				<control type="image">
 					<left>13</left>
-					<include content="MR_StarsInline">
-						<param name="sk" value="$PARAM[sk]"/>
-					</include>
+					<top>5</top>
+					<width>122</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/stars/10.png</texture>
+				</control>
+				<control type="image">
+					<left>13</left>
+					<top>5</top>
+					<width>122</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[MR_Ink]">$VAR[MR_StarsTex$PARAM[sk]]</texture>
 				</control>
 			</control>
 		</definition>
@@ -1799,7 +1835,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see MR_StarsTex) -->
+	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see MR_StarsTex); drawn by MR_StarsChip -->
 	<!-- lit half stars as one strip (media/moonrise/stars/1-10.png = 0.5-5 stars); key per source: none ListItem, H home spotlight, HLI home card, VP player -->
 	<variable name="MR_StarsTex">
 		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">moonrise/stars/10.png</value>
@@ -1849,27 +1885,4 @@
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,2)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,2) | [Integer.IsEqual(VideoPlayer.Rating,1) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/2.png</value>
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,1)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,1) | [Integer.IsEqual(VideoPlayer.Rating,0) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/1.png</value>
 	</variable>
-	<include name="MR_StarsInline">
-		<param name="sk"></param>
-		<param name="visible">true</param>
-		<definition>
-			<control type="group">
-				<width>122</width>
-				<height>32</height>
-				<visible>$PARAM[visible]</visible>
-				<control type="image">
-					<top>5</top>
-					<width>122</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/stars/10.png</texture>
-				</control>
-				<control type="image">
-					<top>5</top>
-					<width>122</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink]">$VAR[MR_StarsTex$PARAM[sk]]</texture>
-				</control>
-			</control>
-		</definition>
-	</include>
 </includes>

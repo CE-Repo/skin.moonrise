@@ -101,7 +101,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years) | Container.Content(songs)</visible>
-				<itemlayout width="214" height="282" infoupdate="100">
+				<itemlayout width="214" height="282">
 					<include>MusicView_GridItem</include>
 				</itemlayout>
 				<focusedlayout width="214" height="282" infoupdate="100">
@@ -190,7 +190,7 @@
 				<onright>ActivateWindow(1160)</onright>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
-				<itemlayout width="1076" height="76" condition="Container.Content(songs)" infoupdate="100">
+				<itemlayout width="1076" height="76" condition="Container.Content(songs)">
 					<include>MusicView_SongRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76" condition="Container.Content(songs)" infoupdate="100">
@@ -200,7 +200,7 @@
 						<param name="ink2" value="$VAR[MusicView_FocusInk2]"/>
 					</include>
 				</focusedlayout>
-				<itemlayout width="1076" height="76" condition="!Container.Content(songs)" infoupdate="100">
+				<itemlayout width="1076" height="76" condition="!Container.Content(songs)">
 					<include>MR_LibListRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76" condition="!Container.Content(songs)" infoupdate="100">
@@ -274,12 +274,10 @@
 					<texture background="true" diffuse="masks/square_round8_168.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
-				<control type="group">
-					<visible>$PARAM[focused] + Control.HasFocus(508) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="MR_FocusRing">
-						<param name="r" value="14"/>
-					</include>
-				</control>
+				<include content="MR_FocusRing">
+					<param name="visible" value="$PARAM[focused] + Control.HasFocus(508) + !$EXP[MusicView_IsArtist]"/>
+					<param name="r" value="14"/>
+				</include>
 				<control type="group">
 					<visible>$PARAM[focused] + Control.HasFocus(508) + $EXP[MusicView_IsArtist]</visible>
 					<control type="image">
@@ -345,7 +343,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(albums) | Container.Content(artists) | Container.Content(genres) | Container.Content(years)</visible>
-				<itemlayout width="204" height="262" infoupdate="100">
+				<itemlayout width="204" height="262">
 					<include>MusicView_WallItem</include>
 				</itemlayout>
 				<focusedlayout width="204" height="262" infoupdate="100">
@@ -606,12 +604,10 @@
 					<texture background="true" diffuse="masks/square_round8_150.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
-				<control type="group">
-					<visible>$PARAM[focused] + Control.HasFocus(507) + !$EXP[MusicView_IsArtist]</visible>
-					<include content="MR_FocusRing">
-						<param name="r" value="14"/>
-					</include>
-				</control>
+				<include content="MR_FocusRing">
+					<param name="visible" value="$PARAM[focused] + Control.HasFocus(507) + !$EXP[MusicView_IsArtist]"/>
+					<param name="r" value="14"/>
+				</include>
 				<control type="image">
 					<left>-9</left>
 					<top>-9</top>
@@ -677,7 +673,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</visible>
-				<itemlayout width="180" height="270" infoupdate="100">
+				<itemlayout width="180" height="270">
 					<include>MusicView_StripItem</include>
 				</itemlayout>
 				<focusedlayout width="180" height="270" infoupdate="100">

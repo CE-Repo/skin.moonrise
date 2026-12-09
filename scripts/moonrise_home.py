@@ -50,6 +50,8 @@ IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK sec
 IDLE_TICK = 0.5       # a new title is noticed within this time (its cached ratings then show)
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
+TOKEN_EVERY = 1.0     # the token property (a newer run takes over) is looked at this often
+DARK_EVERY = 1.0      # at idle the art under the button bar (DarkArt) is looked at this often
 # rest: nobody has touched the remote for REST_IDLE seconds and nothing loads -> the loop only checks
 # whether that is still so (one condition per tick), and TMDb Helper's service skips its focus lookups
 # (TMDbHelper.ServicePause on the window, as in Moonrise's own dialogs; its properties, the logo and the
@@ -293,7 +295,7 @@ class Cache(object):
 
 
 def write_ratings(home, ratings, tmdb_id, src, item=''):
-    """item: what the skin compares a focused card with (its path, else its label; see card_item)."""
+    """item: what the skin compares a focused card with (its path, else its label; see listitem_item)."""
     for name in RATINGS:
         value = (ratings or {}).get(name)
         if value:
@@ -534,13 +536,6 @@ def listitem_item():
     return key, tmdb_type, tmdb_id
 
 
-def card_item():
-    """(key, type, id) of the focused card while the hero shows it, else None."""
-    if not xbmc.getCondVisibility(CARD):
-        return None
-    return listitem_item()
-
-
 def hero_item(offset=0):
     label = 'Container(%d).ListItem(%d).' % (HERO, offset)
     tmdb_id = xbmc.getInfoLabel(label + 'UniqueID(tmdb)')
@@ -574,6 +569,14 @@ def home_main():
     last_save = time.time()
 
     tmdb_wait = [None, 0.0]  # TMDb Helper's service for the focused card: (tmdb id, since)
+    tmdb_settled = None      # uid the service answered for or that is marked as timed out: not read again
+    # Each getInfoLabel / getCondVisibility takes Kodi's GUI lock and competes with drawing. While the
+    # focus or the spotlight moves, a tick reads only what tells it so (the probe); the item behind it is
+    # read once the probe has stood still for a tick, and only again when the probe changes.
+    probe = read_probe = None
+    token_at = 0.0
+    dark_at = 0.0          # at idle the art under the button bar is looked at only this often
+    uid_probe = None       # the card probe the uid below was read for
     dark = DarkArt(home, HOME_PROP, HOME_ASPECT)
     now = time.time()
     tick_at = now          # when the last tick ran: timers count the real time between ticks
@@ -591,9 +594,11 @@ def home_main():
                  % (REST_IDLE, FRONT))
 
     while not monitor.abortRequested():
-        if home.getProperty(TOKEN) != token:
-            break
         now = time.time()
+        if now - token_at >= TOKEN_EVERY:
+            token_at = now
+            if home.getProperty(TOKEN) != token:
+                break
         dt, tick_at = now - tick_at, now
 
         # --- rest: one condition per tick until a key is pressed or the spotlight is about to rotate
@@ -608,7 +613,9 @@ def home_main():
             resting = False
             home.clearProperty(PAUSE)
             activity = now
-        if xbmc.getCondVisibility('Window.IsActive(home)'):
+        # FRONT implies Window.IsActive(home): the second condition only while something covers Home
+        front = xbmc.getCondVisibility(FRONT)
+        if front or xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0
         else:
             away += dt
@@ -636,9 +643,25 @@ def home_main():
             waited += dt
 
         # --- the item the hero shows: a focused card, else the spotlight item ----------------------
-        card = card_item()
-        current = card or hero_item()
-        is_card = card is not None
+        card_on = xbmc.getCondVisibility(CARD)
+        if card_on:
+            now_probe = ('card', xbmc.getInfoLabel('ListItem.FileNameAndPath') or xbmc.getInfoLabel('ListItem.Label'))
+        else:
+            now_probe = ('hero', hero_item())
+        if now_probe != probe:
+            # still moving: nothing more this tick (the hero follows once the focus rests)
+            probe = now_probe
+            activity = now
+            if monitor.waitForAbort(TICK):
+                break
+            continue
+        if probe != read_probe or item is None:
+            read_probe = probe
+            card = listitem_item() if card_on else None
+            current = card or (hero_item() if card_on else probe[1])
+            is_card = card is not None
+        else:
+            current = item
         now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
         # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
         lib_wrote = home.getProperty(RT + 'src') == 'lib'
@@ -675,12 +698,13 @@ def home_main():
         key, tmdb_type, tmdb_id = item
         settled = key and now - since >= SETTLE
 
-        front = xbmc.getCondVisibility(FRONT)
         if not front:
             for job in (fetch, trailer):
                 job.pause(dt)
         else:
-            dark.update()  # button bar over dark art: one label read, PIL only for new art
+            if now - activity < IDLE_AFTER or now >= dark_at:
+                dark_at = now + DARK_EVERY
+                dark.update()  # button bar over dark art: one label read, PIL only for new art
             if rows_at is not None:
                 if xbmc.getCondVisibility(ROWS_NOW):
                     rows_at = now
@@ -753,15 +777,24 @@ def home_main():
 
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
         if front and ratings_on:
-            uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+            # a card's uid only changes with its probe (its path): read once per card
+            if not card_on or probe != uid_probe:
+                uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
+                uid_probe = probe if card_on else None
+            else:
+                uid = last_uid
             if uid != last_uid:
                 last_uid, activity = uid, now
-            if not uid or home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+            if not uid or uid == tmdb_settled:
                 tmdb_wait[0] = None
+            elif home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+                tmdb_wait[0], tmdb_settled = None, uid
             elif uid != tmdb_wait[0]:
                 tmdb_wait[:] = [uid, now]
-            elif now - tmdb_wait[1] >= FETCH_TIMEOUT and home.getProperty('moonrise.tmdb.timeout') != uid:
-                home.setProperty('moonrise.tmdb.timeout', uid)
+            elif now - tmdb_wait[1] >= FETCH_TIMEOUT:
+                if home.getProperty('moonrise.tmdb.timeout') != uid:
+                    home.setProperty('moonrise.tmdb.timeout', uid)
+                tmdb_wait[0], tmdb_settled = None, uid
 
         if cache.dirty and now - last_save > 10:
             cache.save()
