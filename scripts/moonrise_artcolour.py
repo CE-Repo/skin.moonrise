@@ -19,7 +19,7 @@ Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it 
 a restart.
 
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
-subtle, normal or strong (empty = strong, the full borrowed colour). The settings button also sets
+a slider from 0 to 100 % (empty = 100, the full borrowed colour). The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
 
 One instance at a time: a new start takes over and the old loop ends.
@@ -111,16 +111,24 @@ SAT = {'e': 1.7, 'n': 1.1}
 ACCENT_SAT = 0.76
 # the mood's own accent: its lightness and saturation are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
-# colour strength (Skin.String(moonrise.colour.strength)): factor on the saturation of the borrowed
-# palette (neutrals, text tints, the page glow) and, milder, of the accent so buttons stay recognisable
+# colour strength (Skin.String(moonrise.colour.strength), 0-100 %): factor on the saturation of the
+# borrowed palette (neutrals, text tints, the page glow) and, milder, of the accent so buttons and the
+# focus stay recognisable even at 0 %
 STRENGTH = 'moonrise.colour.strength'
 RECHECK = 'moonrise.art.recheck'
-STRENGTHS = {'subtle': (0.35, 0.7), 'normal': (0.65, 0.85), 'strong': (1.0, 1.0)}
+# values of the earlier three-step setting
+LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
+ACCENT_FLOOR = 0.55
 
 
 def strength():
-    value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH)
-    return value if value in STRENGTHS else 'strong'
+    """The slider's value as 0.0-1.0 (1.0 when unset or unreadable)."""
+    value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH).strip().lower()
+    value = LEGACY.get(value, value)
+    try:
+        return max(0.0, min(1.0, int(value) / 100.0))
+    except (TypeError, ValueError):
+        return 1.0
 
 
 # alpha of the accent-derived tokens (colors/defaults.xml)
@@ -166,10 +174,11 @@ def redness(hue):
 RED_DARKEN = {'e': 0.10, 'n': 0.14}
 
 
-def palette(mood, rgb, level='strong'):
+def palette(mood, rgb, level=1.0):
     """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays. level
-    (subtle / normal / strong) scales how much of the film's colour shows."""
-    k, k_accent = STRENGTHS.get(level, STRENGTHS['strong'])
+    (0.0-1.0, the colour strength slider) scales how much of the film's colour shows."""
+    k = max(0.0, min(1.0, level))
+    k_accent = ACCENT_FLOOR + (1.0 - ACCENT_FLOOR) * k
     base = BASE[mood]
     hue = warp(_hls(rgb)[0])
     shift = hue - _hls(base['ground'][2:])[0]
@@ -253,7 +262,7 @@ def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
-def full_palette(rgb, mood_key, level='strong'):
+def full_palette(rgb, mood_key, level=1.0):
     """{property name: argb} for the given mood, without the backdrop-only tokens."""
     return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb, level).items()
                 if name not in BACKDROP_ONLY)
