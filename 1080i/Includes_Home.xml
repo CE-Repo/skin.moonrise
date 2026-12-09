@@ -204,6 +204,8 @@
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
+	<!-- setting moonrise.hero.nobuttons: no button bar, a focus ring around the whole hero, OK opens the info page -->
+	<expression name="Home_HeroPlain">Skin.HasSetting(moonrise.hero.nobuttons)</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
@@ -442,7 +444,7 @@
 				<param name="on" value="!$EXP[Home_CardHero]"/>
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
-				<param name="btns" value="true"/>
+				<param name="btns" value="!$EXP[Home_HeroPlain]"/>
 				<param name="ratings_y" value="414"/>
 				<param name="ratings_dy" value="0"/>
 				<param name="trailer" value="$EXP[Home_TrailerOn]"/>
@@ -460,7 +462,12 @@
 				<param name="trailer" value="$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
-			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace) -->
+			<include content="MR_FocusRing">
+				<param name="visible" value="$EXP[Home_HeroPlain] + Control.HasFocus(9110)"/>
+				<param name="r" value="28"/>
+			</include>
+			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace);
+			     without buttons (Home_HeroPlain) 9110 alone stands for the whole hero -->
 			<control type="group">
 				<!-- bottom right, right edge at 1659: same geometry as the segmented bar in Home_HeroFace (widest row 416), shifted right by what is missing -->
 				<left>1243</left>
@@ -477,13 +484,17 @@
 					<label/>
 					<texturefocus/>
 					<texturenofocus/>
-					<onclick>$VAR[Home_PlayAction]</onclick>
+					<onclick condition="!$EXP[Home_HeroPlain]">$VAR[Home_PlayAction]</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9101)</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">Action(Info)</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9110)</onclick>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
 					<onback>9000</onback>
 					<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
-					<onright>9111</onright>
+					<onright condition="!$EXP[Home_HeroPlain]">9111</onright>
+					<onright condition="$EXP[Home_HeroPlain] + $EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
 				</control>
 				<control type="group">
 					<left>302</left>
@@ -1155,19 +1166,6 @@
 				<font>serif_28</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
-			</control>
-			<!-- the accent title fades in over the plain one, which always stays: the title can no longer
-			     vanish when a visibility fade goes missing -->
-			<control type="label">
-				<left>68</left>
-				<top>26</top>
-				<width>$PARAM[titlew]</width>
-				<height>36</height>
-				<font>serif_28</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
-				<label>$PARAM[title]</label>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
 			</control>
 			<control type="image">
 				<left>$PARAM[chevx]</left>
