@@ -206,7 +206,6 @@
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
-		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31350]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
 	<!-- caption below the posters of the two cards: title (default) or runtime / date (moonrise.caption.A / .C = info) -->
@@ -364,15 +363,8 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</focusedlayout>
-			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
-			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Resume]</content>
-			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Episode]</content>
-			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_EpisodeFit]</content>
-			<content target="videos" limit="2" sortby="time" sortorder="ascending" browse="never">$VAR[MR_HeroNight_Short]</content>
-			<content target="videos" limit="1" sortby="rating" sortorder="descending" browse="never">$VAR[MR_HeroNight_Top]</content>
-			<content target="videos" limit="3" sortby="random" browse="never">$VAR[MR_HeroNight_Again]</content>
-			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_AgainEp]</content>
-			<!-- the xsp "order" URL option is ignored by Kodi -->
+			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads) -->
+			<content target="videos" limit="10" sortby="random" browse="never">videodb://movies/titles/</content>
 		</control>
 	</include>
 	<!-- hero: rotating spotlight (9101) normally, the focused poster while a card below (9120/9140) has focus -->
@@ -1773,11 +1765,11 @@
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
 				<param name="empty" value="$LOCALIZE[31545]."/>
-				<param name="onup" value="SetFocus(9110)"/>
+				<param name="onup" value="$VAR[Home_UpFromA]"/>
 				<param name="ondown" value="$VAR[Home_DownFromA]"/>
-				<param name="onleft" value="noop"/>
-				<param name="onright" value="$VAR[Home_RightFromA]"/>
-				<param name="hasnext" value="$EXP[Home_HasC] | Integer.IsGreater(Container(9930).NumItems,0)"/>
+				<param name="onleft" value="$VAR[Home_LeftFromA]"/>
+				<param name="onright" value="noop"/>
+				<param name="hasnext" value="Integer.IsGreater(Container(9930).NumItems,0)"/>
 			</include>
 		</control>
 		<control type="group">
@@ -1792,11 +1784,11 @@
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>
 				<param name="empty" value="$LOCALIZE[31546]."/>
-				<param name="onup" value="$VAR[Home_UpFromC]"/>
+				<param name="onup" value="SetFocus(9110)"/>
 				<param name="ondown" value="$VAR[Home_DownFromC]"/>
-				<param name="onleft" value="$VAR[Home_LeftFromC]"/>
-				<param name="onright" value="noop"/>
-				<param name="hasnext" value="Integer.IsGreater(Container(9930).NumItems,0)"/>
+				<param name="onleft" value="noop"/>
+				<param name="onright" value="$VAR[Home_RightFromC]"/>
+				<param name="hasnext" value="$EXP[Home_HasA] | Integer.IsGreater(Container(9930).NumItems,0)"/>
 			</include>
 		</control>
 		<control type="group">
@@ -1889,24 +1881,25 @@
 		</control>
 		</definition>
 	</include>
+	<!-- first line: "recently added" (C) on the left, the other card (A) on the right -->
 	<include name="Home_FirstCellA">
-		<left>page_margin</left>
-		<top>home_cards_y</top>
-	</include>
-	<include name="Home_FirstCellC">
 		<left>978</left>
 		<top>home_cards_y</top>
 	</include>
-	<variable name="Home_RightFromA">
+	<include name="Home_FirstCellC">
+		<left>page_margin</left>
+		<top>home_cards_y</top>
+	</include>
+	<variable name="Home_RightFromC">
+		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
+		<value>noop</value>
+	</variable>
+	<variable name="Home_LeftFromA">
 		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
 		<value>noop</value>
 	</variable>
-	<variable name="Home_LeftFromC">
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_UpFromC">
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
+	<variable name="Home_UpFromA">
+		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
 		<value>SetFocus(9110)</value>
 	</variable>
 	<!-- shared with Search -->

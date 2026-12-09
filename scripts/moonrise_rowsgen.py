@@ -74,8 +74,9 @@ def counter_list(list_id, cells):
 
 def grid(rows):
     cells = rows + 1
-    up_top = ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>',
-              '\t\t<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>',
+    # first line: C (recently added) on the left, A on the right
+    up_top = ['\t\t<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>',
+              '\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>',
               '\t\t<value>SetFocus(9110)</value>']
     noop = ['\t\t<value>noop</value>']
     out = ['\t<!-- second-page grid: cell 1 = Next Up, cells 2-%d = custom rows 1-%d, two per line -->' % (cells, rows)]
@@ -107,11 +108,11 @@ def grid(rows):
             out.append('\t\t<animation effect="slide" start="0,0" end="%d,%d" time="0" condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
                        % (COLUMN * (j % 2), LINE * (j // 2), 9900 + g, j))
         out.append('\t</include>')
-    out += variable('Home_DownFromHero', ['\t\t<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>',
-                                          '\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>']
+    out += variable('Home_DownFromHero', ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>',
+                                          '\t\t<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>']
                     + focus_values(range(1, cells + 1)) + noop)
-    out += variable('Home_DownFromA', ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>'] + focus_values(range(1, cells + 1)) + noop)
-    out += variable('Home_DownFromC', focus_values(range(1, cells + 1)) + noop)
+    out += variable('Home_DownFromC', ['\t\t<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>'] + focus_values(range(1, cells + 1)) + noop)
+    out += variable('Home_DownFromA', focus_values(range(1, cells + 1)) + noop)
     for g in range(1, cells + 1):
         out += variable('Home_GUp%d' % g, focus_values(range(g - 1, 0, -1)) + up_top)
         out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + noop)
