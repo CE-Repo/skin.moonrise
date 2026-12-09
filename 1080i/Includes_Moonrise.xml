@@ -197,6 +197,15 @@
 		<value condition="$EXP[MR_IsNight]">0.42</value>
 		<value>0.52</value>
 	</variable>
+	<!-- colour strength slider (SkinSettings.xml, Look): value text and fill colour (accent while focused) -->
+	<variable name="MR_ColourStrengthLabel">
+		<value condition="String.IsEmpty(Skin.String(moonrise.colour.strength))">50 %</value>
+		<value>$INFO[Skin.String(moonrise.colour.strength)] %</value>
+	</variable>
+	<variable name="MR_SliderFill">
+		<value condition="Control.HasFocus(9526)">$VAR[MR_Accent]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
 	<!-- "Borrowed colour": the whole palette follows the film's fanart (scripts/moonrise_artcolour.py) -->
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>
@@ -635,14 +644,10 @@
 		<value condition="$EXP[MR_TimeAfternoon]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 	</variable>
+	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
+	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
 	<variable name="MR_RowA_SortMain">
-		<value condition="$EXP[MR_FitsOn]">rating</value>
-		<value condition="$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]">rating</value>
-		<value condition="$EXP[MR_TimeMorning] + $EXP[MR_Sunday]">random</value>
-		<value condition="$EXP[MR_TimeMorning]">rating</value>
-		<value condition="$EXP[MR_TimeAfternoon] + $EXP[MR_LongDay]">rating</value>
-		<value condition="$EXP[MR_TimeAfternoon]">rating</value>
-		<value>rating</value>
+		<value>random</value>
 	</variable>
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
@@ -651,7 +656,7 @@
 	<variable name="MR_RowA_Path">
 		<value condition="$EXP[MR_RowA_NextUp]">plugin://script.embuary.helper/?info=getnextup</value>
 		<value condition="$EXP[MR_RowA_FbEp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
-		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A20%7D</value>
 		<value condition="$EXP[MR_RowA_FbAgain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 		<value>$VAR[MR_RowA_PathMain]</value>
 	</variable>
@@ -662,9 +667,7 @@
 	</variable>
 	<variable name="MR_RowA_Sort">
 		<value condition="$EXP[MR_RowA_NextUp]">none</value>
-		<value condition="$EXP[MR_RowA_FbEp] | $EXP[MR_RowA_FbAgain]">random</value>
-		<value condition="$EXP[MR_RowA_FbShort]">time</value>
-		<value>$VAR[MR_RowA_SortMain]</value>
+		<value>random</value>
 	</variable>
 	<variable name="MR_RowA_Order">
 		<value condition="$EXP[MR_RowA_FbShort]">ascending</value>
@@ -725,10 +728,20 @@
 		<value condition="$EXP[MR_WeatherRow]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2202%3A30%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://recentlyaddedmovies/</value>
 	</variable>
+	<!-- the weather card is always filled: when its own films (probe 9109, Home.xml) are fewer than 6, the next
+	     films by length follow - the 20 longest of the rest by day, the 20 shortest at night (in random order). The rules are exactly
+	     the rest of the main rule, so no film shows twice -->
+	<expression name="MR_RowC_Few">$EXP[MR_WeatherRow] + !Container(9109).IsUpdating + Integer.IsLess(Container(9109).NumItems,6)</expression>
+	<variable name="MR_RowC_Probe">
+		<value condition="$EXP[MR_WeatherRow]">$VAR[MR_RowC_Path]</value>
+	</variable>
+	<variable name="MR_RowC_Path2">
+		<value condition="$EXP[MR_RowC_Few] + !$EXP[MR_Snow] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22or%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A59%3A59%22%7D%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A20%7D</value>
+		<value condition="$EXP[MR_RowC_Few]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22or%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A30%3A01%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A20%7D</value>
+	</variable>
 	<expression name="MR_RowC_IsAdded">!$EXP[MR_WeatherRow]</expression>
 	<variable name="MR_RowC_Sort">
-		<value condition="$EXP[MR_WeatherRow]">rating</value>
-		<value>none</value>
+		<value>random</value>
 	</variable>
 	<!-- OSD: ends ... past your bedtime -->
 	<!-- finish - midnight: Player.FinishTime against 00:00 (12-hour dial) -->

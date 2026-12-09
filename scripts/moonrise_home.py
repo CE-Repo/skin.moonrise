@@ -5,7 +5,8 @@ RunScript(special://skin/scripts/moonrise_home.py,player)   Video OSD / fullscre
 
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds. Paused
-    while a card below (9120/9140) or the spotlight buttons have focus.
+    while the spotlight buttons have focus, and while a card below (9120/9140) has focus only when the
+    hero follows the cards (!Skin.HasSetting(moonrise.hero.stay)).
 
 Award counts
     Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
@@ -95,7 +96,10 @@ READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisi
          # without hero buttons (moonrise.hero.nobuttons) the spotlight also turns while it has the focus
          ' + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)]'
          ' + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
-         ' + !Control.HasFocus(9101) + !Control.HasFocus(9120) + !Control.HasFocus(9140)')
+         ' + !Control.HasFocus(9101)'
+         # a card below (9120/9140) stops it only while the hero shows that card (unless moonrise.hero.stay);
+         # otherwise the hero keeps the spotlight, so it goes on turning
+         ' + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]')
 # Container(id) is read from the window in front: Home's hidden lists only while Home is in front
 FRONT = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
          ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
@@ -493,7 +497,8 @@ def rotate_interval():
 CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
         ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
         ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
-        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
+        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]'
+        ' + !Skin.HasSetting(moonrise.hero.stay)')  # only while the hero follows the cards (setting, Look)
 CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
 
 

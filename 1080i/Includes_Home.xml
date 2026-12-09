@@ -573,7 +573,8 @@
 			</control>
 			</control>
 			<!-- focus on the hero (any of its controls, with or without buttons): only a faint accent line around it,
-			     just enough to see where the focus is; last, so nothing in the hero draws over it -->
+			     just enough to see where the focus is; last, so nothing in the hero draws over it.
+			     Setting moonrise.hero.noring (Look): no line -->
 			<control type="image">
 				<left>-9</left>
 				<top>-9</top>
@@ -581,7 +582,7 @@
 				<bottom>-9</bottom>
 				<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_28.png</texture>
 				<animation effect="fade" start="25" end="25" time="0" condition="true">Conditional</animation>
-				<visible>$EXP[Home_HeroFocused]</visible>
+				<visible>$EXP[Home_HeroFocused] + !Skin.HasSetting(moonrise.hero.noring)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 		</control>
@@ -1052,8 +1053,9 @@
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroPosterLI]</value>
 		<value>$VAR[Home_HeroPoster]</value>
 	</variable>
-	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>
+	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
+	     Unless setting moonrise.hero.stay (Look, "Hero follows the cards" off): then the hero keeps the spotlight -->
+	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem] + !Skin.HasSetting(moonrise.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
@@ -1528,6 +1530,8 @@
 		<param name="sortorder">descending</param>
 		<param name="content2"></param>
 		<param name="limit2">20</param>
+		<param name="sortby2">random</param>
+		<param name="sortorder2">descending</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -1570,7 +1574,10 @@
 					<onleft>$PARAM[onleft]</onleft>
 					<onright>$PARAM[onright]</onright>
 					<onback>9000</onback>
-					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<!-- TMDb Helper (colour, ratings) looks at the focused card only while the hero follows the cards
+					     (unless moonrise.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
+					<onfocus condition="!Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 						<itemlayout width="156" height="272" condition="!$PARAM[land]" infoupdate="100">
@@ -1600,7 +1607,7 @@
 						</include>
 					</focusedlayout>
 					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
-					<content target="videos" limit="$PARAM[limit2]" sortby="random">$PARAM[content2]</content>
+					<content target="videos" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
 				</control>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -1785,6 +1792,8 @@
 				<param name="title" value="$VAR[MR_RowC_Title]"/>
 				<param name="icon" value="$VAR[MR_RowC_Icon]"/>
 				<param name="content" value="$VAR[MR_RowC_Path]"/>
+				<param name="content2" value="$VAR[MR_RowC_Path2]"/>
+				<param name="sortby2" value="random"/>
 				<param name="sortby" value="$VAR[MR_RowC_Sort]"/>
 				<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
 				<param name="has" value="$EXP[Home_HasC]"/>
@@ -1849,7 +1858,9 @@
 				<onleft>$VAR[Home_GLeft1]</onleft>
 				<onright>$VAR[Home_GRight1]</onright>
 				<onback>9000</onback>
-				<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+				<!-- as the cards above: TMDb Helper (the colour) follows Next Up only while the hero follows the cards -->
+				<onfocus condition="!Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+				<onfocus condition="Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">280</scrolltime>
 				<visible>$PARAM[listvis]</visible>
@@ -1969,7 +1980,9 @@
 					<onleft>$VAR[Home_GLeft$PARAM[g]]</onleft>
 					<onright>$VAR[Home_GRight$PARAM[g]]</onright>
 					<onback>9000</onback>
-					<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<!-- as the cards above: TMDb Helper (the colour) follows the row only while the hero follows the cards -->
+					<onfocus condition="!Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>

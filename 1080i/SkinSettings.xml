@@ -394,8 +394,22 @@
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),look)</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="group">
-					<top>208</top>
+				<!-- eight rows do not fit the panel: they scroll with the focus (the frame of the focused row reaches
+				     22 px outside it, so the list starts 24 px further left and the rows 2 px lower) -->
+				<control type="grouplist">
+					<left>-24</left>
+					<top>206</top>
+					<width>908</width>
+					<height>804</height>
+					<orientation>vertical</orientation>
+					<itemgap>12</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+				<control type="group" id="95801">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9521"/>
 						<param name="label" value="$LOCALIZE[31055]"/>
@@ -403,7 +417,7 @@
 					</include>
 					<control type="button" id="9521">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9525</onup>
+						<onup>9528</onup>
 						<ondown>9522</ondown>
 						<onback>9551</onback>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.watchedmarkers),unwatched)">Skin.SetString(moonrise.watchedmarkers,watched)</onclick>
@@ -451,8 +465,11 @@
 						<param name="width" value="432"/>
 					</include>
 				</control>
-				<control type="group">
-					<top>324</top>
+				<control type="group" id="95802">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9522"/>
 						<param name="label" value="$LOCALIZE[31054]"/>
@@ -488,8 +505,11 @@
 						<param name="width" value="268"/>
 					</include>
 				</control>
-				<control type="group">
-					<top>440</top>
+				<control type="group" id="95803">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9523"/>
 						<param name="label" value="$LOCALIZE[31091]"/>
@@ -555,8 +575,11 @@
 						<param name="width" value="378"/>
 					</include>
 				</control>
-				<control type="group">
-					<top>556</top>
+				<control type="group" id="95804">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9524"/>
 						<param name="label" value="$LOCALIZE[31009]"/>
@@ -592,8 +615,11 @@
 						<param name="width" value="130"/>
 					</include>
 				</control>
-				<control type="group">
-					<top>672</top>
+				<control type="group" id="95805">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9525"/>
 						<param name="label" value="$LOCALIZE[31350]"/>
@@ -602,7 +628,7 @@
 					<control type="button" id="9525">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9524</onup>
-						<ondown>9521</ondown>
+						<ondown>9526</ondown>
 						<onback>9551</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.hero.nobuttons)">Skin.SetBool(moonrise.hero.nobuttons)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.hero.nobuttons)">Skin.SetBool(moonrise.hero.nobuttons)</onright>
@@ -628,6 +654,515 @@
 						<param name="left" value="730"/>
 						<param name="width" value="130"/>
 					</include>
+				</control>
+				<control type="group" id="95806">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9526"/>
+						<param name="label" value="$LOCALIZE[31035]"/>
+						<param name="hint" value="$LOCALIZE[31037]"/>
+					</include>
+					<!-- slider 0-100 % in steps of 5 (Skin.String(moonrise.colour.strength), empty = 50):
+					     left / right move it, one fill and one knob image per step -->
+					<control type="button" id="9526">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9525</onup>
+						<ondown>9527</ondown>
+						<onback>9551</onback>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,5)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,5)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">SetFocus(9551)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),5)">Skin.SetString(moonrise.colour.strength,10)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),5)">Skin.SetString(moonrise.colour.strength,10)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),5)">Skin.SetString(moonrise.colour.strength,0)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),10)">Skin.SetString(moonrise.colour.strength,15)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),10)">Skin.SetString(moonrise.colour.strength,15)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),10)">Skin.SetString(moonrise.colour.strength,5)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),15)">Skin.SetString(moonrise.colour.strength,20)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),15)">Skin.SetString(moonrise.colour.strength,20)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),15)">Skin.SetString(moonrise.colour.strength,10)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),20)">Skin.SetString(moonrise.colour.strength,25)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),20)">Skin.SetString(moonrise.colour.strength,25)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),20)">Skin.SetString(moonrise.colour.strength,15)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),25)">Skin.SetString(moonrise.colour.strength,30)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),25)">Skin.SetString(moonrise.colour.strength,30)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),25)">Skin.SetString(moonrise.colour.strength,20)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),30)">Skin.SetString(moonrise.colour.strength,35)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),30)">Skin.SetString(moonrise.colour.strength,35)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),30)">Skin.SetString(moonrise.colour.strength,25)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),35)">Skin.SetString(moonrise.colour.strength,40)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),35)">Skin.SetString(moonrise.colour.strength,40)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),35)">Skin.SetString(moonrise.colour.strength,30)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),40)">Skin.SetString(moonrise.colour.strength,45)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),40)">Skin.SetString(moonrise.colour.strength,45)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),40)">Skin.SetString(moonrise.colour.strength,35)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),45)">Skin.SetString(moonrise.colour.strength,50)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),45)">Skin.SetString(moonrise.colour.strength,50)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),45)">Skin.SetString(moonrise.colour.strength,40)</onleft>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,55)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,55)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,45)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),55)">Skin.SetString(moonrise.colour.strength,60)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),55)">Skin.SetString(moonrise.colour.strength,60)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),55)">Skin.SetString(moonrise.colour.strength,50)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),60)">Skin.SetString(moonrise.colour.strength,65)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),60)">Skin.SetString(moonrise.colour.strength,65)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),60)">Skin.SetString(moonrise.colour.strength,55)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),65)">Skin.SetString(moonrise.colour.strength,70)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),65)">Skin.SetString(moonrise.colour.strength,70)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),65)">Skin.SetString(moonrise.colour.strength,60)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),70)">Skin.SetString(moonrise.colour.strength,75)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),70)">Skin.SetString(moonrise.colour.strength,75)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),70)">Skin.SetString(moonrise.colour.strength,65)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),75)">Skin.SetString(moonrise.colour.strength,80)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),75)">Skin.SetString(moonrise.colour.strength,80)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),75)">Skin.SetString(moonrise.colour.strength,70)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),80)">Skin.SetString(moonrise.colour.strength,85)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),80)">Skin.SetString(moonrise.colour.strength,85)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),80)">Skin.SetString(moonrise.colour.strength,75)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),85)">Skin.SetString(moonrise.colour.strength,90)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),85)">Skin.SetString(moonrise.colour.strength,90)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),85)">Skin.SetString(moonrise.colour.strength,80)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),90)">Skin.SetString(moonrise.colour.strength,95)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),90)">Skin.SetString(moonrise.colour.strength,95)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),90)">Skin.SetString(moonrise.colour.strength,85)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),95)">Skin.SetString(moonrise.colour.strength,100)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),95)">Skin.SetString(moonrise.colour.strength,100)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),95)">Skin.SetString(moonrise.colour.strength,90)</onleft>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),100)">Skin.SetString(moonrise.colour.strength,95)</onleft>
+						<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
+						<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
+						<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>216</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12.png</texture>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>12</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),5)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>22</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),10)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>32</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),15)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>43</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),20)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>54</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),25)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>65</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),30)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>76</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),35)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>86</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),40)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>97</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),45)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>108</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>119</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),55)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>130</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),60)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>140</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),65)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>151</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),70)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>162</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),75)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>173</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),80)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>184</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),85)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>194</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),90)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>205</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),95)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>44</top>
+						<width>216</width>
+						<height>12</height>
+						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),100)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),0)</visible>
+					</control>
+					<control type="image">
+						<left>544</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),5)</visible>
+					</control>
+					<control type="image">
+						<left>554</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),10)</visible>
+					</control>
+					<control type="image">
+						<left>564</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),15)</visible>
+					</control>
+					<control type="image">
+						<left>575</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),20)</visible>
+					</control>
+					<control type="image">
+						<left>586</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),25)</visible>
+					</control>
+					<control type="image">
+						<left>597</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),30)</visible>
+					</control>
+					<control type="image">
+						<left>608</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),35)</visible>
+					</control>
+					<control type="image">
+						<left>618</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),40)</visible>
+					</control>
+					<control type="image">
+						<left>629</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),45)</visible>
+					</control>
+					<control type="image">
+						<left>640</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]</visible>
+					</control>
+					<control type="image">
+						<left>651</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),55)</visible>
+					</control>
+					<control type="image">
+						<left>662</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),60)</visible>
+					</control>
+					<control type="image">
+						<left>672</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),65)</visible>
+					</control>
+					<control type="image">
+						<left>683</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),70)</visible>
+					</control>
+					<control type="image">
+						<left>694</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),75)</visible>
+					</control>
+					<control type="image">
+						<left>705</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),80)</visible>
+					</control>
+					<control type="image">
+						<left>716</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),85)</visible>
+					</control>
+					<control type="image">
+						<left>726</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),90)</visible>
+					</control>
+					<control type="image">
+						<left>736</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),95)</visible>
+					</control>
+					<control type="image">
+						<left>736</left>
+						<top>38</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),100)</visible>
+					</control>
+					<control type="label">
+						<left>776</left>
+						<top>24</top>
+						<width>84</width>
+						<height>52</height>
+						<align>right</align>
+						<font>ui_22_bold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[MR_ColourStrengthLabel]</label>
+					</control>
+				</control>
+				<control type="group" id="95807">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9527"/>
+						<param name="label" value="$LOCALIZE[31038]"/>
+						<param name="hint" value="$LOCALIZE[31058]"/>
+					</include>
+					<control type="button" id="9527">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9526</onup>
+						<ondown>9528</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.stay)">Skin.SetBool(moonrise.hero.stay)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.hero.stay)">Skin.SetBool(moonrise.hero.stay)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.stay)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.hero.stay)">Skin.Reset(moonrise.hero.stay)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.hero.stay)">Skin.Reset(moonrise.hero.stay)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.hero.stay)"/>
+						<param name="row" value="9527"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.hero.stay)"/>
+						<param name="row" value="9527"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group" id="95808">
+					<left>24</left>
+					<top>2</top>
+					<width>880</width>
+					<height>102</height>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9528"/>
+						<param name="label" value="$LOCALIZE[31069]"/>
+						<param name="hint" value="$LOCALIZE[31073]"/>
+					</include>
+					<control type="button" id="9528">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9527</onup>
+						<ondown>9521</ondown>
+						<onback>9551</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.hero.noring)">Skin.SetBool(moonrise.hero.noring)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.hero.noring)">Skin.SetBool(moonrise.hero.noring)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.hero.noring)">SetFocus(9551)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.hero.noring)">Skin.Reset(moonrise.hero.noring)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.hero.noring)">Skin.Reset(moonrise.hero.noring)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.hero.noring)"/>
+						<param name="row" value="9528"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.hero.noring)"/>
+						<param name="row" value="9528"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
 				</control>
 			</control>
 			<control type="group">

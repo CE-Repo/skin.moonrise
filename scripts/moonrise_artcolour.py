@@ -18,6 +18,10 @@ TMDb Helper clears its colour, the palette keeps the last one. It is also saved 
 Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it comes back after
 a restart.
 
+How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
+a slider from 0 to 100 % (empty = 50). The settings button also sets
+Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
+
 One instance at a time: a new start takes over and the old loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
@@ -107,6 +111,32 @@ SAT = {'e': 1.7, 'n': 1.1}
 ACCENT_SAT = 0.76
 # the mood's own accent: its lightness and saturation are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
+# colour strength (Skin.String(moonrise.colour.strength), 0-100 %): factor on the saturation of the
+# borrowed palette (neutrals, text tints, the page glow) and, milder, of the accent so buttons and the
+# focus stay recognisable
+STRENGTH = 'moonrise.colour.strength'
+RECHECK = 'moonrise.art.recheck'
+# values of the earlier three-step setting
+LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
+ACCENT_FLOOR = 0.55
+# slider position when nothing is set
+DEFAULT_STRENGTH = 0.5
+# saturation factor at 0 % on the slider (below half the colour the palette turns a flat grey)
+SLIDER_FLOOR = 0.5
+
+
+def strength():
+    """The slider's value as 0.0-1.0 (0.5 when unset or unreadable)."""
+    value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH).strip().lower()
+    value = LEGACY.get(value, value)
+    if value == '':
+        return DEFAULT_STRENGTH
+    try:
+        return max(0.0, min(1.0, int(value) / 100.0))
+    except (TypeError, ValueError):
+        return DEFAULT_STRENGTH
+
+
 # alpha of the accent-derived tokens (colors/defaults.xml)
 ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'n': {'halo': '4d', 'glowa': '1f'}}
 
@@ -150,24 +180,33 @@ def redness(hue):
 RED_DARKEN = {'e': 0.10, 'n': 0.14}
 
 
-def palette(mood, rgb):
-    """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays."""
+def palette(mood, rgb, level=1.0):
+    """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays. level
+    (0.0-1.0, the colour strength slider) scales how much of the film's colour shows."""
+    # the slider covers the useful half: 0 % = half the film's colour, 100 % = all of it
+    k = SLIDER_FLOOR + (1.0 - SLIDER_FLOOR) * max(0.0, min(1.0, level))
+    k_accent = ACCENT_FLOOR + (1.0 - ACCENT_FLOOR) * k
     base = BASE[mood]
     hue = warp(_hls(rgb)[0])
     shift = hue - _hls(base['ground'][2:])[0]
     out = {}
     for name, argb in base.items():
         h, l, s = _hls(argb[2:])
-        out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0)))
+        out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0) * k))
     out['paneltint'] = out['surface']
     _h, al, as_ = _hls(ACCENT[mood])
-    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_ * ACCENT_SAT)
+    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_ * ACCENT_SAT * k_accent)
     out['accent'] = 'ff' + accent
     out['accenttext'] = 'ff' + accent
     out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
     out['glowa'] = ACCENT_ALPHA[mood]['glowa'] + accent
     out['onaccent'] = 'ff' + (out['ground'][2:] if _luminance(accent) > 0.18 else out['ink'][2:])
-    out['main'] = 'ff' + rgb  # the film's colour itself, for the glows behind the page
+    # the film's colour itself, for the glows behind the page (less saturated below full strength)
+    if k < 1.0:
+        mh, ml, ms = _hls(rgb)
+        out['main'] = 'ff' + _hex(mh, ml, ms * k)
+    else:
+        out['main'] = 'ff' + rgb
     return out
 
 
@@ -230,9 +269,9 @@ def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
-def full_palette(rgb, mood_key):
+def full_palette(rgb, mood_key, level=1.0):
     """{property name: argb} for the given mood, without the backdrop-only tokens."""
-    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb).items()
+    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb, level).items()
                 if name not in BACKDROP_ONLY)
 
 
@@ -252,8 +291,8 @@ class Backdrop(object):
     def busy(self):
         return time.time() - self.flipped < CROSSFADE
 
-    def go(self, rgb, mood_key, instant=False):
-        colours = palette(mood_key, rgb)
+    def go(self, rgb, mood_key, level, instant=False):
+        colours = palette(mood_key, rgb, level)
         if not self.slot or instant:
             self.slot = self.slot or 'a'
             self._paint(self.slot, colours)
@@ -346,15 +385,17 @@ def main():
     changed = 0.0
     pending, pending_since = None, 0.0  # a focused colour waiting for SETTLE
     current_mood = new_mood = mood()
+    current_level = new_level = strength()
+    home.clearProperty(RECHECK)
     slow_due = time.time() + SLOW_EVERY
     seen, seen_since = None, time.time()  # last value read from TMDb Helper, and since when it stands
 
     def show(rgb, mood_key, instant=False):
-        backdrop.go(rgb, mood_key, instant)
+        backdrop.go(rgb, mood_key, current_level, instant)
         # cards, lines and text are eased in FADE / FRAME write rounds ; every round
         # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
         # The backdrop crossfades on the GPU at the same time
-        fader.go(full_palette(rgb, mood_key), instant=instant)
+        fader.go(full_palette(rgb, mood_key, current_level), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
@@ -365,9 +406,11 @@ def main():
             return
         now = time.time()
         # settings and the mood: rarely
-        if now >= slow_due:
+        if now >= slow_due or home.getProperty(RECHECK):
             slow_due = now + SLOW_EVERY
+            home.clearProperty(RECHECK)
             new_mood = mood()
+            new_level = strength()
         rgb = None
         from_player = False
         current_file = playing_file(player)
@@ -400,12 +443,17 @@ def main():
                 last, pending = rgb, None
                 changed = now
                 current_mood = new_mood
+                current_level = new_level
                 show(rgb, current_mood)
         else:
             pending = None
             if last and new_mood != current_mood:
                 current_mood = new_mood
+                current_level = new_level
                 show(last, current_mood, instant=True)
+            elif last and new_level != current_level and not backdrop.busy:
+                current_level = new_level
+                show(last, current_mood)  # eased, as a new film's colour
         if last and last != saved and now - changed > SAVE_AFTER:
             saved = last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))

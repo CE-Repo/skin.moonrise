@@ -2134,6 +2134,65 @@
 		<value condition="System.AddonIsEnabled(script.tinyppi)">RunAddon(script.tinyppi)</value>
 		<value>Action(PlayerProcessInfo)</value>
 	</variable>
+	<!-- Preload of Besetzung and Regie & Crew (VideoFullScreen.xml): a few seconds after the film started, two
+	     invisible lists make the same TMDb Helper calls as the OSD's cast and crew rows, so TMDb Helper has the
+	     data in its cache and the first portraits are in Kodi's texture cache before the OSD is opened.
+	     Kodi loads a list only while it is visible: the lists are visible, 1 px items with a transparent diffuse -->
+	<include name="MROSD_PreloadLayouts">
+		<itemlayout width="1" height="1">
+			<control type="image">
+				<width>1</width>
+				<height>1</height>
+				<texture background="true" colordiffuse="00ffffff">$VAR[VidInfo_CastArt]</texture>
+			</control>
+		</itemlayout>
+		<focusedlayout width="1" height="1">
+			<control type="image">
+				<width>1</width>
+				<height>1</height>
+				<texture background="true" colordiffuse="00ffffff">$VAR[VidInfo_CastArt]</texture>
+			</control>
+		</focusedlayout>
+	</include>
+	<include name="MROSD_Preload">
+		<control type="group">
+			<left>0</left>
+			<top>0</top>
+			<width>12</width>
+			<height>2</height>
+			<visible>!String.IsEmpty(Window(Home).Property(moonrise.osd.preload)) + $EXP[MROSD_HasPeople]</visible>
+			<control type="list">
+				<left>0</left>
+				<top>0</top>
+				<width>12</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<preloaditems>0</preloaditems>
+				<include>MROSD_PreloadLayouts</include>
+				<content target="videos">$VAR[MROSD_CastPathRaw]</content>
+			</control>
+			<control type="list">
+				<left>0</left>
+				<top>1</top>
+				<width>12</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<preloaditems>0</preloaditems>
+				<include>MROSD_PreloadLayouts</include>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[MROSD_TmdbIdent]</content>
+				<content target="videos">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[MROSD_TmdbIdent]</content>
+			</control>
+		</control>
+	</include>
 	<!-- cast row (Video OSD) -->
 	<!-- Regie & Crew row (Video OSD), as the crew row of the info dialog (VidInfo_Path_crew_*) -->
 	<variable name="MROSD_TmdbIdent">
@@ -2142,8 +2201,10 @@
 		<value condition="VideoPlayer.Content(movies)">tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value>tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
-	<!-- the crew lists (11 TMDb Helper calls) load only once the cast row has focus (moonrise.osd.crew) -->
-	<expression name="MROSD_On_crew">!String.IsEmpty(Window(Home).Property(moonrise.osd.crew)) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
+	<!-- the crew lists (11 TMDb Helper calls) load with the cast, a second after the OSD opened; TMDb Helper
+	     already has them in its cache from the preload in the full screen video (MROSD_Preload) -->
+	<expression name="MROSD_HasPeople">!$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
+	<expression name="MROSD_On_crew">!String.IsEmpty(Window(Home).Property(moonrise.osd.cast)) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
 	<variable name="MROSD_Path_crew_dir">
 		<value condition="$EXP[MROSD_On_crew]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[MROSD_TmdbIdent]</value>
 	</variable>
@@ -2184,6 +2245,9 @@
 	<!-- the cast loads a second after the OSD opened (moonrise.osd.cast, VideoOSD.xml), not during its animation -->
 	<variable name="MROSD_CastPath">
 		<value condition="String.IsEmpty(Window(Home).Property(moonrise.osd.cast))"></value>
+		<value>$VAR[MROSD_CastPathRaw]</value>
+	</variable>
+	<variable name="MROSD_CastPathRaw">
 		<value condition="$EXP[MROSD_IsPVR]"></value>
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
 		<value condition="VideoPlayer.Content(movies)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
@@ -2230,7 +2294,6 @@
 				<preloaditems>1</preloaditems>
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
-				<onfocus>SetProperty(moonrise.osd.crew,1,home)</onfocus>
 				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
 				<onup>200</onup>
 				<onback>200</onback>
