@@ -5,11 +5,10 @@
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
-	<!-- cast, crew and the subtitle / audio lists (plugin calls) do not load while the OSD opens: cast and
-	     streams after a second,
-	     the crew once the cast row has focus (Includes_OSD_Moonrise.xml, MROSD_CastPath / MROSD_On_crew) -->
+	<!-- cast, crew and the subtitle / audio lists (plugin calls) do not load while the OSD opens: they follow
+	     a second later (Includes_OSD_Moonrise.xml, MROSD_CastPath / MROSD_On_crew). Cast and crew then come
+	     from TMDb Helper's cache, filled by the preload in the full screen video (MROSD_Preload) -->
 	<onload>ClearProperty(moonrise.osd.cast,home)</onload>
-	<onload>ClearProperty(moonrise.osd.crew,home)</onload>
 	<onload>CancelAlarm(moonrise_osdcast,true)</onload>
 	<onload>AlarmClock(moonrise_osdcast,SetProperty(moonrise.osd.cast,1,home),00:01,silent)</onload>
 	<onunload>CancelAlarm(moonrise_osdcast,true)</onunload>

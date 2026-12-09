@@ -2,7 +2,15 @@
 <window>
 	<defaultcontrol/>
 	<onload>SetProperty(moonrise.fsseen,1,home)</onload>
+	<!-- Besetzung and Regie & Crew for the Video OSD are fetched ahead (MROSD_Preload), a few seconds
+	     after playback started so they do not compete with the start of the film -->
+	<onload>ClearProperty(moonrise.osd.preload,home)</onload>
+	<onload>CancelAlarm(moonrise_osdpreload,true)</onload>
+	<onload>AlarmClock(moonrise_osdpreload,SetProperty(moonrise.osd.preload,1,home),00:05,silent)</onload>
+	<onunload>CancelAlarm(moonrise_osdpreload,true)</onunload>
+	<onunload>ClearProperty(moonrise.osd.preload,home)</onunload>
 	<controls>
+		<include>MROSD_Preload</include>
 		<control type="group" id="0">
 			<control type="image">
 				<left>72</left>
