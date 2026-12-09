@@ -261,9 +261,8 @@ def rows_part():
 
 
 PILL = '''			<control type="button" id="{id}">
-				<include content="MR_NavPillLook">
-					<param name="tex" value="$VAR[CustomMenu_PillTex{i}]"/>
-				</include>
+				<include>MR_NavPillLook</include>
+				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[CustomMenu_PillTex{i}]</texturefocus>
 				<label>$INFO[{li}.Label]</label>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
