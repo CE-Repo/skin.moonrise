@@ -19,7 +19,7 @@ Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it 
 a restart.
 
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
-a slider from 0 to 100 % (empty = 100, the full borrowed colour). The settings button also sets
+a slider from 0 to 100 % (empty = 50). The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
 
 One instance at a time: a new start takes over and the old loop ends.
@@ -119,18 +119,22 @@ RECHECK = 'moonrise.art.recheck'
 # values of the earlier three-step setting
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
+# slider position when nothing is set
+DEFAULT_STRENGTH = 0.5
 # saturation factor at 0 % on the slider (below half the colour the palette turns a flat grey)
 SLIDER_FLOOR = 0.5
 
 
 def strength():
-    """The slider's value as 0.0-1.0 (1.0 when unset or unreadable)."""
+    """The slider's value as 0.0-1.0 (0.5 when unset or unreadable)."""
     value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH).strip().lower()
     value = LEGACY.get(value, value)
+    if value == '':
+        return DEFAULT_STRENGTH
     try:
         return max(0.0, min(1.0, int(value) / 100.0))
     except (TypeError, ValueError):
-        return 1.0
+        return DEFAULT_STRENGTH
 
 
 # alpha of the accent-derived tokens (colors/defaults.xml)
