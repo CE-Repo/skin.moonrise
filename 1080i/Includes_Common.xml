@@ -798,6 +798,7 @@
 					<width>2</width>
 					<height>24</height>
 					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
+					<animation effect="fade" start="50" end="50" time="0" condition="true">Conditional</animation>
 				</control>
 				<control type="group">
 					<left>dl_nav_sys_x</left>
@@ -817,8 +818,25 @@
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N3]">SetFocus(9013)</onleft>
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_N4]">SetFocus(9014)</onleft>
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_Has]">Action(lastpage)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]]">$PARAM[p]39</onleft>
-						<onright>$PARAM[gid]0</onright>
+						<!-- the bar is a ring: left from the clock to the last pill shown, right to the first one -->
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + $EXP[MR_NavShown9]">SetFocus($PARAM[p]39)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + $EXP[MR_NavShown8]">SetFocus($PARAM[p]38)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + $EXP[MR_NavShown7]">SetFocus($PARAM[p]37)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + $EXP[MR_NavShown6]">SetFocus($PARAM[p]36)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + $EXP[MR_NavShown5]">SetFocus($PARAM[p]35)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + $EXP[MR_NavShown4]">SetFocus($PARAM[p]34)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + $EXP[MR_NavShown3]">SetFocus($PARAM[p]33)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + $EXP[MR_NavShown2]">SetFocus($PARAM[p]32)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown2] + $EXP[MR_NavShown1]">SetFocus($PARAM[p]31)</onleft>
+						<onright condition="$EXP[MR_NavShown1]">SetFocus($PARAM[p]31)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + $EXP[MR_NavShown2]">SetFocus($PARAM[p]32)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + $EXP[MR_NavShown3]">SetFocus($PARAM[p]33)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + $EXP[MR_NavShown4]">SetFocus($PARAM[p]34)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + $EXP[MR_NavShown5]">SetFocus($PARAM[p]35)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + $EXP[MR_NavShown6]">SetFocus($PARAM[p]36)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + $EXP[MR_NavShown7]">SetFocus($PARAM[p]37)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + $EXP[MR_NavShown8]">SetFocus($PARAM[p]38)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + $EXP[MR_NavShown9]">SetFocus($PARAM[p]39)</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
 					<control type="grouplist">
