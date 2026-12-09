@@ -8,7 +8,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   cmenu:add                   add an item to the own main menu items (a list of any length)
   cmenu:edit:<i>              options of own menu item i (0-based)
   cmenu:commit:<i|new>        store the shortcut just picked into CustomMenu.Tmp as item i / a new item
-  cmenu:focus:<i>             focus own menu item i in the main menu once its list has loaded
+  cmenu:focus:<i>             focus own menu item i in the main menu once its data list has loaded
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   osdpill:<n>                 move / show / hide pill n of the video OSD
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
@@ -194,6 +194,8 @@ CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 # number of items, so Home starts the skinvariables plugin only when there is something to show
 # (empty: not counted yet, Home loads the list and runs cmenu:count)
 CMENU_COUNT = 'moonrise.cmenu.n'
+CMENU_MAX = 20       # own items the bar has pills for (Includes_CustomMenu.xml, MR_CustomMenuPills)
+CMENU_BUTTON = 9021  # the pill of item 0
 
 
 def cmenu_load():
@@ -327,6 +329,9 @@ def cmenu_favourite(index):
 
 
 def cmenu_add():
+    if len(cmenu_load()) >= CMENU_MAX:
+        xbmcgui.Dialog().ok(loc(31021), loc(31035) % CMENU_MAX)
+        return
     options, actions = [loc(31945)], ['pick']
     if favourites():
         options.append(loc(31946))
@@ -392,16 +397,8 @@ def cmenu_focus(index):
             return
     else:
         return
-    count = int(count)
-    list_id = 9014 if count > 3 else 9010 + count
-    if index >= count:
-        return
-    for _ in range(40):
-        if xbmc.getInfoLabel('Container(%d).NumItems' % list_id) == str(count):
-            builtin('SetFocus(%d,%d,absolute)' % (list_id, index))
-            return
-        if monitor.waitForAbort(0.05):
-            return
+    if index < min(int(count), CMENU_MAX):
+        builtin('SetFocus(%d)' % (CMENU_BUTTON + index))
 
 
 def rating_order():
