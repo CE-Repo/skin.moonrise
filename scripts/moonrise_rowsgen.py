@@ -261,7 +261,9 @@ def rows_part():
 
 
 PILL = '''			<control type="button" id="{id}">
-				<include>MR_NavPillLook</include>
+				<include content="MR_NavPillLook">
+					<param name="tex" value="$VAR[CustomMenu_PillTex{i}]"/>
+				</include>
 				<label>$INFO[{li}.Label]</label>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
@@ -285,6 +287,12 @@ def pills_part(pills):
         out.append('\t\t<value condition="Integer.IsEqual(Container(9098).NumItems,%d)">SetFocus(%d)</value>' % (i, PILL_BASE + i - 1))
     out.append('\t\t<value>%s</value>' % ('SetFocus(%d)' % (PILL_BASE + pills - 1) if pills else ''))
     out.append('\t</variable>')
+    # the last item's pill meets the clock: its focus pill is rounded on the left only
+    for i in range(pills):
+        out.append('\t<variable name="CustomMenu_PillTex%d">' % i)
+        out.append('\t\t<value condition="Integer.IsEqual(Container(9098).NumItems,%d)">moonrise/pill_52_soft_lcap.png</value>' % (i + 1))
+        out.append('\t\t<value>moonrise/pill_52_soft.png</value>')
+        out.append('\t</variable>')
     return out
 
 
