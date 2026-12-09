@@ -335,7 +335,7 @@ def service_matches(home, key):
     """True when the service's item is the one behind key (an id key, or a title query key)."""
     if not key.startswith('q:'):
         return service_key(home) == key
-    tmdb_type, rest = key[2:].split(':', 1)
+    rest = key[2:].split(':', 1)[1]
     name, last = rest.rsplit(':', 1)
     if last.startswith('s') and last[1:2].isdigit():  # season / episode of a show without a TMDb id
         part = 's%s' % home.getProperty(SVC + 'monitor.season')

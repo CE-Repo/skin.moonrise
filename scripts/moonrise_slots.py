@@ -93,7 +93,7 @@ def nav_shown(key):
 
 
 def nav_toggle(key):
-    name, hides = NAV_BOOL[key]
+    name = NAV_BOOL[key][0]
     on = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
     builtin(('Skin.Reset(%s)' if on else 'Skin.SetBool(%s)') % name)
 
@@ -482,7 +482,7 @@ def save_order(kind, order):
 
 def order_item(kind, pos):
     """move / show / hide entry pos of an ordered on/off list (info pills)"""
-    prefix, _, hide, list_id, heading_id = ORDER_KINDS[kind][:5]
+    hide, list_id, heading_id = ORDER_KINDS[kind][2:5]
     offset = ORDER_KINDS[kind][5] if len(ORDER_KINDS[kind]) > 5 else 0
     order = kind_order(kind)
     if not 1 <= pos <= len(order):
