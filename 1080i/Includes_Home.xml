@@ -572,13 +572,18 @@
 				</control>
 			</control>
 			</control>
-			<!-- focus ring around the whole hero while any of its controls has the focus (with or without buttons);
-			     last, so nothing in the hero draws over it -->
-			<include content="MR_FocusRing">
-				<param name="visible" value="$EXP[Home_HeroFocused]"/>
-				<param name="r" value="28"/>
-				<param name="gap" value="$VAR[MR_Ground]"/>
-			</include>
+			<!-- focus on the hero (any of its controls, with or without buttons): only a faint line around it,
+			     just enough to see where the focus is; last, so nothing in the hero draws over it -->
+			<control type="image">
+				<left>-9</left>
+				<top>-9</top>
+				<right>-9</right>
+				<bottom>-9</bottom>
+				<texture border="36" colordiffuse="$VAR[MR_Ink]">moonrise/ring_28.png</texture>
+				<animation effect="fade" start="30" end="30" time="0" condition="true">Conditional</animation>
+				<visible>$EXP[Home_HeroFocused]</visible>
+				<include>Anim_FadeVisible</include>
+			</control>
 		</control>
 	</include>
 	<!-- hero faces. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI) -->
