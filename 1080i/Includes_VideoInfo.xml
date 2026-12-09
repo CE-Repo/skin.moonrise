@@ -697,6 +697,76 @@
 	<expression name="VidPan_Year">!Skin.HasSetting(moonrise.panel.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
 	<expression name="VidPan_Tech">$EXP[VidPan_Res] | $EXP[VidPan_Hdr] | $EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
 	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<!-- loading placeholder of a poster row: nine cards with two text bars, as one static list (one layout
+	     of three images instead of 27 separate controls). Disabled: it never takes the focus -->
+	<include name="VidInfo_SkeletonPosters">
+		<control type="list">
+			<left>0</left>
+			<top>0</top>
+			<width>1636</width>
+			<height>320</height>
+			<orientation>horizontal</orientation>
+			<scrolltime>0</scrolltime>
+			<enable>false</enable>
+			<itemlayout width="182" height="320">
+				<control type="image">
+					<left>18</left>
+					<top>18</top>
+					<width>146</width>
+					<height>219</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>41</left>
+					<top>254</top>
+					<width>100</width>
+					<height>16</height>
+					<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>61</left>
+					<top>284</top>
+					<width>60</width>
+					<height>14</height>
+					<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+			</itemlayout>
+			<focusedlayout width="182" height="320">
+				<control type="image">
+					<left>18</left>
+					<top>18</top>
+					<width>146</width>
+					<height>219</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>41</left>
+					<top>254</top>
+					<width>100</width>
+					<height>16</height>
+					<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>61</left>
+					<top>284</top>
+					<width>60</width>
+					<height>14</height>
+					<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				</control>
+			</focusedlayout>
+			<content>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+				<item><label>-</label><onclick>noop</onclick></item>
+			</content>
+		</control>
+	</include>
 	<include name="VidInfo_PillRows">
 		<param name="ghost">false</param>
 		<param name="rating">false</param>
@@ -1287,7 +1357,6 @@
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
 		<param name="down2">9400</param>
-		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
 				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (MR_SegTrack behind the grouplist) -->
@@ -1953,7 +2022,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
-				<param name="label" value="$LOCALIZE[31669]"/>
 				<param name="icon" value="moonrise/icons/22/prev.png"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
@@ -1978,7 +2046,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
-				<param name="label" value="$LOCALIZE[31671]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
 				<param name="left1" value="9013"/>
@@ -1996,7 +2063,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
-				<param name="label" value="$LOCALIZE[31671]"/>
 				<param name="icon" value="moonrise/icons/22/film.png"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
@@ -2011,7 +2077,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
-				<param name="label" value="$LOCALIZE[31206]"/>
 				<param name="icon" value="moonrise/icons/22/dots.png"/>
 				<param name="onclick" value="SetFocus(9100)"/>
 				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
@@ -3082,37 +3147,37 @@
 	</include>
 	<include name="VidInfo_RowsScroll">
 		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-387" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-387" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-332" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-332" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-366" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-366" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="480" tween="sine" easing="inout"/>
+			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
 		</animation>
 	</include>
 	<include name="VidInfo_Rows">
@@ -3127,6 +3192,8 @@
 			<itemgap>-10</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
 			<scrolltime tween="sine" easing="out">280</scrolltime>
+			<!-- row itemlayouts carry no infoupdate: their items do not change on their own, and a refresh of every
+			     item of every row each 100 ms made the page stutter while it slides (only 9470 keeps it: window properties) -->
 			<!-- person pages have no lower cards: the rows start right under the hero -->
 			<animation effect="slide" start="0,0" end="0,-312" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<control type="group" id="9406">
@@ -3166,205 +3233,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9405)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9405)"/>
+					</include>
 				</control>
 				<control type="list" id="9405">
 					<left>22</left>
@@ -3393,7 +3270,7 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9405"/>
 						</include>
@@ -3458,7 +3335,7 @@
 					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="50"/>
 						</include>
@@ -3498,205 +3375,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9410)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9410)"/>
+					</include>
 				</control>
 				<control type="list" id="9410">
 					<left>22</left>
@@ -3725,7 +3412,7 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick>RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9410).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
 						</include>
@@ -3776,205 +3463,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9420)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9420)"/>
+					</include>
 				</control>
 				<control type="list" id="9420">
 					<left>22</left>
@@ -4004,7 +3501,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9420).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4053,205 +3550,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9430)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9430)"/>
+					</include>
 				</control>
 				<control type="list" id="9430">
 					<left>22</left>
@@ -4281,7 +3588,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9430).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4330,205 +3637,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9440)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9440)"/>
+					</include>
 				</control>
 				<control type="list" id="9440">
 					<left>22</left>
@@ -4558,7 +3675,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9440).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4677,16 +3794,14 @@
 						<height>16</height>
 						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>304</width>
-						<height>171</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="20"/>
-							<param name="visible" value="Control.HasFocus(9450)"/>
-						</include>
-					</control>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="304"/>
+						<param name="height" value="171"/>
+						<param name="r" value="20"/>
+						<param name="visible" value="Control.HasFocus(9450)"/>
+					</include>
 				</control>
 				<control type="list" id="9450">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
@@ -4715,7 +3830,7 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9450).ListItem.FileNameAndPath])</onclick>
-					<itemlayout width="324" height="271" infoupdate="100">
+					<itemlayout width="324" height="271">
 						<include content="VidInfo_VideoItem">
 							<param name="listid" value="9450"/>
 						</include>
@@ -4791,16 +3906,14 @@
 						<height>171</height>
 						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>304</width>
-						<height>171</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="20"/>
-							<param name="visible" value="Control.HasFocus(9460)"/>
-						</include>
-					</control>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="304"/>
+						<param name="height" value="171"/>
+						<param name="r" value="20"/>
+						<param name="visible" value="Control.HasFocus(9460)"/>
+					</include>
 				</control>
 				<control type="list" id="9460">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
@@ -4829,7 +3942,7 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(9301)</onclick>
-					<itemlayout width="324" height="216" infoupdate="100">
+					<itemlayout width="324" height="216">
 						<include content="VidInfo_ImageItem">
 							<param name="listid" value="9460"/>
 						</include>
@@ -4891,16 +4004,14 @@
 						<height>214</height>
 						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
 					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>504</width>
-						<height>214</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="20"/>
-							<param name="visible" value="Control.HasFocus(9470)"/>
-						</include>
-					</control>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="504"/>
+						<param name="height" value="214"/>
+						<param name="r" value="20"/>
+						<param name="visible" value="Control.HasFocus(9470)"/>
+					</include>
 				</control>
 				<control type="list" id="9470">
 					<left>22</left>
@@ -4969,205 +4080,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9480)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9480)"/>
+					</include>
 				</control>
 				<control type="list" id="9480">
 					<left>22</left>
@@ -5215,7 +4136,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9480).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9480"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -5278,205 +4199,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9485)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9485)"/>
+					</include>
 				</control>
 				<control type="list" id="9485">
 					<left>22</left>
@@ -5524,7 +4255,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9485).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9485"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -5587,205 +4318,15 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating"/>
 					</include>
-					<control type="image">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>41</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>61</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>200</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>223</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>243</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>382</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>425</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>564</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>587</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>607</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>746</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>769</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>789</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>928</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>951</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>971</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1110</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1133</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1153</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1292</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1315</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1335</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1474</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1497</left>
-						<top>254</top>
-						<width>100</width>
-						<height>16</height>
-						<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="image">
-						<left>1517</left>
-						<top>284</top>
-						<width>60</width>
-						<height>14</height>
-						<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-					</control>
-					<control type="group">
-						<left>18</left>
-						<top>18</top>
-						<width>146</width>
-						<height>219</height>
-						<include content="MR_FocusRing">
-							<param name="r" value="16"/>
-							<param name="visible" value="Control.HasFocus(9490)"/>
-						</include>
-					</control>
+					<include>VidInfo_SkeletonPosters</include>
+					<include content="MR_FocusRingAt">
+						<param name="left" value="18"/>
+						<param name="top" value="18"/>
+						<param name="width" value="146"/>
+						<param name="height" value="219"/>
+						<param name="r" value="16"/>
+						<param name="visible" value="Control.HasFocus(9490)"/>
+					</include>
 				</control>
 				<control type="list" id="9490">
 					<left>22</left>
@@ -5833,7 +4374,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="!String.IsEqual(Container(9490).ListItem.DBType,tvshow)">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9490"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>

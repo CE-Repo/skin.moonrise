@@ -30,7 +30,14 @@
   (sets, folders): the TMDb timeout above.
 
 Like the other loops it looks every TICK seconds while something changes and only every IDLE_TICK
-seconds once nothing has for IDLE_AFTER seconds.
+seconds once nothing has for IDLE_AFTER seconds. Every getInfoLabel / getCondVisibility takes Kodi's GUI
+lock and so competes with drawing, so the loops read as little as they can while the user moves:
+- info dialog: per tick only Window.IsTopMost and the focused control; the item's labels (studio, writer,
+  director, TMDb id, art) only when the focus rests, at most every FULL_EVERY (idle: FULL_IDLE) seconds. The review thread
+  polls nothing: it waits until the main loop reports a new item.
+- video library: per tick only the focused item's identity; ratings, TMDb timeout and the view per add-on
+  only once the focus has rested on an item for one tick (not for every item scrolled past).
+- the token property (a newer run takes over) is looked at once every TOKEN_EVERY seconds.
 
 RunScript(special://skin/scripts/moonrise_studio.py)          info dialog
 RunScript(special://skin/scripts/moonrise_studio.py,videos)   video library
@@ -58,6 +65,9 @@ VIDEOS_TOKEN = 'moonrise.studio.videos.token'
 TICK = 0.33           # while something changes
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 1.0
+FULL_EVERY = 1.0      # info dialog: the item's labels at most this often (and never while the focus moves),
+FULL_IDLE = 5.0       # and only this often once nothing has changed for IDLE_AFTER seconds
+TOKEN_EVERY = 1.0     # look at the token property this often
 SEPARATORS = (' / ', '/')
 PAGE = 20
 PAGES = 15
@@ -66,6 +76,8 @@ LAZY = 'moonrise.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+# the video library in front: Window.IsTopMost only knows dialogs (always false for the library window)
+LIB_FRONT = 'Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
@@ -80,21 +92,25 @@ class TmdbWatch(object):
 
     def __init__(self, home):
         self.home = home
-        self.uid = None
+        self.uid = None      # uid still waited for
         self.since = 0.0
+        self.settled = None  # uid the service answered for, or marked as timed out: nothing more to read
 
-    def tick(self, uid=None):
-        if uid is None:
-            uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
-        if not uid or self.home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+    def tick(self, uid):
+        if not uid or uid == self.settled:
             self.uid = None
+            return
+        if self.home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+            self.uid, self.settled = None, uid
             return
         now = time.time()
         if uid != self.uid:
             self.uid, self.since = uid, now
             return
-        if now - self.since >= TMDB_TIMEOUT and self.home.getProperty('moonrise.tmdb.timeout') != uid:
-            self.home.setProperty('moonrise.tmdb.timeout', uid)
+        if now - self.since >= TMDB_TIMEOUT:
+            if self.home.getProperty('moonrise.tmdb.timeout') != uid:
+                self.home.setProperty('moonrise.tmdb.timeout', uid)
+            self.uid, self.settled = None, uid
 
 
 def _int(value, default=0):
@@ -104,20 +120,27 @@ def _int(value, default=0):
         return default
 
 
-def lazy_pages(home, tmdb_type, person, focused):
-    """Ask for the next page of a person row once the focus nears the end of what is loaded."""
+def lazy_pages(home, state, tmdb_type, person, focused):
+    """Ask for the next page of a person row once the focus nears the end of what is loaded.
+    state: {'id': person, row: pages}, what this loop has written (no property reads per tick)."""
     if tmdb_type != 'person':
         return
     if not person:
         return
-    if home.getProperty(LAZY + 'id') != person:
-        for row, _list_id in LAZY_ROWS:
-            home.clearProperty(LAZY + row)
-        home.setProperty(LAZY + 'id', person)
+    if state.get('id') != person:
+        state.clear()
+        if home.getProperty(LAZY + 'id') != person:  # once per person
+            for row, _list_id in LAZY_ROWS:
+                home.clearProperty(LAZY + row)
+            home.setProperty(LAZY + 'id', person)
+        else:  # the same person again (dialog reopened): carry on from the pages already asked for
+            for row, _list_id in LAZY_ROWS:
+                state[row] = max(1, _int(home.getProperty(LAZY + row), 1))
+        state['id'] = person
     for row, list_id in LAZY_ROWS:
         if focused != list_id:
             continue
-        pages = max(1, _int(home.getProperty(LAZY + row), 1))
+        pages = state.get(row, 1)
         if pages >= PAGES:
             continue
         loaded = _int(xbmc.getInfoLabel('Container(%d).NumItems' % list_id))
@@ -125,6 +148,7 @@ def lazy_pages(home, tmdb_type, person, focused):
             continue
         position = _int(xbmc.getInfoLabel('Container(%d).CurrentItem' % list_id))
         if position > loaded - PREFETCH:
+            state[row] = pages + 1
             home.setProperty(LAZY + row, str(pages + 1))
 
 
@@ -194,11 +218,13 @@ class ViewMemory(object):
     def __init__(self):
         self.done = None    # folder path the saved view was applied to
         self.plugin = ''    # plugin of that folder ('' outside add-ons)
+        self.loading = False
 
     def check(self):
         """True while it matters to look again soon: a folder is loading or new, or inside an add-on
-        (its next page can come any moment)."""
-        if xbmc.getCondVisibility('Container.IsUpdating'):
+        (its next page can come any moment). self.loading: check again next tick."""
+        self.loading = xbmc.getCondVisibility('Container.IsUpdating')
+        if self.loading:
             return True
         path = xbmc.getInfoLabel('Container.FolderPath')
         if path == self.done:
@@ -362,7 +388,9 @@ def reviews_show(home, reviews, written):
             home.setProperty(name, value)
 
 
-def reviews_main():
+def reviews_main(stop, changed):
+    """Thread next to main(): fetches and shows the reviews of the dialog's item. Polls nothing: main()
+    sets `changed` when the item (may have) changed and `stop` when the dialog is gone."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(REVIEWS_TOKEN, token)
@@ -371,36 +399,41 @@ def reviews_main():
     cache = reviews_load_cache(home)
     written = {}
     shown = None
-    activity = time.time()
     reviews_show(home, [], written)
-    while not monitor.abortRequested():
-        if home.getProperty(REVIEWS_TOKEN) != token or not xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
+    while not monitor.abortRequested() and not stop.is_set():
+        changed.wait(IDLE_TICK)
+        if stop.is_set() or monitor.abortRequested() or home.getProperty(REVIEWS_TOKEN) != token:
             break
+        if not changed.is_set():
+            continue
         # only the info dialog in front: not while a dialog on top of it (context menu, ...) changes ListItem
-        if xbmc.getCondVisibility('Window.IsTopMost(movieinformation)'):
-            item = reviews_current_item()
-            if item != shown:
-                shown = item
-                activity = time.time()
-                wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
-                if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
-                    reviews_show(home, [], written)
-                if wanted:
-                    if item not in cache:
-                        home.setProperty('moonrise.reviews.loading', '1')
-                        tmdb_id = reviews_resolve(key, item)
-                        cache[item] = reviews_fetch(key, item[0], tmdb_id) if tmdb_id else []
-                        home.clearProperty('moonrise.reviews.loading')
-                        if cache[item]:
-                            reviews_save_cache(home, cache)
-                    if home.getProperty(REVIEWS_TOKEN) != token:
-                        break
-                    if reviews_current_item() == item:
-                        reviews_show(home, cache[item], written)
-                    else:
-                        shown = None
-        if monitor.waitForAbort(TICK if time.time() - activity < IDLE_AFTER else IDLE_TICK):
-            break
+        if not xbmc.getCondVisibility('Window.IsTopMost(movieinformation)'):
+            if monitor.waitForAbort(TICK):  # `changed` stays set: looked at again once the dialog is in front
+                break
+            continue
+        changed.clear()
+        item = reviews_current_item()
+        if item == shown:
+            continue
+        shown = item
+        wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
+        if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
+            reviews_show(home, [], written)
+        if wanted:
+            if item not in cache:
+                home.setProperty('moonrise.reviews.loading', '1')
+                tmdb_id = reviews_resolve(key, item)
+                cache[item] = reviews_fetch(key, item[0], tmdb_id) if tmdb_id else []
+                home.clearProperty('moonrise.reviews.loading')
+                if cache[item]:
+                    reviews_save_cache(home, cache)
+            if stop.is_set() or home.getProperty(REVIEWS_TOKEN) != token:
+                break
+            if reviews_current_item() == item:
+                reviews_show(home, cache[item], written)
+            else:
+                shown = None
+                changed.set()
     if home.getProperty(REVIEWS_TOKEN) == token:
         home.clearProperty(REVIEWS_TOKEN)
         home.clearProperty('moonrise.reviews.loading')
@@ -412,55 +445,75 @@ def main():
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     # the reviews have a loop of their own (a TMDb request can take seconds): a thread, not a second script
-    reviews = threading.Thread(target=reviews_main, name='moonrise_reviews')
+    stop, changed = threading.Event(), threading.Event()
+    reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='moonrise_reviews')
     reviews.start()
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
+    info = xbmc.getInfoLabel
     away = 0.0
-    last = None
     focus_state = {}
+    lazy_state = {}
     dark = mh.DarkArt(home, mh.INFO_PROP, mh.INFO_ASPECT)
     tick_at = activity = time.time()
-    seen = None  # (item, focused control) of the last tick
-    while not monitor.abortRequested():
-        if home.getProperty(TOKEN) != token:
-            break
-        now = time.time()
-        dt, tick_at = now - tick_at, now
-        if xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
-            away = 0.0
-            # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
+    token_at = full_at = 0.0
+    focused_last = None
+    item = None          # (tmdb type, TMDb id, studio, writer, director) of the last full read
+    tmdb_type = uid = ''
+    ratings_on = False
+    try:
+        while not monitor.abortRequested():
+            now = time.time()
+            if now - token_at >= TOKEN_EVERY:
+                token_at = now
+                if home.getProperty(TOKEN) != token:
+                    break
+            dt, tick_at = now - tick_at, now
+            # Window.IsTopMost implies Window.IsActive: the second condition only when the first is false
             topmost = xbmc.getCondVisibility('Window.IsTopMost(movieinformation)')
-            labels = tuple(xbmc.getInfoLabel('ListItem.' + name) for name in ('Studio', 'Writer', 'Director')) if topmost else last
+            if topmost or xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
+                away = 0.0
+            else:
+                away += dt
+                if away > 3:
+                    break
+            # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
             if topmost:
-                # read once per tick for all helpers (each call takes the GUI lock)
-                tmdb_type = xbmc.getInfoLabel('ListItem.Property(tmdb_type)')
-                uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
-                focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
-                lazy_pages(home, tmdb_type, uid, focused)
-                if person_focus(focus_state, tmdb_type, uid, focused):
-                    focused = _int(xbmc.getInfoLabel('System.CurrentControlId'))
-                rescue_focus(focused)
-                if xbmc.getCondVisibility(RATINGS_ON):
-                    watch.tick(uid)
-                dark.update()  # one label read, PIL only for new art
-                if (uid, focused, labels) != seen:
-                    seen, activity = (uid, focused, labels), now
-            if labels != last:
-                last = labels
-                for key, value in zip(('studio', 'writer', 'director'), labels or ('', '', '')):
-                    if value:
-                        home.setProperty('moonrise.%s.first' % key, first_studio(value))
-                        home.setProperty('moonrise.%s.src' % key, value)
-                    else:
-                        home.clearProperty('moonrise.%s.first' % key)
-                        home.clearProperty('moonrise.%s.src' % key)
-        else:
-            away += dt
-            if away > 3:
+                focused = _int(info('System.CurrentControlId'))
+                moving = focused_last is not None and focused != focused_last  # first tick: read at once
+                focused_last = focused
+                if moving:
+                    activity = now
+                elif item is None or now - full_at >= (FULL_EVERY if now - activity < IDLE_AFTER else FULL_IDLE):
+                    # the item's labels: not while the focus moves (the page slides then)
+                    full_at = now
+                    tmdb_type = info('ListItem.Property(tmdb_type)')
+                    uid = info('ListItem.UniqueID(tmdb)')
+                    labels = tuple(info('ListItem.' + name) for name in ('Studio', 'Writer', 'Director'))
+                    ratings_on = xbmc.getCondVisibility(RATINGS_ON)
+                    dark.update()  # one label read, PIL only for new art
+                    if (tmdb_type, uid) + labels != item:
+                        item, activity = (tmdb_type, uid) + labels, now
+                        changed.set()
+                        for key, value in zip(('studio', 'writer', 'director'), labels):
+                            if value:
+                                home.setProperty('moonrise.%s.first' % key, first_studio(value))
+                                home.setProperty('moonrise.%s.src' % key, value)
+                            else:
+                                home.clearProperty('moonrise.%s.first' % key)
+                                home.clearProperty('moonrise.%s.src' % key)
+                if item is not None:
+                    lazy_pages(home, lazy_state, tmdb_type, uid, focused)
+                    if person_focus(focus_state, tmdb_type, uid, focused):
+                        focused_last = focused = _int(info('System.CurrentControlId'))
+                    rescue_focus(focused)
+                    if ratings_on:
+                        watch.tick(uid)
+            if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
                 break
-        if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
-            break
+    finally:
+        stop.set()
+        changed.set()  # wakes the review thread
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
     reviews.join(3 * REVIEWS_TIMEOUT)  # it ends with the dialog (at most one request later)
@@ -476,6 +529,7 @@ class LibRatings(object):
         self.db = mh.awards_db()
         self.service = mh.ServiceRatings(home)
         self.item = None          # (key, type, id)
+        self.focused = False      # the focused item is a library item (self.item)
         self.ident = ''
         self.since = 0.0
         self.done = None          # key whose ratings are written
@@ -490,11 +544,18 @@ class LibRatings(object):
             mh.write_awards(self.home, None, {})
         self.done = key
 
-    def tick(self, now):
-        """True while the focused item's ratings are still awaited (short ticks)."""
-        current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
-        if current is None:
+    def tick(self, now, read=True):
+        """True while the focused item's ratings are still awaited (short ticks). read=False: the focus
+        has not moved since the last tick, so the item read then still holds (no ListItem reads)."""
+        if read:
+            current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
+            self.focused = current is not None
+            if current is None:
+                return False
+        elif not self.focused:
             return False
+        else:
+            current = self.item
         path, ident = mh.CARD_ITEMS.get(current[0], (None, ''))
         if current != self.item or ident != self.ident:
             self.item, self.ident, self.since, self.done = current, ident, now, None
@@ -532,20 +593,26 @@ def videos():
     watch = TmdbWatch(home)
     views = ViewMemory()
     lib = LibRatings(home)
+    info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
-    seen = None
+    token_at = 0.0
+    seen = None          # identity of the focused item
+    settled = False      # the focus has rested on `seen` for a tick and it has been looked at
+    views_hot = lib_wait = ratings_on = False
+    uid = ''
     # rest (as on Home, see moonrise_home.REST_IDLE): one condition per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
     resting = False
-    rest_cond = ('System.IdleTime(%d) + Window.IsTopMost(videos) + !System.HasActiveModalDialog'
-                 ' + !System.HasVisibleModalDialog + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
-                 % mh.REST_IDLE)
+    rest_cond = ('System.IdleTime(%d) + %s + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
+                 % (mh.REST_IDLE, LIB_FRONT))
     try:
         while not monitor.abortRequested():
-            if home.getProperty(VIDEOS_TOKEN) != token:
-                break
             now = time.time()
+            if now - token_at >= TOKEN_EVERY:
+                token_at = now
+                if home.getProperty(VIDEOS_TOKEN) != token:
+                    break
             dt, tick_at = now - tick_at, now
             if resting:
                 if xbmc.getCondVisibility(rest_cond):
@@ -555,22 +622,37 @@ def videos():
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            if xbmc.getCondVisibility('Window.IsActive(videos)'):
+            # LIB_FRONT implies Window.IsActive: the second condition only when the first is false
+            topmost = xbmc.getCondVisibility(LIB_FRONT)
+            if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
                 away = 0.0
-                if views.check():  # a new folder
-                    activity = now
-                if xbmc.getCondVisibility('Window.IsTopMost(videos) + ' + RATINGS_ON):
-                    uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
-                    watch.tick(uid)
-                    if lib.tick(now):
-                        activity = now
-                    ident = xbmc.getInfoLabel('ListItem.FileNameAndPath') or xbmc.getInfoLabel('ListItem.Label')
-                    if ident != seen:
-                        seen, activity = ident, now
             else:
                 away += dt
                 if away > 3:
                     break
+            if topmost:
+                ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
+                if ident != seen:
+                    # the focus moves (scrolling, a new folder): nothing more until it rests for a tick
+                    seen, settled, activity = ident, False, now
+                elif not settled:
+                    settled = True
+                    if views.check():  # a new folder: its saved view
+                        activity = now
+                    views_hot = views.loading or bool(views.plugin)
+                    ratings_on = xbmc.getCondVisibility(RATINGS_ON)
+                    uid = info('ListItem.UniqueID(tmdb)') if ratings_on else ''
+                    lib_wait = ratings_on and lib.tick(now)
+                else:
+                    if views.loading:
+                        views.check()
+                        views_hot = views.loading or bool(views.plugin)
+                    if lib_wait:
+                        lib_wait = lib.tick(now, read=False)
+                if settled and ratings_on:
+                    watch.tick(uid)
+                if views_hot or lib_wait:
+                    activity = now
             if (now - activity >= IDLE_AFTER and (watch.uid is None or home.getProperty('moonrise.tmdb.timeout') == watch.uid)
                     and xbmc.getCondVisibility(rest_cond)):
                 resting = True

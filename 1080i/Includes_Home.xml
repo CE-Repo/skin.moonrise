@@ -204,9 +204,10 @@
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
+	<!-- setting moonrise.hero.nobuttons: no button bar, a focus ring around the whole hero, OK opens the info page -->
+	<expression name="Home_HeroPlain">Skin.HasSetting(moonrise.hero.nobuttons)</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
-		<value condition="$EXP[MR_FitsOn]">$LOCALIZE[31350]</value>
 		<value>$LOCALIZE[31541].</value>
 	</variable>
 	<!-- caption below the posters of the two cards: title (default) or runtime / date (moonrise.caption.A / .C = info) -->
@@ -348,7 +349,7 @@
 			<onright>9111</onright>
 			<onback>9000</onback>
 			<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
-			<itemlayout width="1" height="1" infoupdate="100">
+			<itemlayout width="1" height="1">
 				<control type="image">
 					<width>1</width>
 					<height>1</height>
@@ -364,15 +365,8 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</focusedlayout>
-			<content target="videos" limit="5" sortby="random" browse="never">$VAR[MR_Hero_Path]</content>
-			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Resume]</content>
-			<content target="videos" limit="1" sortby="lastplayed" sortorder="descending" browse="never">$VAR[MR_HeroNight_Episode]</content>
-			<content target="videos" limit="1" sortby="random" browse="never">$VAR[MR_HeroNight_EpisodeFit]</content>
-			<content target="videos" limit="2" sortby="time" sortorder="ascending" browse="never">$VAR[MR_HeroNight_Short]</content>
-			<content target="videos" limit="1" sortby="rating" sortorder="descending" browse="never">$VAR[MR_HeroNight_Top]</content>
-			<content target="videos" limit="3" sortby="random" browse="never">$VAR[MR_HeroNight_Again]</content>
-			<content target="videos" limit="2" sortby="random" browse="never">$VAR[MR_HeroNight_AgainEp]</content>
-			<!-- the xsp "order" URL option is ignored by Kodi -->
+			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads) -->
+			<content target="videos" limit="10" sortby="random" browse="never">videodb://movies/titles/</content>
 		</control>
 	</include>
 	<!-- hero: rotating spotlight (9101) normally, the focused poster while a card below (9120/9140) has focus -->
@@ -450,7 +444,7 @@
 				<param name="on" value="!$EXP[Home_CardHero]"/>
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
-				<param name="btns" value="true"/>
+				<param name="btns" value="!$EXP[Home_HeroPlain]"/>
 				<param name="ratings_y" value="414"/>
 				<param name="ratings_dy" value="0"/>
 				<param name="trailer" value="$EXP[Home_TrailerOn]"/>
@@ -468,7 +462,8 @@
 				<param name="trailer" value="$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
-			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace) -->
+			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace);
+			     without buttons (Home_HeroPlain) 9110 alone stands for the whole hero -->
 			<control type="group">
 				<!-- bottom right, right edge at 1659: same geometry as the segmented bar in Home_HeroFace (widest row 416), shifted right by what is missing -->
 				<left>1243</left>
@@ -485,20 +480,24 @@
 					<label/>
 					<texturefocus/>
 					<texturenofocus/>
-					<onclick>$VAR[Home_PlayAction]</onclick>
+					<onclick condition="!$EXP[Home_HeroPlain]">$VAR[Home_PlayAction]</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9101)</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">Action(Info)</onclick>
+					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9110)</onclick>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
 					<onback>9000</onback>
 					<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
-					<onright>9111</onright>
+					<onright condition="!$EXP[Home_HeroPlain]">9111</onright>
+					<onright condition="$EXP[Home_HeroPlain] + $EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
 				</control>
 				<control type="group">
 					<left>302</left>
 					<top>0</top>
 					<width>52</width>
 					<height>64</height>
-					<visible>$EXP[Home_HasHero]</visible>
+					<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9111">
 						<left>0</left>
@@ -525,7 +524,7 @@
 					<top>0</top>
 					<width>52</width>
 					<height>64</height>
-					<visible>$EXP[Home_TrailerOn]</visible>
+					<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9112">
 						<left>0</left>
@@ -572,6 +571,18 @@
 					<label>$LOCALIZE[31227]</label>
 				</control>
 			</control>
+			</control>
+			<!-- focus on the hero (any of its controls, with or without buttons): only a faint accent line around it,
+			     just enough to see where the focus is; last, so nothing in the hero draws over it -->
+			<control type="image">
+				<left>-9</left>
+				<top>-9</top>
+				<right>-9</right>
+				<bottom>-9</bottom>
+				<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_28.png</texture>
+				<animation effect="fade" start="25" end="25" time="0" condition="true">Conditional</animation>
+				<visible>$EXP[Home_HeroFocused]</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
 		</control>
 	</include>
@@ -1164,19 +1175,6 @@
 				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>$PARAM[title]</label>
 			</control>
-			<!-- the accent title fades in over the plain one, which always stays: the title can no longer
-			     vanish when a visibility fade goes missing -->
-			<control type="label">
-				<left>68</left>
-				<top>26</top>
-				<width>$PARAM[titlew]</width>
-				<height>36</height>
-				<font>serif_28</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
-				<label>$PARAM[title]</label>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
 			<control type="image">
 				<left>$PARAM[chevx]</left>
 				<top>32</top>
@@ -1536,17 +1534,15 @@
 				<top>0</top>
 				<width>home_card_w</width>
 				<height>home_card_h</height>
-				<control type="group">
-					<include>MR_Card</include>
-					<include content="Home_CardHeader">
-						<param name="icon" value="$PARAM[icon]"/>
-						<param name="title" value="$PARAM[title]"/>
-						<param name="id" value="$PARAM[id]"/>
-						<param name="hasnext" value="$PARAM[hasnext]"/>
-						<param name="titlew" value="694"/>
-						<param name="chevx" value="770"/>
-					</include>
-				</control>
+				<include>MR_Card</include>
+				<include content="Home_CardHeader">
+					<param name="icon" value="$PARAM[icon]"/>
+					<param name="title" value="$PARAM[title]"/>
+					<param name="id" value="$PARAM[id]"/>
+					<param name="hasnext" value="$PARAM[hasnext]"/>
+					<param name="titlew" value="694"/>
+					<param name="chevx" value="770"/>
+				</include>
 				<control type="label">
 					<left>28</left>
 					<top>110</top>
@@ -1775,11 +1771,11 @@
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
 				<param name="empty" value="$LOCALIZE[31545]."/>
-				<param name="onup" value="SetFocus(9110)"/>
+				<param name="onup" value="$VAR[Home_UpFromA]"/>
 				<param name="ondown" value="$VAR[Home_DownFromA]"/>
-				<param name="onleft" value="noop"/>
-				<param name="onright" value="$VAR[Home_RightFromA]"/>
-				<param name="hasnext" value="$EXP[Home_HasC] | Integer.IsGreater(Container(9930).NumItems,0)"/>
+				<param name="onleft" value="$VAR[Home_LeftFromA]"/>
+				<param name="onright" value="noop"/>
+				<param name="hasnext" value="Integer.IsGreater(Container(9930).NumItems,0)"/>
 			</include>
 		</control>
 		<control type="group">
@@ -1794,11 +1790,11 @@
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>
 				<param name="empty" value="$LOCALIZE[31546]."/>
-				<param name="onup" value="$VAR[Home_UpFromC]"/>
+				<param name="onup" value="SetFocus(9110)"/>
 				<param name="ondown" value="$VAR[Home_DownFromC]"/>
-				<param name="onleft" value="$VAR[Home_LeftFromC]"/>
-				<param name="onright" value="noop"/>
-				<param name="hasnext" value="Integer.IsGreater(Container(9930).NumItems,0)"/>
+				<param name="onleft" value="noop"/>
+				<param name="onright" value="$VAR[Home_RightFromC]"/>
+				<param name="hasnext" value="$EXP[Home_HasA] | Integer.IsGreater(Container(9930).NumItems,0)"/>
 			</include>
 		</control>
 		<control type="group">
@@ -1891,24 +1887,25 @@
 		</control>
 		</definition>
 	</include>
+	<!-- first line: "recently added" (C) on the left, the other card (A) on the right -->
 	<include name="Home_FirstCellA">
-		<left>page_margin</left>
-		<top>home_cards_y</top>
-	</include>
-	<include name="Home_FirstCellC">
 		<left>978</left>
 		<top>home_cards_y</top>
 	</include>
-	<variable name="Home_RightFromA">
+	<include name="Home_FirstCellC">
+		<left>page_margin</left>
+		<top>home_cards_y</top>
+	</include>
+	<variable name="Home_RightFromC">
+		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
+		<value>noop</value>
+	</variable>
+	<variable name="Home_LeftFromA">
 		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
 		<value>noop</value>
 	</variable>
-	<variable name="Home_LeftFromC">
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
-		<value>noop</value>
-	</variable>
-	<variable name="Home_UpFromC">
-		<value condition="$EXP[Home_HasA]">SetFocus(9120)</value>
+	<variable name="Home_UpFromA">
+		<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>
 		<value>SetFocus(9110)</value>
 	</variable>
 	<!-- shared with Search -->

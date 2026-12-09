@@ -7,12 +7,7 @@
 		<value condition="String.IsEqual(Skin.String(moonrise.cmenu.n),0)"></value>
 		<value>plugin://script.skinvariables/?info=get_shortcuts_node&amp;menu=custommenu&amp;skin=skin.moonrise&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</value>
 	</variable>
-	<!-- the bar holds one list; its width follows the number of items (up to four pills, then it scrolls) -->
 	<expression name="CustomMenu_Has">Integer.IsGreater(Container(9098).NumItems,0)</expression>
-	<expression name="CustomMenu_N1">Integer.IsEqual(Container(9098).NumItems,1)</expression>
-	<expression name="CustomMenu_N2">Integer.IsEqual(Container(9098).NumItems,2)</expression>
-	<expression name="CustomMenu_N3">Integer.IsEqual(Container(9098).NumItems,3)</expression>
-	<expression name="CustomMenu_N4">Integer.IsGreater(Container(9098).NumItems,3)</expression>
 	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 	<include name="CustomMenu_Data">
 		<control type="list" id="9098">
@@ -25,104 +20,8 @@
 			<content>$VAR[CustomMenu_Path]</content>
 		</control>
 	</include>
-	<include name="CustomMenu_OnClick">
-		<definition>
-			<onclick>SetProperty(moonrise.custommenu,$INFO[Container($PARAM[id]).ListItem.Property(item)],home)</onclick>
-			<onclick condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(target))">ActivateWindow($INFO[Container($PARAM[id]).ListItem.Property(target)],"$INFO[Container($PARAM[id]).ListItem.Property(path)]",return)</onclick>
-			<onclick condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(target))">$INFO[Container($PARAM[id]).ListItem.Property(path)]</onclick>
-		</definition>
-	</include>
-	<include name="MR_CustomMenuPillItem">
-		<definition>
-			<control type="image">
-				<left>12</left>
-				<width>dl_nav_pill_w</width>
-				<height>52</height>
-				<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">moonrise/pill_52_soft.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
-			<control type="label">
-				<left>28</left>
-				<width>106</width>
-				<height>52</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
-			</control>
-			<control type="label">
-				<left>28</left>
-				<width>106</width>
-				<height>52</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="MR_CustomMenuList">
-		<definition>
-			<control type="list" id="$PARAM[id]">
-				<width>$PARAM[w]</width>
-				<height>52</height>
-				<orientation>horizontal</orientation>
-				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<ondown>$PARAM[ondown]</ondown>
-				<itemlayout width="150" height="52">
-					<include content="MR_CustomMenuPillItem">
-						<param name="id" value="$PARAM[id]"/>
-						<param name="focused" value="false"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="150" height="52">
-					<include content="MR_CustomMenuPillItem">
-						<param name="id" value="$PARAM[id]"/>
-						<param name="focused" value="true"/>
-					</include>
-				</focusedlayout>
-				<include content="CustomMenu_OnClick">
-					<param name="id" value="$PARAM[id]"/>
-				</include>
-				<content>$VAR[CustomMenu_Path]</content>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="MR_CustomMenuLists">
-		<definition>
-			<!-- a slot is the gap (12) and the pill (138): the list holds whole slots only, else it scrolls
-			     to bring the last pill in. From four items on, three show and the list scrolls. -->
-			<include content="MR_CustomMenuList">
-				<param name="id" value="9011"/>
-				<param name="w" value="150"/>
-				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="visible" value="$EXP[CustomMenu_N1]"/>
-			</include>
-			<include content="MR_CustomMenuList">
-				<param name="id" value="9012"/>
-				<param name="w" value="300"/>
-				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="visible" value="$EXP[CustomMenu_N2]"/>
-			</include>
-			<include content="MR_CustomMenuList">
-				<param name="id" value="9013"/>
-				<param name="w" value="450"/>
-				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="visible" value="$EXP[CustomMenu_N3]"/>
-			</include>
-			<include content="MR_CustomMenuList">
-				<param name="id" value="9014"/>
-				<param name="w" value="450"/>
-				<param name="ondown" value="$PARAM[ondown]"/>
-				<param name="visible" value="$EXP[CustomMenu_N4]"/>
-			</include>
-		</definition>
-	</include>
+	<!-- the pills themselves (MR_CustomMenuPills, one per item) and CustomMenu_LastPill are generated:
+	     Includes_CustomRowsGenerated.xml, scripts/moonrise_rowsgen.py -->
 	<!-- settings: the items, in their order -->
 	<include name="CustomMenu_SettingsItem">
 		<definition>
