@@ -493,7 +493,8 @@ def rotate_interval():
 CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
         ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
         ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
-        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
+        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]'
+        ' + Skin.HasSetting(moonrise.hero.follow)')  # only while the hero follows the cards (setting, Look)
 CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
 
 
