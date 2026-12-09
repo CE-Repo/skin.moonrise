@@ -260,16 +260,26 @@ def rows_part():
     return out
 
 
-PILL = '''			<control type="button" id="{id}">
-				<include>MR_NavPillLook</include>
-				<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[CustomMenu_PillTex{i}]</texturefocus>
-				<label>$INFO[{li}.Label]</label>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
-				<onclick condition="!String.IsEmpty({li}.Property(target))">ActivateWindow($INFO[{li}.Property(target)],"$INFO[{li}.Property(path)]",return)</onclick>
-				<onclick condition="String.IsEmpty({li}.Property(target))">$INFO[{li}.Property(path)]</onclick>
-				<ondown>$PARAM[ondown]</ondown>
+PILL = '''			<control type="group">
+				<width>dl_nav_pill_w</width>
+				<height>52</height>
 				<visible>Integer.IsGreater(Container(9098).NumItems,{i})</visible>
+				<control type="image">
+					<width>dl_nav_pill_w</width>
+					<height>52</height>
+					<texture border="26,0,26,0" colordiffuse="$VAR[MR_Ink]">$VAR[CustomMenu_PillTex{i}]</texture>
+					<visible>Control.HasFocus({id})</visible>
+				</control>
+				<control type="button" id="{id}">
+					<include>MR_NavPillLook</include>
+					<texturefocus/>
+					<label>$INFO[{li}.Label]</label>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<onclick>SetProperty(moonrise.custommenu,$INFO[{li}.Property(item)],home)</onclick>
+					<onclick condition="!String.IsEmpty({li}.Property(target))">ActivateWindow($INFO[{li}.Property(target)],"$INFO[{li}.Property(path)]",return)</onclick>
+					<onclick condition="String.IsEmpty({li}.Property(target))">$INFO[{li}.Property(path)]</onclick>
+					<ondown>$PARAM[ondown]</ondown>
+				</control>
 			</control>'''
 
 
