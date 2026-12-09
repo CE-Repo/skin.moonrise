@@ -76,6 +76,8 @@ LAZY = 'moonrise.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+# the video library in front: Window.IsTopMost only knows dialogs (always false for the library window)
+LIB_FRONT = 'Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
@@ -602,9 +604,8 @@ def videos():
     # rest (as on Home, see moonrise_home.REST_IDLE): one condition per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
     resting = False
-    rest_cond = ('System.IdleTime(%d) + Window.IsTopMost(videos) + !System.HasActiveModalDialog'
-                 ' + !System.HasVisibleModalDialog + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
-                 % mh.REST_IDLE)
+    rest_cond = ('System.IdleTime(%d) + %s + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
+                 % (mh.REST_IDLE, LIB_FRONT))
     try:
         while not monitor.abortRequested():
             now = time.time()
@@ -621,8 +622,8 @@ def videos():
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            # Window.IsTopMost implies Window.IsActive: the second condition only when the first is false
-            topmost = xbmc.getCondVisibility('Window.IsTopMost(videos)')
+            # LIB_FRONT implies Window.IsActive: the second condition only when the first is false
+            topmost = xbmc.getCondVisibility(LIB_FRONT)
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
                 away = 0.0
             else:
