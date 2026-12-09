@@ -983,6 +983,15 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the invisible measuring twin of VidView_RatingsBar (ghost flows): one 32 px row whenever it shows -->
+	<include name="VidView_RatingsBarGhost">
+		<control type="image">
+			<width>10</width>
+			<height>32</height>
+			<texture/>
+			<visible>$EXP[VidInfo_RatingsRow]</visible>
+		</control>
+	</include>
 	<include name="VidView_RatingsBar">
 		<param name="ghost">false</param>
 		<param name="width">500</param>
@@ -1529,7 +1538,7 @@
 				<height>18</height>
 				<texture/>
 			</control>
-			<include content="VidInfo_PillRows">
+			<include content="VidInfo_PillRows" condition="!$PARAM[ghost]">
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="556"/>
 				<param name="visible" value="!ListItem.IsParentFolder"/>
@@ -1544,6 +1553,12 @@
 				<param name="font" value="small_20_bold"/>
 				<param name="txtcol" value="$VAR[MR_Ink]"/>
 				<param name="pad" value="12"/>
+			</include>
+			<include content="VidInfo_PillRowsGhost" condition="$PARAM[ghost]">
+				<param name="visible" value="!ListItem.IsParentFolder"/>
+				<param name="gap" value="8"/>
+				<param name="split" value="true"/>
+				<param name="flat" value="true"/>
 			</include>
 			<control type="image">
 				<width>10</width>
@@ -1618,11 +1633,12 @@
 				<height>6</height>
 				<texture/>
 			</control>
-			<include content="VidView_RatingsBar">
+			<include content="VidView_RatingsBar" condition="!$PARAM[ghost]">
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="500"/>
 				<param name="base" value="61"/>
 			</include>
+			<include condition="$PARAM[ghost]">VidView_RatingsBarGhost</include>
 		</definition>
 	</include>
 	<!-- Regie / Genre / cast, docked right above the bottom card (or the panel's bottom line): a bottom-aligned
@@ -2234,7 +2250,7 @@
 				<height>12</height>
 				<texture/>
 			</control>
-			<include content="VidInfo_PillRows">
+			<include content="VidInfo_PillRows" condition="!$PARAM[ghost]">
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="760"/>
 				<param name="visible" value="!ListItem.IsParentFolder"/>
@@ -2248,6 +2264,11 @@
 				<param name="font" value="small_20_bold"/>
 				<param name="txtcol" value="$VAR[MR_Ink]"/>
 				<param name="pad" value="12"/>
+			</include>
+			<include content="VidInfo_PillRowsGhost" condition="$PARAM[ghost]">
+				<param name="visible" value="!ListItem.IsParentFolder"/>
+				<param name="gap" value="6"/>
+				<param name="flat" value="true"/>
 			</include>
 			<control type="image">
 				<width>10</width>
@@ -2313,11 +2334,12 @@
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>!String.IsEmpty(ListItem.Plot) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
-			<include content="VidView_RatingsBar">
+			<include content="VidView_RatingsBar" condition="!$PARAM[ghost]">
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="760"/>
 				<param name="limit" value="false"/>
 			</include>
+			<include condition="$PARAM[ghost]">VidView_RatingsBarGhost</include>
 		</definition>
 	</include>
 <include name="VidView_SpotHero">
