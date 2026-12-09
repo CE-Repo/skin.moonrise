@@ -1052,8 +1052,9 @@
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroPosterLI]</value>
 		<value>$VAR[Home_HeroPoster]</value>
 	</variable>
-	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140) -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem]</expression>
+	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
+	     Setting moonrise.hero.nofollow (Look): the hero keeps the spotlight while the cards have focus -->
+	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem] + !Skin.HasSetting(moonrise.hero.nofollow)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
