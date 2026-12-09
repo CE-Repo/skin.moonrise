@@ -462,10 +462,6 @@
 				<param name="trailer" value="$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
-			<include content="MR_FocusRing">
-				<param name="visible" value="$EXP[Home_HeroPlain] + Control.HasFocus(9110)"/>
-				<param name="r" value="28"/>
-			</include>
 			<!-- focusable hit areas of the hero buttons, always present (faces drawn by Home_HeroFace);
 			     without buttons (Home_HeroPlain) 9110 alone stands for the whole hero -->
 			<control type="group">
@@ -501,7 +497,7 @@
 					<top>0</top>
 					<width>52</width>
 					<height>64</height>
-					<visible>$EXP[Home_HasHero]</visible>
+					<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9111">
 						<left>0</left>
@@ -528,7 +524,7 @@
 					<top>0</top>
 					<width>52</width>
 					<height>64</height>
-					<visible>$EXP[Home_TrailerOn]</visible>
+					<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
 					<animation effect="slide" start="0,0" end="-60,0" time="0" condition="!Container(9101).ListItem.IsResumable">Conditional</animation>
 					<control type="button" id="9112">
 						<left>0</left>
@@ -576,6 +572,13 @@
 				</control>
 			</control>
 			</control>
+			<!-- focus ring around the whole hero while any of its controls has the focus (with or without buttons);
+			     last, so nothing in the hero draws over it -->
+			<include content="MR_FocusRing">
+				<param name="visible" value="$EXP[Home_HeroFocused]"/>
+				<param name="r" value="28"/>
+				<param name="gap" value="$VAR[MR_Ground]"/>
+			</include>
 		</control>
 	</include>
 	<!-- hero faces. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI) -->
