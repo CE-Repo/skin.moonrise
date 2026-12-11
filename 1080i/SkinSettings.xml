@@ -325,6 +325,10 @@
 						<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
 						<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
+						<!-- wakes moonrise_artcolour.py, which sleeps during playback, so the palette follows the new mood -->
+						<onclick>NotifyAll(moonrise.artcolour,recheck)</onclick>
+						<onright>NotifyAll(moonrise.artcolour,recheck)</onright>
+						<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
 					</control>
 					<include content="Dlg_SegOption">
 						<param name="left" value="613"/>
@@ -736,6 +740,9 @@
 						<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
 						<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
 						<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
+						<onclick>NotifyAll(moonrise.artcolour,recheck)</onclick>
+						<onright>NotifyAll(moonrise.artcolour,recheck)</onright>
+						<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
 					</control>
 					<control type="image">
 						<left>544</left>

@@ -5,7 +5,8 @@ Where the colour comes from
     (Home.xml, MyVideoNav.xml, MyMusicNav.xml: poster first, else fanart / thumb). On Home the item is the
     one of Container(TMDbHelper.WidgetContainer) (the spotlight, or the focused row), elsewhere ListItem.
     During video playback it is the playing video's own poster (else fanart), so the OSD matches the film
-    even after autoplay, a playlist or a start from outside the library.
+    even after autoplay, a playlist or a start from outside the library. That colour is taken once, at
+    the start of the video; then the loop sleeps until playback ends (see PARK_TICK).
 
     The colour is computed here, once per picture: in memory and on disk
     (special://profile/addon_data/skin.moonrise/artcolour.json), so a cover seen once is never decoded
@@ -75,8 +76,15 @@ IDLE_TICK = 0.25
 # nobody has touched the remote for REST_IDLE seconds (moonrise_home.py then pauses TMDb Helper too): REST_TICK
 REST = 'System.IdleTime(15)'
 REST_TICK = 0.5
-# a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
-BARE_TICK = 2.0
+# during playback the colour is the playing video's, taken once at its start and never changed: then the
+# loop sleeps (reads nothing, computes nothing) until Kodi reports that playback stopped or another video
+# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (22:00 / 06:00) or Kodi
+# quits. Kodi runs those reports only while the script waits in waitForAbort, so it wakes every PARK_TICK
+# seconds for a plain Python check of a flag
+PARK_TICK = 1.0
+NOTIFY_SENDER = 'moonrise.artcolour'
+WAKE_METHODS = ('Player.OnPlay', 'Player.OnAVStart', 'Player.OnStop', 'System.OnQuit')
+MOOD_SWITCH = (6, 22)   # hours at which the automatic mood changes (as MR_IsNight)
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
 SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
@@ -105,9 +113,6 @@ DECODE_SETTLE = 0.25
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
          ' + System.Time(22:00,06:00)]')
-# full screen video without the OSD, the info or another dialog of the skin on top
-BARE_FULLSCREEN = ('Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo)'
-                   ' + !Window.IsVisible(1171) + !Window.IsVisible(seekbar) + !System.HasActiveModalDialog')
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
@@ -731,6 +736,26 @@ def playing_file(player):
         return ''
 
 
+class Events(xbmc.Monitor):
+    """Notes Kodi's reports that end the sleep during playback (see PARK_TICK)."""
+
+    def __init__(self):
+        super(Events, self).__init__()
+        self.woken = False
+
+    def onNotification(self, sender, method, data):
+        if sender == NOTIFY_SENDER or method in WAKE_METHODS:
+            self.woken = True
+
+
+def next_mood_switch(now):
+    """Seconds until the next automatic mood change (06:00 or 22:00 local time)."""
+    t = time.localtime(now)
+    today = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
+    times = [today + h * 3600 for h in MOOD_SWITCH] + [today + 86400 + MOOD_SWITCH[0] * 3600]
+    return min(x for x in times if x > now) - now + 1.0
+
+
 def tmdb_colours(on):
     """TMDb Helper's colour service only where this script cannot compute the colour itself (no PIL):
     otherwise it would decode every focused picture a second time."""
@@ -742,7 +767,9 @@ def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
-    monitor = xbmc.Monitor()
+    monitor = Events()
+    # an older run asleep during playback: wake it, so it sees the new token and ends
+    xbmc.executebuiltin('NotifyAll(%s,takeover)' % NOTIFY_SENDER)
     player = xbmc.Player()
     own = have_pil()
     tmdb_colours(not own)
@@ -781,6 +808,7 @@ def main():
         if home.getProperty(TOKEN) != token:
             break
         now = time.time()
+        monitor.woken = False  # reports from here on end a sleep below
         # settings and the mood: rarely
         if now >= slow_due or home.getProperty(RECHECK):
             slow_due = now + SLOW_EVERY
@@ -835,13 +863,29 @@ def main():
         if cache and cache.dirty and now - cache.touched > CACHE_SAVE_AFTER:
             cache.save()
         fader.step()
+        # playing, its colour shown and nothing left to do: sleep until playback ends (see PARK_TICK)
+        if (current_file and player_rgb and rgb == last and not fader.busy
+                and not backdrop.busy and new_mood == current_mood and new_level == current_level):
+            if last != saved:
+                saved = last
+                xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+            if cache:
+                cache.save()
+            due = now + next_mood_switch(now)
+            aborted = False
+            while not monitor.woken and time.time() < due:
+                if monitor.waitForAbort(PARK_TICK):
+                    aborted = True
+                    break
+            if aborted:
+                break
+            slow_due = 0.0  # settings and mood are read again at once
+            continue
         # how long to sleep: short while something moves, longer the calmer it is
         if fader.busy or (rgb and rgb != last) or (seen and not seen_done):
             wait = FRAME
         elif current_file and not (played_art or now >= art_until):
             wait = TICK  # the playing video's artwork is still awaited
-        elif current_file and xbmc.getCondVisibility(BARE_FULLSCREEN):
-            wait = BARE_TICK
         elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
             wait = TICK
         else:
