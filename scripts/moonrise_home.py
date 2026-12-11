@@ -628,6 +628,12 @@ def home_main():
             away += dt
             if away > 3:
                 break
+            # Home is not shown (e.g. the library opened): touch nothing until this loop ends, above all
+            # not the ratings the library writes meanwhile (src "lib"), which the item section below
+            # would clear for the hero
+            if monitor.waitForAbort(TICK):
+                break
+            continue
 
         # --- settings: rarely --------------------------------------------------------------
         if now >= slow_due:
