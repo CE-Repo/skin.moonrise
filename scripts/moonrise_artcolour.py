@@ -3,7 +3,8 @@
 Where the colour comes from
     The focused item's artwork, in the order Window(Home).Property(TMDbHelper.Colors.SourceImage) names
     (Home.xml, MyVideoNav.xml, MyMusicNav.xml: poster first, else fanart / thumb). On Home the item is the
-    one of Container(TMDbHelper.WidgetContainer) (the spotlight, or the focused row), elsewhere ListItem.
+    one of Container(TMDbHelper.WidgetContainer) (the spotlight, or the focused row), elsewhere ListItem;
+    while the video / music info is open (Window(Home).Property(moonrise.art.info)) it is the info's own item.
     During video playback it is the playing video's own poster (else fanart), so the OSD matches the film
     even after autoplay, a playlist or a start from outside the library. That colour is taken once, at
     the start of the video; then the loop sleeps until playback ends (see PARK_TICK).
@@ -63,6 +64,9 @@ SOURCE_IMAGE = 'TMDbHelper.Colors.SourceImage'
 DEFAULT_SOURCE = 'Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb)'
 # the container whose focused item counts on Home (the spotlight 9101 or the focused row)
 WIDGET = 'TMDbHelper.WidgetContainer'
+# set while a video or music info dialog is open (its onload / onunload): then its own item counts
+# (ListItem), not the focused item of Home underneath
+INFO_OPEN = 'moonrise.art.info'
 # only without PIL: TMDb Helper's colour (its finished target first, else the fading Colors.Main)
 TMDB_ENABLE = 'TMDbHelper.EnableColors'
 TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
@@ -613,7 +617,8 @@ class Focus(object):
 
     def art(self):
         spec = self.home.getProperty(SOURCE_IMAGE) or DEFAULT_SOURCE
-        widget = self.home.getProperty(WIDGET)
+        # the info dialog: its own item, whatever Home's container underneath has focused
+        widget = '' if self.home.getProperty(INFO_OPEN) else self.home.getProperty(WIDGET)
         if (spec, widget) != self.key:
             self.key = (spec, widget)
             prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() else 'ListItem.'
