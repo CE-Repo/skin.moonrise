@@ -314,7 +314,7 @@
 					</include>
 					<control type="button" id="9510">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9512</onup>
+						<onup>9513</onup>
 						<ondown>9512</ondown>
 						<onback>9550</onback>
 						<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
@@ -366,7 +366,7 @@
 					<control type="button" id="9512">
 						<include>Dlg_SkinRowButton</include>
 						<onup>9510</onup>
-						<ondown>9510</ondown>
+						<ondown>9513</ondown>
 						<onback>9550</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onright>
@@ -387,6 +387,43 @@
 						<param name="label" value="$LOCALIZE[31072]"/>
 						<param name="selected" value="Skin.HasSetting(moonrise.noweather)"/>
 						<param name="row" value="9512"/>
+					</include>
+					<include content="Dlg_SegFrame">
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
+					</include>
+				</control>
+				<control type="group">
+					<top>440</top>
+					<include content="Dlg_SkinRowChrome">
+						<param name="id" value="9513"/>
+						<param name="label" value="$LOCALIZE[31988]"/>
+						<param name="hint" value="$VAR[MR_WeatherHint]"/>
+					</include>
+					<control type="button" id="9513">
+						<include>Dlg_SkinRowButton</include>
+						<onup>9512</onup>
+						<ondown>9510</ondown>
+						<onback>9550</onback>
+						<onclick condition="!Skin.HasSetting(moonrise.norain)">Skin.SetBool(moonrise.norain)</onclick>
+						<onright condition="!Skin.HasSetting(moonrise.norain)">Skin.SetBool(moonrise.norain)</onright>
+						<onleft condition="!Skin.HasSetting(moonrise.norain)">SetFocus(9550)</onleft>
+						<onclick condition="Skin.HasSetting(moonrise.norain)">Skin.Reset(moonrise.norain)</onclick>
+						<onleft condition="Skin.HasSetting(moonrise.norain)">Skin.Reset(moonrise.norain)</onleft>
+					</control>
+					<include content="Dlg_SegOption">
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="!Skin.HasSetting(moonrise.norain)"/>
+						<param name="row" value="9513"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
+						<param name="width" value="68"/>
+						<param name="label" value="$LOCALIZE[31072]"/>
+						<param name="selected" value="Skin.HasSetting(moonrise.norain)"/>
+						<param name="row" value="9513"/>
 					</include>
 					<include content="Dlg_SegFrame">
 						<param name="left" value="730"/>
