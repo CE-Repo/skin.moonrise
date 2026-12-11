@@ -76,6 +76,8 @@ LAZY = 'moonrise.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+# who wrote Window(Home).Property(moonrise.rt.*): "lib" = this loop
+RT_SRC = 'moonrise.rt.src'
 # the video library in front: Window.IsTopMost only knows dialogs (always false for the library window)
 LIB_FRONT = 'Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
@@ -579,6 +581,21 @@ class LibRatings(object):
             self.last_save = now
         return self.done != key
 
+    def again(self, now):
+        """Write the focused item's ratings once more (someone wrote over them): from the cache, else
+        waited for as for a new item. True while they are still awaited."""
+        if self.item is None:
+            return False
+        self.done, self.since = None, now
+        path, _ident = mh.CARD_ITEMS.get(self.item[0], (None, ''))
+        if not path:
+            self._write({})
+        else:
+            cached = self.cache.ratings(self.item[0])
+            if cached is not None:
+                self._write(cached)
+        return self.done != self.item[0]
+
     def close(self):
         self.cache.save()
 
@@ -647,6 +664,9 @@ def videos():
                     if views.loading:
                         views.check()
                         views_hot = views.loading or bool(views.plugin)
+                    if ratings_on and lib.focused and not lib_wait and home.getProperty(RT_SRC) != 'lib':
+                        # someone else (the Home loop) wrote over this item's ratings: write them again
+                        lib_wait = lib.again(now)
                     if lib_wait:
                         lib_wait = lib.tick(now, read=False)
                 if settled and ratings_on:

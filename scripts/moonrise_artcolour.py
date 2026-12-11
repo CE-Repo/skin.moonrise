@@ -1,22 +1,42 @@
 """Tint the whole skin with the focused film's colour ("Borrowed colour"), taken from its poster.
 
-TMDb Helper writes the main colour of the focused artwork (poster, else fanart) to
-Window(Home).Property(TMDbHelper.ListItem.Colors.Main). This loop turns that one colour into
-the neutral tokens of the mood shown now (ground, surfaces, lines, ink tints, panels) and stores
-them as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks them up while
-$EXP[MR_ArtPalette] is true. Only the active mood is written (half the property writes); when the
-mood changes (22:00 / 06:00 or a pinned mood) the palette is rewritten for the new one. The accent (buttons, accent text, halo, glow) takes the film's hue
-too, at the lightness and saturation of the mood's own accent.
+Where the colour comes from
+    The focused item's artwork, in the order Window(Home).Property(TMDbHelper.Colors.SourceImage) names
+    (Home.xml, MyVideoNav.xml, MyMusicNav.xml: poster first, else fanart / thumb). On Home the item is the
+    one of Container(TMDbHelper.WidgetContainer) (the spotlight, or the focused row), elsewhere ListItem;
+    while the video / music info is open (Window(Home).Property(moonrise.art.info)) it is the info's own item.
+    During video playback it is the playing video's own poster (else fanart), so the OSD matches the film
+    even after autoplay, a playlist or a start from outside the library. That colour is taken once, at
+    the start of the video; then the loop sleeps until playback ends (see PARK_TICK).
 
-During video playback the colour comes from the playing video's own poster (else fanart) instead (TMDb Helper
-sits idle in fullscreen and keeps the last focused item's colour), so the OSD matches the film
-even after autoplay, a playlist or a start from outside the library. That needs PIL
-(script.module.pil, which TMDb Helper depends on); without it the last focused colour stays.
+    The colour is computed here, once per picture: in memory and on disk
+    (special://profile/addon_data/skin.moonrise/artcolour.json), so a cover seen once is never decoded
+    again, and nothing is computed while the focus stays on the same cover. TMDb Helper's own colour
+    service is switched off while this works (TMDbHelper.EnableColors); only without PIL is it used as before.
 
-The last colour stays everywhere (settings included) until another film brings a new one: when
-TMDb Helper clears its colour, the palette keeps the last one. It is also saved in
-Skin.String(moonrise.art.last), once it has stood for SAVE_AFTER seconds, so it comes back after
-a restart.
+How the colour is found (image_colour)
+    The picture is decoded at about 64x64 pixels and reduced to QUANT_COLOURS colours. Clusters that are
+    nearly black or white (borders, letterbox bars, titles) and grey ones are left out; the coloured ones
+    are grouped by hue and the group with the largest share x colourfulness wins, so the film's main colour
+    is found instead of the muddy average of all its colours. A picture without colour (black and white)
+    gives its average in linear light: grey, so the palette below keeps the mood's own colours.
+
+How the palette is built (palette)
+    In OKLCH (perceptual lightness, chroma, hue): the mood's neutral tokens (ground, surfaces, lines, ink
+    tints, panels) keep their lightness and are turned to the film's hue, so text and cards stay as light
+    for a yellow film as for a blue one. How much the film's hue shows follows its colourfulness: a grey or
+    black and white poster leaves the mood's palette as it is instead of tinting it with a random hue. The
+    accent (buttons, accent text, halo, glow) takes the film's hue at the lightness and chroma of the mood's
+    own accent. Last, text and accent are checked against the backgrounds (WCAG contrast) and lightened
+    where a hue would bring them below the mood's own contrast (at most the usual 4.5:1 / 3:1).
+
+The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
+while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
+or a pinned mood) the palette is rewritten for the new one.
+
+The last colour stays everywhere (settings included) until another cover brings a new one: an item
+without artwork (menus, settings) keeps the last one. It is also saved in Skin.String(moonrise.art.last),
+once it has stood for SAVE_AFTER seconds, so it comes back after a restart.
 
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
 a slider from 0 to 100 % (empty = 50). The settings button also sets
@@ -27,7 +47,9 @@ RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
 import colorsys
 import io
+import json
 import math
+import os
 import time
 from urllib.parse import quote
 
@@ -37,13 +59,20 @@ import xbmcvfs
 
 HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
-SOURCE = 'TMDbHelper.ListItem.Colors.Main'
-# TMDb Helper writes the finished colour here at once and only then fades Colors.Main over ~1 s;
-# reading the target directly lets this loop do one short fade of its own
-TARGET = 'TMDbHelper.ListItem.colorsimage'
+# which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
+SOURCE_IMAGE = 'TMDbHelper.Colors.SourceImage'
+DEFAULT_SOURCE = 'Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb)'
+# the container whose focused item counts on Home (the spotlight 9101 or the focused row)
+WIDGET = 'TMDbHelper.WidgetContainer'
+# set while a video or music info dialog is open (its onload / onunload): then its own item counts
+# (ListItem), not the focused item of Home underneath
+INFO_OPEN = 'moonrise.art.info'
+# only without PIL: TMDb Helper's colour (its finished target first, else the fading Colors.Main)
+TMDB_ENABLE = 'TMDbHelper.EnableColors'
+TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
+TMDB_SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
-# poll while something changes: TMDb Helper itself needs ~1 s per colour, a tenth of a second keeps the delay short
-# (a new colour still shows on the second look, as SETTLE is shorter)
+# poll while something changes (a focus change is seen within a tenth of a second)
 TICK = 0.1
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
@@ -51,8 +80,15 @@ IDLE_TICK = 0.25
 # nobody has touched the remote for REST_IDLE seconds (moonrise_home.py then pauses TMDb Helper too): REST_TICK
 REST = 'System.IdleTime(15)'
 REST_TICK = 0.5
-# a video full screen with nothing of the skin on top: nothing shows the palette, sleep longer
-BARE_TICK = 2.0
+# during playback the colour is the playing video's, taken once at its start and never changed: then the
+# loop sleeps (reads nothing, computes nothing) until Kodi reports that playback stopped or another video
+# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (22:00 / 06:00) or Kodi
+# quits. Kodi runs those reports only while the script waits in waitForAbort, so it wakes every PARK_TICK
+# seconds for a plain Python check of a flag
+PARK_TICK = 1.0
+NOTIFY_SENDER = 'moonrise.artcolour'
+WAKE_METHODS = ('Player.OnPlay', 'Player.OnAVStart', 'Player.OnStop', 'System.OnQuit')
+MOOD_SWITCH = (6, 22)   # hours at which the automatic mood changes (as MR_IsNight)
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
 SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
@@ -72,19 +108,34 @@ FADE = 0.3
 FRAME = 0.075
 # tokens only the backdrop uses: not stepped at all
 BACKDROP_ONLY = ('glowa', 'main')
-# a focused film's colour must stand this long before the palette follows it: scrolling through a
-# row recolours once, when it stops, instead of once per film passed
+# a focused cover must stand this long before the palette follows it: scrolling through a row recolours
+# once, when it stops, instead of once per film passed. A cover not in the cache waits a little longer,
+# so no picture is decoded for a film only passed over
 SETTLE = 0.08
+DECODE_SETTLE = 0.25
 # same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
 NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
          ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
          ' + System.Time(22:00,06:00)]')
-# full screen video without the OSD, the info or another dialog of the skin on top
-BARE_FULLSCREEN = ('Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo)'
-                   ' + !Window.IsVisible(1171) + !Window.IsVisible(seekbar) + !System.HasActiveModalDialog')
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
+
+# --- colour cache on disk ---------------------------------------------------------------------
+CACHE_FILE = 'special://profile/addon_data/skin.moonrise/artcolour.json'
+# raise when image_colour() changes: colours of the old method are then computed again
+CACHE_VERSION = 2
+CACHE_MAX = 4000          # pictures kept (the least recently used dropped)
+CACHE_SAVE_AFTER = 5.0    # written once nothing new was added for this long (and when the loop ends)
+
+# --- image analysis ---------------------------------------------------------------------------
+ANALYSE_SIZE = 64         # the picture is decoded / scaled to at most this many pixels a side
+QUANT_COLOURS = 12        # colour clusters it is reduced to
+DARK_L = 0.20             # OKLab lightness below this: black, borders, letterbox bars
+LIGHT_L = 0.95            # above this: white, titles, paper
+COLOURFUL_C = 0.025       # OKLCH chroma below this: grey, no hue worth taking
+HUE_GROUP = math.radians(32)   # clusters this close in hue count as one colour
+CHROMA_BIAS = 0.03        # score = share x (chroma + CHROMA_BIAS): a big calm area beats a small loud spot
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
 BASE = {
@@ -103,15 +154,29 @@ BASE = {
         'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f01d2843',
     },
 }
-# saturation factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
-# little more colour to show the film's hue; the night ones are already saturated. Light tokens
-# (text) keep their saturation so text stays near-white
-SAT = {'e': 1.7, 'n': 1.1}
-# the film's accent is a little calmer than the mood's own one
-ACCENT_SAT = 0.76
-# the mood's own accent: its lightness and saturation are kept, only the hue follows the film
+# chroma factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
+# little more colour to show the film's hue; the night ones are already saturated. Light tokens (text)
+# get less (SAT_LIGHT), so text stays near-white. (Set so the palette is on average as colourful as the
+# earlier HLS one, which gained chroma whenever it turned the brownish neutrals to another hue.)
+SAT = {'e': 2.3, 'n': 1.2}
+SAT_LIGHT = {'e': 1.4, 'n': 1.2}
+# the film's accent: chroma factor on the mood accent's vividness (set so it is on average as colourful
+# as the earlier HLS accent; amber has more room in sRGB than most hues, hence above 1 in the evening)
+ACCENT_SAT = {'e': 1.1, 'n': 0.71}
+# the mood's own accent: its lightness and its chroma relative to the most sRGB allows (so a red accent is
+# as vivid as the amber one, not as pale) are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
-# colour strength (Skin.String(moonrise.colour.strength), 0-100 %): factor on the saturation of the
+# how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the mood's
+# palette stays as it is, above GREY_TO the hue shows fully, in between it is blended in
+GREY_FROM = 0.02
+GREY_TO = 0.07
+# contrast kept (WCAG): text against the backgrounds, the accent against the page; never more than the
+# mood's own palette has (its dimmer text tints are below 4.5:1 on purpose)
+TEXT_TOKENS = ('ink', 'body', 'ink2', 'ink3', 'chiptext')
+BACK_TOKENS = ('ground', 'surface', 'raised')
+TEXT_CONTRAST = 4.5
+ACCENT_CONTRAST = 3.0
+# colour strength (Skin.String(moonrise.colour.strength), 0-100 %): factor on the chroma of the
 # borrowed palette (neutrals, text tints, the page glow) and, milder, of the accent so buttons and the
 # focus stay recognisable
 STRENGTH = 'moonrise.colour.strength'
@@ -121,8 +186,12 @@ LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
 # slider position when nothing is set
 DEFAULT_STRENGTH = 0.5
-# saturation factor at 0 % on the slider (below half the colour the palette turns a flat grey)
+# chroma factor at 0 % on the slider (below half the colour the palette turns a flat grey)
 SLIDER_FLOOR = 0.5
+
+
+def log(msg, level=xbmc.LOGDEBUG):
+    xbmc.log('moonrise_artcolour: %s' % msg, level)
 
 
 def strength():
@@ -141,6 +210,9 @@ def strength():
 ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'n': {'halo': '4d', 'glowa': '1f'}}
 
 
+# ==============================================================================================
+# colour maths: sRGB <-> OKLab / OKLCH (Bjoern Ottosson), WCAG contrast
+# ==============================================================================================
 def _hls(rgb):
     return colorsys.rgb_to_hls(*[int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
 
@@ -149,12 +221,103 @@ def _hex(h, l, s):
     return ''.join('%02x' % int(round(max(0.0, min(1.0, c)) * 255)) for c in colorsys.hls_to_rgb(h % 1.0, l, s))
 
 
+def _to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _to_srgb(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def _cbrt(x):
+    return math.copysign(abs(x) ** (1.0 / 3.0), x)
+
+
+def _linear_rgb(rgb):
+    return tuple(_to_linear(int(rgb[i:i + 2], 16) / 255.0) for i in (0, 2, 4))
+
+
+def _lab_linear(r, g, b):
+    l = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    m = _cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    s = _cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def _linear_lab(lab):
+    L, a, b = lab
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+
+
+def lab(rgb):
+    """rrggbb -> (L, a, b)"""
+    return _lab_linear(*_linear_rgb(rgb))
+
+
+def lab_hex(lab_value):
+    """(L, a, b) -> rrggbb (channels outside sRGB clipped)."""
+    return ''.join('%02x' % int(round(max(0.0, min(1.0, _to_srgb(max(0.0, min(1.0, c))))) * 255))
+                   for c in _linear_lab(lab_value))
+
+
+def lch(lab_value):
+    L, a, b = lab_value
+    return L, math.hypot(a, b), math.atan2(b, a)
+
+
+def _in_gamut(lab_value, eps=1e-4):
+    return all(-eps <= c <= 1.0 + eps for c in _linear_lab(lab_value))
+
+
+def from_lch(L, C, h):
+    """(L, C, h) -> (L, a, b); chroma reduced as far as needed to stay inside sRGB (hue and lightness kept)."""
+    L = max(0.0, min(1.0, L))
+    point = (L, C * math.cos(h), C * math.sin(h))
+    if _in_gamut(point):
+        return point
+    low, high = 0.0, C
+    for _ in range(14):
+        mid = (low + high) / 2.0
+        if _in_gamut((L, mid * math.cos(h), mid * math.sin(h))):
+            low = mid
+        else:
+            high = mid
+    return L, low * math.cos(h), low * math.sin(h)
+
+
+def max_chroma(L, h):
+    """The most chroma sRGB has at this lightness and hue."""
+    return lch(from_lch(L, 0.4, h))[1] or 1e-6
+
+
+def mix_lab(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def chroma(rgb):
+    return lch(lab(rgb))[1]
+
+
+def _smoothstep(edge0, edge1, x):
+    t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
 def _luminance(rgb):
-    def lin(c):
-        c = int(c, 16) / 255.0
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (lin(rgb[i:i + 2]) for i in (0, 2, 4))
+    r, g, b = _linear_rgb(rgb)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = _luminance(a), _luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
 TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'main']
@@ -176,35 +339,98 @@ def redness(hue):
     return max(0.0, 1.0 - dist / 40.0)
 
 
-# how much darker a red accent gets than the mood's own accent: a red as light as amber reads pink
-RED_DARKEN = {'e': 0.10, 'n': 0.14}
+# how much darker (OKLab lightness) a red accent gets than the mood's own accent: a red as light as amber reads pink
+RED_DARKEN = {'e': 0.12, 'n': 0.14}
+
+
+def _film_hue(rgb):
+    """The film colour's OKLCH hue after warp() (computed on the HLS hue, as before), and its redness."""
+    h, l, s = _hls(rgb)
+    warped = warp(h)
+    return lch(lab(_hex(warped, l, s)))[2], redness(warped)
+
+
+def _lift(rgb, against, need):
+    """rgb with its lightness moved away from the backgrounds `against` until every contrast is at
+    least need[i] (or lightness runs out). Hue and chroma are kept where sRGB allows."""
+    if all(contrast(rgb, bg) >= n for bg, n in zip(against, need)):
+        return rgb
+    L, C, h = lch(lab(rgb))
+    lighter = _luminance(rgb) >= max(_luminance(bg) for bg in against)
+    step = 0.01 if lighter else -0.01
+    best = rgb
+    for _ in range(60):
+        L += step
+        if not 0.0 <= L <= 1.0:
+            break
+        best = lab_hex(from_lch(L, C, h))
+        if all(contrast(best, bg) >= n for bg, n in zip(against, need)):
+            break
+    return best
+
+
+_BASE_CONTRAST = {}
+
+
+def _base_contrast(mood):
+    """The mood's own contrasts: {(text token, back token): ratio}, plus the accent against ground / surface."""
+    if mood not in _BASE_CONTRAST:
+        base = BASE[mood]
+        table = {}
+        for text in TEXT_TOKENS:
+            for back in BACK_TOKENS:
+                table[(text, back)] = contrast(base[text][2:], base[back][2:])
+        for back in BACK_TOKENS:
+            table[('accent', back)] = contrast(ACCENT[mood], base[back][2:])
+        _BASE_CONTRAST[mood] = table
+    return _BASE_CONTRAST[mood]
 
 
 def palette(mood, rgb, level=1.0):
-    """Rotate the mood's neutrals so its ground takes the film's hue; lightness stays. level
-    (0.0-1.0, the colour strength slider) scales how much of the film's colour shows."""
+    """The mood's tokens turned to the film's hue (OKLCH: lightness stays). level (0.0-1.0, the colour
+    strength slider) scales how much of the film's colour shows; a film colour without chroma leaves the
+    mood's own palette."""
     # the slider covers the useful half: 0 % = half the film's colour, 100 % = all of it
     k = SLIDER_FLOOR + (1.0 - SLIDER_FLOOR) * max(0.0, min(1.0, level))
     k_accent = ACCENT_FLOOR + (1.0 - ACCENT_FLOOR) * k
     base = BASE[mood]
-    hue = warp(_hls(rgb)[0])
-    shift = hue - _hls(base['ground'][2:])[0]
+    film = lab(rgb)
+    weight = _smoothstep(GREY_FROM, GREY_TO, lch(film)[1])
+    hue, red = _film_hue(rgb)
+    shift = hue - lch(lab(base['ground'][2:]))[2]
     out = {}
     for name, argb in base.items():
-        h, l, s = _hls(argb[2:])
-        out[name] = argb[:2] + _hex(h + shift, l, min(1.0, s * (SAT[mood] if l < 0.5 else 1.0) * k))
+        own = lab(argb[2:])
+        L, C, h = lch(own)
+        factor = (SAT if _hls(argb[2:])[1] < 0.5 else SAT_LIGHT)[mood] * k
+        tinted = from_lch(L, C * factor, h + shift)
+        out[name] = argb[:2] + lab_hex(mix_lab(own, tinted, weight))
+    # accent: the film's hue at the mood accent's lightness and (calmer) relative chroma
+    own = lab(ACCENT[mood])
+    aL, aC, ah = lch(own)
+    tL = aL - RED_DARKEN[mood] * red
+    vivid = aC / max_chroma(aL, ah)
+    tinted = from_lch(tL, vivid * max_chroma(tL, hue) * ACCENT_SAT[mood] * k_accent, hue)
+    accent = lab_hex(mix_lab(own, tinted, weight))
+    # contrast: never below the mood's own palette (at most TEXT_CONTRAST / ACCENT_CONTRAST)
+    table = _base_contrast(mood)
+    backs = [out[b][2:] for b in BACK_TOKENS]
+    for text in TEXT_TOKENS:
+        need = [min(TEXT_CONTRAST, table[(text, b)]) - 0.01 for b in BACK_TOKENS]
+        out[text] = out[text][:2] + _lift(out[text][2:], backs, need)
+    accent = _lift(accent, backs, [min(ACCENT_CONTRAST, table[('accent', b)]) - 0.01 for b in BACK_TOKENS])
     out['paneltint'] = out['surface']
-    _h, al, as_ = _hls(ACCENT[mood])
-    accent = _hex(hue, al - RED_DARKEN[mood] * redness(hue), as_ * ACCENT_SAT * k_accent)
     out['accent'] = 'ff' + accent
     out['accenttext'] = 'ff' + accent
     out['halo'] = ACCENT_ALPHA[mood]['halo'] + accent
     out['glowa'] = ACCENT_ALPHA[mood]['glowa'] + accent
-    out['onaccent'] = 'ff' + (out['ground'][2:] if _luminance(accent) > 0.18 else out['ink'][2:])
-    # the film's colour itself, for the glows behind the page (less saturated below full strength)
+    # text on the accent: the page colour or the ink, whichever reads better
+    dark, light = out['ground'][2:], out['ink'][2:]
+    out['onaccent'] = 'ff' + (dark if contrast(accent, dark) >= contrast(accent, light) else light)
+    # the film's colour itself, for the glows behind the page (less chroma below full strength)
     if k < 1.0:
-        mh, ml, ms = _hls(rgb)
-        out['main'] = 'ff' + _hex(mh, ml, ms * k)
+        L, C, h = lch(film)
+        out['main'] = 'ff' + lab_hex(from_lch(L, C * k, h))
     else:
         out['main'] = 'ff' + rgb
     return out
@@ -223,6 +449,17 @@ def clean(value):
     return value
 
 
+# ==============================================================================================
+# the colour of a picture
+# ==============================================================================================
+def have_pil():
+    try:
+        from PIL import Image  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
 def _open(path):
     """Read an artwork path through Kodi's texture cache (as TMDb Helper does)."""
     from PIL import Image
@@ -233,20 +470,132 @@ def _open(path):
     return Image.open(io.BytesIO(bytes(data)))
 
 
-def image_colour(path):
-    """Average colour of an image as rrggbb, or None."""
-    try:
-        from PIL import Image
-        img = _open(path)
-        img.draft('RGB', (64, 64))  # JPEG: decode at reduced size (much faster)
-        img = img.convert('RGB')
-        # box filter down to one pixel = the average colour, computed in C instead of Python
-        r, g, b = img.resize((1, 1), Image.BOX).getpixel((0, 0))
-        img.close()
-        return '%02x%02x%02x' % (r, g, b)
-    except Exception as exc:  # no PIL, unreadable image, ...
-        xbmc.log('moonrise_artcolour: no colour from %s (%s)' % (path, exc), xbmc.LOGDEBUG)
+def main_colour(img):
+    """The main colour of a PIL image as rrggbb (see the module's docstring)."""
+    from PIL import Image
+    if img.mode in ('RGBA', 'LA', 'PA') or (img.mode == 'P' and 'transparency' in img.info):
+        # transparent parts (logos, music thumbs) count as black, i.e. are left out like borders
+        img = img.convert('RGBA')
+        back = Image.new('RGBA', img.size, (0, 0, 0, 255))
+        back.alpha_composite(img)
+        img = back
+    img = img.convert('RGB')
+    if max(img.size) > ANALYSE_SIZE:
+        img.thumbnail((ANALYSE_SIZE, ANALYSE_SIZE), getattr(Image, 'BOX', 4))
+    # method 2 = fast octree (Pillow's constant moved between versions)
+    quant = img.quantize(colors=QUANT_COLOURS, method=2)
+    pal = quant.getpalette()
+    clusters = []  # (count, lab, rgb)
+    for count, index in quant.getcolors(256) or ():
+        rgb = '%02x%02x%02x' % tuple(pal[index * 3:index * 3 + 3])
+        clusters.append((count, lab(rgb), rgb))
+    quant.close()
+    if not clusters:
         return None
+    # coloured clusters, grouped by hue (largest first, so a group is named after its main cluster)
+    groups = []  # [hue, score, weight, sum L, sum a, sum b]
+    for count, value, _rgb in sorted(clusters, key=lambda c: -c[0]):
+        L, C, h = lch(value)
+        if L < DARK_L or L > LIGHT_L or C < COLOURFUL_C:
+            continue
+        for group in groups:
+            if abs(math.atan2(math.sin(h - group[0]), math.cos(h - group[0]))) <= HUE_GROUP:
+                break
+        else:
+            group = [h, 0.0, 0, 0.0, 0.0, 0.0]
+            groups.append(group)
+        group[1] += count * (C + CHROMA_BIAS)
+        group[2] += count
+        group[3] += count * value[0]
+        group[4] += count * value[1]
+        group[5] += count * value[2]
+    if groups:
+        best = max(groups, key=lambda g: g[1])
+        return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
+    # no colour at all (black and white, a dark still): the average in linear light, i.e. a grey
+    total = float(sum(c[0] for c in clusters))
+    mean = [0.0, 0.0, 0.0]
+    for count, _value, rgb in clusters:
+        for i, c in enumerate(_linear_rgb(rgb)):
+            mean[i] += c * count / total
+    return lab_hex(_lab_linear(*mean))
+
+
+def image_colour(path):
+    """Main colour of an artwork path as rrggbb, or None (no PIL, unreadable image, ...)."""
+    try:
+        img = _open(path)
+        img.draft('RGB', (ANALYSE_SIZE, ANALYSE_SIZE))  # JPEG: decode at reduced size (much faster)
+        try:
+            return main_colour(img)
+        finally:
+            img.close()
+    except Exception as exc:
+        log('no colour from %s (%s)' % (path, exc))
+        return None
+
+
+class ColourCache(object):
+    """{artwork path: rrggbb} in memory and on disk; the least recently used entries are dropped first."""
+
+    def __init__(self):
+        self.path = xbmcvfs.translatePath(CACHE_FILE)
+        self.data = {}
+        self.dirty = False
+        self.touched = 0.0
+        try:
+            with open(self.path, 'r', encoding='utf-8') as handle:
+                raw = json.load(handle)
+            if raw.get('v') == CACHE_VERSION and isinstance(raw.get('items'), dict):
+                self.data = raw['items']
+        except (OSError, ValueError, AttributeError):
+            self.data = {}
+
+    def get(self, key):
+        value = self.data.pop(key, None)
+        if value is not None:
+            self.data[key] = value  # now the most recent (dicts keep their order)
+        return value
+
+    def colour(self, key):
+        """The cached colour of a picture, computed (once) when not known yet."""
+        value = self.get(key)
+        if value is None:
+            value = image_colour(key)
+            if value:
+                self.data[key] = value
+                self.dirty = True
+                self.touched = time.time()
+                while len(self.data) > CACHE_MAX:
+                    del self.data[next(iter(self.data))]
+        return value
+
+    def save(self):
+        if not self.dirty:
+            return
+        # another run (a takeover) may have written meanwhile: keep its entries, ours are the newer ones
+        try:
+            with open(self.path, 'r', encoding='utf-8') as handle:
+                raw = json.load(handle)
+            disk = raw.get('items', {}) if raw.get('v') == CACHE_VERSION else {}
+        except (OSError, ValueError, AttributeError):
+            disk = {}
+        merged = dict((k, v) for k, v in disk.items() if k not in self.data)
+        merged.update(self.data)
+        while len(merged) > CACHE_MAX:
+            del merged[next(iter(merged))]
+        self.data = merged
+        try:
+            folder = os.path.dirname(self.path)
+            if not os.path.isdir(folder):
+                os.makedirs(folder)
+            tmp = self.path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as handle:
+                json.dump({'v': CACHE_VERSION, 'items': self.data}, handle, separators=(',', ':'))
+            os.replace(tmp, self.path)
+            self.dirty = False
+        except OSError as exc:
+            log('cache not saved (%s)' % exc, xbmc.LOGWARNING)
 
 
 def player_art():
@@ -255,6 +604,30 @@ def player_art():
         if art:
             return art
     return ''
+
+
+class Focus(object):
+    """The focused item's artwork path (the first of SOURCE_IMAGE that is set), read with as few info
+    labels as possible: the label list is rebuilt only when the window's source or Home's container changes."""
+
+    def __init__(self, home):
+        self.home = home
+        self.key = None
+        self.labels = []
+
+    def art(self):
+        spec = self.home.getProperty(SOURCE_IMAGE) or DEFAULT_SOURCE
+        # the info dialog: its own item, whatever Home's container underneath has focused
+        widget = '' if self.home.getProperty(INFO_OPEN) else self.home.getProperty(WIDGET)
+        if (spec, widget) != self.key:
+            self.key = (spec, widget)
+            prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() else 'ListItem.'
+            self.labels = [prefix + part.strip() for part in spec.split('||') if part.strip()]
+        for label in self.labels:
+            value = xbmc.getInfoLabel(label)
+            if value:
+                return value
+        return ''
 
 
 def _argb(value):
@@ -269,9 +642,9 @@ def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
-def full_palette(rgb, mood_key, level=1.0):
-    """{property name: argb} for the given mood, without the backdrop-only tokens."""
-    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb, level).items()
+def stepped(colours):
+    """{property name: argb} of a palette() result, without the backdrop-only tokens."""
+    return dict(('%s%s' % (PREFIX, name), value) for name, value in colours.items()
                 if name not in BACKDROP_ONLY)
 
 
@@ -291,8 +664,8 @@ class Backdrop(object):
     def busy(self):
         return time.time() - self.flipped < CROSSFADE
 
-    def go(self, rgb, mood_key, level, instant=False):
-        colours = palette(mood_key, rgb, level)
+    def go(self, colours, instant=False):
+        """colours: a palette() result."""
         if not self.slot or instant:
             self.slot = self.slot or 'a'
             self._paint(self.slot, colours)
@@ -368,34 +741,71 @@ def playing_file(player):
         return ''
 
 
+class Events(xbmc.Monitor):
+    """Notes Kodi's reports that end the sleep during playback (see PARK_TICK)."""
+
+    def __init__(self):
+        super(Events, self).__init__()
+        self.woken = False
+
+    def onNotification(self, sender, method, data):
+        if sender == NOTIFY_SENDER or method in WAKE_METHODS:
+            self.woken = True
+
+
+def next_mood_switch(now):
+    """Seconds until the next automatic mood change (06:00 or 22:00 local time)."""
+    t = time.localtime(now)
+    today = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
+    times = [today + h * 3600 for h in MOOD_SWITCH] + [today + 86400 + MOOD_SWITCH[0] * 3600]
+    return min(x for x in times if x > now) - now + 1.0
+
+
+def tmdb_colours(on):
+    """TMDb Helper's colour service only where this script cannot compute the colour itself (no PIL):
+    otherwise it would decode every focused picture a second time."""
+    if xbmc.getCondVisibility('Skin.HasSetting(%s)' % TMDB_ENABLE) != on:
+        xbmc.executebuiltin('Skin.%s(%s)' % ('SetBool' if on else 'Reset', TMDB_ENABLE))
+
+
 def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
-    monitor = xbmc.Monitor()
+    monitor = Events()
+    # an older run asleep during playback: wake it, so it sees the new token and ends
+    xbmc.executebuiltin('NotifyAll(%s,takeover)' % NOTIFY_SENDER)
     player = xbmc.Player()
+    own = have_pil()
+    tmdb_colours(not own)
+    if not own:
+        log('PIL missing: the colour comes from TMDb Helper', xbmc.LOGWARNING)
+    cache = ColourCache() if own else None
+    focus = Focus(home)
     played_file = ''      # the playing video the colour below belongs to
     played_art = ''
     art_until = 0.0       # read its artwork again until then while it is still missing
     player_rgb = None
-    cache = {}
     fader = Fader(home)
     backdrop = Backdrop(home)
     saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
     changed = 0.0
-    pending, pending_since = None, 0.0  # a focused colour waiting for SETTLE
+    # the focused cover (artwork path, or TMDb Helper's colour without PIL), since when it stands, and
+    # its colour once taken (done: nothing more is read or computed for it until the focus moves on)
+    seen, seen_since, seen_rgb, seen_done = None, time.time(), None, False
     current_mood = new_mood = mood()
     current_level = new_level = strength()
     home.clearProperty(RECHECK)
     slow_due = time.time() + SLOW_EVERY
-    seen, seen_since = None, time.time()  # last value read from TMDb Helper, and since when it stands
 
     def show(rgb, mood_key, instant=False):
-        backdrop.go(rgb, mood_key, current_level, instant)
+        # the palette is computed once and shared by the backdrop and the stepped tokens
+        colours = palette(mood_key, rgb, current_level)
+        backdrop.go(colours, instant)
         # cards, lines and text are eased in FADE / FRAME write rounds ; every round
         # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
         # The backdrop crossfades on the GPU at the same time
-        fader.go(full_palette(rgb, mood_key, current_level), instant=instant)
+        fader.go(stepped(colours), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
@@ -403,8 +813,9 @@ def main():
         clear(home)
     while not monitor.abortRequested():
         if home.getProperty(TOKEN) != token:
-            return
+            break
         now = time.time()
+        monitor.woken = False  # reports from here on end a sleep below
         # settings and the mood: rarely
         if now >= slow_due or home.getProperty(RECHECK):
             slow_due = now + SLOW_EVERY
@@ -412,8 +823,7 @@ def main():
             new_mood = mood()
             new_level = strength()
         rgb = None
-        from_player = False
-        current_file = playing_file(player)
+        current_file = playing_file(player) if own else ''
         if current_file:
             # the playing video's colour: its artwork is read once per video, not on every tick
             if current_file != played_file:
@@ -422,31 +832,31 @@ def main():
             if not played_art and now < art_until:
                 played_art = player_art()
                 if played_art:
-                    if played_art not in cache:
-                        cache[played_art] = image_colour(played_art)
-                    player_rgb = cache[played_art]
+                    player_rgb = cache.colour(played_art)
             rgb = player_rgb
-            from_player = bool(rgb)
         else:
             played_file, played_art, player_rgb = '', '', None
         if not rgb:
-            # no colour from TMDb Helper (cleared, other window, fresh start): keep the last one
-            value = home.getProperty(TARGET) or home.getProperty(SOURCE)
+            # the focused cover: an empty one (menus, settings, TMDb Helper cleared) keeps the last colour
+            value = focus.art() if own else (home.getProperty(TMDB_TARGET) or home.getProperty(TMDB_SOURCE))
             if value != seen:
-                seen, seen_since = value, now
-            rgb = clean(value) or last
-        if rgb and rgb != last:
-            if rgb != pending:  # a new colour: wait until it has stood SETTLE seconds
-                pending, pending_since = rgb, now
-            # the player's colour needs no wait; a running crossfade is let finish first
-            if (from_player or now - pending_since >= SETTLE) and not backdrop.busy:
-                last, pending = rgb, None
-                changed = now
-                current_mood = new_mood
-                current_level = new_level
-                show(rgb, current_mood)
-        else:
-            pending = None
+                seen, seen_since, seen_rgb, seen_done = value, now, None, not value
+            if not seen_done:
+                if own:
+                    known = cache.get(seen)
+                    if now - seen_since >= (SETTLE if known else DECODE_SETTLE):
+                        seen_rgb, seen_done = known or cache.colour(seen), True
+                elif now - seen_since >= SETTLE:
+                    seen_rgb, seen_done = clean(seen), True
+            rgb = seen_rgb
+        # a running crossfade is let finish first
+        if rgb and rgb != last and not backdrop.busy:
+            last = rgb
+            changed = now
+            current_mood = new_mood
+            current_level = new_level
+            show(rgb, current_mood)
+        elif not rgb or rgb == last:
             if last and new_mood != current_mood:
                 current_mood = new_mood
                 current_level = new_level
@@ -457,20 +867,40 @@ def main():
         if last and last != saved and now - changed > SAVE_AFTER:
             saved = last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+        if cache and cache.dirty and now - cache.touched > CACHE_SAVE_AFTER:
+            cache.save()
         fader.step()
+        # playing, its colour shown and nothing left to do: sleep until playback ends (see PARK_TICK)
+        if (current_file and player_rgb and rgb == last and not fader.busy
+                and not backdrop.busy and new_mood == current_mood and new_level == current_level):
+            if last != saved:
+                saved = last
+                xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+            if cache:
+                cache.save()
+            due = now + next_mood_switch(now)
+            aborted = False
+            while not monitor.woken and time.time() < due:
+                if monitor.waitForAbort(PARK_TICK):
+                    aborted = True
+                    break
+            if aborted:
+                break
+            slow_due = 0.0  # settings and mood are read again at once
+            continue
         # how long to sleep: short while something moves, longer the calmer it is
-        if fader.busy or pending:
+        if fader.busy or (rgb and rgb != last) or (seen and not seen_done):
             wait = FRAME
         elif current_file and not (played_art or now >= art_until):
             wait = TICK  # the playing video's artwork is still awaited
-        elif current_file and xbmc.getCondVisibility(BARE_FULLSCREEN):
-            wait = BARE_TICK
         elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
             wait = TICK
         else:
             wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
         if monitor.waitForAbort(wait):
             break
+    if cache:
+        cache.save()
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
         clear(home)

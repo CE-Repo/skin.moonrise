@@ -15,6 +15,9 @@
 	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
 	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
+	<!-- borrowed colour: moonrise_artcolour.py takes the info's own item, not the focused one of Home underneath -->
+	<onload>SetProperty(moonrise.art.info,1,home)</onload>
+	<onunload>ClearProperty(moonrise.art.info,home)</onunload>
 	<onload condition="[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>

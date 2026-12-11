@@ -5,10 +5,14 @@
 	<backgroundcolor>ff000000</backgroundcolor>
 	<!-- moonrise_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
-	<onload condition="!Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
+	<!-- "Weather row and rain" was one setting (moonrise.noweather): split once, the rain stays off where both were off -->
+	<onload condition="!Skin.HasSetting(moonrise.rainsplit) + Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.norain)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.rainsplit)">Skin.SetBool(moonrise.rainsplit)</onload>
 	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
 	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
-	<!-- borrowed colour: taken from the fanart -->
+	<!-- borrowed colour: moonrise_artcolour.py takes it from the focused item's artwork named here (first one set);
+	     TMDb Helper's own colour service (EnableColors, set by the script) and the two strings above
+	     are only used where PIL is missing -->
 	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
 	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
