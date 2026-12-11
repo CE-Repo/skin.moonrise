@@ -637,9 +637,9 @@ def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
-def full_palette(rgb, mood_key, level=1.0):
-    """{property name: argb} for the given mood, without the backdrop-only tokens."""
-    return dict(('%s%s' % (PREFIX, name), value) for name, value in palette(mood_key, rgb, level).items()
+def stepped(colours):
+    """{property name: argb} of a palette() result, without the backdrop-only tokens."""
+    return dict(('%s%s' % (PREFIX, name), value) for name, value in colours.items()
                 if name not in BACKDROP_ONLY)
 
 
@@ -659,8 +659,8 @@ class Backdrop(object):
     def busy(self):
         return time.time() - self.flipped < CROSSFADE
 
-    def go(self, rgb, mood_key, level, instant=False):
-        colours = palette(mood_key, rgb, level)
+    def go(self, colours, instant=False):
+        """colours: a palette() result."""
         if not self.slot or instant:
             self.slot = self.slot or 'a'
             self._paint(self.slot, colours)
@@ -794,11 +794,13 @@ def main():
     slow_due = time.time() + SLOW_EVERY
 
     def show(rgb, mood_key, instant=False):
-        backdrop.go(rgb, mood_key, current_level, instant)
+        # the palette is computed once and shared by the backdrop and the stepped tokens
+        colours = palette(mood_key, rgb, current_level)
+        backdrop.go(colours, instant)
         # cards, lines and text are eased in FADE / FRAME write rounds ; every round
         # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
         # The backdrop crossfades on the GPU at the same time
-        fader.go(full_palette(rgb, mood_key, current_level), instant=instant)
+        fader.go(stepped(colours), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
         show(last, current_mood, instant=True)
