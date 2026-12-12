@@ -2007,6 +2007,8 @@
 					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
 					<include>Anim_FocusFill</include>
 				</control>
+				<!-- one grouplist per state, faded as a whole: with the states side by side in one grouplist, a
+				     fading-out icon and label still take their place, and the centred text jumps while focus moves -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>0</top>
@@ -2016,29 +2018,13 @@
 					<align>center</align>
 					<itemgap>8</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
+					<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
+					<include>Anim_FocusFill</include>
 					<control type="image">
 						<top>21</top>
 						<width>22</width>
 						<height>22</height>
 						<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
-						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
-						<include>Anim_FocusFill</include>
-					</control>
-					<control type="image">
-						<top>21</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
-						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
-						<include>Anim_FocusFill</include>
-					</control>
-					<control type="image">
-						<top>21</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
-						<visible>![$PARAM[enable]]</visible>
-						<include>Anim_FocusFill</include>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -2048,8 +2034,24 @@
 						<textcolor>$VAR[MR_OnAccent]</textcolor>
 						<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
 						<label>$PARAM[label]</label>
-						<visible>Control.HasFocus($PARAM[id]) | [$PARAM[active]]</visible>
-						<include>Anim_FocusFill</include>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
+					<control type="image">
+						<top>21</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -2058,8 +2060,24 @@
 						<aligny>center</aligny>
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$PARAM[label]</label>
-						<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[active]] + [$PARAM[enable]]</visible>
-						<include>Anim_FocusFill</include>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>![$PARAM[enable]]</visible>
+					<include>Anim_FocusFill</include>
+					<control type="image">
+						<top>21</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_Disabled]">$PARAM[icon]</texture>
 					</control>
 					<control type="label">
 						<width max="130">auto</width>
@@ -2068,8 +2086,6 @@
 						<aligny>center</aligny>
 						<textcolor>$VAR[MR_Disabled]</textcolor>
 						<label>$PARAM[label]</label>
-						<visible>![$PARAM[enable]]</visible>
-						<include>Anim_FocusFill</include>
 					</control>
 				</control>
 			</control>

@@ -42,6 +42,9 @@
 	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(moonrise.home.keeprows,home)</onunload>
 	<!-- own menu items not counted yet (older versions): count them once -->
 	<onload condition="String.IsEmpty(Skin.String(moonrise.cmenu.n))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:count)</onload>
+	<!-- generated row slots / menu pills that do not match (an update ships them for 0 / 0 and reloads the
+	     skin without Startup.xml): build them again (scripts/moonrise_rowsgen.py, reloads the skin once) -->
+	<onload condition="$EXP[Rowsgen_Stale]">RunScript(special://skin/scripts/moonrise_rowsgen.py)</onload>
 	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
 	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
 	<!-- back from an own menu item: focus it again once the list has loaded -->
