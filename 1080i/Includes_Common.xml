@@ -965,9 +965,45 @@
 		</definition>
 	</include>
 	<!-- cards -->
+	<!-- see-through cards: the pages' (page = true: Home, videos, music, Live TV, pictures, favourites, programs,
+	     games, video / person / music info, search, now playing, weather, add-on browser) follow Skin.String(moonrise.home.cardalpha), the Video OSD's (osd = true)
+	     Skin.String(moonrise.osd.alpha); both 40-100 % in steps of 5, empty = 60 (Home and pages) / 95 (OSD) (Skin settings: Look, Playback). Every other card
+	     stays opaque. These cards keep the opaque card colour (MR_Surface, not the 94 % MR_Panel), so 100 % is solid.
+	     Kodi takes no value from a setting for a fade, so one conditional fade per step; images in the
+	     card's colour drawn over it (Home's fade over the hero art) take the same fade, or they show as a band -->
+	<include name="MR_PageCardAlpha">
+		<animation effect="fade" start="40" end="40" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),40)">Conditional</animation>
+		<animation effect="fade" start="45" end="45" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),45)">Conditional</animation>
+		<animation effect="fade" start="50" end="50" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),50)">Conditional</animation>
+		<animation effect="fade" start="55" end="55" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),55)">Conditional</animation>
+		<animation effect="fade" start="60" end="60" time="0" condition="[String.IsEmpty(Skin.String(moonrise.home.cardalpha)) | String.IsEqual(Skin.String(moonrise.home.cardalpha),60)]">Conditional</animation>
+		<animation effect="fade" start="65" end="65" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),65)">Conditional</animation>
+		<animation effect="fade" start="70" end="70" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),70)">Conditional</animation>
+		<animation effect="fade" start="75" end="75" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),75)">Conditional</animation>
+		<animation effect="fade" start="80" end="80" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),80)">Conditional</animation>
+		<animation effect="fade" start="85" end="85" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),85)">Conditional</animation>
+		<animation effect="fade" start="90" end="90" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),90)">Conditional</animation>
+		<animation effect="fade" start="95" end="95" time="0" condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),95)">Conditional</animation>
+	</include>
+	<include name="MR_OsdAlpha">
+		<animation effect="fade" start="40" end="40" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),40)">Conditional</animation>
+		<animation effect="fade" start="45" end="45" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),45)">Conditional</animation>
+		<animation effect="fade" start="50" end="50" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),50)">Conditional</animation>
+		<animation effect="fade" start="55" end="55" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),55)">Conditional</animation>
+		<animation effect="fade" start="60" end="60" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),60)">Conditional</animation>
+		<animation effect="fade" start="65" end="65" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),65)">Conditional</animation>
+		<animation effect="fade" start="70" end="70" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),70)">Conditional</animation>
+		<animation effect="fade" start="75" end="75" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),75)">Conditional</animation>
+		<animation effect="fade" start="80" end="80" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),80)">Conditional</animation>
+		<animation effect="fade" start="85" end="85" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),85)">Conditional</animation>
+		<animation effect="fade" start="90" end="90" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),90)">Conditional</animation>
+		<animation effect="fade" start="95" end="95" time="0" condition="[String.IsEmpty(Skin.String(moonrise.osd.alpha)) | String.IsEqual(Skin.String(moonrise.osd.alpha),95)]">Conditional</animation>
+	</include>
 	<include name="MR_Card">
 		<param name="color">$VAR[MR_Surface]</param>
 		<param name="shadow">true</param>
+		<param name="page">false</param>
+		<param name="osd">false</param>
 		<definition>
 			<control type="image">
 				<left>-120</left>
@@ -983,6 +1019,8 @@
 				<right>0</right>
 				<bottom>0</bottom>
 				<texture border="40" colordiffuse="$PARAM[color]">moonrise/card.png</texture>
+				<include condition="$PARAM[page]">MR_PageCardAlpha</include>
+				<include condition="$PARAM[osd]">MR_OsdAlpha</include>
 			</control>
 		</definition>
 	</include>

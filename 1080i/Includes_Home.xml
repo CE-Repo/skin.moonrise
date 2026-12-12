@@ -379,7 +379,9 @@
 			<include content="Anim_RowStagger">
 				<param name="delay" value="40"/>
 			</include>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
 			<!-- the art shown here, for moonrise_home.DarkArt (Control.GetLabel(9198)): lifts the button bar over dark art -->
 			<control type="label" id="9198">
 				<left>0</left>
@@ -396,13 +398,6 @@
 				<param name="v" value="Now"/>
 				<param name="on" value="$EXP[Home_HasHero] | $EXP[Home_CardHero]"/>
 			</include>
-			<control type="image">
-				<left>700</left>
-				<top>0</top>
-				<width>980</width>
-				<height>home_hero_h</height>
-				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
-			</control>
 			<!-- content layer (no offset: the hero grew by 36 and the poster, plot, buttons and ratings grew with it) -->
 			<control type="group">
 				<top>0</top>
@@ -591,6 +586,8 @@
 	<include name="Home_HeroArtFace">
 		<param name="v"/>
 		<definition>
+			<!-- the art fades in from the left by itself (mask *_fade.png: the old hero_fade.png baked into the mask), so
+			     a see-through card shows evenly through the fade; no overlay in the card's colour, whose edge showed -->
 			<control type="image">
 				<left>700</left>
 				<top>0</top>
@@ -598,7 +595,7 @@
 				<height>home_hero_h</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="moonrise/mask_hero.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroArt$PARAM[v]]</texture>
+				<texture background="true" diffuse="moonrise/mask_hero_fade.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroArt$PARAM[v]]</texture>
 				<visible>$PARAM[on]</visible>
 			</control>
 		</definition>
@@ -1005,15 +1002,28 @@
 			<height>home_card_h</height>
 			<visible>Integer.IsGreater(Container(9930).NumItems,0) + !$EXP[Home_RowsFocus]</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- the first line of the grid as it will be: one card alone there is wide (Home_GWide), two share it -->
 			<control type="group">
 				<width>home_card_w</width>
-				<include>MR_Card</include>
+				<visible>Integer.IsGreater(Container(9930).NumItems,1)</visible>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
+			</control>
+			<control type="group">
+				<width>page_width</width>
+				<visible>Integer.IsEqual(Container(9930).NumItems,1)</visible>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 			</control>
 			<control type="group">
 				<left>858</left>
 				<width>home_card_w</width>
 				<visible>Integer.IsGreater(Container(9930).NumItems,1)</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 			</control>
 		</control>
 	</include>
@@ -1538,7 +1548,9 @@
 				<top>0</top>
 				<width>home_card_w</width>
 				<height>home_card_h</height>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<include content="Home_CardHeader">
 					<param name="icon" value="$PARAM[icon]"/>
 					<param name="title" value="$PARAM[title]"/>
@@ -1837,7 +1849,9 @@
 			<height>home_card_h</height>
 			<control type="group">
 				<visible>$PARAM[deco]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<include content="Home_CardHeader">
 					<param name="icon" value="moonrise/icons/28/nextup.png"/>
 					<param name="title" value="$VAR[MR_RowB_Title]"/>
@@ -1950,7 +1964,9 @@
 				<height>home_card_h</height>
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
-					<include>MR_Card</include>
+					<include content="MR_Card">
+						<param name="page" value="true"/>
+					</include>
 					<include content="Home_CardHeader">
 						<param name="icon" value="moonrise/icons/28/home.png"/>
 						<param name="title" value="$VAR[CustomRow_Title$PARAM[n]]"/>

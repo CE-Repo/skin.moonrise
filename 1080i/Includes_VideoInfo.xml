@@ -1657,7 +1657,9 @@
 			<top>168</top>
 			<width>page_width</width>
 			<height>520</height>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
 			<include content="MR_FocusRing">
 				<param name="r" value="28"/>
 				<param name="gap" value="$VAR[MR_Ground]"/>
@@ -1673,6 +1675,8 @@
 				<textcolor>00000000</textcolor>
 				<label>$VAR[VidInfo_Fanart]</label>
 			</control>
+			<!-- the art fades in from the left by itself (mask *_fade.png: the old hero_fade.png baked into the mask), so
+			     a see-through card shows evenly through the fade; no overlay in the card's colour, whose edge showed -->
 			<control type="image">
 				<left>700</left>
 				<top>0</top>
@@ -1680,17 +1684,8 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="moonrise/mask_hero_tall.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Fanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_hero_tall_fade.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Fanart]</texture>
 				<visible>!$EXP[VidInfo_IsPerson]</visible>
-			</control>
-			<control type="image">
-				<left>700</left>
-				<top>0</top>
-				<width>980</width>
-				<height>520</height>
-				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
-				<!-- no art on person pages (the text runs across the whole card); the fade only over art: on its own its edge shows as a line -->
-				<visible>!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Control.GetLabel(9198))</visible>
 			</control>
 			<!-- poster 277x416 (like the home hero: it ends 18 above the ratings) -->
 			<control type="group">
@@ -2100,7 +2095,9 @@
 				<top>724</top>
 				<width>1040</width>
 				<height>292</height>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<include content="MR_FocusRing">
 					<param name="r" value="28"/>
 					<param name="gap" value="$VAR[MR_Ground]"/>
@@ -2467,7 +2464,9 @@
 				<top>724</top>
 				<width>604</width>
 				<height>292</height>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="image">
 					<left>36</left>
 					<top>32</top>
@@ -3041,7 +3040,9 @@
 			<height>292</height>
 			<visible>ControlGroup(9100).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
 			<control type="label">
 				<left>40</left>
 				<top>28</top>
@@ -3202,7 +3203,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_tcast]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3290,7 +3293,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3354,7 +3359,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_crew]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3442,7 +3449,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_set]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3529,7 +3538,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3616,7 +3627,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3703,7 +3716,9 @@
 				<width>page_width</width>
 				<height>347</height>
 				<visible>$EXP[VidInfo_Show_videos]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3850,7 +3865,9 @@
 				<width>page_width</width>
 				<height>292</height>
 				<visible>$EXP[VidInfo_Show_images]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -3962,7 +3979,9 @@
 				<width>page_width</width>
 				<height>326</height>
 				<visible>$EXP[VidInfo_Show_reviews]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -4059,7 +4078,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -4178,7 +4199,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>
@@ -4297,7 +4320,9 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
-				<include>MR_Card</include>
+				<include content="MR_Card">
+					<param name="page" value="true"/>
+				</include>
 				<control type="label">
 					<left>40</left>
 					<top>26</top>

@@ -49,7 +49,11 @@
 			<top>168</top>
 			<width>page_width</width>
 			<height>520</height>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
+			<!-- the art fades in from the left by itself (mask *_fade.png: the old hero_fade.png baked into the mask), so
+			     a see-through card shows evenly through the fade; no overlay in the card's colour, whose edge showed -->
 			<control type="image">
 				<left>540</left>
 				<top>0</top>
@@ -57,15 +61,7 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="moonrise/mask_hero_tall.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusInfo_Fanart]</texture>
-				<visible>!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))</visible>
-			</control>
-			<control type="image">
-				<left>540</left>
-				<top>0</top>
-				<width>1140</width>
-				<height>520</height>
-				<texture colordiffuse="$VAR[MR_Surface]">moonrise/hero_fade.png</texture>
+				<texture background="true" diffuse="moonrise/mask_hero_tall_fade.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusInfo_Fanart]</texture>
 				<visible>!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))</visible>
 			</control>
 			<control type="group">
@@ -280,7 +276,9 @@
 			<width>1040</width>
 			<height>732</height>
 			<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
 			<control type="label">
 				<left>40</left>
 				<top>26</top>
@@ -453,7 +451,9 @@
 			<top>724</top>
 			<width>604</width>
 			<height>292</height>
-			<include>MR_Card</include>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
 			<include content="MR_FocusRing">
 				<param name="r" value="28"/>
 				<param name="gap" value="$VAR[MR_Ground]"/>
