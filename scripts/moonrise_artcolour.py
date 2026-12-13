@@ -650,6 +650,11 @@ def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
+# tokens the see-through colours put their own alpha in front of (MR_SurfaceCard, MR_SurfaceOsd, MR_RaisedOsd,
+# MR_AccentRing in Includes_Moonrise.xml): written a second time as <property>.rgb, without the alpha
+RGB_KEYS = frozenset('%s%s' % (PREFIX, name) for name in ('surface', 'raised', 'accent'))
+
+
 def stepped(colours):
     """{property name: argb} of a palette() result, without the backdrop-only tokens."""
     return dict(('%s%s' % (PREFIX, name), value) for name, value in colours.items()
@@ -701,13 +706,18 @@ class Fader(object):
     def busy(self):
         return bool(self.target) and time.time() - self.began < FADE
 
+    def _write(self, key, value):
+        self.home.setProperty(key, value)
+        if key in RGB_KEYS:
+            self.home.setProperty(key + '.rgb', value[2:])
+
     def go(self, palette_map, instant=False):
         if not self.shown or instant:  # nothing shown yet: no fade from the plain palette's absence
             for key, value in palette_map.items():
                 argb = _argb(value)
                 if self.shown.get(key) != argb:  # unchanged tokens: no write, no GUI update
                     self.shown[key] = argb
-                    self.home.setProperty(key, value)
+                    self._write(key, value)
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in palette_map.items()):
@@ -727,7 +737,7 @@ class Fader(object):
             argb = _argb(value)
             if self.shown.get(key) != argb:  # unchanged channels: no write, no GUI update
                 self.shown[key] = argb
-                self.home.setProperty(key, value)
+                self._write(key, value)
         if t >= 1.0:
             self.target = {}
 
@@ -735,6 +745,8 @@ class Fader(object):
 def clear(home):
     for name in TOKENS:
         home.clearProperty('%s%s' % (PREFIX, name))
+    for key in RGB_KEYS:
+        home.clearProperty(key + '.rgb')
     for slot in ('a', 'b'):
         for name in BACKDROP:
             home.clearProperty('%s%s.%s' % (PREFIX, slot, name))
