@@ -666,6 +666,14 @@ def home_main():
             card_on = xbmc.getCondVisibility(CARD)
             if card_on:
                 now_probe = ('card', li_path or li_label)
+            elif not hero_type and item is not None:
+                # the spotlight read as nothing at all (no DBType: not even an item without a TMDb id).
+                # Then the labels came from a dialog over Home (the system menu on OK on the clock), not
+                # from the spotlight: the item stays. Taken as a new item without a key, it cleared the
+                # ratings under the dialog (moonrise.rt.*), while the awards stayed (done_awards is reset
+                # on every new item), and the cached ratings only came back once the dialog closed.
+                # A spotlight item really without DBType shows no ratings row anyway (VidInfo_RatingsOn)
+                now_probe = probe
             else:
                 now_probe = ('hero', hero_key(hero_id, hero_type))
             if now_probe != probe:
@@ -684,10 +692,15 @@ def home_main():
             read_probe = probe
             card = listitem_item() if card_on else None
             current = card or (hero_item() if card_on else probe[1])
-            is_card = card is not None
+            if not current[0] and item is not None and not xbmc.getCondVisibility(FRONT):
+                # a dialog opened between the probe and this read and answered it: keep the item (and
+                # read it again once Home is in front)
+                current, read_probe = item, None
+            else:
+                is_card = card is not None
         else:
             current = item
-        now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
+        now_ident = (CARD_ITEMS.get(current[0], (None, ''))[1] if is_card else '') if current is not item else item_ident
         # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
         lib_wrote = rt_src == 'lib'
         if lib_wrote:
