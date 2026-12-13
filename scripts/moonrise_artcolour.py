@@ -73,8 +73,6 @@ TOKEN = 'moonrise.artcolour.token'
 # run is going or the running one is of another version)
 VERSION = 'moonrise.artcolour.version'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
-# the token (a newer run takes over) is looked at this often, not on every tick
-TOKEN_EVERY = 1.0
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
 SOURCE_IMAGE = 'TMDbHelper.Colors.SourceImage'
 DEFAULT_SOURCE = 'Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb)'
@@ -608,20 +606,23 @@ def player_art():
     return first_label(*PLAYER_ART)
 
 
-# Window(Home)'s properties a tick of the loop needs, read with one info label call (see main)
-HOME_LABELS = window_labels(RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
+# Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
+# focused item's artwork labels (Focus.labels, see main)
+HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
 
 
 class Focus(object):
-    """The focused item's artwork path (the first of SOURCE_IMAGE that is set), read with one info label
-    call: the label list is rebuilt only when the window's source or Home's container changes."""
+    """The focused item's artwork path (the first of SOURCE_IMAGE that is set). The loop reads the labels
+    of the last source (Focus.labels) in its one info label call per tick and passes their values to art();
+    only when the window's source or Home's container has changed are the new labels read on their own."""
 
     def __init__(self):
         self.key = None
-        self.labels = []
+        self.labels = ()
 
-    def art(self, spec, info_open, widget):
-        """spec, info_open, widget: Window(Home)'s SOURCE_IMAGE, INFO_OPEN and WIDGET (read by the loop)."""
+    def art(self, spec, info_open, widget, values=()):
+        """spec, info_open, widget: Window(Home)'s SOURCE_IMAGE, INFO_OPEN and WIDGET; values: what the
+        loop read for self.labels in the same call (all read again here when the labels change)."""
         spec = spec or DEFAULT_SOURCE
         # the info dialog: its own item, whatever Home's container underneath has focused
         if info_open:
@@ -629,8 +630,12 @@ class Focus(object):
         if (spec, widget) != self.key:
             self.key = (spec, widget)
             prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() else 'ListItem.'
-            self.labels = [prefix + part.strip() for part in spec.split('||') if part.strip()]
-        return first_label(*self.labels)
+            self.labels = tuple(prefix + part.strip() for part in spec.split('||') if part.strip())
+            return first_label(*self.labels)
+        for value in values:
+            if value:
+                return value
+        return ''
 
 
 def _argb(value):
@@ -811,7 +816,6 @@ def run(home, token):
     current_level = new_level = strength()
     home.clearProperty(RECHECK)
     slow_due = time.time() + SLOW_EVERY
-    token_at = time.time()
 
     def show(rgb, mood_key, instant=False):
         # the palette is computed once and shared by the backdrop and the stepped tokens
@@ -828,13 +832,13 @@ def run(home, token):
         clear(home)
     while not monitor.abortRequested():
         now = time.time()
-        if now - token_at >= TOKEN_EVERY:
-            token_at = now
-            if home.getProperty(TOKEN) != token:
-                break
+        # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
+        # properties and the focused item's artwork labels of the last source
+        values = info_labels(*(HOME_LABELS + (focus.labels if own else ())))
+        run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
+        if run_token != token:
+            break
         monitor.woken = False  # reports from here on end a sleep below
-        # Window(Home)'s properties this tick needs: one info label call (each read takes Kodi's GUI lock)
-        recheck, spec, info_open, widget, tmdb_target, tmdb_source = info_labels(*HOME_LABELS)
         # settings and the mood: rarely
         if now >= slow_due or recheck:
             slow_due = now + SLOW_EVERY
@@ -858,7 +862,8 @@ def run(home, token):
             played_file, played_art, player_rgb = '', '', None
         if not rgb:
             # the focused cover: an empty one (menus, settings, TMDb Helper cleared) keeps the last colour
-            value = focus.art(spec, info_open, widget) if own else (tmdb_target or tmdb_source)
+            value = (focus.art(spec, info_open, widget, values[len(HOME_LABELS):]) if own
+                     else (tmdb_target or tmdb_source))
             if value != seen:
                 seen, seen_since, seen_rgb, seen_done = value, now, None, not value
             if not seen_done:
@@ -906,7 +911,7 @@ def run(home, token):
                     break
             if aborted:
                 break
-            slow_due = token_at = 0.0  # settings, mood and the token are read again at once
+            slow_due = 0.0  # settings and mood are read again at once
             continue
         # how long to sleep: short while something moves, longer the calmer it is
         if fader.busy or (rgb and rgb != last) or (seen and not seen_done):

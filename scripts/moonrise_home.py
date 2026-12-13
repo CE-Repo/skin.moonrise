@@ -193,9 +193,11 @@ class DarkArt(object):
         self.shown = None   # art path the property was last set for
         self.cache = {}
 
-    def update(self):
-        """Call while the hero's window is in front: one label read, PIL only for new art."""
-        path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
+    def update(self, path=None):
+        """Call while the hero's window is in front: one label read (none when the caller has read
+        Control.GetLabel(ART_LABEL) already and passes it as path), PIL only for new art."""
+        if path is None:
+            path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
         if not path or path == self.shown:
             return
         if path not in self.cache:
@@ -490,17 +492,13 @@ LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'Li
             'ListItem.Title', 'ListItem.Year', 'ListItem.Property(tvshow.tmdb_id)', 'ListItem.TVShowTitle',
             'ListItem.Season', 'ListItem.Episode')
 # what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
-# (hero_key) and of a focused card (its path, else its label), who wrote the ratings last (src) and the
+# (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
+# item's own trailer, the art under the button bar (DarkArt), who wrote the ratings last (src) and the
 # item TMDb Helper's service has answered for
 TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
-                'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label')
+                'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
+                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, 'Control.GetLabel(%d)' % ART_LABEL)
                + window_labels(RT + 'src', SVC + 'tmdb_id'))
-
-
-def listitem_ident():
-    """The focused item's identity: its path, else its label (one info label call)."""
-    file_path, label = info_labels('ListItem.FileNameAndPath', 'ListItem.Label')
-    return file_path or label
 
 
 def listitem_item():
@@ -585,7 +583,6 @@ def home_main():
     probe = read_probe = None
     token_at = 0.0
     dark_at = 0.0          # at idle the art under the button bar is looked at only this often
-    uid_probe = None       # the card probe the uid below was read for
     dark = DarkArt(home, HOME_PROP, HOME_ASPECT)
     now = time.time()
     tick_at = now          # when the last tick ran: timers count the real time between ticks
@@ -644,9 +641,9 @@ def home_main():
             ratings_on = xbmc.getCondVisibility(RATINGS_ON)
             trailer_on = xbmc.getCondVisibility(TRAILER_ON)
 
-        # one info label call for this tick (TICK_LABELS): the spotlight's position, both probes below,
-        # the ratings' writer and the item TMDb Helper's service has answered for
-        pos, hero_id, hero_type, li_path, li_label, rt_src, svc_id = info_labels(*TICK_LABELS)
+        # one info label call for everything this tick reads (TICK_LABELS)
+        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
+         rt_src, svc_id) = info_labels(*TICK_LABELS)
 
         # --- spotlight rotation ------------------------------------------------------------
         if pos != last_pos:
@@ -722,7 +719,7 @@ def home_main():
         else:
             if now - activity < IDLE_AFTER or now >= dark_at:
                 dark_at = now + DARK_EVERY
-                dark.update()  # button bar over dark art: one label read, PIL only for new art
+                dark.update(dark_art)  # button bar over dark art: PIL only for new art
             if rows_at is not None:
                 if xbmc.getCondVisibility(ROWS_NOW):
                     rows_at = now
@@ -775,7 +772,7 @@ def home_main():
 
         # trailer (only when the item has no trailer of its own)
         if (settled and not is_card and done_trailer != key and not trailer.busy and trailer_on
-                and not xbmc.getInfoLabel('Container(%d).ListItem.Trailer' % HERO)):
+                and not hero_trailer):
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
             state = trailer.poll()
@@ -795,12 +792,7 @@ def home_main():
 
         # focused card (not the spotlight): TMDb Helper's service has not answered -> Kodi rating
         if front and ratings_on:
-            # a card's uid only changes with its probe (its path): read once per card
-            if not card_on or probe != uid_probe:
-                uid = xbmc.getInfoLabel('ListItem.UniqueID(tmdb)')
-                uid_probe = probe if card_on else None
-            else:
-                uid = last_uid
+            uid = li_uid  # read with the tick's labels
             if uid != last_uid:
                 last_uid, activity = uid, now
             if not uid or uid == tmdb_settled:

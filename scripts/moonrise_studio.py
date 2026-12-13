@@ -79,6 +79,9 @@ TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
 # who wrote Window(Home).Property(moonrise.rt.*): "lib" = this loop
 RT_SRC = 'moonrise.rt.src'
+# video library: what each tick reads (one info label call): the focused item's identity (its path, else
+# its label) and who wrote the ratings last
+LIB_TICK = ('ListItem.FileNameAndPath', 'ListItem.Label', 'Window(Home).Property(%s)' % RT_SRC)
 # info dialog: the item's labels read when the focus rests (one info label call)
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director')
@@ -651,7 +654,8 @@ def videos():
                 if away > 3:
                     break
             if topmost:
-                ident = mh.listitem_ident()
+                file_path, label, rt_src = info_labels(*LIB_TICK)
+                ident = file_path or label
                 if ident != seen:
                     # the focus moves (scrolling, a new folder): nothing more until it rests for a tick
                     seen, settled, activity = ident, False, now
@@ -667,7 +671,7 @@ def videos():
                     if views.loading:
                         views.check()
                         views_hot = views.loading or bool(views.plugin)
-                    if ratings_on and lib.focused and not lib_wait and home.getProperty(RT_SRC) != 'lib':
+                    if ratings_on and lib.focused and not lib_wait and rt_src != 'lib':
                         # someone else (the Home loop) wrote over this item's ratings: write them again
                         lib_wait = lib.again(now)
                     if lib_wait:
