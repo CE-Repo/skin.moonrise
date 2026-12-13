@@ -606,12 +606,12 @@
 					<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPosterNow]</texture>
 				</control>
 			</control>
-			<!-- without the ratings row the poster grows down to where that row ends (446): 275x413, the text moves right by 33 (Home_HeroFace) -->
+			<!-- without the ratings row the poster grows down to 33 px above the card edge, as far as it sits below the top: 268x402, the text moves right by 26 (Home_HeroFace) -->
 			<control type="group">
 				<left>28</left>
 				<top>33</top>
-				<width>275</width>
-				<height>413</height>
+				<width>268</width>
+				<height>402</height>
 				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]] + !$EXP[Home_HeroRatingsShown]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
@@ -828,8 +828,8 @@
 					<visible>$PARAM[has]</visible>
 					<!-- with the poster: title cap line level with the poster top (33) -->
 					<animation effect="slide" start="0,0" end="270,9" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
-					<!-- the bigger poster without the ratings row: 33 px further right -->
-					<animation effect="slide" start="0,0" end="33,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]] + ![$PARAM[ratings]]">Conditional</animation>
+					<!-- the bigger poster without the ratings row: 26 px further right -->
+					<animation effect="slide" start="0,0" end="26,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]] + ![$PARAM[ratings]]">Conditional</animation>
 					<!-- the grouplist cuts off what runs past its height: 470 so the tallest plot (no poster, no ratings row)
 					     is not clipped; the textboxes' own heights keep the plot above the ratings row -->
 					<control type="grouplist">
