@@ -24,10 +24,10 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-NAV_DEFAULT = ['home', 'films', 'search', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
+NAV_DEFAULT = ['home', 'films', 'weather', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
-    'music': ('HideMenu.Music', True), 'search': ('HideMenu.Search', True),
+    'music': ('HideMenu.Music', True), 'weather': ('ShowMenu.Weather', False),
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
 }
@@ -76,7 +76,9 @@ def loc(num):
 
 
 def nav_order():
+    # weather took over the slot search kept in the saved order (search sits fixed at the far left of the bar)
     order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
+    order = ['weather' if k == 'search' else k for k in order]
     if sorted(order) != sorted(NAV_DEFAULT):
         return list(NAV_DEFAULT)
     return order
@@ -102,13 +104,12 @@ def nav_toggle(key):
 
 
 def menu(pos):
-    """Move or switch the item at slot pos. Search keeps a slot of its own in the saved order but is not
-    listed (it sits fixed at the far left of the bar): moving steps over it, list positions leave it out."""
+    """Move or switch the item at slot pos."""
     order = nav_order()
-    if not 1 <= pos <= len(order) or order[pos - 1] == 'search':
+    if not 1 <= pos <= len(order):
         return
     key = order[pos - 1]
-    listed = [i for i, k in enumerate(order, 1) if k != 'search']
+    listed = list(range(1, len(order) + 1))
     at = listed.index(pos)
     options, actions = [], []
     if at > 0:
