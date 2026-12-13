@@ -1567,6 +1567,12 @@
 					<param name="txtcol" value="$VAR[MR_Ink]"/>
 					<param name="pad" value="12"/>
 				</include>
+				<control type="image">
+					<width>10</width>
+					<height>14</height>
+					<texture/>
+					<visible>$EXP[VidInfo_FactsOn] + !$EXP[VidInfo_RatingsRow]</visible>
+				</control>
 				<!-- tagline + short plot: the lower left card shows the facts instead. The grouplist only draws
 				     what fits whole, so with a long title / more pills the plot (then the tagline) drops out;
 				     OK on the facts card opens the full plot. -->
@@ -1600,13 +1606,14 @@
 					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
 				</control>
 				<!-- the plot ends at the poster bottom (449): whole lines (24 px) + 3 px for the last line's descenders, VidInfo_HP_<lines> -->
+				<!-- without the ratings row the poster runs down to 487: each plot one line (24 px) taller, tagline and plot 14 px lower (spacer above) -->
 				<control type="textbox">
 					<width>560</width>
 					<height>147</height>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_6]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_6] + $EXP[VidInfo_RatingsRow]</visible>
 				</control>
 				<control type="textbox">
 					<width>560</width>
@@ -1614,7 +1621,23 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_7]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_6] + !$EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>171</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_7] + $EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>195</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_7] + !$EXP[VidInfo_RatingsRow]</visible>
 				</control>
 				<control type="textbox">
 					<width>560</width>
@@ -1622,7 +1645,7 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_9]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_9] + $EXP[VidInfo_RatingsRow]</visible>
 				</control>
 				<control type="textbox">
 					<width>560</width>
@@ -1630,7 +1653,23 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_10]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_9] + !$EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>243</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_10] + $EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>267</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_10] + !$EXP[VidInfo_RatingsRow]</visible>
 				</control>
 				<control type="textbox">
 					<width>560</width>
@@ -1638,7 +1677,7 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_12]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_12] + $EXP[VidInfo_RatingsRow]</visible>
 				</control>
 				<control type="textbox">
 					<width>560</width>
@@ -1646,7 +1685,23 @@
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_13]</visible>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_12] + !$EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>315</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_13] + $EXP[VidInfo_RatingsRow]</visible>
+				</control>
+				<control type="textbox">
+					<width>560</width>
+					<height>339</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_13] + !$EXP[VidInfo_RatingsRow]</visible>
 				</control>
 			</control>
 		</definition>
@@ -1693,7 +1748,7 @@
 				<top>33</top>
 				<width>277</width>
 				<height>416</height>
-				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<visible>!$EXP[VidInfo_IsPerson] + $EXP[VidInfo_RatingsRow]</visible>
 				<control type="image">
 					<left>-120</left>
 					<top>-90</top>
@@ -1708,6 +1763,37 @@
 				<control type="image">
 					<left>78</left>
 					<top>148</top>
+					<width>120</width>
+					<height>120</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
+				</control>
+				<include content="VidView_ArtImage">
+					<param name="art" value="$VAR[VidInfo_Poster]"/>
+					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
+					<param name="fade" value="160"/>
+				</include>
+			</control>
+			<!-- without the ratings row: 303x454, down to 33 above the card bottom (as at the top), the text 26 px right -->
+			<control type="group">
+				<left>28</left>
+				<top>33</top>
+				<width>303</width>
+				<height>454</height>
+				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]</visible>
+				<control type="image">
+					<left>-120</left>
+					<top>-90</top>
+					<right>-120</right>
+					<bottom>-150</bottom>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
+				</control>
+				<include content="VidView_ArtFallback">
+					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
+					<param name="label_visible" value="false"/>
+				</include>
+				<control type="image">
+					<left>91</left>
+					<top>167</top>
 					<width>120</width>
 					<height>120</height>
 					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
@@ -1754,12 +1840,19 @@
 				<top>0</top>
 				<width>700</width>
 				<height>449</height>
+				<!-- the bigger poster without the ratings row: 26 px further right -->
+				<animation effect="slide" start="0,0" end="26,0" time="0" condition="!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]">Conditional</animation>
 				<!-- text column: the plot takes as many whole lines as fit above the ratings (VidInfo_HP_*);
 				     once the focus is further down the buttons fade, the ratings move into their place and the
 				     plot grows (heights are exact multiples of the line, so no line peeks) -->
 				<include content="VidInfo_HeroText">
 					<param name="height" value="440"/>
-					<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
+					<param name="visible" value="!$EXP[VidInfo_IsPerson] + $EXP[VidInfo_RatingsRow]"/>
+				</include>
+				<!-- without the ratings row: 38 px more, down to the bigger poster's bottom (487) -->
+				<include content="VidInfo_HeroText">
+					<param name="height" value="478"/>
+					<param name="visible" value="!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]"/>
 				</include>
 				<include>VidInfo_PersonText</include>
 				<control type="group">
