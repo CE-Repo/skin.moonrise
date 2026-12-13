@@ -1096,6 +1096,15 @@
 		<animation effect="fade" start="100" end="98" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),98)">Conditional</animation>
 		<animation effect="fade" start="100" end="99" time="0" condition="String.IsEqual(Skin.String(moonrise.osd.alpha),99)">Conditional</animation>
 	</include>
+	<!-- sharp rounded corners at a 4K GUI. Kodi draws a texture's border at 1 texture px per skin px, so at 2160p every
+	     corner of a 9-slice texture is blown up 2x and soft. An image using this lays out at twice its size (200 %, or
+	     doubled numbers) with a *_2x.png texture and a doubled border, and this zoom brings it back to size: one texture
+	     px per screen px at 4K, a clean 2:1 shrink at 1080p. Zoom centre 0,0 = the parent's top left, so the image sits at
+	     left/top 0 (wrap it in a group for any other box). Keep it the image's last animation: the ones before it then
+	     work in normal skin px -->
+	<include name="MR_Half">
+		<animation effect="zoom" start="50" end="50" center="0,0" time="0" condition="true">Conditional</animation>
+	</include>
 	<include name="MR_Card">
 		<param name="color">$VAR[MR_Surface]</param>
 		<param name="shadow">true</param>
@@ -1113,11 +1122,12 @@
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<texture border="40" colordiffuse="$PARAM[color]">moonrise/card.png</texture>
+				<width>200%</width>
+				<height>200%</height>
+				<texture border="80" colordiffuse="$PARAM[color]">moonrise/card_2x.png</texture>
 				<include condition="$PARAM[page] + !$PARAM[osd]">MR_PageCardAlpha</include>
 				<include condition="$PARAM[osd]">MR_OsdAlpha</include>
+				<include>MR_Half</include>
 			</control>
 		</definition>
 	</include>
@@ -1214,13 +1224,21 @@
 		<param name="r">20</param>
 		<param name="gap">$VAR[MR_Surface]</param>
 		<definition>
-			<control type="image">
+			<!-- 4K-sharp (see MR_Half): the group is the ring's box, the image inside it twice as big -->
+			<control type="group">
 				<left>-9</left>
 				<top>-9</top>
 				<right>-9</right>
 				<bottom>-9</bottom>
-				<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r].png</texture>
-				<include>MR_RingAlpha</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texture border="72" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r]_2x.png</texture>
+					<include>MR_RingAlpha</include>
+					<include>MR_Half</include>
+				</control>
 			</control>
 		</definition>
 	</include>
