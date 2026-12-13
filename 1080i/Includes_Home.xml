@@ -915,6 +915,8 @@
 					     and the ratings stay at 414, so there each variant holds one line more); heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
 					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout).
 					     A long plot scrolls by itself -->
+						<!-- without the codec pills (row 1: items of an own source or without stream details, or all hidden) the plot
+						     starts 40 px higher: each variant comes twice, the second one line (26 px) taller, so it still ends at the poster -->
 						<control type="textbox">
 							<width>540</width>
 							<height>214</height>
@@ -922,7 +924,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>540</width>
+							<height>240</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>810</width>
@@ -931,7 +942,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>266</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -940,7 +960,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>540</width>
+							<height>213</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>810</width>
@@ -949,7 +978,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>239</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -958,7 +996,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>540</width>
+							<height>186</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>810</width>
@@ -967,7 +1014,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>212</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -976,7 +1032,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>540</width>
+							<height>160</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 						<control type="textbox">
 							<width>810</width>
@@ -985,7 +1050,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + [[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>186</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn] + ![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]]]</visible>
 						</control>
 					</control>
 					<control type="group">
