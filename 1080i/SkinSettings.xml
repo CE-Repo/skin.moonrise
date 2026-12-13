@@ -708,7 +708,7 @@
 						<param name="label" value="$LOCALIZE[31035]"/>
 						<param name="hint" value="$LOCALIZE[31037]"/>
 					</include>
-					<!-- slider 0-100 % in steps of 1 (Skin.String(moonrise.colour.strength), empty = 50):
+					<!-- slider 0-100 % in steps of 1 (Skin.String(moonrise.colour.strength), empty = 33):
 					     left / right move it, one fill and one knob image per step -->
 					<control type="button" id="9526">
 						<include>Dlg_SkinRowButton</include>
@@ -814,9 +814,9 @@
 						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),32)">Skin.SetString(moonrise.colour.strength,33)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),32)">Skin.SetString(moonrise.colour.strength,33)</onright>
 						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),32)">Skin.SetString(moonrise.colour.strength,31)</onleft>
-						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),33)">Skin.SetString(moonrise.colour.strength,34)</onclick>
-						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),33)">Skin.SetString(moonrise.colour.strength,34)</onright>
-						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),33)">Skin.SetString(moonrise.colour.strength,32)</onleft>
+						<onclick condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),33)]">Skin.SetString(moonrise.colour.strength,34)</onclick>
+						<onright condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),33)]">Skin.SetString(moonrise.colour.strength,34)</onright>
+						<onleft condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),33)]">Skin.SetString(moonrise.colour.strength,32)</onleft>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),34)">Skin.SetString(moonrise.colour.strength,35)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),34)">Skin.SetString(moonrise.colour.strength,35)</onright>
 						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),34)">Skin.SetString(moonrise.colour.strength,33)</onleft>
@@ -865,9 +865,9 @@
 						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),49)">Skin.SetString(moonrise.colour.strength,50)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),49)">Skin.SetString(moonrise.colour.strength,50)</onright>
 						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),49)">Skin.SetString(moonrise.colour.strength,48)</onleft>
-						<onclick condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,51)</onclick>
-						<onright condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,51)</onright>
-						<onleft condition="[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]">Skin.SetString(moonrise.colour.strength,49)</onleft>
+						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),50)">Skin.SetString(moonrise.colour.strength,51)</onclick>
+						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),50)">Skin.SetString(moonrise.colour.strength,51)</onright>
+						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),50)">Skin.SetString(moonrise.colour.strength,49)</onleft>
 						<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),51)">Skin.SetString(moonrise.colour.strength,52)</onclick>
 						<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),51)">Skin.SetString(moonrise.colour.strength,52)</onright>
 						<onleft condition="String.IsEqual(Skin.String(moonrise.colour.strength),51)">Skin.SetString(moonrise.colour.strength,50)</onleft>
@@ -1292,7 +1292,7 @@
 						<width>71</width>
 						<height>12</height>
 						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
-						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),33)</visible>
+						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),33)]</visible>
 					</control>
 					<control type="image">
 						<left>544</left>
@@ -1428,7 +1428,7 @@
 						<width>108</width>
 						<height>12</height>
 						<texture border="6,0,6,0" colordiffuse="$VAR[MR_SliderFill]">moonrise/track_12.png</texture>
-						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]</visible>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),50)</visible>
 					</control>
 					<control type="image">
 						<left>544</left>
@@ -2100,7 +2100,7 @@
 						<width>24</width>
 						<height>24</height>
 						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
-						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),33)</visible>
+						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),33)]</visible>
 					</control>
 					<control type="image">
 						<left>605</left>
@@ -2236,7 +2236,7 @@
 						<width>24</width>
 						<height>24</height>
 						<texture colordiffuse="$VAR[MR_SliderFill]">moonrise/circle_24.png</texture>
-						<visible>[String.IsEmpty(Skin.String(moonrise.colour.strength)) | String.IsEqual(Skin.String(moonrise.colour.strength),50)]</visible>
+						<visible>String.IsEqual(Skin.String(moonrise.colour.strength),50)</visible>
 					</control>
 					<control type="image">
 						<left>642</left>
