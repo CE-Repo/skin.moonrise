@@ -42,23 +42,37 @@ How strongly the film's colour shows is set in Skin.String(moonrise.colour.stren
 a slider from 0 to 100 % (empty = 50). The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
 
-One instance at a time: a new start takes over and the old loop ends.
+One instance at a time. Home.xml and MyVideoNav.xml start it only while none runs (Window(Home).Property
+(moonrise.artcolour.token) empty) or the running one belongs to another skin version (moonrise.artcolour.version,
+e.g. after an update, which reloads the skin but leaves running scripts as they are): the loop works in every
+window, so going back to Home starts no new Python and reads no cache again. A run that ends for any reason,
+an error included, clears the token, so the next Home or library starts it again. Should two start anyway,
+the newer one takes over and the older loop ends.
 RunScript(special://skin/scripts/moonrise_artcolour.py)
 """
 import colorsys
-import io
 import json
 import math
 import os
+import sys
 import time
-from urllib.parse import quote
 
 import xbmc
 import xbmcgui
 import xbmcvfs
 
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_common import first_label, info_labels, open_image, window_labels  # noqa: E402
+
 HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
+# the skin version the running loop belongs to (see the module doc: the skin starts a new run only when no
+# run is going or the running one is of another version)
+VERSION = 'moonrise.artcolour.version'
+SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
 SOURCE_IMAGE = 'TMDbHelper.Colors.SourceImage'
 DEFAULT_SOURCE = 'Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb)'
@@ -460,16 +474,6 @@ def have_pil():
         return False
 
 
-def _open(path):
-    """Read an artwork path through Kodi's texture cache (as TMDb Helper does)."""
-    from PIL import Image
-    if not path.startswith('image://'):
-        path = 'image://%s/' % quote(path, safe='')
-    with xbmcvfs.File(path, 'rb') as handle:
-        data = handle.readBytes()
-    return Image.open(io.BytesIO(bytes(data)))
-
-
 def main_colour(img):
     """The main colour of a PIL image as rrggbb (see the module's docstring)."""
     from PIL import Image
@@ -524,7 +528,7 @@ def main_colour(img):
 def image_colour(path):
     """Main colour of an artwork path as rrggbb, or None (no PIL, unreadable image, ...)."""
     try:
-        img = _open(path)
+        img = open_image(path)
         img.draft('RGB', (ANALYSE_SIZE, ANALYSE_SIZE))  # JPEG: decode at reduced size (much faster)
         try:
             return main_colour(img)
@@ -599,32 +603,36 @@ class ColourCache(object):
 
 
 def player_art():
-    for label in PLAYER_ART:
-        art = xbmc.getInfoLabel(label)
-        if art:
-            return art
-    return ''
+    return first_label(*PLAYER_ART)
+
+
+# Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
+# focused item's artwork labels (Focus.labels, see main)
+HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
 
 
 class Focus(object):
-    """The focused item's artwork path (the first of SOURCE_IMAGE that is set), read with as few info
-    labels as possible: the label list is rebuilt only when the window's source or Home's container changes."""
+    """The focused item's artwork path (the first of SOURCE_IMAGE that is set). The loop reads the labels
+    of the last source (Focus.labels) in its one info label call per tick and passes their values to art();
+    only when the window's source or Home's container has changed are the new labels read on their own."""
 
-    def __init__(self, home):
-        self.home = home
+    def __init__(self):
         self.key = None
-        self.labels = []
+        self.labels = ()
 
-    def art(self):
-        spec = self.home.getProperty(SOURCE_IMAGE) or DEFAULT_SOURCE
+    def art(self, spec, info_open, widget, values=()):
+        """spec, info_open, widget: Window(Home)'s SOURCE_IMAGE, INFO_OPEN and WIDGET; values: what the
+        loop read for self.labels in the same call (all read again here when the labels change)."""
+        spec = spec or DEFAULT_SOURCE
         # the info dialog: its own item, whatever Home's container underneath has focused
-        widget = '' if self.home.getProperty(INFO_OPEN) else self.home.getProperty(WIDGET)
+        if info_open:
+            widget = ''
         if (spec, widget) != self.key:
             self.key = (spec, widget)
             prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() else 'ListItem.'
-            self.labels = [prefix + part.strip() for part in spec.split('||') if part.strip()]
-        for label in self.labels:
-            value = xbmc.getInfoLabel(label)
+            self.labels = tuple(prefix + part.strip() for part in spec.split('||') if part.strip())
+            return first_label(*self.labels)
+        for value in values:
             if value:
                 return value
         return ''
@@ -640,6 +648,11 @@ def _mix(a, b, t):
 
 def mood():
     return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
+
+
+# tokens the see-through colours put their own alpha in front of (MR_SurfaceCard, MR_SurfaceOsd, MR_RaisedOsd,
+# MR_AccentRing in Includes_Moonrise.xml): written a second time as <property>.rgb, without the alpha
+RGB_KEYS = frozenset('%s%s' % (PREFIX, name) for name in ('surface', 'raised', 'accent'))
 
 
 def stepped(colours):
@@ -693,13 +706,18 @@ class Fader(object):
     def busy(self):
         return bool(self.target) and time.time() - self.began < FADE
 
+    def _write(self, key, value):
+        self.home.setProperty(key, value)
+        if key in RGB_KEYS:
+            self.home.setProperty(key + '.rgb', value[2:])
+
     def go(self, palette_map, instant=False):
         if not self.shown or instant:  # nothing shown yet: no fade from the plain palette's absence
             for key, value in palette_map.items():
                 argb = _argb(value)
                 if self.shown.get(key) != argb:  # unchanged tokens: no write, no GUI update
                     self.shown[key] = argb
-                    self.home.setProperty(key, value)
+                    self._write(key, value)
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in palette_map.items()):
@@ -719,7 +737,7 @@ class Fader(object):
             argb = _argb(value)
             if self.shown.get(key) != argb:  # unchanged channels: no write, no GUI update
                 self.shown[key] = argb
-                self.home.setProperty(key, value)
+                self._write(key, value)
         if t >= 1.0:
             self.target = {}
 
@@ -727,6 +745,8 @@ class Fader(object):
 def clear(home):
     for name in TOKENS:
         home.clearProperty('%s%s' % (PREFIX, name))
+    for key in RGB_KEYS:
+        home.clearProperty(key + '.rgb')
     for slot in ('a', 'b'):
         for name in BACKDROP:
             home.clearProperty('%s%s.%s' % (PREFIX, slot, name))
@@ -772,6 +792,17 @@ def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
+    home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
+    try:
+        run(home, token)
+    finally:
+        # also after an error: Home.xml / MyVideoNav.xml start the loop again only while no token is set
+        if home.getProperty(TOKEN) == token:
+            home.clearProperty(TOKEN)
+            home.clearProperty(VERSION)
+
+
+def run(home, token):
     monitor = Events()
     # an older run asleep during playback: wake it, so it sees the new token and ends
     xbmc.executebuiltin('NotifyAll(%s,takeover)' % NOTIFY_SENDER)
@@ -781,7 +812,7 @@ def main():
     if not own:
         log('PIL missing: the colour comes from TMDb Helper', xbmc.LOGWARNING)
     cache = ColourCache() if own else None
-    focus = Focus(home)
+    focus = Focus()
     played_file = ''      # the playing video the colour below belongs to
     played_art = ''
     art_until = 0.0       # read its artwork again until then while it is still missing
@@ -812,14 +843,19 @@ def main():
     else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
         clear(home)
     while not monitor.abortRequested():
-        if home.getProperty(TOKEN) != token:
-            break
         now = time.time()
+        # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
+        # properties and the focused item's artwork labels of the last source
+        values = info_labels(*(HOME_LABELS + (focus.labels if own else ())))
+        run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
+        if run_token != token:
+            break
         monitor.woken = False  # reports from here on end a sleep below
         # settings and the mood: rarely
-        if now >= slow_due or home.getProperty(RECHECK):
+        if now >= slow_due or recheck:
             slow_due = now + SLOW_EVERY
-            home.clearProperty(RECHECK)
+            if recheck:
+                home.clearProperty(RECHECK)
             new_mood = mood()
             new_level = strength()
         rgb = None
@@ -838,7 +874,8 @@ def main():
             played_file, played_art, player_rgb = '', '', None
         if not rgb:
             # the focused cover: an empty one (menus, settings, TMDb Helper cleared) keeps the last colour
-            value = focus.art() if own else (home.getProperty(TMDB_TARGET) or home.getProperty(TMDB_SOURCE))
+            value = (focus.art(spec, info_open, widget, values[len(HOME_LABELS):]) if own
+                     else (tmdb_target or tmdb_source))
             if value != seen:
                 seen, seen_since, seen_rgb, seen_done = value, now, None, not value
             if not seen_done:
@@ -901,8 +938,7 @@ def main():
             break
     if cache:
         cache.save()
-    if home.getProperty(TOKEN) == token:
-        home.clearProperty(TOKEN)
+    if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits): the palette goes too
         clear(home)
 
 

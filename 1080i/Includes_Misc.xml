@@ -507,8 +507,7 @@
 				<top>866</top>
 				<width>1120</width>
 				<height>150</height>
-				<texture diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_Surface]">moonrise/fade_bottom_150.png</texture>
-				<include>MR_PageCardAlpha</include>
+				<texture diffuse="moonrise/mask_fade_card.png" colordiffuse="$VAR[MR_SurfaceCard]">moonrise/fade_bottom_150.png</texture>
 			</control>
 			<control type="grouplist" id="9000">
 				<left>720</left>
@@ -1021,6 +1020,34 @@
 				<left>page_margin</left>
 				<top>$PARAM[top]</top>
 				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
+				<control type="group">
+					<top>80</top>
+					<width>420</width>
+					<height>dialog_row_h</height>
+					<visible>Control.HasFocus(9099)</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="20" colordiffuse="$VAR[MR_Accent]">common/rect_square_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
+				<control type="group">
+					<top>80</top>
+					<width>420</width>
+					<height>dialog_row_h</height>
+					<visible>!Control.HasFocus(9099)</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="20" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
 				<control type="button" id="9099">
 					<description>Empty state: open PVR and Live TV settings</description>
 					<top>80</top>
@@ -1032,8 +1059,8 @@
 					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 					<align>center</align>
 					<textoffsetx>16</textoffsetx>
-					<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
-					<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
+					<texturefocus/>
+					<texturenofocus/>
 					<onclick>ActivateWindow(pvrsettings)</onclick>
 					<onup>9001</onup>
 					<ondown>noop</ondown>
@@ -1503,6 +1530,24 @@
 				<top>dialog_content_top</top>
 				<width>1720</width>
 				<height>96</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>840</width>
+					<height>192</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">common/rect_square_2x.png</texture>
+					<visible>Control.HasFocus(3)</visible>
+					<include>MR_Half</include>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>840</width>
+					<height>192</height>
+					<texture border="20" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1_2x.png</texture>
+					<visible>!Control.HasFocus(3)</visible>
+					<include>MR_Half</include>
+				</control>
 				<control type="button" id="3">
 					<description>Ports button</description>
 					<left>0</left>
@@ -1514,8 +1559,8 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
 					<align>center</align>
-					<texturefocus border="10" colordiffuse="$VAR[MR_Accent]">common/rect_square.png</texturefocus>
-					<texturenofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</texturenofocus>
+					<texturefocus/>
+					<texturenofocus/>
 					<onup>noop</onup>
 					<ondown>7</ondown>
 					<onleft>noop</onleft>

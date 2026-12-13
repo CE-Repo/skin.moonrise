@@ -41,9 +41,9 @@
 		<value>moonrise/icons/sun_l.png</value>
 	</variable>
 	<variable name="MR_PanelTex">
-		<value condition="$EXP[MR_ArtPalette]">dialogs/panel_w.png</value>
-		<value condition="$EXP[MR_IsNight]">dialogs/panel_n.png</value>
-		<value>dialogs/panel_e.png</value>
+		<value condition="$EXP[MR_ArtPalette]">dialogs/panel_w_2x.png</value>
+		<value condition="$EXP[MR_IsNight]">dialogs/panel_n_2x.png</value>
+		<value>dialogs/panel_e_2x.png</value>
 	</variable>
 	<variable name="MR_PanelTint">
 		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.paneltint)]</value>
@@ -228,6 +228,214 @@
 	<variable name="MR_RingAlphaFill">
 		<value condition="Control.HasFocus(9520)">$VAR[MR_Accent]</value>
 		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<!-- see-through colours: the cards' (Skin.String(moonrise.home.cardalpha), 40-100 %, empty = 55), the Video OSD
+	     cards' (moonrise.osd.alpha, 40-100 %, empty = 95) and the focus ring's (moonrise.ring.alpha, 25-70 %, empty = 33)
+	     opacity is the alpha byte of the colour itself (alpha in front of the token's RGB), not one conditional fade per
+	     step, which Kodi checked on every card in every frame. The sliders (SkinSettings.xml) write that byte as
+	     Skin.String(<setting>.hex) next to the percent; while it is empty (update, reset) the percent is looked up here.
+	     Each byte is the one Kodi's fade gave: int(255 * (percent * 0.01f)), so 40 % = 65, 55 % = 8c.
+	     The mood palettes' RGB repeat colors/defaults.xml (e_ / n_ surface, raised, accent): keep both in step. The film
+	     palette's RGB comes from moonrise_artcolour.py (Window(Home).Property(moonrise.art.<token>.rgb)) -->
+	<variable name="MR_CardAlphaHex">
+		<value condition="!String.IsEmpty(Skin.String(moonrise.home.cardalpha.hex))">$INFO[Skin.String(moonrise.home.cardalpha.hex)]</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),40)">65</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),41)">68</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),42)">6b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),43)">6d</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),44)">70</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),45)">72</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),46)">75</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),47)">77</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),48)">7a</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),49)">7c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),50)">7f</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),51)">82</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),52)">84</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),53)">87</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),54)">89</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),55)">8c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),56)">8e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),57)">91</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),58)">93</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),59)">96</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),60)">98</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),61)">9b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),62)">9e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),63)">a0</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),64)">a3</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),65)">a5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),66)">a8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),67)">aa</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),68)">ad</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),69)">af</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),70)">b2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),71)">b5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),72)">b7</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),73)">ba</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),74)">bc</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),75)">bf</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),76)">c1</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),77)">c4</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),78)">c6</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),79)">c9</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),80)">cb</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),81)">ce</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),82)">d1</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),83)">d3</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),84)">d6</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),85)">d8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),86)">db</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),87)">dd</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),88)">e0</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),89)">e2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),90)">e5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),91)">e8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),92)">ea</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),93)">ed</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),94)">ef</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),95)">f2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),96)">f4</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),97)">f7</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),98)">f9</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),99)">fc</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),100)">ff</value>
+		<value>8c</value>
+	</variable>
+	<variable name="MR_OsdAlphaHex">
+		<value condition="!String.IsEmpty(Skin.String(moonrise.osd.alpha.hex))">$INFO[Skin.String(moonrise.osd.alpha.hex)]</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),40)">65</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),41)">68</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),42)">6b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),43)">6d</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),44)">70</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),45)">72</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),46)">75</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),47)">77</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),48)">7a</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),49)">7c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),50)">7f</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),51)">82</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),52)">84</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),53)">87</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),54)">89</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),55)">8c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),56)">8e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),57)">91</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),58)">93</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),59)">96</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),60)">98</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),61)">9b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),62)">9e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),63)">a0</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),64)">a3</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),65)">a5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),66)">a8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),67)">aa</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),68)">ad</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),69)">af</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),70)">b2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),71)">b5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),72)">b7</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),73)">ba</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),74)">bc</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),75)">bf</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),76)">c1</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),77)">c4</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),78)">c6</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),79)">c9</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),80)">cb</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),81)">ce</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),82)">d1</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),83)">d3</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),84)">d6</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),85)">d8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),86)">db</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),87)">dd</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),88)">e0</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),89)">e2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),90)">e5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),91)">e8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),92)">ea</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),93)">ed</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),94)">ef</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),95)">f2</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),96)">f4</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),97)">f7</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),98)">f9</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),99)">fc</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.osd.alpha),100)">ff</value>
+		<value>f2</value>
+	</variable>
+	<variable name="MR_RingAlphaHex">
+		<value condition="!String.IsEmpty(Skin.String(moonrise.ring.alpha.hex))">$INFO[Skin.String(moonrise.ring.alpha.hex)]</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),25)">3f</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),26)">42</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),27)">44</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),28)">47</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),29)">49</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),30)">4c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),31)">4f</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),32)">51</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),33)">54</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),34)">56</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),35)">59</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),36)">5b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),37)">5e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),38)">60</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),39)">63</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),40)">65</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),41)">68</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),42)">6b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),43)">6d</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),44)">70</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),45)">72</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),46)">75</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),47)">77</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),48)">7a</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),49)">7c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),50)">7f</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),51)">82</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),52)">84</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),53)">87</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),54)">89</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),55)">8c</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),56)">8e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),57)">91</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),58)">93</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),59)">96</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),60)">98</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),61)">9b</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),62)">9e</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),63)">a0</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),64)">a3</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),65)">a5</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),66)">a8</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),67)">aa</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),68)">ad</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),69)">af</value>
+		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),70)">b2</value>
+		<value>54</value>
+	</variable>
+	<variable name="MR_SurfaceCard">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))">$VAR[MR_CardAlphaHex]$INFO[Window(Home).Property(moonrise.art.surface.rgb)]</value>
+		<value condition="$EXP[MR_IsNight]">$VAR[MR_CardAlphaHex]1d2843</value>
+		<value>$VAR[MR_CardAlphaHex]423530</value>
+	</variable>
+	<variable name="MR_SurfaceOsd">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))">$VAR[MR_OsdAlphaHex]$INFO[Window(Home).Property(moonrise.art.surface.rgb)]</value>
+		<value condition="$EXP[MR_IsNight]">$VAR[MR_OsdAlphaHex]1d2843</value>
+		<value>$VAR[MR_OsdAlphaHex]423530</value>
+	</variable>
+	<variable name="MR_RaisedOsd">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(moonrise.art.raised.rgb))">$VAR[MR_OsdAlphaHex]$INFO[Window(Home).Property(moonrise.art.raised.rgb)]</value>
+		<value condition="$EXP[MR_IsNight]">$VAR[MR_OsdAlphaHex]27355a</value>
+		<value>$VAR[MR_OsdAlphaHex]524139</value>
+	</variable>
+	<variable name="MR_AccentRing">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(moonrise.art.accent.rgb))">$VAR[MR_RingAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
+		<value condition="$EXP[MR_IsNight]">$VAR[MR_RingAlphaHex]7a9cff</value>
+		<value>$VAR[MR_RingAlphaHex]f2a65a</value>
 	</variable>
 	<variable name="MR_SliderFill">
 		<value condition="Control.HasFocus(9526)">$VAR[MR_Accent]</value>
@@ -672,11 +880,6 @@
 		<value condition="$EXP[MR_TimeAfternoon]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 	</variable>
-	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
-	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
-	<variable name="MR_RowA_SortMain">
-		<value>random</value>
-	</variable>
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
 	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
@@ -693,6 +896,8 @@
 		<value condition="$EXP[MR_RowA_Rewatch]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
+	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
+	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
 	<variable name="MR_RowA_Sort">
 		<value condition="$EXP[MR_RowA_NextUp]">none</value>
 		<value>random</value>

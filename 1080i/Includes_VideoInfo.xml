@@ -1684,7 +1684,7 @@
 				<height>520</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="moonrise/mask_hero_tall_fade.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Fanart]</texture>
+				<texture background="true" diffuse="moonrise/mask_hero_fade_980x520.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Fanart]</texture>
 				<visible>!$EXP[VidInfo_IsPerson]</visible>
 			</control>
 			<!-- poster 277x416 (like the home hero: it ends 18 above the ratings) -->
@@ -2550,12 +2550,13 @@
 				<control type="progress">
 					<left>36</left>
 					<top>162</top>
-					<width>532</width>
-					<height>8</height>
-					<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8.png</texturebg>
-					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
+					<width>1064</width>
+					<height>16</height>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType]</visible>
+					<include>MR_Half</include>
 				</control>
 				<control type="label">
 					<left>36</left>
@@ -3198,6 +3199,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_tcast]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3288,6 +3290,7 @@
 				<height>396</height>
 				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3354,6 +3357,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_crew]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3444,6 +3448,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_set]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3533,6 +3538,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3622,6 +3628,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3711,6 +3718,7 @@
 				<height>347</height>
 				<visible>$EXP[VidInfo_Show_videos]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3860,6 +3868,7 @@
 				<height>292</height>
 				<visible>$EXP[VidInfo_Show_images]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -3974,6 +3983,7 @@
 				<height>326</height>
 				<visible>$EXP[VidInfo_Show_reviews]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -4073,6 +4083,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -4194,6 +4205,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -4315,6 +4327,7 @@
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
 				<include content="MR_Card">
+					<param name="inlist" value="true"/>
 					<param name="page" value="true"/>
 				</include>
 				<control type="label">
@@ -6462,10 +6475,13 @@
 					<label>$INFO[ListItem.Plot]</label>
 				</control>
 				<control type="scrollbar" id="61">
+					<texturesliderbackground border="8" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturesliderbackground>
+					<texturesliderbar border="8" colordiffuse="$VAR[MR_Ink3]">moonrise/track_8_2x.png</texturesliderbar>
+					<texturesliderbarfocus border="8" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</texturesliderbarfocus>
 					<left>1268</left>
 					<top>186</top>
-					<width>8</width>
-					<height>576</height>
+					<width>16</width>
+					<height>1152</height>
 					<orientation>vertical</orientation>
 					<showonepage>true</showonepage>
 					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
@@ -6476,6 +6492,7 @@
 					<onright condition="!Control.IsVisible(9002)">9001</onright>
 					<onback condition="Control.IsVisible(9002)">9002</onback>
 					<onback condition="!Control.IsVisible(9002)">9001</onback>
+					<include>MR_Half</include>
 				</control>
 			</control>
 		</control>
@@ -6744,16 +6761,20 @@
 					</control>
 					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
 					<control type="scrollbar" id="62">
+						<texturesliderbackground border="8" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturesliderbackground>
+						<texturesliderbar border="8" colordiffuse="$VAR[MR_Ink3]">moonrise/track_8_2x.png</texturesliderbar>
+						<texturesliderbarfocus border="8" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</texturesliderbarfocus>
 						<left>1268</left>
 						<top>196</top>
-						<width>8</width>
-						<height>566</height>
+						<width>16</width>
+						<height>1132</height>
 						<orientation>vertical</orientation>
 						<showonepage>true</showonepage>
 						<visible allowhiddenfocus="true">Integer.IsGreater(Container(7853).NumPages,1)</visible>
 						<onleft>Control.Move(9470,-1)</onleft>
 						<onright>Control.Move(9470,1)</onright>
 						<onback>9470</onback>
+						<include>MR_Half</include>
 					</control>
 				</control>
 			</control>
