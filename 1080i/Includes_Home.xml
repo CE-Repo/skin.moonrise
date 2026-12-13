@@ -74,6 +74,169 @@
 	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, moonrise_more) -->
 	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(moonrise_more))</expression>
 	<!-- variables -->
+	<!-- own sources for the spotlight and the two cards (Skin settings > Custom rows: Spotlight, Left card,
+	     Right card): an add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row
+	     and kept in Skin.String(CustomRow.Hero / CardA / CardC.*). Not set: the skin's own contextual choice -->
+	<expression name="Home_CustomHero">!String.IsEmpty(Skin.String(CustomRow.Hero.Path))</expression>
+	<expression name="Home_CustomA">!String.IsEmpty(Skin.String(CustomRow.CardA.Path))</expression>
+	<expression name="Home_CustomC">!String.IsEmpty(Skin.String(CustomRow.CardC.Path))</expression>
+	<variable name="Home_SrcPathHero">
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.video.themoviedb.helper/) + String.Contains(Skin.String(CustomRow.Hero.Path),?)">$INFO[Skin.String(CustomRow.Hero.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.Hero.Path)]?labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://) + String.Contains(Skin.String(CustomRow.Hero.Path),?)">$INFO[Skin.String(CustomRow.Hero.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://)">$INFO[Skin.String(CustomRow.Hero.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
+		<value>$INFO[Skin.String(CustomRow.Hero.Path)]</value>
+	</variable>
+	<variable name="Home_SrcTargetHero">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.Hero.Target))">$INFO[Skin.String(CustomRow.Hero.Target)]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.Hero.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.Hero.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.Hero.Path),/playlists/music/)">music</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://script.)">programs</value>
+		<value>videos</value>
+	</variable>
+	<variable name="Home_SrcPathA">
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://plugin.video.themoviedb.helper/) + String.Contains(Skin.String(CustomRow.CardA.Path),?)">$INFO[Skin.String(CustomRow.CardA.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.CardA.Path)]?labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://) + String.Contains(Skin.String(CustomRow.CardA.Path),?)">$INFO[Skin.String(CustomRow.CardA.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://)">$INFO[Skin.String(CustomRow.CardA.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
+		<value>$INFO[Skin.String(CustomRow.CardA.Path)]</value>
+	</variable>
+	<variable name="Home_SrcTargetA">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardA.Target))">$INFO[Skin.String(CustomRow.CardA.Target)]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.CardA.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.CardA.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.CardA.Path),/playlists/music/)">music</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.CardA.Path),plugin://script.)">programs</value>
+		<value>videos</value>
+	</variable>
+	<variable name="Home_SrcPathC">
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://plugin.video.themoviedb.helper/) + String.Contains(Skin.String(CustomRow.CardC.Path),?)">$INFO[Skin.String(CustomRow.CardC.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.CardC.Path)]?labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://) + String.Contains(Skin.String(CustomRow.CardC.Path),?)">$INFO[Skin.String(CustomRow.CardC.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://)">$INFO[Skin.String(CustomRow.CardC.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
+		<value>$INFO[Skin.String(CustomRow.CardC.Path)]</value>
+	</variable>
+	<variable name="Home_SrcTargetC">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.Target))">$INFO[Skin.String(CustomRow.CardC.Target)]</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.CardC.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.CardC.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.CardC.Path),/playlists/music/)">music</value>
+		<value condition="String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.CardC.Path),plugin://script.)">programs</value>
+		<value>videos</value>
+	</variable>
+	<expression name="Home_HeroIsMusic">$EXP[Home_CustomHero] + [String.IsEqual(Skin.String(CustomRow.Hero.Target),music) | [String.IsEmpty(Skin.String(CustomRow.Hero.Target)) + [String.StartsWith(Skin.String(CustomRow.Hero.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.Hero.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.Hero.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.Hero.Path),/playlists/music/)]]]</expression>
+	<expression name="Home_HeroIsProgram">$EXP[Home_CustomHero] + [String.IsEqual(Skin.String(CustomRow.Hero.Target),programs) | [String.IsEmpty(Skin.String(CustomRow.Hero.Target)) + [String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://script.)]]]</expression>
+	<variable name="Home_HeroPath">
+		<value condition="$EXP[Home_CustomHero]">$VAR[Home_SrcPathHero]</value>
+		<value>videodb://movies/titles/</value>
+	</variable>
+	<variable name="Home_HeroTarget">
+		<value condition="$EXP[Home_CustomHero]">$VAR[Home_SrcTargetHero]</value>
+		<value>videos</value>
+	</variable>
+	<!-- the library spotlight is a new random pick each time; an own source keeps its order -->
+	<variable name="Home_HeroSort">
+		<value condition="$EXP[Home_CustomHero]">none</value>
+		<value>random</value>
+	</variable>
+	<!-- the cards: title, icon, rows and empty text follow the own source when there is one -->
+	<variable name="Home_CardTitleA">
+		<value condition="$EXP[Home_CustomA] + !String.IsEmpty(Skin.String(CustomRow.CardA.Label))">$INFO[Skin.String(CustomRow.CardA.Label)]</value>
+		<value condition="$EXP[Home_CustomA]">$LOCALIZE[31165]</value>
+		<value>$VAR[MR_RowA_TitleHome]</value>
+	</variable>
+	<variable name="Home_CardTitleC">
+		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(Skin.String(CustomRow.CardC.Label))">$INFO[Skin.String(CustomRow.CardC.Label)]</value>
+		<value condition="$EXP[Home_CustomC]">$LOCALIZE[31164]</value>
+		<value>$VAR[MR_RowC_Title]</value>
+	</variable>
+	<!-- the same in the settings (row A without its fallback titles, as before) -->
+	<variable name="Home_CardNameA">
+		<value condition="$EXP[Home_CustomA]">$VAR[Home_CardTitleA]</value>
+		<value>$VAR[MR_RowA_Title]</value>
+	</variable>
+	<variable name="Home_CardNameC">
+		<value condition="$EXP[Home_CustomC]">$VAR[Home_CardTitleC]</value>
+		<value>$VAR[MR_RowC_Title]</value>
+	</variable>
+	<variable name="Home_CardIconA">
+		<value condition="$EXP[Home_CustomA]">moonrise/icons/28/home.png</value>
+		<value>$VAR[MR_RowA_IconHome]</value>
+	</variable>
+	<variable name="Home_CardIconC">
+		<value condition="$EXP[Home_CustomC]">moonrise/icons/28/home.png</value>
+		<value>$VAR[MR_RowC_Icon]</value>
+	</variable>
+	<variable name="Home_CardPathA">
+		<value condition="$EXP[Home_CustomA]">$VAR[Home_SrcPathA]</value>
+		<value>$VAR[MR_RowA_Path]</value>
+	</variable>
+	<variable name="Home_CardPathC">
+		<value condition="$EXP[Home_CustomC]">$VAR[Home_SrcPathC]</value>
+		<value>$VAR[MR_RowC_Path]</value>
+	</variable>
+	<variable name="Home_CardTargetA">
+		<value condition="$EXP[Home_CustomA]">$VAR[Home_SrcTargetA]</value>
+		<value>videos</value>
+	</variable>
+	<variable name="Home_CardTargetC">
+		<value condition="$EXP[Home_CustomC]">$VAR[Home_SrcTargetC]</value>
+		<value>videos</value>
+	</variable>
+	<!-- no top-up list behind an own source -->
+	<variable name="Home_CardPath2A">
+		<value condition="!$EXP[Home_CustomA]">$VAR[MR_RowA_Path2]</value>
+	</variable>
+	<variable name="Home_CardPath2C">
+		<value condition="!$EXP[Home_CustomC]">$VAR[MR_RowC_Path2]</value>
+	</variable>
+	<variable name="Home_CardSortA">
+		<value condition="$EXP[Home_CustomA]">none</value>
+		<value>$VAR[MR_RowA_Sort]</value>
+	</variable>
+	<variable name="Home_CardSortC">
+		<value condition="$EXP[Home_CustomC]">none</value>
+		<value>$VAR[MR_RowC_Sort]</value>
+	</variable>
+	<variable name="Home_CardEmptyA">
+		<value condition="$EXP[Home_CustomA]">$LOCALIZE[31168]</value>
+		<value>$LOCALIZE[31545].</value>
+	</variable>
+	<variable name="Home_CardEmptyC">
+		<value condition="$EXP[Home_CustomC]">$LOCALIZE[31168]</value>
+		<value>$LOCALIZE[31546].</value>
+	</variable>
+	<!-- art of an own source: as in the custom rows (no folder icons from add-ons) -->
+	<variable name="Home_CardPosterArtA">
+		<value condition="$EXP[Home_CustomA]">$VAR[CustomRow_PosterArt]</value>
+		<value>$VAR[Home_PosterArt]</value>
+	</variable>
+	<variable name="Home_CardPosterArtC">
+		<value condition="$EXP[Home_CustomC]">$VAR[CustomRow_PosterArt]</value>
+		<value>$VAR[Home_PosterArt]</value>
+	</variable>
+	<variable name="Home_CardLandArtA">
+		<value condition="$EXP[Home_CustomA]">$VAR[Home_LandArtCustom]</value>
+		<value>$VAR[Home_LandArt]</value>
+	</variable>
+	<variable name="Home_CardLandArtC">
+		<value condition="$EXP[Home_CustomC]">$VAR[Home_LandArtCustom]</value>
+		<value>$VAR[Home_LandArt]</value>
+	</variable>
+	<!-- folders of an add-on (TMDb Helper's shows, ...) are real items there, not a "See all" tile -->
+	<expression name="Home_CardIsMoreA">!String.IsEmpty(ListItem.Property(moonrise_more)) | [!$EXP[Home_CustomA] + $EXP[Home_IsMoreItem]]</expression>
+	<expression name="Home_CardIsMoreC">!String.IsEmpty(ListItem.Property(moonrise_more)) | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]</expression>
+	<!-- settings: what the spotlight / a card shows -->
+	<variable name="Home_SrcValueHero">
+		<value condition="$EXP[Home_CustomHero] + !String.IsEmpty(Skin.String(CustomRow.Hero.Label))">$INFO[Skin.String(CustomRow.Hero.Label)]</value>
+		<value condition="$EXP[Home_CustomHero]">$INFO[Skin.String(CustomRow.Hero.Path)]</value>
+		<value>$LOCALIZE[31166]</value>
+	</variable>
+	<variable name="Home_SrcValueA">
+		<value condition="$EXP[Home_CustomA] + !String.IsEmpty(Skin.String(CustomRow.CardA.Label))">$INFO[Skin.String(CustomRow.CardA.Label)]</value>
+		<value condition="$EXP[Home_CustomA]">$INFO[Skin.String(CustomRow.CardA.Path)]</value>
+		<value>$LOCALIZE[31166]</value>
+	</variable>
+	<variable name="Home_SrcValueC">
+		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(Skin.String(CustomRow.CardC.Label))">$INFO[Skin.String(CustomRow.CardC.Label)]</value>
+		<value condition="$EXP[Home_CustomC]">$INFO[Skin.String(CustomRow.CardC.Path)]</value>
+		<value>$LOCALIZE[31166]</value>
+	</variable>
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
@@ -217,6 +380,8 @@
 	<variable name="Home_PosterCaption">
 		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
+		<value condition="$EXP[Home_CustomA] + !String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[Home_CustomA]">$INFO[ListItem.Year]</value>
 		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
@@ -225,6 +390,8 @@
 	<variable name="Home_PosterCaptionC">
 		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
+		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[Home_CustomC]">$INFO[ListItem.Year]</value>
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[MR_DurItem]</value>
 	</variable>
@@ -370,8 +537,9 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</focusedlayout>
-			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads) -->
-			<content target="videos" limit="10" sortby="random" browse="never">videodb://movies/titles/</content>
+			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads),
+			     or the own source of Skin settings > Custom rows > Spotlight, in its own order -->
+			<content target="$VAR[Home_HeroTarget]" limit="10" sortby="$VAR[Home_HeroSort]" browse="never">$VAR[Home_HeroPath]</content>
 		</control>
 	</include>
 	<!-- hero: rotating spotlight (9101) normally, the focused poster while a card below (9120/9140) has focus -->
@@ -1088,15 +1256,22 @@
 		</control>
 	</include>
 	<variable name="Home_PlayLabel">
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">$LOCALIZE[31170]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
 		<value>$LOCALIZE[31331]</value>
 	</variable>
 	<variable name="Home_PlayIcon">
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">moonrise/icons/22/film.png</value>
 		<value condition="$EXP[Home_HasHero]">moonrise/icons/22/play.png</value>
 		<value>moonrise/icons/22/film.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
+		<!-- a show or folder of an own spotlight source opens instead -->
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + String.IsEqual(Container(9101).ListItem.DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem.DBID)">ActivateWindow(Videos,videodb://tvshows/titles/$INFO[Container(9101).ListItem.DBID]/,return)</value>
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + $EXP[Home_HeroIsMusic]">ActivateWindow(Music,$ESCINFO[Container(9101).ListItem.FolderPath],return)</value>
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + $EXP[Home_HeroIsProgram]">ActivateWindow(Programs,$ESCINFO[Container(9101).ListItem.FolderPath],return)</value>
+		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">ActivateWindow(Videos,$ESCINFO[Container(9101).ListItem.FolderPath],return)</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath],resume)</value>
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
@@ -1125,7 +1300,7 @@
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
 	     Unless setting moonrise.hero.stay (Look, "Hero follows the cards" off): then the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + !$EXP[Home_IsMoreItem] + !Skin.HasSetting(moonrise.hero.stay)</expression>
+	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]]] + !Skin.HasSetting(moonrise.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
@@ -1630,6 +1805,10 @@
 		</control>
 	</include>
 	<include name="Home_PosterCard">
+		<param name="target">videos</param>
+		<param name="art">$VAR[Home_PosterArt]</param>
+		<param name="landart">$VAR[Home_LandArt]</param>
+		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<param name="sortby">none</param>
 		<param name="sortorder">descending</param>
 		<param name="content2"></param>
@@ -1694,12 +1873,16 @@
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[art]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="156" height="272" condition="!$PARAM[land]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[art]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
@@ -1707,17 +1890,21 @@
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[landart]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="396" height="272" condition="$PARAM[land]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[landart]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
-					<content target="videos" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
+					<content target="$PARAM[target]" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
+					<content target="$PARAM[target]" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
 					<content>
 						<item>
 							<label>$PARAM[morelabel]</label>
@@ -1885,20 +2072,24 @@
 			<include>Home_FirstCellA</include>
 			<include content="Home_PosterCard">
 				<param name="id" value="9120"/>
-				<param name="title" value="$VAR[MR_RowA_TitleHome]"/>
-				<param name="icon" value="$VAR[MR_RowA_IconHome]"/>
-				<param name="content" value="$VAR[MR_RowA_Path]"/>
-				<param name="content2" value="$VAR[MR_RowA_Path2]"/>
+				<param name="title" value="$VAR[Home_CardTitleA]"/>
+				<param name="icon" value="$VAR[Home_CardIconA]"/>
+				<param name="target" value="$VAR[Home_CardTargetA]"/>
+				<param name="content" value="$VAR[Home_CardPathA]"/>
+				<param name="content2" value="$VAR[Home_CardPath2A]"/>
 				<param name="limit2" value="10"/>
 				<param name="morelabel" value="$LOCALIZE[31990]"/>
 				<param name="moreaction" value="ActivateWindow(Videos,videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%7D,return)"/>
-				<param name="morevisible" value="$EXP[MR_RowA_FbShort]"/>
-				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
+				<param name="morevisible" value="$EXP[MR_RowA_FbShort] + !$EXP[Home_CustomA]"/>
+				<param name="sortby" value="$VAR[Home_CardSortA]"/>
 				<param name="sortorder" value="$VAR[MR_RowA_Order]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
 				<param name="has" value="$EXP[Home_HasA]"/>
 				<param name="land" value="$EXP[Home_LandA]"/>
-				<param name="empty" value="$LOCALIZE[31545]."/>
+				<param name="empty" value="$VAR[Home_CardEmptyA]"/>
+				<param name="art" value="$VAR[Home_CardPosterArtA]"/>
+				<param name="landart" value="$VAR[Home_CardLandArtA]"/>
+				<param name="ismore" value="$EXP[Home_CardIsMoreA]"/>
 				<param name="onup" value="$VAR[Home_UpFromA]"/>
 				<param name="ondown" value="$VAR[Home_DownFromA]"/>
 				<param name="onleft" value="$VAR[Home_LeftFromA]"/>
@@ -1910,16 +2101,20 @@
 			<include>Home_FirstCellC</include>
 			<include content="Home_PosterCard">
 				<param name="id" value="9140"/>
-				<param name="title" value="$VAR[MR_RowC_Title]"/>
-				<param name="icon" value="$VAR[MR_RowC_Icon]"/>
-				<param name="content" value="$VAR[MR_RowC_Path]"/>
-				<param name="content2" value="$VAR[MR_RowC_Path2]"/>
+				<param name="title" value="$VAR[Home_CardTitleC]"/>
+				<param name="icon" value="$VAR[Home_CardIconC]"/>
+				<param name="target" value="$VAR[Home_CardTargetC]"/>
+				<param name="content" value="$VAR[Home_CardPathC]"/>
+				<param name="content2" value="$VAR[Home_CardPath2C]"/>
 				<param name="sortby2" value="random"/>
-				<param name="sortby" value="$VAR[MR_RowC_Sort]"/>
+				<param name="sortby" value="$VAR[Home_CardSortC]"/>
 				<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>
-				<param name="empty" value="$LOCALIZE[31546]."/>
+				<param name="empty" value="$VAR[Home_CardEmptyC]"/>
+				<param name="art" value="$VAR[Home_CardPosterArtC]"/>
+				<param name="landart" value="$VAR[Home_CardLandArtC]"/>
+				<param name="ismore" value="$EXP[Home_CardIsMoreC]"/>
 				<param name="onup" value="SetFocus(9110)"/>
 				<param name="ondown" value="$VAR[Home_DownFromC]"/>
 				<param name="onleft" value="noop"/>
