@@ -580,7 +580,39 @@
 				<top>33</top>
 				<width>242</width>
 				<height>363</height>
-				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]</visible>
+				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]] + $EXP[Home_HeroRatingsShown]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="image">
+					<left>-24</left>
+					<top>-12</top>
+					<right>-24</right>
+					<bottom>-30</bottom>
+					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>250</fadetime>
+					<texture background="true" diffuse="moonrise/mask_poster_info_220x330.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_HeroPosterNow]</texture>
+				</control>
+			</control>
+			<!-- without the ratings row the poster grows down to where that row ends (446): 275x413, the text moves right by 33 (Home_HeroFace) -->
+			<control type="group">
+				<left>28</left>
+				<top>33</top>
+				<width>275</width>
+				<height>413</height>
+				<visible>$EXP[Home_HeroPosterOn] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]] + !$EXP[Home_HeroRatingsShown]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
 					<left>-24</left>
@@ -796,6 +828,8 @@
 					<visible>$PARAM[has]</visible>
 					<!-- with the poster: title cap line level with the poster top (33) -->
 					<animation effect="slide" start="0,0" end="270,9" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<!-- the bigger poster without the ratings row: 33 px further right -->
+					<animation effect="slide" start="0,0" end="33,0" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]] + ![$PARAM[ratings]]">Conditional</animation>
 					<!-- the grouplist cuts off what runs past its height: 470 so the tallest plot (no poster, no ratings row)
 					     is not clipped; the textboxes' own heights keep the plot above the ratings row -->
 					<control type="grouplist">
@@ -1505,6 +1539,8 @@
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
 	<!-- hero poster (on by default) -->
+	<!-- the ratings row under the hero poster is there (the "ratings" params of the two Home_HeroFace) -->
+	<expression name="Home_HeroRatingsShown">[!$EXP[Home_CardHero] + $EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]] | [$EXP[Home_CardHero] + !Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]]</expression>
 	<expression name="Home_HeroPosterOn">!Skin.HasSetting(moonrise.hero.hideposter)</expression>
 	<variable name="Home_HeroPoster">
 		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(tvshow.poster))">$INFO[Container(9101).ListItem.Art(tvshow.poster)]</value>
