@@ -2,7 +2,7 @@
 
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
-  menu:migrate                a saved order from before the weather button: weather after Live TV
+  menu:migrate                complete a saved order from before a button was added (Home's onload)
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
@@ -25,12 +25,15 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'music', 'pictures', 'favourites', 'files']
+NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
+               'programs', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
     'music': ('HideMenu.Music', True), 'weather': ('ShowMenu.Weather', False),
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
+    'radio': ('ShowMenu.Radio', False), 'musicvideos': ('ShowMenu.MusicVideos', False),
+    'games': ('ShowMenu.Games', False), 'programs': ('ShowMenu.Programs', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 18}
@@ -76,21 +79,29 @@ def loc(num):
     return xbmc.getLocalizedString(num)
 
 
+def nav_stored():
+    return [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
+
+
 def nav_order():
-    order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
-    if 'search' in order and 'livetv' in order:
-        # search kept a slot in the saved order (it sits fixed at the far left of the bar): weather takes
-        # its place in the list, right after Live TV as in NAV_DEFAULT
-        order.remove('search')
-        order.insert(order.index('livetv') + 1, 'weather')
-    if sorted(order) != sorted(NAV_DEFAULT):
+    """The saved main menu order. One saved before a button was added keeps its order: search's old slot
+    goes, every missing button goes in right after the one it follows in NAV_DEFAULT."""
+    order = [k for k in nav_stored() if k]
+    if 'search' in order:
+        order.remove('search')  # search sits fixed at the far left of the bar
+    if not order or len(set(order)) != len(order) or not set(order) <= set(NAV_DEFAULT):
         return list(NAV_DEFAULT)
+    for i, key in enumerate(NAV_DEFAULT):
+        if key not in order:
+            before = [k for k in NAV_DEFAULT[:i] if k in order]
+            order.insert(order.index(before[-1]) + 1 if before else 0, key)
     return order
 
 
 def nav_migrate():
-    """Home's onload, once per saved order that still holds search: store it with weather instead"""
-    if 'search' in [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]:
+    """Home's onload, while the saved order lacks a button (or still holds search): store it complete"""
+    stored = nav_stored()
+    if stored[0] and stored != nav_order():
         save_nav(nav_order())
 
 
