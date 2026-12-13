@@ -5,6 +5,7 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
+  reset:<Hero|CardA|CardC>    the Home spotlight / right card / left card shows the skin's own choice again
   cmenu:add                   add an item to the own main menu items (a list of any length)
   cmenu:edit:<i>              options of own menu item i (0-based)
   cmenu:commit:<i|new>        store the shortcut just picked into CustomMenu.Tmp as item i / a new item
@@ -32,7 +33,9 @@ NAV_BOOL = {
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 18}
-ROWS_LIST = 9580  # settings: one item per used row, packed from slot 1
+ROWS_LIST = 9580  # settings: spotlight and the two cards, then one item per used row, packed from slot 1
+ROWS_LIST_FIRST = 3  # items above the rows in ROWS_LIST (spotlight, left card, right card)
+SOURCES = ('Hero', 'CardA', 'CardC')  # own sources of the Home spotlight and cards (Skin.String(CustomRow.<name>.*))
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
@@ -152,7 +155,7 @@ def move(kind, num, direction):
     write_slot(kind, num, b)
     write_slot(kind, other, a)
     if kind == 'CustomRow':
-        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, other - 1))
+        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, other - 1 + ROWS_LIST_FIRST))
 
 
 def remove(kind, num):
@@ -169,7 +172,15 @@ def remove(kind, num):
         write_slot(kind, slots, {})
     if kind == 'CustomRow':
         used = sum(1 for n in range(1, slots + 1) if skin_string('CustomRow.%d.Path' % n))
-        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, min(num, max(used, 1)) - 1))
+        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, min(num, max(used, 1)) - 1 + ROWS_LIST_FIRST))
+
+
+def reset_source(name):
+    """the Home spotlight / a card goes back to the skin's own contextual choice"""
+    if name not in SOURCES:
+        return
+    for f in SLOT_FIELDS:
+        set_string('CustomRow.%s.%s' % (name, f), '')
 
 
 def probe():
@@ -533,6 +544,8 @@ def main(args):
         move(parts[1], int(parts[2]), parts[3])
     elif parts[0] == 'remove' and len(parts) == 3:
         remove(parts[1], int(parts[2]))
+    elif parts[0] == 'reset' and len(parts) == 2:
+        reset_source(parts[1])
     elif parts[0] == 'cmenu' and len(parts) >= 2:
         if parts[1] == 'add':
             cmenu_add()
