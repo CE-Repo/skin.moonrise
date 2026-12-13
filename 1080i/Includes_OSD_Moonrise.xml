@@ -1611,11 +1611,10 @@
 			<control type="image">
 				<left>0</left>
 				<top>2</top>
-				<width>1032</width>
-				<height>112</height>
-				<texture border="40" colordiffuse="$VAR[MR_Accent]">moonrise/card16_2x.png</texture>
+				<width>516</width>
+				<height>56</height>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-				<include>MR_Half</include>
 			</control>
 			<control type="image">
 				<left>14</left>
@@ -2013,44 +2012,14 @@
 				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]]" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
-				<control type="group">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[width]</width>
-					<height>64</height>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
-						<include>MR_Half</include>
-					</control>
-				</control>
-				<control type="group">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[width]</width>
-					<height>64</height>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64_2x.png</texture>
-						<include>MR_Half</include>
-					</control>
-				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>64</height>
 					<label/>
-					<texturefocus/>
-					<texturenofocus/>
+					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
+					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
 					<enable>$PARAM[enable]</enable>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
@@ -2063,21 +2032,14 @@
 					<onup condition="$PARAM[onup2_if]">$PARAM[onup2]</onup>
 					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]">7100</ondown>
 				</control>
-				<control type="group">
+				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>64</height>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
-						<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
-						<include>Anim_FocusFill</include>
-						<include>MR_Half</include>
-					</control>
+					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texture>
+					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 				<!-- one grouplist per state, faded as a whole: with the states side by side in one grouplist, a
 				     fading-out icon and label still take their place, and the centred text jumps while focus moves -->
@@ -2190,36 +2152,6 @@
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
-				<control type="group">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[width]</width>
-					<height>64</height>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
-						<include>MR_Half</include>
-					</control>
-				</control>
-				<control type="group">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[width]</width>
-					<height>64</height>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64_2x.png</texture>
-						<include>MR_Half</include>
-					</control>
-				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
@@ -2231,8 +2163,8 @@
 					<textoffsetx>0</textoffsetx>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-					<texturefocus/>
-					<texturenofocus/>
+					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
+					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>

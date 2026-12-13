@@ -1137,6 +1137,7 @@
 		<param name="shadow">true</param>
 		<param name="page">false</param>
 		<param name="osd">false</param>
+		<param name="inlist">false</param>
 		<definition>
 			<control type="image">
 				<left>-120</left>
@@ -1146,6 +1147,22 @@
 				<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 				<visible>$PARAM[shadow]</visible>
 			</control>
+			<!-- the card 4K-sharp (MR_Half); inlist="true" for a card inside a list or grouplist: Kodi cuts a texture off
+			     at the list's edge before the zoom, so there the twice-as-big image would lose its right/bottom half -->
+			<include content="MR_CardFace" condition="!$PARAM[inlist]">
+				<param name="color" value="$PARAM[color]"/>
+				<param name="page" value="$PARAM[page]"/>
+				<param name="osd" value="$PARAM[osd]"/>
+			</include>
+			<include content="MR_CardFace1x" condition="$PARAM[inlist]">
+				<param name="color" value="$PARAM[color]"/>
+				<param name="page" value="$PARAM[page]"/>
+				<param name="osd" value="$PARAM[osd]"/>
+			</include>
+		</definition>
+	</include>
+	<include name="MR_CardFace">
+		<definition>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -1155,6 +1172,19 @@
 				<include condition="$PARAM[page] + !$PARAM[osd]">MR_PageCardAlpha</include>
 				<include condition="$PARAM[osd]">MR_OsdAlpha</include>
 				<include>MR_Half</include>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_CardFace1x">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="40" colordiffuse="$PARAM[color]">moonrise/card.png</texture>
+				<include condition="$PARAM[page] + !$PARAM[osd]">MR_PageCardAlpha</include>
+				<include condition="$PARAM[osd]">MR_OsdAlpha</include>
 			</control>
 		</definition>
 	</include>
@@ -1251,41 +1281,26 @@
 		<param name="r">20</param>
 		<param name="gap">$VAR[MR_Surface]</param>
 		<definition>
-			<!-- 4K-sharp (see MR_Half): the group is the ring's box, the image inside it twice as big -->
-			<control type="group">
+			<control type="image">
 				<left>-9</left>
 				<top>-9</top>
 				<right>-9</right>
 				<bottom>-9</bottom>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="72" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r]_2x.png</texture>
-					<include>MR_RingAlpha</include>
-					<include>MR_Half</include>
-				</control>
+				<texture border="36" colordiffuse="$VAR[MR_Accent]">moonrise/ring_$PARAM[r].png</texture>
+				<include>MR_RingAlpha</include>
 			</control>
 		</definition>
 	</include>
 	<include name="MR_FocusFrameAlways">
 		<param name="visible">true</param>
 		<definition>
-			<control type="group">
+			<control type="image">
 				<left>focus_out</left>
 				<top>focus_out</top>
 				<right>focus_out</right>
 				<bottom>focus_out</bottom>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="32" colordiffuse="$VAR[MR_Accent]">focus/outline_3_round_2x.png</texture>
-					<visible>$PARAM[visible]</visible>
-					<include>MR_Half</include>
-				</control>
+				<texture border="16" colordiffuse="$VAR[MR_Accent]">focus/outline_3_round.png</texture>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
@@ -1361,22 +1376,15 @@
 			<texture>markers/watched.png</texture>
 			<visible>$EXP[ShowWatchedMarkers] + $EXP[ListItemIsVideoFile] + $EXP[ListItemWatched]</visible>
 		</control>
-		<control type="group">
+		<control type="progress">
 			<left>12</left>
 			<right>12</right>
 			<bottom>12</bottom>
 			<height>8</height>
-			<control type="progress">
-				<left>0</left>
-				<top>0</top>
-				<width>200%</width>
-				<height>200%</height>
-				<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_ScrimTrack]">moonrise/track_8_2x.png</texturebg>
-				<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
-				<info>ListItem.PercentPlayed</info>
-				<visible>$EXP[ShowUnwatchedMarkers] + ListItem.IsResumable</visible>
-				<include>MR_Half</include>
-			</control>
+			<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_ScrimTrack]">moonrise/track_8.png</texturebg>
+			<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
+			<info>ListItem.PercentPlayed</info>
+			<visible>$EXP[ShowUnwatchedMarkers] + ListItem.IsResumable</visible>
 		</control>
 	</include>
 	<!-- buttons -->
@@ -1394,19 +1402,12 @@
 				<bottom>-34</bottom>
 				<texture border="52,0,52,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_$PARAM[h]_glow.png</texture>
 			</control>
-			<control type="group">
+			<control type="image">
 				<left>-5</left>
 				<top>-5</top>
 				<right>-5</right>
 				<bottom>-5</bottom>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="66,0,66,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_$PARAM[h]_ring_2x.png</texture>
-					<include>MR_Half</include>
-				</control>
+				<texture border="33,0,33,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_$PARAM[h]_ring.png</texture>
 			</control>
 		</definition>
 	</include>
@@ -1461,12 +1462,11 @@
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
-				<width>200%</width>
-				<height>200%</height>
-				<texture border="24" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill_2x.png</texture>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="12" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill.png</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 				<include>Anim_FocusFill</include>
-				<include>MR_Half</include>
 			</control>
 			<control type="image">
 				<left>18</left>
@@ -1562,41 +1562,27 @@
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 					<include>Anim_FocusFill</include>
 				</control>
-				<control type="group">
+				<control type="progress">
 					<left>52</left>
 					<top>45</top>
 					<right>16</right>
 					<height>3</height>
-					<control type="progress">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4_2x.png</texturebg>
-						<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_4_2x.png</midtexture>
-						<info>$PARAM[progress]</info>
-						<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
-						<include>Anim_FocusFill</include>
-						<include>MR_Half</include>
-					</control>
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_OnAccent]">moonrise/track_4.png</midtexture>
+					<info>$PARAM[progress]</info>
+					<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
-				<control type="group">
+				<control type="progress">
 					<left>52</left>
 					<top>45</top>
 					<right>16</right>
 					<height>3</height>
-					<control type="progress">
-						<left>0</left>
-						<top>0</top>
-						<width>200%</width>
-						<height>200%</height>
-						<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4_2x.png</texturebg>
-						<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4_2x.png</midtexture>
-						<info>$PARAM[progress]</info>
-						<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
-						<include>Anim_FocusFill</include>
-						<include>MR_Half</include>
-					</control>
+					<texturebg border="2,0,2,0" colordiffuse="$VAR[MR_Line]">moonrise/track_4.png</texturebg>
+					<midtexture border="2,0,2,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_4.png</midtexture>
+					<info>$PARAM[progress]</info>
+					<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
+					<include>Anim_FocusFill</include>
 				</control>
 			</control>
 		</definition>
@@ -1607,12 +1593,11 @@
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
-				<width>200%</width>
-				<height>200%</height>
-				<texture border="24" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill_2x.png</texture>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="12" colordiffuse="$VAR[MR_Accent]">moonrise/rr10_fill.png</texture>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 				<include>Anim_FocusFill</include>
-				<include>MR_Half</include>
 			</control>
 			<control type="image">
 				<left>15</left>
