@@ -303,105 +303,212 @@
 	<expression name="MR_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="MR_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
 	<expression name="MR_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
+	<!-- weather: only with a working weather service. Weather.Plugin alone is not enough: it keeps naming an add-on
+	     that was uninstalled or never set up; without one Kodi never fetches, so Weather.IsFetched stays false
+	     (it stays true while a later refresh runs, the button does not blink) -->
+	<expression name="MR_WeatherService">$EXP[MR_HasWeatherAddon] + Weather.IsFetched</expression>
+	<expression name="MR_MenuWeather">Skin.HasSetting(ShowMenu.Weather) + $EXP[MR_WeatherService]</expression>
+	<expression name="MR_HasRadio">System.HasPVRAddon + PVR.HasRadioChannels</expression>
+	<expression name="MR_MenuRadio">Skin.HasSetting(ShowMenu.Radio) + $EXP[MR_HasRadio]</expression>
+	<expression name="MR_MenuMusicVideos">Skin.HasSetting(ShowMenu.MusicVideos) + Library.HasContent(musicvideos)</expression>
+	<expression name="MR_MenuGames">Skin.HasSetting(ShowMenu.Games)</expression>
+	<expression name="MR_MenuPrograms">Skin.HasSetting(ShowMenu.Programs)</expression>
 	<expression name="MR_NavOn1">Window.IsActive(home)</expression>
 	<expression name="MR_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="MR_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
 	<expression name="MR_NavOn4">Window.IsActive(music)</expression>
-	<!-- main menu order -->
+	<expression name="MR_NavOn5">Window.IsActive(weather)</expression>
+	<expression name="MR_NavOn6">Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiosearch)</expression>
+	<expression name="MR_NavOn7">Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://musicvideos/)</expression>
+	<expression name="MR_NavOn8">Window.IsActive(games)</expression>
+	<expression name="MR_NavOn9">Window.IsActive(programs)</expression>
+	<!-- main menu order: moonrise.nav.1 .. 13 (moonrise_slots.py, NAV_DEFAULT); empty = never saved, the default order -->
 	<expression name="MR_NavIs1_home">String.IsEqual(Skin.String(moonrise.nav.1),home) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
 	<expression name="MR_NavIs1_films">String.IsEqual(Skin.String(moonrise.nav.1),films)</expression>
-	<expression name="MR_NavIs1_search">String.IsEqual(Skin.String(moonrise.nav.1),search)</expression>
 	<expression name="MR_NavIs1_shows">String.IsEqual(Skin.String(moonrise.nav.1),shows)</expression>
 	<expression name="MR_NavIs1_livetv">String.IsEqual(Skin.String(moonrise.nav.1),livetv)</expression>
+	<expression name="MR_NavIs1_weather">String.IsEqual(Skin.String(moonrise.nav.1),weather) | String.IsEqual(Skin.String(moonrise.nav.1),search)</expression>
+	<expression name="MR_NavIs1_radio">String.IsEqual(Skin.String(moonrise.nav.1),radio)</expression>
 	<expression name="MR_NavIs1_music">String.IsEqual(Skin.String(moonrise.nav.1),music)</expression>
+	<expression name="MR_NavIs1_musicvideos">String.IsEqual(Skin.String(moonrise.nav.1),musicvideos)</expression>
 	<expression name="MR_NavIs1_pictures">String.IsEqual(Skin.String(moonrise.nav.1),pictures)</expression>
+	<expression name="MR_NavIs1_games">String.IsEqual(Skin.String(moonrise.nav.1),games)</expression>
+	<expression name="MR_NavIs1_programs">String.IsEqual(Skin.String(moonrise.nav.1),programs)</expression>
 	<expression name="MR_NavIs1_favourites">String.IsEqual(Skin.String(moonrise.nav.1),favourites)</expression>
 	<expression name="MR_NavIs1_files">String.IsEqual(Skin.String(moonrise.nav.1),files)</expression>
 	<expression name="MR_NavIs2_home">String.IsEqual(Skin.String(moonrise.nav.2),home)</expression>
 	<expression name="MR_NavIs2_films">String.IsEqual(Skin.String(moonrise.nav.2),films) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
-	<expression name="MR_NavIs2_search">String.IsEqual(Skin.String(moonrise.nav.2),search)</expression>
 	<expression name="MR_NavIs2_shows">String.IsEqual(Skin.String(moonrise.nav.2),shows)</expression>
 	<expression name="MR_NavIs2_livetv">String.IsEqual(Skin.String(moonrise.nav.2),livetv)</expression>
+	<expression name="MR_NavIs2_weather">String.IsEqual(Skin.String(moonrise.nav.2),weather) | String.IsEqual(Skin.String(moonrise.nav.2),search)</expression>
+	<expression name="MR_NavIs2_radio">String.IsEqual(Skin.String(moonrise.nav.2),radio)</expression>
 	<expression name="MR_NavIs2_music">String.IsEqual(Skin.String(moonrise.nav.2),music)</expression>
+	<expression name="MR_NavIs2_musicvideos">String.IsEqual(Skin.String(moonrise.nav.2),musicvideos)</expression>
 	<expression name="MR_NavIs2_pictures">String.IsEqual(Skin.String(moonrise.nav.2),pictures)</expression>
+	<expression name="MR_NavIs2_games">String.IsEqual(Skin.String(moonrise.nav.2),games)</expression>
+	<expression name="MR_NavIs2_programs">String.IsEqual(Skin.String(moonrise.nav.2),programs)</expression>
 	<expression name="MR_NavIs2_favourites">String.IsEqual(Skin.String(moonrise.nav.2),favourites)</expression>
 	<expression name="MR_NavIs2_files">String.IsEqual(Skin.String(moonrise.nav.2),files)</expression>
 	<expression name="MR_NavIs3_home">String.IsEqual(Skin.String(moonrise.nav.3),home)</expression>
 	<expression name="MR_NavIs3_films">String.IsEqual(Skin.String(moonrise.nav.3),films)</expression>
-	<expression name="MR_NavIs3_search">String.IsEqual(Skin.String(moonrise.nav.3),search) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
-	<expression name="MR_NavIs3_shows">String.IsEqual(Skin.String(moonrise.nav.3),shows)</expression>
+	<expression name="MR_NavIs3_shows">String.IsEqual(Skin.String(moonrise.nav.3),shows) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
 	<expression name="MR_NavIs3_livetv">String.IsEqual(Skin.String(moonrise.nav.3),livetv)</expression>
+	<expression name="MR_NavIs3_weather">String.IsEqual(Skin.String(moonrise.nav.3),weather) | String.IsEqual(Skin.String(moonrise.nav.3),search)</expression>
+	<expression name="MR_NavIs3_radio">String.IsEqual(Skin.String(moonrise.nav.3),radio)</expression>
 	<expression name="MR_NavIs3_music">String.IsEqual(Skin.String(moonrise.nav.3),music)</expression>
+	<expression name="MR_NavIs3_musicvideos">String.IsEqual(Skin.String(moonrise.nav.3),musicvideos)</expression>
 	<expression name="MR_NavIs3_pictures">String.IsEqual(Skin.String(moonrise.nav.3),pictures)</expression>
+	<expression name="MR_NavIs3_games">String.IsEqual(Skin.String(moonrise.nav.3),games)</expression>
+	<expression name="MR_NavIs3_programs">String.IsEqual(Skin.String(moonrise.nav.3),programs)</expression>
 	<expression name="MR_NavIs3_favourites">String.IsEqual(Skin.String(moonrise.nav.3),favourites)</expression>
 	<expression name="MR_NavIs3_files">String.IsEqual(Skin.String(moonrise.nav.3),files)</expression>
 	<expression name="MR_NavIs4_home">String.IsEqual(Skin.String(moonrise.nav.4),home)</expression>
 	<expression name="MR_NavIs4_films">String.IsEqual(Skin.String(moonrise.nav.4),films)</expression>
-	<expression name="MR_NavIs4_search">String.IsEqual(Skin.String(moonrise.nav.4),search)</expression>
-	<expression name="MR_NavIs4_shows">String.IsEqual(Skin.String(moonrise.nav.4),shows) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
-	<expression name="MR_NavIs4_livetv">String.IsEqual(Skin.String(moonrise.nav.4),livetv)</expression>
+	<expression name="MR_NavIs4_shows">String.IsEqual(Skin.String(moonrise.nav.4),shows)</expression>
+	<expression name="MR_NavIs4_livetv">String.IsEqual(Skin.String(moonrise.nav.4),livetv) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs4_weather">String.IsEqual(Skin.String(moonrise.nav.4),weather) | String.IsEqual(Skin.String(moonrise.nav.4),search)</expression>
+	<expression name="MR_NavIs4_radio">String.IsEqual(Skin.String(moonrise.nav.4),radio)</expression>
 	<expression name="MR_NavIs4_music">String.IsEqual(Skin.String(moonrise.nav.4),music)</expression>
+	<expression name="MR_NavIs4_musicvideos">String.IsEqual(Skin.String(moonrise.nav.4),musicvideos)</expression>
 	<expression name="MR_NavIs4_pictures">String.IsEqual(Skin.String(moonrise.nav.4),pictures)</expression>
+	<expression name="MR_NavIs4_games">String.IsEqual(Skin.String(moonrise.nav.4),games)</expression>
+	<expression name="MR_NavIs4_programs">String.IsEqual(Skin.String(moonrise.nav.4),programs)</expression>
 	<expression name="MR_NavIs4_favourites">String.IsEqual(Skin.String(moonrise.nav.4),favourites)</expression>
 	<expression name="MR_NavIs4_files">String.IsEqual(Skin.String(moonrise.nav.4),files)</expression>
 	<expression name="MR_NavIs5_home">String.IsEqual(Skin.String(moonrise.nav.5),home)</expression>
 	<expression name="MR_NavIs5_films">String.IsEqual(Skin.String(moonrise.nav.5),films)</expression>
-	<expression name="MR_NavIs5_search">String.IsEqual(Skin.String(moonrise.nav.5),search)</expression>
 	<expression name="MR_NavIs5_shows">String.IsEqual(Skin.String(moonrise.nav.5),shows)</expression>
-	<expression name="MR_NavIs5_livetv">String.IsEqual(Skin.String(moonrise.nav.5),livetv) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs5_livetv">String.IsEqual(Skin.String(moonrise.nav.5),livetv)</expression>
+	<expression name="MR_NavIs5_weather">String.IsEqual(Skin.String(moonrise.nav.5),weather) | String.IsEqual(Skin.String(moonrise.nav.5),search) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs5_radio">String.IsEqual(Skin.String(moonrise.nav.5),radio)</expression>
 	<expression name="MR_NavIs5_music">String.IsEqual(Skin.String(moonrise.nav.5),music)</expression>
+	<expression name="MR_NavIs5_musicvideos">String.IsEqual(Skin.String(moonrise.nav.5),musicvideos)</expression>
 	<expression name="MR_NavIs5_pictures">String.IsEqual(Skin.String(moonrise.nav.5),pictures)</expression>
+	<expression name="MR_NavIs5_games">String.IsEqual(Skin.String(moonrise.nav.5),games)</expression>
+	<expression name="MR_NavIs5_programs">String.IsEqual(Skin.String(moonrise.nav.5),programs)</expression>
 	<expression name="MR_NavIs5_favourites">String.IsEqual(Skin.String(moonrise.nav.5),favourites)</expression>
 	<expression name="MR_NavIs5_files">String.IsEqual(Skin.String(moonrise.nav.5),files)</expression>
 	<expression name="MR_NavIs6_home">String.IsEqual(Skin.String(moonrise.nav.6),home)</expression>
 	<expression name="MR_NavIs6_films">String.IsEqual(Skin.String(moonrise.nav.6),films)</expression>
-	<expression name="MR_NavIs6_search">String.IsEqual(Skin.String(moonrise.nav.6),search)</expression>
 	<expression name="MR_NavIs6_shows">String.IsEqual(Skin.String(moonrise.nav.6),shows)</expression>
 	<expression name="MR_NavIs6_livetv">String.IsEqual(Skin.String(moonrise.nav.6),livetv)</expression>
-	<expression name="MR_NavIs6_music">String.IsEqual(Skin.String(moonrise.nav.6),music) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs6_weather">String.IsEqual(Skin.String(moonrise.nav.6),weather) | String.IsEqual(Skin.String(moonrise.nav.6),search)</expression>
+	<expression name="MR_NavIs6_radio">String.IsEqual(Skin.String(moonrise.nav.6),radio) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs6_music">String.IsEqual(Skin.String(moonrise.nav.6),music)</expression>
+	<expression name="MR_NavIs6_musicvideos">String.IsEqual(Skin.String(moonrise.nav.6),musicvideos)</expression>
 	<expression name="MR_NavIs6_pictures">String.IsEqual(Skin.String(moonrise.nav.6),pictures)</expression>
+	<expression name="MR_NavIs6_games">String.IsEqual(Skin.String(moonrise.nav.6),games)</expression>
+	<expression name="MR_NavIs6_programs">String.IsEqual(Skin.String(moonrise.nav.6),programs)</expression>
 	<expression name="MR_NavIs6_favourites">String.IsEqual(Skin.String(moonrise.nav.6),favourites)</expression>
 	<expression name="MR_NavIs6_files">String.IsEqual(Skin.String(moonrise.nav.6),files)</expression>
 	<expression name="MR_NavIs7_home">String.IsEqual(Skin.String(moonrise.nav.7),home)</expression>
 	<expression name="MR_NavIs7_films">String.IsEqual(Skin.String(moonrise.nav.7),films)</expression>
-	<expression name="MR_NavIs7_search">String.IsEqual(Skin.String(moonrise.nav.7),search)</expression>
 	<expression name="MR_NavIs7_shows">String.IsEqual(Skin.String(moonrise.nav.7),shows)</expression>
 	<expression name="MR_NavIs7_livetv">String.IsEqual(Skin.String(moonrise.nav.7),livetv)</expression>
-	<expression name="MR_NavIs7_music">String.IsEqual(Skin.String(moonrise.nav.7),music)</expression>
-	<expression name="MR_NavIs7_pictures">String.IsEqual(Skin.String(moonrise.nav.7),pictures) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs7_weather">String.IsEqual(Skin.String(moonrise.nav.7),weather) | String.IsEqual(Skin.String(moonrise.nav.7),search)</expression>
+	<expression name="MR_NavIs7_radio">String.IsEqual(Skin.String(moonrise.nav.7),radio)</expression>
+	<expression name="MR_NavIs7_music">String.IsEqual(Skin.String(moonrise.nav.7),music) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs7_musicvideos">String.IsEqual(Skin.String(moonrise.nav.7),musicvideos)</expression>
+	<expression name="MR_NavIs7_pictures">String.IsEqual(Skin.String(moonrise.nav.7),pictures)</expression>
+	<expression name="MR_NavIs7_games">String.IsEqual(Skin.String(moonrise.nav.7),games)</expression>
+	<expression name="MR_NavIs7_programs">String.IsEqual(Skin.String(moonrise.nav.7),programs)</expression>
 	<expression name="MR_NavIs7_favourites">String.IsEqual(Skin.String(moonrise.nav.7),favourites)</expression>
 	<expression name="MR_NavIs7_files">String.IsEqual(Skin.String(moonrise.nav.7),files)</expression>
 	<expression name="MR_NavIs8_home">String.IsEqual(Skin.String(moonrise.nav.8),home)</expression>
 	<expression name="MR_NavIs8_films">String.IsEqual(Skin.String(moonrise.nav.8),films)</expression>
-	<expression name="MR_NavIs8_search">String.IsEqual(Skin.String(moonrise.nav.8),search)</expression>
 	<expression name="MR_NavIs8_shows">String.IsEqual(Skin.String(moonrise.nav.8),shows)</expression>
 	<expression name="MR_NavIs8_livetv">String.IsEqual(Skin.String(moonrise.nav.8),livetv)</expression>
+	<expression name="MR_NavIs8_weather">String.IsEqual(Skin.String(moonrise.nav.8),weather) | String.IsEqual(Skin.String(moonrise.nav.8),search)</expression>
+	<expression name="MR_NavIs8_radio">String.IsEqual(Skin.String(moonrise.nav.8),radio)</expression>
 	<expression name="MR_NavIs8_music">String.IsEqual(Skin.String(moonrise.nav.8),music)</expression>
+	<expression name="MR_NavIs8_musicvideos">String.IsEqual(Skin.String(moonrise.nav.8),musicvideos) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
 	<expression name="MR_NavIs8_pictures">String.IsEqual(Skin.String(moonrise.nav.8),pictures)</expression>
-	<expression name="MR_NavIs8_favourites">String.IsEqual(Skin.String(moonrise.nav.8),favourites) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs8_games">String.IsEqual(Skin.String(moonrise.nav.8),games)</expression>
+	<expression name="MR_NavIs8_programs">String.IsEqual(Skin.String(moonrise.nav.8),programs)</expression>
+	<expression name="MR_NavIs8_favourites">String.IsEqual(Skin.String(moonrise.nav.8),favourites)</expression>
 	<expression name="MR_NavIs8_files">String.IsEqual(Skin.String(moonrise.nav.8),files)</expression>
 	<expression name="MR_NavIs9_home">String.IsEqual(Skin.String(moonrise.nav.9),home)</expression>
 	<expression name="MR_NavIs9_films">String.IsEqual(Skin.String(moonrise.nav.9),films)</expression>
-	<expression name="MR_NavIs9_search">String.IsEqual(Skin.String(moonrise.nav.9),search)</expression>
 	<expression name="MR_NavIs9_shows">String.IsEqual(Skin.String(moonrise.nav.9),shows)</expression>
 	<expression name="MR_NavIs9_livetv">String.IsEqual(Skin.String(moonrise.nav.9),livetv)</expression>
+	<expression name="MR_NavIs9_weather">String.IsEqual(Skin.String(moonrise.nav.9),weather) | String.IsEqual(Skin.String(moonrise.nav.9),search)</expression>
+	<expression name="MR_NavIs9_radio">String.IsEqual(Skin.String(moonrise.nav.9),radio)</expression>
 	<expression name="MR_NavIs9_music">String.IsEqual(Skin.String(moonrise.nav.9),music)</expression>
-	<expression name="MR_NavIs9_pictures">String.IsEqual(Skin.String(moonrise.nav.9),pictures)</expression>
+	<expression name="MR_NavIs9_musicvideos">String.IsEqual(Skin.String(moonrise.nav.9),musicvideos)</expression>
+	<expression name="MR_NavIs9_pictures">String.IsEqual(Skin.String(moonrise.nav.9),pictures) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs9_games">String.IsEqual(Skin.String(moonrise.nav.9),games)</expression>
+	<expression name="MR_NavIs9_programs">String.IsEqual(Skin.String(moonrise.nav.9),programs)</expression>
 	<expression name="MR_NavIs9_favourites">String.IsEqual(Skin.String(moonrise.nav.9),favourites)</expression>
-	<expression name="MR_NavIs9_files">String.IsEqual(Skin.String(moonrise.nav.9),files) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs9_files">String.IsEqual(Skin.String(moonrise.nav.9),files)</expression>
+	<expression name="MR_NavIs10_home">String.IsEqual(Skin.String(moonrise.nav.10),home)</expression>
+	<expression name="MR_NavIs10_films">String.IsEqual(Skin.String(moonrise.nav.10),films)</expression>
+	<expression name="MR_NavIs10_shows">String.IsEqual(Skin.String(moonrise.nav.10),shows)</expression>
+	<expression name="MR_NavIs10_livetv">String.IsEqual(Skin.String(moonrise.nav.10),livetv)</expression>
+	<expression name="MR_NavIs10_weather">String.IsEqual(Skin.String(moonrise.nav.10),weather) | String.IsEqual(Skin.String(moonrise.nav.10),search)</expression>
+	<expression name="MR_NavIs10_radio">String.IsEqual(Skin.String(moonrise.nav.10),radio)</expression>
+	<expression name="MR_NavIs10_music">String.IsEqual(Skin.String(moonrise.nav.10),music)</expression>
+	<expression name="MR_NavIs10_musicvideos">String.IsEqual(Skin.String(moonrise.nav.10),musicvideos)</expression>
+	<expression name="MR_NavIs10_pictures">String.IsEqual(Skin.String(moonrise.nav.10),pictures)</expression>
+	<expression name="MR_NavIs10_games">String.IsEqual(Skin.String(moonrise.nav.10),games) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs10_programs">String.IsEqual(Skin.String(moonrise.nav.10),programs)</expression>
+	<expression name="MR_NavIs10_favourites">String.IsEqual(Skin.String(moonrise.nav.10),favourites)</expression>
+	<expression name="MR_NavIs10_files">String.IsEqual(Skin.String(moonrise.nav.10),files)</expression>
+	<expression name="MR_NavIs11_home">String.IsEqual(Skin.String(moonrise.nav.11),home)</expression>
+	<expression name="MR_NavIs11_films">String.IsEqual(Skin.String(moonrise.nav.11),films)</expression>
+	<expression name="MR_NavIs11_shows">String.IsEqual(Skin.String(moonrise.nav.11),shows)</expression>
+	<expression name="MR_NavIs11_livetv">String.IsEqual(Skin.String(moonrise.nav.11),livetv)</expression>
+	<expression name="MR_NavIs11_weather">String.IsEqual(Skin.String(moonrise.nav.11),weather) | String.IsEqual(Skin.String(moonrise.nav.11),search)</expression>
+	<expression name="MR_NavIs11_radio">String.IsEqual(Skin.String(moonrise.nav.11),radio)</expression>
+	<expression name="MR_NavIs11_music">String.IsEqual(Skin.String(moonrise.nav.11),music)</expression>
+	<expression name="MR_NavIs11_musicvideos">String.IsEqual(Skin.String(moonrise.nav.11),musicvideos)</expression>
+	<expression name="MR_NavIs11_pictures">String.IsEqual(Skin.String(moonrise.nav.11),pictures)</expression>
+	<expression name="MR_NavIs11_games">String.IsEqual(Skin.String(moonrise.nav.11),games)</expression>
+	<expression name="MR_NavIs11_programs">String.IsEqual(Skin.String(moonrise.nav.11),programs) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs11_favourites">String.IsEqual(Skin.String(moonrise.nav.11),favourites)</expression>
+	<expression name="MR_NavIs11_files">String.IsEqual(Skin.String(moonrise.nav.11),files)</expression>
+	<expression name="MR_NavIs12_home">String.IsEqual(Skin.String(moonrise.nav.12),home)</expression>
+	<expression name="MR_NavIs12_films">String.IsEqual(Skin.String(moonrise.nav.12),films)</expression>
+	<expression name="MR_NavIs12_shows">String.IsEqual(Skin.String(moonrise.nav.12),shows)</expression>
+	<expression name="MR_NavIs12_livetv">String.IsEqual(Skin.String(moonrise.nav.12),livetv)</expression>
+	<expression name="MR_NavIs12_weather">String.IsEqual(Skin.String(moonrise.nav.12),weather) | String.IsEqual(Skin.String(moonrise.nav.12),search)</expression>
+	<expression name="MR_NavIs12_radio">String.IsEqual(Skin.String(moonrise.nav.12),radio)</expression>
+	<expression name="MR_NavIs12_music">String.IsEqual(Skin.String(moonrise.nav.12),music)</expression>
+	<expression name="MR_NavIs12_musicvideos">String.IsEqual(Skin.String(moonrise.nav.12),musicvideos)</expression>
+	<expression name="MR_NavIs12_pictures">String.IsEqual(Skin.String(moonrise.nav.12),pictures)</expression>
+	<expression name="MR_NavIs12_games">String.IsEqual(Skin.String(moonrise.nav.12),games)</expression>
+	<expression name="MR_NavIs12_programs">String.IsEqual(Skin.String(moonrise.nav.12),programs)</expression>
+	<expression name="MR_NavIs12_favourites">String.IsEqual(Skin.String(moonrise.nav.12),favourites) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
+	<expression name="MR_NavIs12_files">String.IsEqual(Skin.String(moonrise.nav.12),files)</expression>
+	<expression name="MR_NavIs13_home">String.IsEqual(Skin.String(moonrise.nav.13),home)</expression>
+	<expression name="MR_NavIs13_films">String.IsEqual(Skin.String(moonrise.nav.13),films)</expression>
+	<expression name="MR_NavIs13_shows">String.IsEqual(Skin.String(moonrise.nav.13),shows)</expression>
+	<expression name="MR_NavIs13_livetv">String.IsEqual(Skin.String(moonrise.nav.13),livetv)</expression>
+	<expression name="MR_NavIs13_weather">String.IsEqual(Skin.String(moonrise.nav.13),weather) | String.IsEqual(Skin.String(moonrise.nav.13),search)</expression>
+	<expression name="MR_NavIs13_radio">String.IsEqual(Skin.String(moonrise.nav.13),radio)</expression>
+	<expression name="MR_NavIs13_music">String.IsEqual(Skin.String(moonrise.nav.13),music)</expression>
+	<expression name="MR_NavIs13_musicvideos">String.IsEqual(Skin.String(moonrise.nav.13),musicvideos)</expression>
+	<expression name="MR_NavIs13_pictures">String.IsEqual(Skin.String(moonrise.nav.13),pictures)</expression>
+	<expression name="MR_NavIs13_games">String.IsEqual(Skin.String(moonrise.nav.13),games)</expression>
+	<expression name="MR_NavIs13_programs">String.IsEqual(Skin.String(moonrise.nav.13),programs)</expression>
+	<expression name="MR_NavIs13_favourites">String.IsEqual(Skin.String(moonrise.nav.13),favourites)</expression>
+	<expression name="MR_NavIs13_files">String.IsEqual(Skin.String(moonrise.nav.13),files) | String.IsEmpty(Skin.String(moonrise.nav.1))</expression>
 	<variable name="MR_NavName1">
 		<value condition="$EXP[MR_NavIs1_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs1_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs1_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs1_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs1_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs1_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs1_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs1_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs1_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs1_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs1_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs1_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs1_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs1_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown1">$EXP[MR_NavIs1_home] | [$EXP[MR_NavIs1_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs1_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs1_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs1_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs1_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs1_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs1_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive1">[$EXP[MR_NavIs1_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs1_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs1_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs1_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown1">$EXP[MR_NavIs1_home] | [$EXP[MR_NavIs1_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs1_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs1_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs1_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs1_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs1_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs1_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs1_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs1_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs1_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs1_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs1_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive1">[$EXP[MR_NavIs1_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs1_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs1_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs1_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs1_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs1_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs1_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs1_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs1_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavStateSearch">
 		<value condition="Skin.HasSetting(HideMenu.Search)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
@@ -416,232 +523,427 @@
 	</variable>
 	<variable name="MR_NavState1">
 		<value condition="$EXP[MR_NavIs1_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs1_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs1_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs1_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown1]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName2">
 		<value condition="$EXP[MR_NavIs2_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs2_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs2_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs2_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs2_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs2_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs2_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs2_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs2_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs2_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs2_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs2_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs2_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs2_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown2">$EXP[MR_NavIs2_home] | [$EXP[MR_NavIs2_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs2_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs2_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs2_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs2_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs2_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs2_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive2">[$EXP[MR_NavIs2_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs2_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs2_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs2_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown2">$EXP[MR_NavIs2_home] | [$EXP[MR_NavIs2_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs2_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs2_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs2_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs2_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs2_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs2_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs2_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs2_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs2_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs2_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs2_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive2">[$EXP[MR_NavIs2_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs2_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs2_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs2_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs2_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs2_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs2_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs2_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs2_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot2">
 		<value condition="$EXP[MR_NavActive2]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState2">
 		<value condition="$EXP[MR_NavIs2_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs2_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs2_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs2_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown2]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName3">
 		<value condition="$EXP[MR_NavIs3_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs3_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs3_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs3_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs3_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs3_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs3_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs3_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs3_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs3_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs3_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs3_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs3_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs3_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown3">$EXP[MR_NavIs3_home] | [$EXP[MR_NavIs3_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs3_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs3_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs3_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs3_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs3_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs3_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive3">[$EXP[MR_NavIs3_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs3_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs3_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs3_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown3">$EXP[MR_NavIs3_home] | [$EXP[MR_NavIs3_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs3_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs3_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs3_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs3_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs3_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs3_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs3_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs3_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs3_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs3_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs3_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive3">[$EXP[MR_NavIs3_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs3_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs3_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs3_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs3_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs3_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs3_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs3_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs3_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot3">
 		<value condition="$EXP[MR_NavActive3]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState3">
 		<value condition="$EXP[MR_NavIs3_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs3_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs3_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs3_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown3]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName4">
 		<value condition="$EXP[MR_NavIs4_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs4_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs4_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs4_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs4_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs4_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs4_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs4_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs4_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs4_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs4_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs4_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs4_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs4_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown4">$EXP[MR_NavIs4_home] | [$EXP[MR_NavIs4_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs4_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs4_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs4_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs4_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs4_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs4_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive4">[$EXP[MR_NavIs4_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs4_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs4_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs4_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown4">$EXP[MR_NavIs4_home] | [$EXP[MR_NavIs4_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs4_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs4_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs4_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs4_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs4_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs4_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs4_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs4_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs4_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs4_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs4_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive4">[$EXP[MR_NavIs4_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs4_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs4_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs4_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs4_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs4_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs4_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs4_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs4_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot4">
 		<value condition="$EXP[MR_NavActive4]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState4">
 		<value condition="$EXP[MR_NavIs4_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs4_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs4_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs4_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown4]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName5">
 		<value condition="$EXP[MR_NavIs5_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs5_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs5_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs5_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs5_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs5_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs5_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs5_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs5_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs5_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs5_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs5_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs5_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs5_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown5">$EXP[MR_NavIs5_home] | [$EXP[MR_NavIs5_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs5_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs5_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs5_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs5_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs5_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs5_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive5">[$EXP[MR_NavIs5_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs5_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs5_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs5_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown5">$EXP[MR_NavIs5_home] | [$EXP[MR_NavIs5_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs5_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs5_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs5_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs5_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs5_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs5_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs5_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs5_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs5_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs5_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs5_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive5">[$EXP[MR_NavIs5_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs5_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs5_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs5_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs5_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs5_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs5_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs5_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs5_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot5">
 		<value condition="$EXP[MR_NavActive5]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState5">
 		<value condition="$EXP[MR_NavIs5_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs5_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs5_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs5_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown5]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName6">
 		<value condition="$EXP[MR_NavIs6_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs6_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs6_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs6_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs6_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs6_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs6_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs6_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs6_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs6_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs6_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs6_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs6_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs6_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown6">$EXP[MR_NavIs6_home] | [$EXP[MR_NavIs6_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs6_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs6_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs6_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs6_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs6_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs6_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive6">[$EXP[MR_NavIs6_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs6_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs6_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs6_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown6">$EXP[MR_NavIs6_home] | [$EXP[MR_NavIs6_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs6_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs6_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs6_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs6_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs6_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs6_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs6_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs6_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs6_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs6_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs6_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive6">[$EXP[MR_NavIs6_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs6_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs6_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs6_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs6_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs6_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs6_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs6_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs6_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot6">
 		<value condition="$EXP[MR_NavActive6]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState6">
 		<value condition="$EXP[MR_NavIs6_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs6_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs6_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs6_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown6]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName7">
 		<value condition="$EXP[MR_NavIs7_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs7_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs7_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs7_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs7_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs7_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs7_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs7_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs7_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs7_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs7_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs7_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs7_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs7_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown7">$EXP[MR_NavIs7_home] | [$EXP[MR_NavIs7_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs7_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs7_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs7_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs7_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs7_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs7_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive7">[$EXP[MR_NavIs7_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs7_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs7_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs7_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown7">$EXP[MR_NavIs7_home] | [$EXP[MR_NavIs7_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs7_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs7_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs7_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs7_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs7_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs7_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs7_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs7_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs7_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs7_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs7_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive7">[$EXP[MR_NavIs7_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs7_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs7_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs7_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs7_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs7_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs7_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs7_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs7_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot7">
 		<value condition="$EXP[MR_NavActive7]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState7">
 		<value condition="$EXP[MR_NavIs7_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs7_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs7_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs7_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown7]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName8">
 		<value condition="$EXP[MR_NavIs8_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs8_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs8_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs8_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs8_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs8_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs8_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs8_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs8_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs8_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs8_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs8_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs8_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs8_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown8">$EXP[MR_NavIs8_home] | [$EXP[MR_NavIs8_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs8_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs8_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs8_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs8_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs8_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs8_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive8">[$EXP[MR_NavIs8_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs8_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs8_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs8_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown8">$EXP[MR_NavIs8_home] | [$EXP[MR_NavIs8_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs8_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs8_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs8_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs8_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs8_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs8_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs8_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs8_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs8_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs8_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs8_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive8">[$EXP[MR_NavIs8_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs8_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs8_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs8_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs8_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs8_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs8_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs8_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs8_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot8">
 		<value condition="$EXP[MR_NavActive8]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState8">
 		<value condition="$EXP[MR_NavIs8_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs8_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs8_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs8_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown8]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<variable name="MR_NavName9">
 		<value condition="$EXP[MR_NavIs9_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[MR_NavIs9_films]">$LOCALIZE[31331]</value>
-		<value condition="$EXP[MR_NavIs9_search]">$LOCALIZE[31302]</value>
 		<value condition="$EXP[MR_NavIs9_shows]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[MR_NavIs9_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs9_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs9_radio]">$LOCALIZE[19021]</value>
 		<value condition="$EXP[MR_NavIs9_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs9_musicvideos]">$LOCALIZE[20389]</value>
 		<value condition="$EXP[MR_NavIs9_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs9_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs9_programs]">$LOCALIZE[10001]</value>
 		<value condition="$EXP[MR_NavIs9_favourites]">$LOCALIZE[10134]</value>
 		<value condition="$EXP[MR_NavIs9_files]">$LOCALIZE[744]</value>
 	</variable>
-	<expression name="MR_NavShown9">$EXP[MR_NavIs9_home] | [$EXP[MR_NavIs9_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs9_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs9_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs9_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs9_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs9_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs9_files] + $EXP[MR_MenuFiles]]</expression>
-	<expression name="MR_NavActive9">[$EXP[MR_NavIs9_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs9_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs9_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs9_music] + $EXP[MR_NavOn4]]</expression>
+	<expression name="MR_NavShown9">$EXP[MR_NavIs9_home] | [$EXP[MR_NavIs9_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs9_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs9_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs9_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs9_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs9_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs9_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs9_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs9_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs9_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs9_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs9_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive9">[$EXP[MR_NavIs9_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs9_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs9_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs9_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs9_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs9_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs9_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs9_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs9_programs] + $EXP[MR_NavOn9]]</expression>
 	<variable name="MR_NavInkSlot9">
 		<value condition="$EXP[MR_NavActive9]">$VAR[MR_AccentText]</value>
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_NavState9">
 		<value condition="$EXP[MR_NavIs9_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs9_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs9_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs9_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
 		<value condition="$EXP[MR_NavShown9]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
+	<variable name="MR_NavName10">
+		<value condition="$EXP[MR_NavIs10_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[MR_NavIs10_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[MR_NavIs10_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[MR_NavIs10_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs10_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs10_radio]">$LOCALIZE[19021]</value>
+		<value condition="$EXP[MR_NavIs10_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs10_musicvideos]">$LOCALIZE[20389]</value>
+		<value condition="$EXP[MR_NavIs10_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs10_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs10_programs]">$LOCALIZE[10001]</value>
+		<value condition="$EXP[MR_NavIs10_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[MR_NavIs10_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="MR_NavShown10">$EXP[MR_NavIs10_home] | [$EXP[MR_NavIs10_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs10_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs10_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs10_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs10_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs10_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs10_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs10_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs10_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs10_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs10_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs10_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive10">[$EXP[MR_NavIs10_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs10_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs10_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs10_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs10_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs10_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs10_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs10_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs10_programs] + $EXP[MR_NavOn9]]</expression>
+	<variable name="MR_NavInkSlot10">
+		<value condition="$EXP[MR_NavActive10]">$VAR[MR_AccentText]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MR_NavState10">
+		<value condition="$EXP[MR_NavIs10_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs10_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs10_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs10_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
+		<value condition="$EXP[MR_NavShown10]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="MR_NavName11">
+		<value condition="$EXP[MR_NavIs11_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[MR_NavIs11_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[MR_NavIs11_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[MR_NavIs11_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs11_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs11_radio]">$LOCALIZE[19021]</value>
+		<value condition="$EXP[MR_NavIs11_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs11_musicvideos]">$LOCALIZE[20389]</value>
+		<value condition="$EXP[MR_NavIs11_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs11_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs11_programs]">$LOCALIZE[10001]</value>
+		<value condition="$EXP[MR_NavIs11_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[MR_NavIs11_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="MR_NavShown11">$EXP[MR_NavIs11_home] | [$EXP[MR_NavIs11_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs11_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs11_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs11_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs11_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs11_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs11_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs11_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs11_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs11_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs11_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs11_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive11">[$EXP[MR_NavIs11_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs11_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs11_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs11_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs11_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs11_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs11_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs11_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs11_programs] + $EXP[MR_NavOn9]]</expression>
+	<variable name="MR_NavInkSlot11">
+		<value condition="$EXP[MR_NavActive11]">$VAR[MR_AccentText]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MR_NavState11">
+		<value condition="$EXP[MR_NavIs11_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs11_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs11_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs11_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
+		<value condition="$EXP[MR_NavShown11]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="MR_NavName12">
+		<value condition="$EXP[MR_NavIs12_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[MR_NavIs12_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[MR_NavIs12_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[MR_NavIs12_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs12_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs12_radio]">$LOCALIZE[19021]</value>
+		<value condition="$EXP[MR_NavIs12_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs12_musicvideos]">$LOCALIZE[20389]</value>
+		<value condition="$EXP[MR_NavIs12_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs12_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs12_programs]">$LOCALIZE[10001]</value>
+		<value condition="$EXP[MR_NavIs12_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[MR_NavIs12_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="MR_NavShown12">$EXP[MR_NavIs12_home] | [$EXP[MR_NavIs12_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs12_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs12_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs12_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs12_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs12_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs12_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs12_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs12_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs12_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs12_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs12_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive12">[$EXP[MR_NavIs12_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs12_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs12_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs12_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs12_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs12_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs12_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs12_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs12_programs] + $EXP[MR_NavOn9]]</expression>
+	<variable name="MR_NavInkSlot12">
+		<value condition="$EXP[MR_NavActive12]">$VAR[MR_AccentText]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MR_NavState12">
+		<value condition="$EXP[MR_NavIs12_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs12_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs12_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs12_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
+		<value condition="$EXP[MR_NavShown12]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
+	<variable name="MR_NavName13">
+		<value condition="$EXP[MR_NavIs13_home]">$LOCALIZE[31408]</value>
+		<value condition="$EXP[MR_NavIs13_films]">$LOCALIZE[31331]</value>
+		<value condition="$EXP[MR_NavIs13_shows]">$LOCALIZE[31332]</value>
+		<value condition="$EXP[MR_NavIs13_livetv]">$LOCALIZE[31201]</value>
+		<value condition="$EXP[MR_NavIs13_weather]">$LOCALIZE[8]</value>
+		<value condition="$EXP[MR_NavIs13_radio]">$LOCALIZE[19021]</value>
+		<value condition="$EXP[MR_NavIs13_music]">$LOCALIZE[31305]</value>
+		<value condition="$EXP[MR_NavIs13_musicvideos]">$LOCALIZE[20389]</value>
+		<value condition="$EXP[MR_NavIs13_pictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[MR_NavIs13_games]">$LOCALIZE[15016]</value>
+		<value condition="$EXP[MR_NavIs13_programs]">$LOCALIZE[10001]</value>
+		<value condition="$EXP[MR_NavIs13_favourites]">$LOCALIZE[10134]</value>
+		<value condition="$EXP[MR_NavIs13_files]">$LOCALIZE[744]</value>
+	</variable>
+	<expression name="MR_NavShown13">$EXP[MR_NavIs13_home] | [$EXP[MR_NavIs13_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[MR_NavIs13_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[MR_NavIs13_livetv] + $EXP[MR_MenuLiveTV]] | [$EXP[MR_NavIs13_weather] + $EXP[MR_MenuWeather]] | [$EXP[MR_NavIs13_radio] + $EXP[MR_MenuRadio]] | [$EXP[MR_NavIs13_music] + !Skin.HasSetting(HideMenu.Music)] | [$EXP[MR_NavIs13_musicvideos] + $EXP[MR_MenuMusicVideos]] | [$EXP[MR_NavIs13_pictures] + $EXP[MR_MenuPictures]] | [$EXP[MR_NavIs13_games] + $EXP[MR_MenuGames]] | [$EXP[MR_NavIs13_programs] + $EXP[MR_MenuPrograms]] | [$EXP[MR_NavIs13_favourites] + $EXP[MR_MenuFavourites]] | [$EXP[MR_NavIs13_files] + $EXP[MR_MenuFiles]]</expression>
+	<expression name="MR_NavActive13">[$EXP[MR_NavIs13_home] + $EXP[MR_NavOn1]] | [$EXP[MR_NavIs13_films] + $EXP[MR_NavOn2]] | [$EXP[MR_NavIs13_shows] + $EXP[MR_NavOn3]] | [$EXP[MR_NavIs13_weather] + $EXP[MR_NavOn5]] | [$EXP[MR_NavIs13_radio] + $EXP[MR_NavOn6]] | [$EXP[MR_NavIs13_music] + $EXP[MR_NavOn4]] | [$EXP[MR_NavIs13_musicvideos] + $EXP[MR_NavOn7]] | [$EXP[MR_NavIs13_games] + $EXP[MR_NavOn8]] | [$EXP[MR_NavIs13_programs] + $EXP[MR_NavOn9]]</expression>
+	<variable name="MR_NavInkSlot13">
+		<value condition="$EXP[MR_NavActive13]">$VAR[MR_AccentText]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MR_NavState13">
+		<value condition="$EXP[MR_NavIs13_home]">$LOCALIZE[31006]</value>
+		<value condition="$EXP[MR_NavIs13_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs13_radio] + Skin.HasSetting(ShowMenu.Radio) + !$EXP[MR_HasRadio]">$LOCALIZE[31086]</value>
+		<value condition="$EXP[MR_NavIs13_musicvideos] + Skin.HasSetting(ShowMenu.MusicVideos) + !Library.HasContent(musicvideos)">$LOCALIZE[31087]</value>
+		<value condition="$EXP[MR_NavShown13]">$LOCALIZE[31004]</value>
+		<value>$LOCALIZE[31005]</value>
+	</variable>
 	<!-- focus pill: the last pill in the bar is rounded on the left only, the clock next to it on the right only.
-	     own menu items (Home only, pill 60001 on) come after the nine slots. A button texture takes no $VAR, so the
+	     own menu items (Home only, pill 60001 on) come after the 13 slots. A button texture takes no $VAR, so the
 	     last pill's own focus pill turns transparent and MR_NavPills draws the left-capped one at the bar's right end
 	     (the buttons stay direct children of the grouplist: it only links its direct children for left/right) -->
-	<expression name="MR_NavLast1">!$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast1">!$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk1">
 		<value condition="$EXP[MR_NavLast1]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast2">!$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast2">!$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk2">
 		<value condition="$EXP[MR_NavLast2]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast3">!$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast3">!$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk3">
 		<value condition="$EXP[MR_NavLast3]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast4">!$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast4">!$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk4">
 		<value condition="$EXP[MR_NavLast4]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast5">!$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast5">!$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk5">
 		<value condition="$EXP[MR_NavLast5]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast6">!$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast6">!$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk6">
 		<value condition="$EXP[MR_NavLast6]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast7">!$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast7">!$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk7">
 		<value condition="$EXP[MR_NavLast7]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast8">!$EXP[MR_NavShown9] + !Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast8">!$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk8">
 		<value condition="$EXP[MR_NavLast8]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
-	<expression name="MR_NavLast9">!Control.IsVisible(60001)</expression>
+	<expression name="MR_NavLast9">!$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
 	<variable name="MR_NavFocusInk9">
 		<value condition="$EXP[MR_NavLast9]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
+	</variable>
+	<expression name="MR_NavLast10">!$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk10">
+		<value condition="$EXP[MR_NavLast10]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
+	</variable>
+	<expression name="MR_NavLast11">!$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk11">
+		<value condition="$EXP[MR_NavLast11]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
+	</variable>
+	<expression name="MR_NavLast12">!$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk12">
+		<value condition="$EXP[MR_NavLast12]">00FFFFFF</value>
+		<value>$VAR[MR_Ink]</value>
+	</variable>
+	<expression name="MR_NavLast13">!Control.IsVisible(60001)</expression>
+	<variable name="MR_NavFocusInk13">
+		<value condition="$EXP[MR_NavLast13]">00FFFFFF</value>
 		<value>$VAR[MR_Ink]</value>
 	</variable>
 	<include name="MR_NavPills">
@@ -706,7 +1008,7 @@
 							<include>MR_Half</include>
 						</control>
 					</control>
-					<visible>[Control.HasFocus($PARAM[p]31) + $EXP[MR_NavLast1]] | [Control.HasFocus($PARAM[p]32) + $EXP[MR_NavLast2]] | [Control.HasFocus($PARAM[p]33) + $EXP[MR_NavLast3]] | [Control.HasFocus($PARAM[p]34) + $EXP[MR_NavLast4]] | [Control.HasFocus($PARAM[p]35) + $EXP[MR_NavLast5]] | [Control.HasFocus($PARAM[p]36) + $EXP[MR_NavLast6]] | [Control.HasFocus($PARAM[p]37) + $EXP[MR_NavLast7]] | [Control.HasFocus($PARAM[p]38) + $EXP[MR_NavLast8]] | [Control.HasFocus($PARAM[p]39) + $EXP[MR_NavLast9]] | [$PARAM[custom] + $EXP[CustomMenu_LastFocused]]</visible>
+					<visible>[Control.HasFocus($PARAM[p]31) + $EXP[MR_NavLast1]] | [Control.HasFocus($PARAM[p]32) + $EXP[MR_NavLast2]] | [Control.HasFocus($PARAM[p]33) + $EXP[MR_NavLast3]] | [Control.HasFocus($PARAM[p]34) + $EXP[MR_NavLast4]] | [Control.HasFocus($PARAM[p]35) + $EXP[MR_NavLast5]] | [Control.HasFocus($PARAM[p]36) + $EXP[MR_NavLast6]] | [Control.HasFocus($PARAM[p]37) + $EXP[MR_NavLast7]] | [Control.HasFocus($PARAM[p]38) + $EXP[MR_NavLast8]] | [Control.HasFocus($PARAM[p]39) + $EXP[MR_NavLast9]] | [Control.HasFocus($PARAM[p]40) + $EXP[MR_NavLast10]] | [Control.HasFocus($PARAM[p]41) + $EXP[MR_NavLast11]] | [Control.HasFocus($PARAM[p]42) + $EXP[MR_NavLast12]] | [Control.HasFocus($PARAM[p]43) + $EXP[MR_NavLast13]] | [$PARAM[custom] + $EXP[CustomMenu_LastFocused]]</visible>
 				</control>
 				<control type="grouplist" id="$PARAM[gid]0">
 					<left>dl_nav_x</left>
@@ -741,11 +1043,15 @@
 						<textcolor>$VAR[MR_NavInkSlot1]</textcolor>
 						<onclick condition="$EXP[MR_NavIs1_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs1_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs1_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs1_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -758,11 +1064,15 @@
 						<textcolor>$VAR[MR_NavInkSlot2]</textcolor>
 						<onclick condition="$EXP[MR_NavIs2_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs2_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs2_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs2_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -775,11 +1085,15 @@
 						<textcolor>$VAR[MR_NavInkSlot3]</textcolor>
 						<onclick condition="$EXP[MR_NavIs3_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs3_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs3_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs3_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -792,11 +1106,15 @@
 						<textcolor>$VAR[MR_NavInkSlot4]</textcolor>
 						<onclick condition="$EXP[MR_NavIs4_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs4_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs4_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs4_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -809,11 +1127,15 @@
 						<textcolor>$VAR[MR_NavInkSlot5]</textcolor>
 						<onclick condition="$EXP[MR_NavIs5_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs5_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs5_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs5_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -826,11 +1148,15 @@
 						<textcolor>$VAR[MR_NavInkSlot6]</textcolor>
 						<onclick condition="$EXP[MR_NavIs6_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs6_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs6_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs6_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -843,11 +1169,15 @@
 						<textcolor>$VAR[MR_NavInkSlot7]</textcolor>
 						<onclick condition="$EXP[MR_NavIs7_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs7_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs7_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs7_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -860,11 +1190,15 @@
 						<textcolor>$VAR[MR_NavInkSlot8]</textcolor>
 						<onclick condition="$EXP[MR_NavIs8_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs8_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs8_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs8_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
@@ -877,15 +1211,103 @@
 						<textcolor>$VAR[MR_NavInkSlot9]</textcolor>
 						<onclick condition="$EXP[MR_NavIs9_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[MR_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
-						<onclick condition="$EXP[MR_NavIs9_search]">$PARAM[open](1150)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_radio]">$PARAM[open](RadioChannels)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs9_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
 						<onclick condition="$EXP[MR_NavIs9_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
 						<ondown>$PARAM[ondown]</ondown>
 						<visible>$EXP[MR_NavShown9]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]40">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk10]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName10]</label>
+						<textcolor>$VAR[MR_NavInkSlot10]</textcolor>
+						<onclick condition="$EXP[MR_NavIs10_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs10_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_radio]">$PARAM[open](RadioChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs10_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[MR_NavShown10]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]41">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk11]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName11]</label>
+						<textcolor>$VAR[MR_NavInkSlot11]</textcolor>
+						<onclick condition="$EXP[MR_NavIs11_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs11_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_radio]">$PARAM[open](RadioChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs11_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[MR_NavShown11]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]42">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk12]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName12]</label>
+						<textcolor>$VAR[MR_NavInkSlot12]</textcolor>
+						<onclick condition="$EXP[MR_NavIs12_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs12_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_radio]">$PARAM[open](RadioChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs12_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[MR_NavShown12]</visible>
+					</control>
+					<control type="button" id="$PARAM[p]43">
+						<include>MR_NavPillLook</include>
+						<texturefocus border="26,0,26,0" colordiffuse="$VAR[MR_NavFocusInk13]">moonrise/pill_52_soft.png</texturefocus>
+						<label>$VAR[MR_NavName13]</label>
+						<textcolor>$VAR[MR_NavInkSlot13]</textcolor>
+						<onclick condition="$EXP[MR_NavIs13_home]">$PARAM[click1]</onclick>
+						<onclick condition="$EXP[MR_NavIs13_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_livetv]">$PARAM[open](TVChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_weather]">$PARAM[open](Weather)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_radio]">$PARAM[open](RadioChannels)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_music]">$PARAM[open](Music,musicdb://albums/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_musicvideos]">$PARAM[open](Videos,videodb://musicvideos/titles/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_pictures]">$PARAM[open](Pictures)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_games]">$PARAM[open](Games)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_programs]">$PARAM[open](Programs,addons://sources/executable/,return)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_favourites]">$PARAM[open](FavouritesBrowser)</onclick>
+						<onclick condition="$EXP[MR_NavIs13_files]">$PARAM[open](Videos,sources://video/,return)</onclick>
+						<ondown>$PARAM[ondown]</ondown>
+						<visible>$EXP[MR_NavShown13]</visible>
 					</control>
 					<include content="MR_CustomMenuPills" condition="$PARAM[custom]">
 						<param name="ondown" value="$PARAM[ondown]"/>
@@ -927,15 +1349,19 @@
 						<onclick>ActivateWindow(1151)</onclick>
 						<onleft condition="$PARAM[custom] + $EXP[CustomMenu_Has]">$VAR[CustomMenu_LastPill]</onleft>
 						<!-- the bar is a ring: left from the clock to the last pill shown, right to the first one -->
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + $EXP[MR_NavShown9]">SetFocus($PARAM[p]39)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + $EXP[MR_NavShown8]">SetFocus($PARAM[p]38)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + $EXP[MR_NavShown7]">SetFocus($PARAM[p]37)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + $EXP[MR_NavShown6]">SetFocus($PARAM[p]36)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + $EXP[MR_NavShown5]">SetFocus($PARAM[p]35)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + $EXP[MR_NavShown4]">SetFocus($PARAM[p]34)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + $EXP[MR_NavShown3]">SetFocus($PARAM[p]33)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + $EXP[MR_NavShown2]">SetFocus($PARAM[p]32)</onleft>
-						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown2] + $EXP[MR_NavShown1]">SetFocus($PARAM[p]31)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + $EXP[MR_NavShown13]">SetFocus($PARAM[p]43)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + $EXP[MR_NavShown12]">SetFocus($PARAM[p]42)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + $EXP[MR_NavShown11]">SetFocus($PARAM[p]41)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + $EXP[MR_NavShown10]">SetFocus($PARAM[p]40)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + $EXP[MR_NavShown9]">SetFocus($PARAM[p]39)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + $EXP[MR_NavShown8]">SetFocus($PARAM[p]38)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + $EXP[MR_NavShown7]">SetFocus($PARAM[p]37)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + $EXP[MR_NavShown6]">SetFocus($PARAM[p]36)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + $EXP[MR_NavShown5]">SetFocus($PARAM[p]35)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + $EXP[MR_NavShown4]">SetFocus($PARAM[p]34)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + $EXP[MR_NavShown3]">SetFocus($PARAM[p]33)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + $EXP[MR_NavShown2]">SetFocus($PARAM[p]32)</onleft>
+						<onleft condition="![$PARAM[custom] + $EXP[CustomMenu_Has]] + !$EXP[MR_NavShown13] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown2] + $EXP[MR_NavShown1]">SetFocus($PARAM[p]31)</onleft>
 						<onright condition="$EXP[MR_NavShown1]">SetFocus($PARAM[p]31)</onright>
 						<onright condition="!$EXP[MR_NavShown1] + $EXP[MR_NavShown2]">SetFocus($PARAM[p]32)</onright>
 						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + $EXP[MR_NavShown3]">SetFocus($PARAM[p]33)</onright>
@@ -945,6 +1371,10 @@
 						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + $EXP[MR_NavShown7]">SetFocus($PARAM[p]37)</onright>
 						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + $EXP[MR_NavShown8]">SetFocus($PARAM[p]38)</onright>
 						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + $EXP[MR_NavShown9]">SetFocus($PARAM[p]39)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + $EXP[MR_NavShown10]">SetFocus($PARAM[p]40)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + $EXP[MR_NavShown11]">SetFocus($PARAM[p]41)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + $EXP[MR_NavShown12]">SetFocus($PARAM[p]42)</onright>
+						<onright condition="!$EXP[MR_NavShown1] + !$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + $EXP[MR_NavShown13]">SetFocus($PARAM[p]43)</onright>
 						<ondown>$PARAM[ondown]</ondown>
 					</control>
 					<control type="grouplist">

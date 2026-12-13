@@ -2,6 +2,7 @@
 
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
+  menu:migrate                complete a saved order from before a button was added (Home's onload)
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
@@ -24,12 +25,15 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-NAV_DEFAULT = ['home', 'films', 'search', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
+NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
+               'programs', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
-    'music': ('HideMenu.Music', True), 'search': ('HideMenu.Search', True),
+    'music': ('HideMenu.Music', True), 'weather': ('ShowMenu.Weather', False),
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
+    'radio': ('ShowMenu.Radio', False), 'musicvideos': ('ShowMenu.MusicVideos', False),
+    'games': ('ShowMenu.Games', False), 'programs': ('ShowMenu.Programs', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 18}
@@ -75,11 +79,30 @@ def loc(num):
     return xbmc.getLocalizedString(num)
 
 
+def nav_stored():
+    return [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
+
+
 def nav_order():
-    order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
-    if sorted(order) != sorted(NAV_DEFAULT):
+    """The saved main menu order. One saved before a button was added keeps its order: search's old slot
+    goes, every missing button goes in right after the one it follows in NAV_DEFAULT."""
+    order = [k for k in nav_stored() if k]
+    if 'search' in order:
+        order.remove('search')  # search sits fixed at the far left of the bar
+    if not order or len(set(order)) != len(order) or not set(order) <= set(NAV_DEFAULT):
         return list(NAV_DEFAULT)
+    for i, key in enumerate(NAV_DEFAULT):
+        if key not in order:
+            before = [k for k in NAV_DEFAULT[:i] if k in order]
+            order.insert(order.index(before[-1]) + 1 if before else 0, key)
     return order
+
+
+def nav_migrate():
+    """Home's onload, while the saved order lacks a button (or still holds search): store it complete"""
+    stored = nav_stored()
+    if stored[0] and stored != nav_order():
+        save_nav(nav_order())
 
 
 def save_nav(order):
@@ -102,13 +125,12 @@ def nav_toggle(key):
 
 
 def menu(pos):
-    """Move or switch the item at slot pos. Search keeps a slot of its own in the saved order but is not
-    listed (it sits fixed at the far left of the bar): moving steps over it, list positions leave it out."""
+    """Move or switch the item at slot pos."""
     order = nav_order()
-    if not 1 <= pos <= len(order) or order[pos - 1] == 'search':
+    if not 1 <= pos <= len(order):
         return
     key = order[pos - 1]
-    listed = [i for i, k in enumerate(order, 1) if k != 'search']
+    listed = list(range(1, len(order) + 1))
     at = listed.index(pos)
     options, actions = [], []
     if at > 0:
@@ -532,7 +554,9 @@ def main(args):
     if not args:
         return
     parts = args[0].split(':')
-    if parts[0] == 'menu' and len(parts) == 2:
+    if parts[0] == 'menu' and len(parts) == 2 and parts[1] == 'migrate':
+        nav_migrate()
+    elif parts[0] == 'menu' and len(parts) == 2:
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
