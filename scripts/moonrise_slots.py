@@ -2,6 +2,7 @@
 
 RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
+  menu:migrate                a saved order from before the weather button: weather after Live TV
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
@@ -24,7 +25,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-NAV_DEFAULT = ['home', 'films', 'weather', 'shows', 'livetv', 'music', 'pictures', 'favourites', 'files']
+NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'music', 'pictures', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
     'music': ('HideMenu.Music', True), 'weather': ('ShowMenu.Weather', False),
@@ -76,12 +77,21 @@ def loc(num):
 
 
 def nav_order():
-    # weather took over the slot search kept in the saved order (search sits fixed at the far left of the bar)
     order = [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
-    order = ['weather' if k == 'search' else k for k in order]
+    if 'search' in order and 'livetv' in order:
+        # search kept a slot in the saved order (it sits fixed at the far left of the bar): weather takes
+        # its place in the list, right after Live TV as in NAV_DEFAULT
+        order.remove('search')
+        order.insert(order.index('livetv') + 1, 'weather')
     if sorted(order) != sorted(NAV_DEFAULT):
         return list(NAV_DEFAULT)
     return order
+
+
+def nav_migrate():
+    """Home's onload, once per saved order that still holds search: store it with weather instead"""
+    if 'search' in [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]:
+        save_nav(nav_order())
 
 
 def save_nav(order):
@@ -533,7 +543,9 @@ def main(args):
     if not args:
         return
     parts = args[0].split(':')
-    if parts[0] == 'menu' and len(parts) == 2:
+    if parts[0] == 'menu' and len(parts) == 2 and parts[1] == 'migrate':
+        nav_migrate()
+    elif parts[0] == 'menu' and len(parts) == 2:
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))

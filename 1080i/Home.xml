@@ -8,6 +8,8 @@
 	<!-- "Weather row and rain" was one setting (moonrise.noweather): split once, the rain stays off where both were off -->
 	<onload condition="!Skin.HasSetting(moonrise.rainsplit) + Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.norain)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.rainsplit)">Skin.SetBool(moonrise.rainsplit)</onload>
+	<!-- the main menu order kept a slot for search: weather takes it, right after Live TV (moonrise_slots.py) -->
+	<onload condition="String.IsEqual(Skin.String(moonrise.nav.1),search) | String.IsEqual(Skin.String(moonrise.nav.2),search) | String.IsEqual(Skin.String(moonrise.nav.3),search) | String.IsEqual(Skin.String(moonrise.nav.4),search) | String.IsEqual(Skin.String(moonrise.nav.5),search) | String.IsEqual(Skin.String(moonrise.nav.6),search) | String.IsEqual(Skin.String(moonrise.nav.7),search) | String.IsEqual(Skin.String(moonrise.nav.8),search) | String.IsEqual(Skin.String(moonrise.nav.9),search)">RunScript(special://skin/scripts/moonrise_slots.py,menu:migrate)</onload>
 	<!-- the see-through colours' alpha (Includes_Moonrise.xml, MR_CardAlphaHex): settings made before it existed
 	     get theirs once, so the colours look up one string instead of the percent table -->
 	<onload condition="String.IsEmpty(Skin.String(moonrise.home.cardalpha.hex))">Skin.SetString(moonrise.home.cardalpha.hex,$VAR[MR_CardAlphaHex])</onload>
