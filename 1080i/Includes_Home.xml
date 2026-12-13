@@ -71,7 +71,8 @@
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
-	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
+	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, moonrise_more) -->
+	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(moonrise_more))</expression>
 	<!-- variables -->
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
@@ -214,6 +215,7 @@
 	<expression name="Home_CaptionTitleA">!String.IsEqual(Skin.String(moonrise.caption.A),info)</expression>
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(moonrise.caption.C),info)</expression>
 	<variable name="Home_PosterCaption">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
@@ -221,6 +223,7 @@
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="Home_PosterCaptionC">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[MR_DurItem]</value>
@@ -1258,6 +1261,11 @@
 			</control>
 		</definition>
 	</include>
+	<!-- label of a "more" tile: the card's own tile names itself (e.g. "All short films"), others read "See all" -->
+	<variable name="Home_MoreLabel">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))">$INFO[ListItem.Label]</value>
+		<value>$LOCALIZE[31228]</value>
+	</variable>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
@@ -1294,7 +1302,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
@@ -1362,7 +1370,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
@@ -1625,6 +1633,10 @@
 		<param name="limit2">20</param>
 		<param name="sortby2">random</param>
 		<param name="sortorder2">descending</param>
+		<!-- optional tile at the end of the list (drawn like "See all", Home_IsMoreItem): label, action, when -->
+		<param name="morelabel">$LOCALIZE[31228]</param>
+		<param name="moreaction">noop</param>
+		<param name="morevisible">false</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -1703,6 +1715,14 @@
 					</focusedlayout>
 					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
 					<content target="videos" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
+					<content>
+						<item>
+							<label>$PARAM[morelabel]</label>
+							<property name="moonrise_more">1</property>
+							<onclick>$PARAM[moreaction]</onclick>
+							<visible>$PARAM[morevisible]</visible>
+						</item>
+					</content>
 				</control>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -1729,7 +1749,7 @@
 				<top>78</top>
 				<right>28</right>
 				<height>240</height>
-				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder]</visible>
+				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder] + String.IsEmpty(Container($PARAM[id]).ListItem.Property(moonrise_more))</visible>
 				<animation effect="fade" start="0" end="100" time="340" tween="sine" easing="out">Visible</animation>
 				<control type="image">
 					<left>-16</left>
@@ -1867,6 +1887,9 @@
 				<param name="content" value="$VAR[MR_RowA_Path]"/>
 				<param name="content2" value="$VAR[MR_RowA_Path2]"/>
 				<param name="limit2" value="10"/>
+				<param name="morelabel" value="$LOCALIZE[31990]"/>
+				<param name="moreaction" value="ActivateWindow(Videos,videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%7D,return)"/>
+				<param name="morevisible" value="$EXP[MR_RowA_FbShort]"/>
 				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
 				<param name="sortorder" value="$VAR[MR_RowA_Order]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
