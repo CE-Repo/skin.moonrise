@@ -658,19 +658,29 @@ def home_main():
             waited += dt
 
         # --- the item the hero shows: a focused card, else the spotlight item ----------------------
-        card_on = xbmc.getCondVisibility(CARD)
-        if card_on:
-            now_probe = ('card', li_path or li_label)
-        else:
-            now_probe = ('hero', hero_key(hero_id, hero_type))
-        if now_probe != probe:
-            # still moving: nothing more this tick (the hero follows once the focus rests)
-            probe = now_probe
-            activity = now
+        # looked at only while Home is in front. With a dialog over it (the menu, the library panel, ...)
+        # Container(9101), ListItem and Control.HasFocus read here ask that dialog first (Kodi looks in the
+        # topmost modal dialog before Home), so the spotlight read as empty and its ratings were cleared
+        # under the dialog. Meanwhile the hero keeps its item, as the library loop does (LIB_FRONT)
+        if front:
+            card_on = xbmc.getCondVisibility(CARD)
+            if card_on:
+                now_probe = ('card', li_path or li_label)
+            else:
+                now_probe = ('hero', hero_key(hero_id, hero_type))
+            if now_probe != probe:
+                # still moving: nothing more this tick (the hero follows once the focus rests)
+                probe = now_probe
+                activity = now
+                if monitor.waitForAbort(TICK):
+                    break
+                continue
+        elif item is None:
+            # nothing read yet: wait until Home is in front
             if monitor.waitForAbort(TICK):
                 break
             continue
-        if probe != read_probe or item is None:
+        if front and (probe != read_probe or item is None):
             read_probe = probe
             card = listitem_item() if card_on else None
             current = card or (hero_item() if card_on else probe[1])
@@ -771,8 +781,8 @@ def home_main():
                 fetch.stop()  # the spotlight moved on: drop it
 
         # trailer (only when the item has no trailer of its own)
-        if (settled and not is_card and done_trailer != key and not trailer.busy and trailer_on
-                and not hero_trailer):
+        if (settled and front and not is_card and done_trailer != key and not trailer.busy and trailer_on
+                and not hero_trailer):  # hero_trailer is read from Home only while it is in front
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
             state = trailer.poll()
