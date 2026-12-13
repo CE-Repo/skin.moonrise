@@ -303,8 +303,11 @@
 	<expression name="MR_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="MR_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
 	<expression name="MR_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
-	<!-- weather: only with a weather add-on set in Kodi (the slot that search held in the saved order) -->
-	<expression name="MR_MenuWeather">Skin.HasSetting(ShowMenu.Weather) + $EXP[MR_HasWeatherAddon]</expression>
+	<!-- weather: only with a working weather service. Weather.Plugin alone is not enough: it keeps naming an add-on
+	     that was uninstalled or never set up; without one Kodi never fetches, so Weather.IsFetched stays false
+	     (it stays true while a later refresh runs, the button does not blink) -->
+	<expression name="MR_WeatherService">$EXP[MR_HasWeatherAddon] + Weather.IsFetched</expression>
+	<expression name="MR_MenuWeather">Skin.HasSetting(ShowMenu.Weather) + $EXP[MR_WeatherService]</expression>
 	<expression name="MR_NavOn1">Window.IsActive(home)</expression>
 	<expression name="MR_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="MR_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
@@ -419,7 +422,7 @@
 	</variable>
 	<variable name="MR_NavState1">
 		<value condition="$EXP[MR_NavIs1_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs1_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs1_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown1]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -442,7 +445,7 @@
 	</variable>
 	<variable name="MR_NavState2">
 		<value condition="$EXP[MR_NavIs2_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs2_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs2_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown2]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -465,7 +468,7 @@
 	</variable>
 	<variable name="MR_NavState3">
 		<value condition="$EXP[MR_NavIs3_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs3_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs3_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown3]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -488,7 +491,7 @@
 	</variable>
 	<variable name="MR_NavState4">
 		<value condition="$EXP[MR_NavIs4_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs4_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs4_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown4]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -511,7 +514,7 @@
 	</variable>
 	<variable name="MR_NavState5">
 		<value condition="$EXP[MR_NavIs5_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs5_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs5_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown5]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -534,7 +537,7 @@
 	</variable>
 	<variable name="MR_NavState6">
 		<value condition="$EXP[MR_NavIs6_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs6_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs6_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown6]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -557,7 +560,7 @@
 	</variable>
 	<variable name="MR_NavState7">
 		<value condition="$EXP[MR_NavIs7_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs7_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs7_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown7]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -580,7 +583,7 @@
 	</variable>
 	<variable name="MR_NavState8">
 		<value condition="$EXP[MR_NavIs8_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs8_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs8_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown8]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
@@ -603,7 +606,7 @@
 	</variable>
 	<variable name="MR_NavState9">
 		<value condition="$EXP[MR_NavIs9_home]">$LOCALIZE[31006]</value>
-		<value condition="$EXP[MR_NavIs9_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_HasWeatherAddon]">$LOCALIZE[31085]</value>
+		<value condition="$EXP[MR_NavIs9_weather] + Skin.HasSetting(ShowMenu.Weather) + !$EXP[MR_WeatherService]">$LOCALIZE[31085]</value>
 		<value condition="$EXP[MR_NavShown9]">$LOCALIZE[31004]</value>
 		<value>$LOCALIZE[31005]</value>
 	</variable>
