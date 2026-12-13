@@ -14,7 +14,9 @@
 	     TMDb Helper's own colour service (EnableColors, set by the script) and the two strings above
 	     are only used where PIL is missing -->
 	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
-	<onload>RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<!-- the loop runs in every window: started only while none runs, or the running one is of another skin
+	     version (after an update), not again on every return here (no new Python, no cache read) -->
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise))">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
 	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>

@@ -672,11 +672,6 @@
 		<value condition="$EXP[MR_TimeAfternoon]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22rating%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%227%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 	</variable>
-	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
-	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
-	<variable name="MR_RowA_SortMain">
-		<value>random</value>
-	</variable>
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
 	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
@@ -693,6 +688,8 @@
 		<value condition="$EXP[MR_RowA_Rewatch]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
 		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
+	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
+	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
 	<variable name="MR_RowA_Sort">
 		<value condition="$EXP[MR_RowA_NextUp]">none</value>
 		<value>random</value>

@@ -24,7 +24,6 @@ TMDb cache
     falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
-import io
 import json
 import os
 import sqlite3
@@ -37,6 +36,12 @@ from urllib.parse import quote
 import xbmc
 import xbmcgui
 import xbmcvfs
+
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_common import info_labels, open_image, window_labels  # noqa: E402
 
 
 HOME = 10000
@@ -153,20 +158,10 @@ REGION = (0.48, 0.74, 0.96, 0.95)
 DARK_BELOW = 56
 
 
-def _open(path):
-    """Read an artwork path through Kodi's texture cache (as TMDb Helper does)."""
-    from PIL import Image
-    if not path.startswith('image://'):
-        path = 'image://%s/' % quote(path, safe='')
-    with xbmcvfs.File(path, 'rb') as handle:
-        data = handle.readBytes()
-    return Image.open(io.BytesIO(bytes(data)))
-
-
 def corner_brightness(path, box_aspect):
     """Average brightness (0-255) of REGION of the art as the skin shows it, or None."""
     try:
-        img = _open(path)
+        img = open_image(path)
         img.draft('L', (320, 320))  # JPEG: decode at reduced size
         img = img.convert('L')
         w, h = img.size
@@ -322,35 +317,34 @@ def write_ratings(home, ratings, tmdb_id, src, item=''):
 SVC = 'TMDbHelper.ListItem.'
 SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
             ' + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdatingRatings))')
+# read with one info label call each (see moonrise_common.info_labels)
+SVC_IDENT = window_labels(*(SVC + name for name in ('monitor.tmdb_id', 'monitor.tmdb_type', 'monitor.season',
+                                                    'monitor.episode', 'title', 'tvshowtitle')))
+SVC_RATINGS = window_labels(*(SVC + name for name in RATINGS))
 
 
-def service_key(home):
+def service_key(tmdb_id, tmdb_type, season, episode):
     """The cache key (as listitem_item / hero_item build it) of the item TMDb Helper's service shows."""
-    tmdb_id = home.getProperty(SVC + 'monitor.tmdb_id')
-    tmdb_type = home.getProperty(SVC + 'monitor.tmdb_type')
     if not tmdb_id or not tmdb_type:
         return None
     tmdb_type = 'movie' if tmdb_type == 'movie' else 'tv'
     key = '%s:%s' % (tmdb_type, tmdb_id)
-    season = home.getProperty(SVC + 'monitor.season')
     if tmdb_type == 'tv' and season:
-        episode = home.getProperty(SVC + 'monitor.episode')
         key += ':s%s' % season + ('e%s' % episode if episode else '')
     return key
 
 
-def service_matches(home, key):
+def service_matches(key):
     """True when the service's item is the one behind key (an id key, or a title query key)."""
+    tmdb_id, tmdb_type, season, episode, title, show = info_labels(*SVC_IDENT)
     if not key.startswith('q:'):
-        return service_key(home) == key
+        return service_key(tmdb_id, tmdb_type, season, episode) == key
     rest = key[2:].split(':', 1)[1]
     name, last = rest.rsplit(':', 1)
     if last.startswith('s') and last[1:2].isdigit():  # season / episode of a show without a TMDb id
-        part = 's%s' % home.getProperty(SVC + 'monitor.season')
-        episode = home.getProperty(SVC + 'monitor.episode')
-        part += 'e%s' % episode if episode else ''
-        return part == last and home.getProperty(SVC + 'tvshowtitle').lower() == name
-    return home.getProperty(SVC + 'title').lower() == name
+        part = 's%s' % season + ('e%s' % episode if episode else '')
+        return part == last and show.lower() == name
+    return title.lower() == name
 
 
 class ServiceRatings(object):
@@ -366,28 +360,19 @@ class ServiceRatings(object):
     def poll(self, key):
         if key != self.key:
             self.key, self.seen = key, 0
-        if service_matches(self.home, key) and xbmc.getCondVisibility(SVC_DONE):
+        if service_matches(key) and xbmc.getCondVisibility(SVC_DONE):
             self.seen += 1
         else:
             self.seen = 0
         if self.seen < 2:
             return None
-        out = {}
-        for name in RATINGS:
-            value = self.home.getProperty(SVC + name)
-            if value:
-                out[name] = value
-        return out
+        return dict((name, value) for name, value in zip(RATINGS, info_labels(*SVC_RATINGS)) if value)
 
 
 def read_list(list_id):
-    """The first item of a hidden data list as ratings dict."""
-    out = {}
-    for name in RATINGS:
-        value = xbmc.getInfoLabel('Container(%d).ListItem(0).Property(%s)' % (list_id, name))
-        if value:
-            out[name] = value
-    return out
+    """The first item of a hidden data list as ratings dict (one info label call for all ratings)."""
+    values = info_labels(*('Container(%d).ListItem(0).Property(%s)' % (list_id, name) for name in RATINGS))
+    return dict((name, value) for name, value in zip(RATINGS, values) if value)
 
 
 class Fetch(object):
@@ -500,21 +485,35 @@ CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(Lis
         ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]'
         ' + !Skin.HasSetting(moonrise.hero.stay)')  # only while the hero follows the cards (setting, Look)
 CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
+# the focused item's labels listitem_item() needs, read with one info label call
+LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'ListItem.UniqueID(tmdb)',
+            'ListItem.Title', 'ListItem.Year', 'ListItem.Property(tvshow.tmdb_id)', 'ListItem.TVShowTitle',
+            'ListItem.Season', 'ListItem.Episode')
+# what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
+# (hero_key) and of a focused card (its path, else its label), who wrote the ratings last (src) and the
+# item TMDb Helper's service has answered for
+TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
+                'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label')
+               + window_labels(RT + 'src', SVC + 'tmdb_id'))
+
+
+def listitem_ident():
+    """The focused item's identity: its path, else its label (one info label call)."""
+    file_path, label = info_labels('ListItem.FileNameAndPath', 'ListItem.Label')
+    return file_path or label
 
 
 def listitem_item():
     """(key, type, id) of the focused item (ListItem.*): film, show, season or episode. The plugin
     path (None: nothing to ask TMDb) and the item's identity (path, else label: $EXP[VidInfo_RCardIs])
     go to CARD_ITEMS[key]. Also used by moonrise_studio.py for the video library."""
-    info = xbmc.getInfoLabel
-    ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
-    dbtype = info('ListItem.DBType')
+    file_path, label, dbtype, uid, title, year, show_id, show, season, episode = info_labels(*LISTITEM)
+    ident = file_path or label
     path = None
     tmdb_type, tmdb_id = None, None
     if dbtype in ('movie', 'tvshow'):
         tmdb_type = 'movie' if dbtype == 'movie' else 'tv'
-        tmdb_id = info('ListItem.UniqueID(tmdb)')
-        title, year = info('ListItem.Title'), info('ListItem.Year')
+        tmdb_id = uid
         if tmdb_id:
             key = '%s:%s' % (tmdb_type, tmdb_id)
             path = details_path(tmdb_type, tmdb_id)
@@ -523,8 +522,7 @@ def listitem_item():
             path = '%s?info=details&tmdb_type=%s&query=%s&year=%s&ratings=true' % (
                 PLUGIN, tmdb_type, quote(title, safe=''), year)
     elif dbtype in ('season', 'episode'):
-        tmdb_type, tmdb_id = dbtype, info('ListItem.Property(tvshow.tmdb_id)')
-        show, season, episode = info('ListItem.TVShowTitle'), info('ListItem.Season'), info('ListItem.Episode')
+        tmdb_type, tmdb_id = dbtype, show_id
         part = 's%s' % season + ('e%s' % episode if dbtype == 'episode' else '')
         extra = '&season=%s' % season + ('&episode=%s' % episode if dbtype == 'episode' else '')
         if season and (dbtype == 'season' or episode):
@@ -543,13 +541,17 @@ def listitem_item():
     return key, tmdb_type, tmdb_id
 
 
-def hero_item(offset=0):
-    label = 'Container(%d).ListItem(%d).' % (HERO, offset)
-    tmdb_id = xbmc.getInfoLabel(label + 'UniqueID(tmdb)')
-    tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(xbmc.getInfoLabel(label + 'DBType'))
+def hero_key(tmdb_id, dbtype):
+    """(key, type, id) of a spotlight item from its TMDb id and DBType, or Nones."""
+    tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(dbtype)
     if not tmdb_id or not tmdb_type:
         return None, None, None
     return '%s:%s' % (tmdb_type, tmdb_id), tmdb_type, tmdb_id
+
+
+def hero_item(offset=0):
+    label = 'Container(%d).ListItem(%d).' % (HERO, offset)
+    return hero_key(*info_labels(label + 'UniqueID(tmdb)', label + 'DBType'))
 
 
 def home_main():
@@ -642,8 +644,11 @@ def home_main():
             ratings_on = xbmc.getCondVisibility(RATINGS_ON)
             trailer_on = xbmc.getCondVisibility(TRAILER_ON)
 
+        # one info label call for this tick (TICK_LABELS): the spotlight's position, both probes below,
+        # the ratings' writer and the item TMDb Helper's service has answered for
+        pos, hero_id, hero_type, li_path, li_label, rt_src, svc_id = info_labels(*TICK_LABELS)
+
         # --- spotlight rotation ------------------------------------------------------------
-        pos = xbmc.getInfoLabel('Container(%d).CurrentItem' % HERO)
         if pos != last_pos:
             activity = now
         if secs <= 0 or pos != last_pos or not xbmc.getCondVisibility(READY):
@@ -658,9 +663,9 @@ def home_main():
         # --- the item the hero shows: a focused card, else the spotlight item ----------------------
         card_on = xbmc.getCondVisibility(CARD)
         if card_on:
-            now_probe = ('card', xbmc.getInfoLabel('ListItem.FileNameAndPath') or xbmc.getInfoLabel('ListItem.Label'))
+            now_probe = ('card', li_path or li_label)
         else:
-            now_probe = ('hero', hero_item())
+            now_probe = ('hero', hero_key(hero_id, hero_type))
         if now_probe != probe:
             # still moving: nothing more this tick (the hero follows once the focus rests)
             probe = now_probe
@@ -677,7 +682,7 @@ def home_main():
             current = item
         now_ident = CARD_ITEMS.get(card[0], (None, ''))[1] if is_card else ''
         # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
-        lib_wrote = home.getProperty(RT + 'src') == 'lib'
+        lib_wrote = rt_src == 'lib'
         if lib_wrote:
             write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
         if current != item or now_ident != item_ident or lib_wrote:
@@ -800,7 +805,7 @@ def home_main():
                 last_uid, activity = uid, now
             if not uid or uid == tmdb_settled:
                 tmdb_wait[0] = None
-            elif home.getProperty('TMDbHelper.ListItem.tmdb_id') == uid:
+            elif svc_id == uid:
                 tmdb_wait[0], tmdb_settled = None, uid
             elif uid != tmdb_wait[0]:
                 tmdb_wait[:] = [uid, now]
@@ -841,18 +846,16 @@ def home_main():
 # ==============================================================================================
 def player_item():
     """(cache key, plugin path, tmdb id) for the playing video, or Nones."""
-    tmdb_id = xbmc.getInfoLabel('VideoPlayer.UniqueID(tmdb)')
+    tmdb_id, title, year, show = info_labels('VideoPlayer.UniqueID(tmdb)', 'VideoPlayer.Title',
+                                             'VideoPlayer.Year', 'VideoPlayer.TvShowTitle')
     if xbmc.getCondVisibility('VideoPlayer.Content(movies)'):
         if tmdb_id:
             return 'movie:%s' % tmdb_id, details_path('movie', tmdb_id), tmdb_id
-        title = xbmc.getInfoLabel('VideoPlayer.Title')
-        year = xbmc.getInfoLabel('VideoPlayer.Year')
         if title:
             path = '%s?info=details&tmdb_type=movie&query=%s&year=%s&ratings=true' % (
                 PLUGIN, quote(title, safe=''), year)
             return 'q:movie:%s:%s' % (title.lower(), year), path, ''
     elif xbmc.getCondVisibility('VideoPlayer.Content(episodes)'):
-        show = xbmc.getInfoLabel('VideoPlayer.TvShowTitle')
         if show:
             path = '%s?info=details&tmdb_type=tv&query=%s&ratings=true' % (PLUGIN, quote(show, safe=''))
             return 'q:tv:%s' % show.lower(), path, ''

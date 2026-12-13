@@ -57,6 +57,7 @@ import xbmcvfs
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import moonrise_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties, dark art)
+from moonrise_common import info_labels  # noqa: E402  (several info labels in one call)
 
 HOME = 10000
 LIBRARY = 10025
@@ -78,6 +79,9 @@ TMDB_TIMEOUT = 8.0
 RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
 # who wrote Window(Home).Property(moonrise.rt.*): "lib" = this loop
 RT_SRC = 'moonrise.rt.src'
+# info dialog: the item's labels read when the focus rests (one info label call)
+ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
+               'ListItem.Director')
 # the video library in front: Window.IsTopMost only knows dialogs (always false for the library window)
 LIB_FRONT = 'Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
@@ -293,19 +297,19 @@ def reviews_get(key, path, **params):
         return {}
 
 
-def reviews_info(name):
-    return xbmc.getInfoLabel('ListItem.' + name)
+REVIEW_LABELS = tuple('ListItem.' + name for name in (
+    'DBType', 'UniqueID(tmdb)', 'IMDBNumber', 'Title', 'Year', 'Property(tvshow.tmdb_id)', 'TVShowTitle'))
 
 
 def reviews_current_item():
     """(tmdb type, what identifies it) of the dialog's item, or None for items without reviews."""
-    dbtype = reviews_info('DBType')
+    dbtype, uid, imdb, title, year, show_id, show = info_labels(*REVIEW_LABELS)
     if dbtype == 'movie':
-        return ('movie', reviews_info('UniqueID(tmdb)'), reviews_info('IMDBNumber'), reviews_info('Title'), reviews_info('Year'))
+        return ('movie', uid, imdb, title, year)
     if dbtype == 'tvshow':
-        return ('tv', reviews_info('UniqueID(tmdb)'), '', reviews_info('Title'), reviews_info('Year'))
+        return ('tv', uid, '', title, year)
     if dbtype in ('season', 'episode'):
-        return ('tv', reviews_info('Property(tvshow.tmdb_id)'), '', reviews_info('TVShowTitle'), '')
+        return ('tv', show_id, '', show, '')
     return None
 
 
@@ -489,9 +493,8 @@ def main():
                 elif item is None or now - full_at >= (FULL_EVERY if now - activity < IDLE_AFTER else FULL_IDLE):
                     # the item's labels: not while the focus moves (the page slides then)
                     full_at = now
-                    tmdb_type = info('ListItem.Property(tmdb_type)')
-                    uid = info('ListItem.UniqueID(tmdb)')
-                    labels = tuple(info('ListItem.' + name) for name in ('Studio', 'Writer', 'Director'))
+                    tmdb_type, uid, *labels = info_labels(*ITEM_LABELS)
+                    labels = tuple(labels)
                     ratings_on = xbmc.getCondVisibility(RATINGS_ON)
                     dark.update()  # one label read, PIL only for new art
                     if (tmdb_type, uid) + labels != item:
@@ -648,7 +651,7 @@ def videos():
                 if away > 3:
                     break
             if topmost:
-                ident = info('ListItem.FileNameAndPath') or info('ListItem.Label')
+                ident = mh.listitem_ident()
                 if ident != seen:
                     # the focus moves (scrolling, a new folder): nothing more until it rests for a tick
                     seen, settled, activity = ident, False, now
