@@ -763,31 +763,52 @@
 			<top>9</top>
 			<width>dlosd_track_w</width>
 			<height>12</height>
-			<control type="image">
+			<control type="group">
 				<left>0</left>
 				<top>0</top>
 				<width>dlosd_track_w</width>
 				<height>12</height>
-				<texture border="6,0,6,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12.png</texture>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texture border="12,0,12,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12_2x.png</texture>
+					<include>MR_Half</include>
+				</control>
 			</control>
-			<control type="progress">
+			<control type="group">
 				<left>0</left>
 				<top>0</top>
 				<width>dlosd_track_w</width>
 				<height>12</height>
-				<info>Player.ProgressCache</info>
-				<texturebg border="6,0,6,0" colordiffuse="clear">moonrise/track_12.png</texturebg>
-				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12.png</midtexture>
-				<visible>Player.SeekEnabled</visible>
+				<control type="progress">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<info>Player.ProgressCache</info>
+					<texturebg border="12,0,12,0" colordiffuse="clear">moonrise/track_12_2x.png</texturebg>
+					<midtexture border="12,0,12,0" colordiffuse="$VAR[MR_Line2]">moonrise/track_12_2x.png</midtexture>
+					<visible>Player.SeekEnabled</visible>
+					<include>MR_Half</include>
+				</control>
 			</control>
-			<control type="progress">
+			<control type="group">
 				<left>0</left>
 				<top>0</top>
 				<width>dlosd_track_w</width>
 				<height>12</height>
-				<info>Player.SeekBar</info>
-				<texturebg border="6,0,6,0" colordiffuse="clear">moonrise/track_12.png</texturebg>
-				<midtexture border="6,0,6,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_12.png</midtexture>
+				<control type="progress">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<info>Player.SeekBar</info>
+					<texturebg border="12,0,12,0" colordiffuse="clear">moonrise/track_12_2x.png</texturebg>
+					<midtexture border="12,0,12,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_12_2x.png</midtexture>
+					<include>MR_Half</include>
+				</control>
 			</control>
 			<control type="group">
 				<left>-3</left>
@@ -863,9 +884,10 @@
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
-					<width>120</width>
-					<height>32</height>
-					<texture border="16,0,16,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_32.png</texture>
+					<width>240</width>
+					<height>64</height>
+					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_32_2x.png</texture>
+					<include>MR_Half</include>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -1589,10 +1611,11 @@
 			<control type="image">
 				<left>0</left>
 				<top>2</top>
-				<width>516</width>
-				<height>56</height>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<width>1032</width>
+				<height>112</height>
+				<texture border="40" colordiffuse="$VAR[MR_Accent]">moonrise/card16_2x.png</texture>
 				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+				<include>MR_Half</include>
 			</control>
 			<control type="image">
 				<left>14</left>
@@ -1990,14 +2013,44 @@
 				<animation type="Conditional" condition="[Control.HasFocus($PARAM[id]) | [$PARAM[active]]]" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>64</height>
 					<label/>
-					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
-					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
+					<texturefocus/>
+					<texturenofocus/>
 					<enable>$PARAM[enable]</enable>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
@@ -2010,14 +2063,21 @@
 					<onup condition="$PARAM[onup2_if]">$PARAM[onup2]</onup>
 					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[MROSD_IsPVR]">7100</ondown>
 				</control>
-				<control type="image">
+				<control type="group">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
 					<height>64</height>
-					<texture border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texture>
-					<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
+						<visible>[$PARAM[active]] + !Control.HasFocus($PARAM[id])</visible>
+						<include>Anim_FocusFill</include>
+						<include>MR_Half</include>
+					</control>
 				</control>
 				<!-- one grouplist per state, faded as a whole: with the states side by side in one grouplist, a
 				     fading-out icon and label still take their place, and the centred text jumps while focus moves -->
@@ -2130,6 +2190,36 @@
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>64</height>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>200%</width>
+						<height>200%</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
@@ -2141,8 +2231,8 @@
 					<textoffsetx>0</textoffsetx>
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-					<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
-					<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_64.png</texturenofocus>
+					<texturefocus/>
+					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
@@ -2605,13 +2695,38 @@
 							<bottom>-34</bottom>
 							<texture border="56,0,56,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_64_glow.png</texture>
 						</control>
-						<control type="image">
+						<control type="group">
 							<left>-5</left>
 							<top>-5</top>
 							<right>-5</right>
 							<bottom>-5</bottom>
-							<texture border="37,0,37,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_64_ring.png</texture>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>200%</width>
+								<height>200%</height>
+								<texture border="74,0,74,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_64_ring_2x.png</texture>
+								<include>MR_Half</include>
+							</control>
 						</control>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>488</width>
+						<height>128</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64_2x.png</texture>
+						<visible>Control.HasFocus(70060)</visible>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>488</width>
+						<height>128</height>
+						<texture border="64,0,64,0" colordiffuse="$VAR[MROSD_SleepRest]">moonrise/pill_64_2x.png</texture>
+						<visible>!Control.HasFocus(70060)</visible>
+						<include>MR_Half</include>
 					</control>
 					<control type="button" id="70060">
 						<left>0</left>
@@ -2619,8 +2734,8 @@
 						<width>244</width>
 						<height>64</height>
 						<label/>
-						<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
-						<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MROSD_SleepRest]">moonrise/pill_64.png</texturenofocus>
+						<texturefocus/>
+						<texturenofocus/>
 						<onclick condition="String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">SetProperty(moonrise.sleepafter,1,home)</onclick>
 						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">CancelAlarm(moonrisesleep,silent)</onclick>
 						<onclick condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">ClearProperty(moonrise.sleepafter,home)</onclick>
