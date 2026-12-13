@@ -36,7 +36,7 @@ ROWS_LIST = 9580  # settings: one item per used row, packed from slot 1
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
-RATING_OFF = ('metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
