@@ -199,7 +199,7 @@ RECHECK = 'moonrise.art.recheck'
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
 # slider position when nothing is set
-DEFAULT_STRENGTH = 0.5
+DEFAULT_STRENGTH = 0.33
 # chroma factor at 0 % on the slider (below half the colour the palette turns a flat grey)
 SLIDER_FLOOR = 0.5
 
@@ -209,7 +209,7 @@ def log(msg, level=xbmc.LOGDEBUG):
 
 
 def strength():
-    """The slider's value as 0.0-1.0 (0.5 when unset or unreadable)."""
+    """The slider's value as 0.0-1.0 (0.33 when unset or unreadable)."""
     value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH).strip().lower()
     value = LEGACY.get(value, value)
     if value == '':

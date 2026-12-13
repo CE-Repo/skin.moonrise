@@ -980,6 +980,38 @@
 					<texture/>
 					<visible>[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]643)] | [Control.IsVisible($PARAM[base]644)]</visible>
 				</control>
+				<!-- the IMDb Top 250 suffix ("#179") takes about one slot more: it counts like an award shield
+				     (66k = awards + Top 250 >= k, at most 4), so the row stays inside the panel -->
+				<control type="image" id="$PARAM[base]660">
+					<width>0</width>
+					<height>0</height>
+					<texture/>
+					<visible>$EXP[VidInfo_Has_top250]</visible>
+				</control>
+				<control type="image" id="$PARAM[base]661">
+					<width>0</width>
+					<height>0</height>
+					<texture/>
+					<visible>Control.IsVisible($PARAM[base]651) | Control.IsVisible($PARAM[base]660)</visible>
+				</control>
+				<control type="image" id="$PARAM[base]662">
+					<width>0</width>
+					<height>0</height>
+					<texture/>
+					<visible>Control.IsVisible($PARAM[base]652) | [Control.IsVisible($PARAM[base]651) + Control.IsVisible($PARAM[base]660)]</visible>
+				</control>
+				<control type="image" id="$PARAM[base]663">
+					<width>0</width>
+					<height>0</height>
+					<texture/>
+					<visible>Control.IsVisible($PARAM[base]653) | [Control.IsVisible($PARAM[base]652) + Control.IsVisible($PARAM[base]660)]</visible>
+				</control>
+				<control type="image" id="$PARAM[base]664">
+					<width>0</width>
+					<height>0</height>
+					<texture/>
+					<visible>Control.IsVisible($PARAM[base]654) | [Control.IsVisible($PARAM[base]653) + Control.IsVisible($PARAM[base]660)]</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -988,6 +1020,7 @@
 		<param name="width">500</param>
 		<param name="base">61</param>
 		<param name="limit">true</param>
+		<param name="gap">24</param>
 		<definition>
 			<control type="grouplist">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1000,6 +1033,7 @@
 				<include content="VidView_RatingSlots">
 					<param name="base" value="$PARAM[base]"/>
 					<param name="limit" value="$PARAM[limit]"/>
+					<param name="gap" value="$PARAM[gap]"/>
 				</include>
 			</control>
 		</definition>
@@ -1009,26 +1043,28 @@
 		<param name="limit">true</param>
 		<param name="img_top">2</param>
 		<param name="lbl_top">0</param>
+		<!-- the limited bar (library panel, 500 wide) keeps five slots inside with a slightly tighter gap -->
+		<param name="gap">24</param>
 		<definition>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="1"/><param name="cap" value="true"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="2"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]102) | ![[Control.IsVisible($PARAM[base]211) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="3"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]103) | ![[Control.IsVisible($PARAM[base]222) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]221) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="4"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]104) | ![[Control.IsVisible($PARAM[base]233) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]232) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]231) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="5"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]105) | ![[Control.IsVisible($PARAM[base]244) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]243) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]242) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]241) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="6"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]106) | ![[Control.IsVisible($PARAM[base]255)] | [Control.IsVisible($PARAM[base]254) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]253) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]252) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]251) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="7"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]107) | ![[Control.IsVisible($PARAM[base]265)] | [Control.IsVisible($PARAM[base]264) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]263) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]262) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]261) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="8"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]108) | ![[Control.IsVisible($PARAM[base]275)] | [Control.IsVisible($PARAM[base]274) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]273) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]272) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]271) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="9"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]109) | ![[Control.IsVisible($PARAM[base]285)] | [Control.IsVisible($PARAM[base]284) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]283) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]282) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]281) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="10"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]110) | ![[Control.IsVisible($PARAM[base]295)] | [Control.IsVisible($PARAM[base]294) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]293) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]292) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]291) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="11"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]111) | ![[Control.IsVisible($PARAM[base]305)] | [Control.IsVisible($PARAM[base]304) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]303) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]302) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]301) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="12"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]112) | ![[Control.IsVisible($PARAM[base]315)] | [Control.IsVisible($PARAM[base]314) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]313) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]312) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]311) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="13"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]113) | ![[Control.IsVisible($PARAM[base]325)] | [Control.IsVisible($PARAM[base]324) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]323) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]322) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]321) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="14"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]114) | ![[Control.IsVisible($PARAM[base]335)] | [Control.IsVisible($PARAM[base]334) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]333) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]332) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]331) + Control.IsVisible($PARAM[base]654)]]"/></include>
-			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="n" value="15"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]115) | ![[Control.IsVisible($PARAM[base]345)] | [Control.IsVisible($PARAM[base]344) + Control.IsVisible($PARAM[base]651)] | [Control.IsVisible($PARAM[base]343) + Control.IsVisible($PARAM[base]652)] | [Control.IsVisible($PARAM[base]342) + Control.IsVisible($PARAM[base]653)] | [Control.IsVisible($PARAM[base]341) + Control.IsVisible($PARAM[base]654)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="1"/><param name="cap" value="true"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="2"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]102) | ![[Control.IsVisible($PARAM[base]211) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="3"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]103) | ![[Control.IsVisible($PARAM[base]222) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]221) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="4"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]104) | ![[Control.IsVisible($PARAM[base]233) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]232) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]231) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="5"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]105) | ![[Control.IsVisible($PARAM[base]244) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]243) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]242) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]241) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="6"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]106) | ![[Control.IsVisible($PARAM[base]255)] | [Control.IsVisible($PARAM[base]254) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]253) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]252) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]251) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="7"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]107) | ![[Control.IsVisible($PARAM[base]265)] | [Control.IsVisible($PARAM[base]264) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]263) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]262) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]261) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="8"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]108) | ![[Control.IsVisible($PARAM[base]275)] | [Control.IsVisible($PARAM[base]274) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]273) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]272) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]271) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="9"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]109) | ![[Control.IsVisible($PARAM[base]285)] | [Control.IsVisible($PARAM[base]284) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]283) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]282) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]281) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="10"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]110) | ![[Control.IsVisible($PARAM[base]295)] | [Control.IsVisible($PARAM[base]294) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]293) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]292) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]291) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="11"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]111) | ![[Control.IsVisible($PARAM[base]305)] | [Control.IsVisible($PARAM[base]304) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]303) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]302) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]301) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="12"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]112) | ![[Control.IsVisible($PARAM[base]315)] | [Control.IsVisible($PARAM[base]314) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]313) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]312) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]311) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="13"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]113) | ![[Control.IsVisible($PARAM[base]325)] | [Control.IsVisible($PARAM[base]324) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]323) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]322) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]321) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="14"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]114) | ![[Control.IsVisible($PARAM[base]335)] | [Control.IsVisible($PARAM[base]334) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]333) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]332) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]331) + Control.IsVisible($PARAM[base]664)]]"/></include>
+			<include content="VidInfo_RatingSlot"><param name="img_top" value="$PARAM[img_top]"/><param name="lbl_top" value="$PARAM[lbl_top]"/><param name="gap" value="$PARAM[gap]"/><param name="n" value="15"/><param name="cap" value="![$PARAM[limit]] | Control.IsVisible($PARAM[base]115) | ![[Control.IsVisible($PARAM[base]345)] | [Control.IsVisible($PARAM[base]344) + Control.IsVisible($PARAM[base]661)] | [Control.IsVisible($PARAM[base]343) + Control.IsVisible($PARAM[base]662)] | [Control.IsVisible($PARAM[base]342) + Control.IsVisible($PARAM[base]663)] | [Control.IsVisible($PARAM[base]341) + Control.IsVisible($PARAM[base]664)]]"/></include>
 		</definition>
 	</include>
 	<variable name="VidView_WhenTitle">
-		<value condition="ListItem.IsResumable">$LOCALIZE[31074]</value>
+		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31074]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">$LOCALIZE[31078]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">$LOCALIZE[31079]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">$LOCALIZE[31083]</value>
@@ -1046,7 +1082,7 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="VidView_WhenLine">
-		<value condition="ListItem.IsResumable">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
+		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
 		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
 		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
 		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
@@ -1535,7 +1571,7 @@
 			</control>
 			<include content="VidInfo_PillRows">
 				<param name="ghost" value="$PARAM[ghost]"/>
-				<param name="width" value="556"/>
+				<param name="width" value="vv_panel_w"/>
 				<param name="visible" value="!ListItem.IsParentFolder"/>
 				<param name="gap" value="8"/>
 				<param name="split" value="true"/>
@@ -1626,6 +1662,7 @@
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="500"/>
 				<param name="base" value="61"/>
+				<param name="gap" value="20"/>
 			</include>
 		</definition>
 	</include>
@@ -2218,7 +2255,7 @@
 	</variable>
 	<variable name="VidView_SpotEnd">
 		<value condition="$EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)">$VAR[VidView_ProgressTitle]</value>
-		<value condition="ListItem.IsResumable">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
+		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31659] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord]</value>
 		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31659] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord]</value>
 		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>

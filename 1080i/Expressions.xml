@@ -6,6 +6,11 @@
 	<expression name="ShowWatchedMarkers">String.IsEmpty(Skin.String(moonrise.watchedmarkers)) | String.IsEqual(Skin.String(moonrise.watchedmarkers),both) | String.IsEqual(Skin.String(moonrise.watchedmarkers),watched)</expression>
 	<expression name="ListItemIsVideoFile">!ListItem.IsFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</expression>
 	<expression name="ListItemUnwatched">Integer.IsEqual(ListItem.PlayCount,0) + !ListItem.IsResumable</expression>
+	<!-- the focused / shown item is resumable, for cards and panels OUTSIDE a list layout. Kodi keeps one cached value per
+	     condition text and window per frame, and list layouts (watched markers: ListItem.IsResumable) evaluate the same
+	     text for their own items: a card reading it after them got a row item's value, so "Weiterschauen" and the
+	     running-time title took turns. ListItem(0) is the same item under a text no list layout uses -->
+	<expression name="MR_LIResumable">ListItem(0).IsResumable</expression>
 	<expression name="ListItemWatched">Integer.IsGreater(ListItem.PlayCount,0)</expression>
 	<expression name="OSDPanelOpen">Window.IsVisible(SliderDialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings)</expression>
 </includes>

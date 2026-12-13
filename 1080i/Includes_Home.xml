@@ -71,7 +71,8 @@
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
-	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
+	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, moonrise_more) -->
+	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(moonrise_more))</expression>
 	<!-- variables -->
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
@@ -214,6 +215,7 @@
 	<expression name="Home_CaptionTitleA">!String.IsEqual(Skin.String(moonrise.caption.A),info)</expression>
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(moonrise.caption.C),info)</expression>
 	<variable name="Home_PosterCaption">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowA_Rewatch] + Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31904]</value>
 		<value condition="$EXP[MR_RowA_ShowsEnd] + !String.IsEmpty(ListItem.Duration)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
@@ -221,6 +223,7 @@
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="Home_PosterCaptionC">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[MR_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[MR_DurItem]</value>
@@ -621,15 +624,17 @@
 					<left>28</left>
 					<top>home_hero_text_y</top>
 					<width>620</width>
-					<height>410</height>
+					<height>440</height>
 					<visible>$PARAM[has]</visible>
 					<!-- with the poster: title cap line level with the poster top (33) -->
 					<animation effect="slide" start="0,0" end="270,9" time="0" condition="$EXP[Home_HeroPosterOn] + [$PARAM[has]]">Conditional</animation>
+					<!-- the grouplist cuts off what runs past its height: 430 so the tallest plot (no poster, one line more)
+					     is not clipped; the textboxes' own heights keep the plot above the ratings row -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>6</top>
 						<width>1000</width>
-						<height>400</height>
+						<height>430</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
@@ -720,7 +725,16 @@
 							<font>ui_22_bold</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Tagline]</label>
-							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>!String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+						</control>
+						<control type="label">
+							<width>810</width>
+							<height>26</height>
+							<aligny>center</aligny>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Tagline]</label>
+							<visible>!String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
 						</control>
 						<!-- the plot sits right under the tagline (4 px); the tagline itself sits 12 px under the pills -->
 						<control type="image">
@@ -729,7 +743,8 @@
 							<texture/>
 							<visible>!String.IsEmpty($PARAM[li].Tagline)</visible>
 						</control>
-						<!-- plot: 540 wide, so it stays clear of the art on the right; heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
+						<!-- plot: 540 wide, so it stays clear of the art on the right (810 without the poster: the same right edge, 838, as with it; without the poster the text block also sits 9 px higher
+					     and the ratings stay at 414, so there each variant holds one line more); heights: whole lines of ui_22_reg (26.4 px) plus ~3 px for the last line's descenders (g, p, y):
 					     6 lines, 5 below a wrapped title; one line less each below a tagline (the buttons sit bottom right, so every hero uses this layout).
 					     A long plot scrolls by itself -->
 						<control type="textbox">
@@ -739,7 +754,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>240</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -748,7 +772,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>213</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) + !$EXP[MR_LogoHero$PARAM[v]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -757,7 +790,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>186</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
 						</control>
 						<control type="textbox">
 							<width>540</width>
@@ -766,7 +808,16 @@
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[$PARAM[li].Plot]</label>
 							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline)</visible>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + $EXP[Home_HeroPosterOn]</visible>
+						</control>
+						<control type="textbox">
+							<width>810</width>
+							<height>160</height>
+							<font>ui_22_reg</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[$PARAM[li].Plot]</label>
+							<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+							<visible>[Integer.IsGreater(Container($PARAM[tid]3).NumPages,1) | $EXP[MR_LogoHero$PARAM[v]]] + !String.IsEmpty($PARAM[li].Tagline) + !$EXP[Home_HeroPosterOn]</visible>
 						</control>
 					</control>
 					<control type="group">
@@ -944,10 +995,11 @@
 						</include>
 					</control>
 				</control>
+				<!-- ends before the buttons / the Regie-Genre chip bottom right (left edge 1243), so a long row never runs under them -->
 				<control type="grouplist">
 					<left>28</left>
 					<top>$PARAM[ratings_y]</top>
-					<width>1560</width>
+					<width>1187</width>
 					<height>32</height>
 					<orientation>horizontal</orientation>
 					<itemgap>0</itemgap>
@@ -1146,6 +1198,11 @@
 	<variable name="Home_HeroAudioLI">
 		<value condition="!String.IsEmpty(ListItem.AudioCodec)">$VAR[Home_HeroAudioCodecLI]$VAR[Home_HeroAudioChannelsLI, ,]</value>
 	</variable>
+	<!-- narrow library panel (500 wide): Dolby Digital Plus as DD+ (Dolby Digital stays spelled out), so 4K · Dolby Vision · audio · Atmos fit in one row -->
+	<variable name="Home_HeroAudioShortLI">
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">DD+$VAR[Home_HeroAudioChannelsLI, ,]</value>
+		<value condition="!String.IsEmpty(ListItem.AudioCodec)">$VAR[Home_HeroAudioCodecLI]$VAR[Home_HeroAudioChannelsLI, ,]</value>
+	</variable>
 	<variable name="Home_HeroResLI">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
 		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
@@ -1154,7 +1211,7 @@
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
 	</variable>
 	<variable name="Home_PlayLine2LI">
-		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
+		<value condition="$EXP[MR_LIResumable]">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="Home_HeroRuntimeLI">
@@ -1167,7 +1224,7 @@
 		<value>$VAR[MR_YearLI]</value>
 	</variable>
 	<variable name="Home_PlayLabelLI">
-		<value condition="ListItem.IsResumable">$LOCALIZE[31668]</value>
+		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31668]</value>
 		<value>$LOCALIZE[208]</value>
 	</variable>
 	<variable name="Home_PlayIconLI">
@@ -1207,6 +1264,11 @@
 			</control>
 		</definition>
 	</include>
+	<!-- label of a "more" tile: the card's own tile names itself (e.g. "All short films"), others read "See all" -->
+	<variable name="Home_MoreLabel">
+		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))">$INFO[ListItem.Label]</value>
+		<value>$LOCALIZE[31228]</value>
+	</variable>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
@@ -1243,7 +1305,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
@@ -1311,7 +1373,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
@@ -1574,6 +1636,10 @@
 		<param name="limit2">20</param>
 		<param name="sortby2">random</param>
 		<param name="sortorder2">descending</param>
+		<!-- optional tile at the end of the list (drawn like "See all", Home_IsMoreItem): label, action, when -->
+		<param name="morelabel">$LOCALIZE[31228]</param>
+		<param name="moreaction">noop</param>
+		<param name="morevisible">false</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -1652,6 +1718,14 @@
 					</focusedlayout>
 					<content target="videos" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
 					<content target="videos" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
+					<content>
+						<item>
+							<label>$PARAM[morelabel]</label>
+							<property name="moonrise_more">1</property>
+							<onclick>$PARAM[moreaction]</onclick>
+							<visible>$PARAM[morevisible]</visible>
+						</item>
+					</content>
 				</control>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -1678,7 +1752,7 @@
 				<top>78</top>
 				<right>28</right>
 				<height>240</height>
-				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder]</visible>
+				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder] + String.IsEmpty(Container($PARAM[id]).ListItem.Property(moonrise_more))</visible>
 				<animation effect="fade" start="0" end="100" time="340" tween="sine" easing="out">Visible</animation>
 				<control type="image">
 					<left>-16</left>
@@ -1816,6 +1890,9 @@
 				<param name="content" value="$VAR[MR_RowA_Path]"/>
 				<param name="content2" value="$VAR[MR_RowA_Path2]"/>
 				<param name="limit2" value="10"/>
+				<param name="morelabel" value="$LOCALIZE[31990]"/>
+				<param name="moreaction" value="ActivateWindow(Videos,videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%7D,return)"/>
+				<param name="morevisible" value="$EXP[MR_RowA_FbShort]"/>
 				<param name="sortby" value="$VAR[MR_RowA_Sort]"/>
 				<param name="sortorder" value="$VAR[MR_RowA_Order]"/>
 				<param name="caption" value="$VAR[Home_PosterCaption]"/>
