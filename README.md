@@ -36,6 +36,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 - **Titles as text or clearlogo** (*Skin settings → Artwork*, text by default): Home spotlight, info page and the video library views show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
 - **Title in the player** – its own switch for the Video OSD and the info during playback: text (default) or the playing title's clearlogo.
 - **Watched in greyscale:** watched titles in the Home spotlight lose their colour (off by default).
+- **Cycle fanart** (*Skin settings → Artwork*, off by default; 10, 20 or 30 seconds per picture): the large fanart of the Home spotlight, the focused card, the video and music info pages and the library spotlights changes through the item's extra fanart (Kodi's `fanart1` … `fanart9`) in a shuffled order while the focus rests on it. Works without TMDb Helper; items with only one fanart stay as they are.
 
 ### Also
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.

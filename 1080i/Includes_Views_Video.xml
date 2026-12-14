@@ -2234,7 +2234,9 @@
 	<!-- Spotlight (502) -->
 	<expression name="VidView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
 	<variable name="VidView_SpotFanart">
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(moonrise.fanart)) + String.IsEqual(Window(Home).Property(moonrise.fanart.base),ListItem.Art(fanart))">$INFO[Window(Home).Property(moonrise.fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(moonrise.fanart)) + String.IsEqual(Window(Home).Property(moonrise.fanart.base),ListItem.Art(tvshow.fanart))">$INFO[Window(Home).Property(moonrise.fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>

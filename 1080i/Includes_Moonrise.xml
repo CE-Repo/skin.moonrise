@@ -12,6 +12,82 @@
 		<value condition="!$EXP[MR_TMDbHInstalled]">$LOCALIZE[31111]</value>
 		<value>$LOCALIZE[31110]</value>
 	</variable>
+	<!-- "Cycle fanart" (Skin settings > Artwork, scripts/moonrise_fanart.py): the big fanart of the focused item changes
+	     through its extra fanart. MR_CycleArt0 is the item's own fanart, MR_CycleArt1-9 its extra slots: the Home
+	     spotlight while it is shown, else the focused item / the open info dialog's item. The fanart variables show
+	     Window(Home).Property(moonrise.fanart) only while moonrise.fanart.base is their own item's fanart -->
+	<expression name="MR_FanartCycleOn">!String.IsEmpty(Skin.String(moonrise.fanart.cycle))</expression>
+	<expression name="MR_CycleHero">[Window.IsActive(home) + String.IsEmpty(Window(Home).Property(moonrise.art.info)) + !$EXP[Home_CardHero]]</expression>
+	<variable name="MR_CycleArt0">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart))">$INFO[ListItem.Art(artist.fanart)]</value>
+	</variable>
+	<variable name="MR_CycleArt1">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart1))">$INFO[Container(9101).ListItem.Art(fanart1)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart1))">$INFO[ListItem.Art(fanart1)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart1))">$INFO[ListItem.Art(tvshow.fanart1)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart1))">$INFO[ListItem.Art(artist.fanart1)]</value>
+	</variable>
+	<variable name="MR_CycleArt2">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart2))">$INFO[Container(9101).ListItem.Art(fanart2)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart2))">$INFO[ListItem.Art(fanart2)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart2))">$INFO[ListItem.Art(tvshow.fanart2)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart2))">$INFO[ListItem.Art(artist.fanart2)]</value>
+	</variable>
+	<variable name="MR_CycleArt3">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart3))">$INFO[Container(9101).ListItem.Art(fanart3)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart3))">$INFO[ListItem.Art(fanart3)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart3))">$INFO[ListItem.Art(tvshow.fanart3)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart3))">$INFO[ListItem.Art(artist.fanart3)]</value>
+	</variable>
+	<variable name="MR_CycleArt4">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart4))">$INFO[Container(9101).ListItem.Art(fanart4)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart4))">$INFO[ListItem.Art(fanart4)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart4))">$INFO[ListItem.Art(tvshow.fanart4)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart4))">$INFO[ListItem.Art(artist.fanart4)]</value>
+	</variable>
+	<variable name="MR_CycleArt5">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart5))">$INFO[Container(9101).ListItem.Art(fanart5)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart5))">$INFO[ListItem.Art(fanart5)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart5))">$INFO[ListItem.Art(tvshow.fanart5)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart5))">$INFO[ListItem.Art(artist.fanart5)]</value>
+	</variable>
+	<variable name="MR_CycleArt6">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart6))">$INFO[Container(9101).ListItem.Art(fanart6)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart6))">$INFO[ListItem.Art(fanart6)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart6))">$INFO[ListItem.Art(tvshow.fanart6)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart6))">$INFO[ListItem.Art(artist.fanart6)]</value>
+	</variable>
+	<variable name="MR_CycleArt7">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart7))">$INFO[Container(9101).ListItem.Art(fanart7)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart7))">$INFO[ListItem.Art(fanart7)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart7))">$INFO[ListItem.Art(tvshow.fanart7)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart7))">$INFO[ListItem.Art(artist.fanart7)]</value>
+	</variable>
+	<variable name="MR_CycleArt8">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart8))">$INFO[Container(9101).ListItem.Art(fanart8)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart8))">$INFO[ListItem.Art(fanart8)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart8))">$INFO[ListItem.Art(tvshow.fanart8)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart8))">$INFO[ListItem.Art(artist.fanart8)]</value>
+	</variable>
+	<variable name="MR_CycleArt9">
+		<value condition="$EXP[MR_CycleHero] + !String.IsEmpty(Container(9101).ListItem.Art(fanart9))">$INFO[Container(9101).ListItem.Art(fanart9)]</value>
+		<value condition="$EXP[MR_CycleHero]"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart9))">$INFO[ListItem.Art(fanart9)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart9))">$INFO[ListItem.Art(tvshow.fanart9)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart9))">$INFO[ListItem.Art(artist.fanart9)]</value>
+	</variable>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>
