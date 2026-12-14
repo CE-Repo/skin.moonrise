@@ -68,7 +68,7 @@ def grid(rows):
     for g in range(2, cells + 1):
         focus += ['Control.HasFocus(%d)' % nid(g), 'Control.HasFocus(%d)' % wid(g)]
     out += expression('Home_RowsFocus', ' | '.join(focus))
-    out += expression('Home_GOn1', '$EXP[Home_HasB]')
+    out += expression('Home_GOn1', '$EXP[Home_HasB] | Container(9130).IsUpdating')
     for g in range(2, cells + 1):
         out += expression('Home_GOn%d' % g, '$EXP[CustomRow%dOn]' % (g - 1))
     out += expression('Home_GWide1', '$EXP[Home_GOn1] + Integer.IsEqual(Container(9930).NumItems,1)')
@@ -108,6 +108,13 @@ def grid(rows):
             out += variable('Home_GRight%d' % g, focus_values(range(g + 1, cells + 1), '$EXP[Home_GLeftCol%d] + ' % g) + noop)
         later = ' | '.join('$EXP[Home_GOn%d]' % k for k in range(g + 1, cells + 1))
         out += expression('Home_GHasNext%d' % g, later or 'false')
+    # a focused row that finished empty is gone: on to the next row, else up (scripts/moonrise_home.py)
+    out.append('\t<variable name="Home_RowsRescue">')
+    for g in range(1, cells + 1):
+        lost = '[Control.HasFocus(%d) | Control.HasFocus(%d)] + !$EXP[Home_GOn%d]' % (nid(g), wid(g), g)
+        out.append('\t\t<value condition="%s + $EXP[Home_GHasNext%d]">$VAR[Home_GDown%d]</value>' % (lost, g, g))
+        out.append('\t\t<value condition="%s">$VAR[Home_GUp%d]</value>' % (lost, g))
+    out.append('\t</variable>')
     # the rows themselves: a narrow and a wide copy per cell
     out.append('\t<include name="Home_CustomRows">')
     for g in range(2, cells + 1):
@@ -147,7 +154,9 @@ def grid(rows):
 
 
 ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(CustomRow.{n}.Art),landscape)</expression>
-	<expression name="CustomRow{n}On">Integer.IsGreater(Container({id}).NumItems,0)</expression>
+	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
+	     "Loading"; one that stays empty goes (moonrise_home.py moves the focus on, Home_RowsRescue) -->
+	<expression name="CustomRow{n}On">Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating</expression>
 	<expression name="CustomRow{n}Used">!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</expression>
 	<expression name="CustomRow{n}_ProbeStale">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) + !String.IsEqual(Window(Home).Property(moonrise.customrow.{n}.probed),Skin.String(CustomRow.{n}.Addon))</expression>
 	<expression name="CustomRow{n}_IsMusic">String.StartsWith(Skin.String(CustomRow.{n}.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.{n}.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.{n}.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.{n}.Path),/playlists/music/)</expression>
