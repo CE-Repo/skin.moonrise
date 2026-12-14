@@ -76,7 +76,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '8'
+REV = '9'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -682,7 +682,9 @@ class OnlineFanart(object):
             own = self.show_id(show)
         else:
             own = item_id if item_id and dbtype in ('movie', 'tvshow') else ''
-        key = own or helper_id  # the rest: TMDb Helper's id
+        # the rest: TMDb Helper's id; music and other items have no online fanart (an id left from the last video
+        # would cycle its pictures there)
+        key = own or (helper_id if dbtype in ('movie', 'tvshow', 'season', 'episode') else '')
         found = []
         if helper_id and (not own or helper_id == own):  # TMDb Helper's properties are this item's
             for value in values[1:]:
