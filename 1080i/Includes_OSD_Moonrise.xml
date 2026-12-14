@@ -1230,22 +1230,76 @@
 		</definition>
 	</include>
 	<!-- stream pop-ups (Video OSD) -->
-	<variable name="MROSD_StreamReload">
-		<value>$INFO[Window(fullscreenvideo).Property(moonrise.streams)]$INFO[Window(videoosd).Property(moonrise.streams)]$INFO[Window(home).Property(moonrise.streams)]</value>
-	</variable>
-	<!-- subtitle / audio lists (skinvariables plugin calls): like the cast, a second after the OSD opened -->
-	<variable name="MROSD_SubPath">
-		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.osd.cast))">plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=subtitle&amp;reload=$VAR[MROSD_SubReload]</value>
-	</variable>
-	<variable name="MROSD_AudioPath">
-		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.osd.cast))">plugin://script.skinvariables/?info=get_player_streams&amp;stream_type=audio&amp;reload=$VAR[MROSD_AudioReload]</value>
-	</variable>
-	<variable name="MROSD_SubReload">
-		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]</value>
-	</variable>
-	<variable name="MROSD_AudioReload">
-		<value>$VAR[MROSD_StreamReload]$ESCINFO[VideoPlayer.AudioLanguage]$ESCINFO[VideoPlayer.AudioCodec]$ESCINFO[VideoPlayer.AudioChannels]</value>
-	</variable>
+	<!-- subtitle / audio lists: fixed items filled by scripts/moonrise_streams.py (Window(Home) properties
+	     moonrise.osd.<audio|sub>.<n>.*), a second after the OSD opened like the cast; an unused item hides -->
+	<include name="MROSD_StreamSlot">
+		<definition>
+			<item>
+				<label>$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].language)]</label>
+				<label2>$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].name)]</label2>
+				<property name="index">$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].index)]</property>
+				<property name="language">$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].language)]</property>
+				<property name="codec">$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].codec)]</property>
+				<property name="channels">$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].channels)]</property>
+				<property name="iscurrent">$INFO[Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].iscurrent)]</property>
+				<visible>!String.IsEmpty(Window(Home).Property(moonrise.osd.$PARAM[t].$PARAM[n].index))</visible>
+			</item>
+		</definition>
+	</include>
+	<include name="MROSD_SubSlots">
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="1"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="2"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="3"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="4"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="5"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="6"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="7"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="8"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="9"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="10"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="11"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="12"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="13"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="14"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="15"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="16"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="17"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="18"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="19"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="20"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="21"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="22"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="23"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="24"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="25"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="26"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="27"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="28"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="29"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="sub"/><param name="n" value="30"/></include>
+	</include>
+	<include name="MROSD_AudioSlots">
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="1"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="2"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="3"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="4"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="5"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="6"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="7"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="8"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="9"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="10"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="11"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="12"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="13"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="14"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="15"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="16"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="17"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="18"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="19"/></include>
+		<include content="MROSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="20"/></include>
+	</include>
 	<variable name="MROSD_StreamIndex">
 		<value condition="String.IsEmpty(ListItem.Property(index))">0</value>
 		<value>$INFO[ListItem.Property(index)]</value>
@@ -1836,7 +1890,7 @@
 					<onleft>70049</onleft>
 					<onright>70048</onright>
 					<onback>70046</onback>
-					<onclick>RunScript(script.skinvariables,set_player_subtitle=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
+					<onclick>RunScript(special://skin/scripts/moonrise_streams.py,sub:$VAR[MROSD_StreamIndex])</onclick>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60" infoupdate="100">
 						<include content="MROSD_StreamItem">
@@ -1851,7 +1905,9 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>$VAR[MROSD_SubPath]</content>
+					<content>
+						<include>MROSD_SubSlots</include>
+					</content>
 				</control>
 			</control>
 		</control>
@@ -1963,7 +2019,7 @@
 					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
 					<onright>70046</onright>
 					<onback>70049</onback>
-					<onclick>RunScript(script.skinvariables,set_player_audiostream=$VAR[MROSD_StreamIndex],reload_property=moonrise.streams)</onclick>
+					<onclick>RunScript(special://skin/scripts/moonrise_streams.py,audio:$VAR[MROSD_StreamIndex])</onclick>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60">
 						<include content="MROSD_StreamItem">
@@ -1978,7 +2034,9 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content>$VAR[MROSD_AudioPath]</content>
+					<content>
+						<include>MROSD_AudioSlots</include>
+					</content>
 				</control>
 			</control>
 		</control>

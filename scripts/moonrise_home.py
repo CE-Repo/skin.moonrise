@@ -70,10 +70,17 @@ FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not ca
 # box to itself first: ROWS_AFTER seconds after it loaded, at once when a card below gets focus,
 # at the latest ROWS_MAX seconds after Home opened (Home.xml also sets it by AlarmClock, in case)
 ROWS = 'moonrise.home.rows'
-ROWS_AFTER = 1.0
+ROWS_AFTER = 0.0
 ROWS_MAX = 4.0
 ROWS_NOW = 'Control.HasFocus(9120) | Control.HasFocus(9140)'
 HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
+# a row of the second page takes the focus while it still loads; one that then stays empty is hidden
+# with the focus on it. True then (cell 1 Next Up 9130 / 9131, cell g = custom row g - 1: narrow 9739 + g,
+# wide 9759 + g, its items counted in the narrow one; 10 rows: scripts/moonrise_rowsgen.py, MAX_ROWS),
+# and $VAR[Home_RowsRescue] names where the focus goes instead
+ROWS_LOST = ' | '.join(
+    '[[Control.HasFocus(%d) | Control.HasFocus(%d)] + !Integer.IsGreater(Container(%d).NumItems,0) + !Container(%d).IsUpdating]'
+    % (n, w, n, n) for n, w in [(9130, 9131)] + [(9739 + g, 9759 + g) for g in range(2, 12)])
 
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
@@ -596,8 +603,8 @@ def home_main():
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
     resting = False
-    rest_cond = ('System.IdleTime(%d) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + %s'
-                 % (REST_IDLE, FRONT))
+    rest_cond = ('System.IdleTime(%d) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + %s + ![%s]'
+                 % (REST_IDLE, FRONT, ROWS_LOST))
 
     while not monitor.abortRequested():
         now = time.time()
@@ -751,6 +758,9 @@ def home_main():
         if rows_at is not None and now >= rows_at:
             home.setProperty(ROWS, '1')
             rows_at = None
+        elif rows_at is None and xbmc.getCondVisibility(ROWS_LOST):
+            rescue = xbmc.getInfoLabel('$VAR[Home_RowsRescue]')
+            xbmc.executebuiltin(rescue if rescue.startswith('SetFocus(') else 'SetFocus(9000)')
 
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
