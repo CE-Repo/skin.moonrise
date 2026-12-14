@@ -1614,33 +1614,152 @@
 			</control>
 		</definition>
 	</include>
-	<include name="MR_WatchedMarkers">
+	<!-- Progress ring (40 px, top right of a poster or card): the dark disc and the ring's track, the share watched as
+	     an accent arc in steps of 10 % (MR_RingArcs: Kodi cannot fill a ring smoothly), or the full accent disc with a
+	     check once watched. The ring textures (media/moonrise/ring/) are loose files next to Textures.xbt until the
+	     next pack. Films, episodes, music videos: MR_WatchedMarkers; shows, seasons, sets: VidView_TVMarkers -->
+	<include name="MR_RingBase">
 		<control type="image">
-			<right>14</right>
-			<top>14</top>
-			<width>14</width>
-			<height>14</height>
-			<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_14.png</texture>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + $EXP[ListItemUnwatched]</visible>
-		</control>
-		<control type="image">
-			<right>8</right>
-			<top>8</top>
+			<left>0</left>
+			<top>0</top>
 			<width>40</width>
 			<height>40</height>
-			<texture>markers/watched.png</texture>
-			<visible>$EXP[ShowWatchedMarkers] + $EXP[ListItemIsVideoFile] + $EXP[ListItemWatched]</visible>
+			<texture colordiffuse="$VAR[MR_ScrimTrack]">moonrise/circle_40.png</texture>
 		</control>
-		<control type="progress">
-			<left>12</left>
-			<right>12</right>
-			<bottom>12</bottom>
-			<height>8</height>
-			<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_ScrimTrack]">moonrise/track_8.png</texturebg>
-			<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
-			<info>ListItem.PercentPlayed</info>
-			<visible>$EXP[ShowUnwatchedMarkers] + ListItem.IsResumable</visible>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>40</width>
+			<height>40</height>
+			<texture colordiffuse="$VAR[MR_Line2]">moonrise/ring/track.png</texture>
 		</control>
+	</include>
+	<include name="MR_RingArcs">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_10.png</texture>
+				<visible>Integer.IsGreater($PARAM[value],0) + Integer.IsLess($PARAM[value],15)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_20.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],15) + Integer.IsLess($PARAM[value],25)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_30.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],25) + Integer.IsLess($PARAM[value],35)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_40.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],35) + Integer.IsLess($PARAM[value],45)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_50.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],45) + Integer.IsLess($PARAM[value],55)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_60.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],55) + Integer.IsLess($PARAM[value],65)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_70.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],65) + Integer.IsLess($PARAM[value],75)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_80.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],75) + Integer.IsLess($PARAM[value],85)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_90.png</texture>
+				<visible>Integer.IsGreaterOrEqual($PARAM[value],85)</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_RingDone">
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<right>10</right>
+				<top>10</top>
+				<width>40</width>
+				<height>40</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_40.png</texture>
+				</control>
+				<control type="image">
+					<left>9</left>
+					<top>9</top>
+					<width>22</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_WatchedMarkers">
+		<!-- not watched yet: the empty ring with a dot; started: the ring fills with the resume point -->
+		<control type="group">
+			<right>10</right>
+			<top>10</top>
+			<width>40</width>
+			<height>40</height>
+			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + [$EXP[ListItemUnwatched] | ListItem.IsResumable]</visible>
+			<include>MR_RingBase</include>
+			<control type="image">
+				<left>15</left>
+				<top>15</top>
+				<width>10</width>
+				<height>10</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
+				<visible>!ListItem.IsResumable</visible>
+			</control>
+			<include content="MR_RingArcs">
+				<param name="value" value="ListItem.PercentPlayed"/>
+			</include>
+		</control>
+		<include content="MR_RingDone">
+			<param name="visible" value="$EXP[ShowWatchedMarkers] + $EXP[ListItemIsVideoFile] + $EXP[ListItemWatched] + !ListItem.IsResumable"/>
+		</include>
 	</include>
 	<!-- buttons -->
 	<include name="MR_Tex_ButtonPrimary">

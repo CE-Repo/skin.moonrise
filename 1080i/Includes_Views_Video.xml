@@ -1233,66 +1233,41 @@
 			</control>
 		</definition>
 	</include>
+	<!-- shows and seasons with unwatched episodes: the progress ring (Includes_Common.xml) fills with the share of
+	     episodes watched, the number of unwatched ones inside (99+ above 99); a show watched to the end, or a set:
+	     the full disc with a check -->
 	<include name="VidView_TVMarkers">
 		<control type="group">
 			<right>10</right>
 			<top>10</top>
 			<width>40</width>
 			<height>40</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsLess(ListItem.Property(UnWatchedEpisodes),100)</visible>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>40</width>
-				<height>40</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_40.png</texture>
-			</control>
+			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</visible>
+			<include>MR_RingBase</include>
+			<include content="MR_RingArcs">
+				<param name="value" value="ListItem.Property(WatchedEpisodePercent)"/>
+			</include>
 			<control type="label">
 				<left>0</left>
 				<top>0</top>
 				<width>40</width>
 				<height>40</height>
 				<align>center</align>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
+				<aligny>center</aligny>
+				<font>num_15_bold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
+				<label>$VAR[VidView_RingCount]</label>
 			</control>
 		</control>
-		<control type="group">
-			<right>10</right>
-			<top>10</top>
-			<width>60</width>
-			<height>40</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>60</width>
-				<height>40</height>
-				<texture border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texture>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>0</top>
-				<width>60</width>
-				<height>40</height>
-				<align>center</align>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
-			</control>
-		</control>
-		<control type="image">
-			<right>8</right>
-			<top>8</top>
-			<width>40</width>
-			<height>40</height>
-			<texture>markers/watched.png</texture>
-			<visible>$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]</visible>
-		</control>
+		<include content="MR_RingDone">
+			<param name="visible" value="$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]"/>
+		</include>
 	</include>
+	<variable name="VidView_RingCount">
+		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)">99+</value>
+		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
+	</variable>
 	<expression name="VidView_GenreCard">Container.Content(genres) + !ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
 	<include name="VidView_GridItem">
 		<param name="focused">false</param>
