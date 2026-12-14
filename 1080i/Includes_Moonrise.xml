@@ -17,7 +17,10 @@
 	     fanart, fanart1-9 of the focused item every 10 seconds (shuffled, its own timer) and writes the picture it took to
 	     TMDbHelper.ListItem.BlurImage.Original. The skin shows that original, not the blurred copy; the blur is kept tiny
 	     (TMDbHelper.Blur.Size / Radius) so it costs next to nothing. The fanart variables show it only while it is their
-	     item's (its own fanart, or TMDb Helper's tmdb_id is the item's) -->
+	     item's (its own fanart, or TMDb Helper's tmdb_id is the item's).
+	     TMDb Helper's cycle only reads the extra fanart stored in Kodi; for an item with no fanart1 there, the
+	     fanart variables show moonrise.fanart.tmdb instead: TMDb Helper's online fanart of the item
+	     (TMDbHelper.ListItem.fanart1-10), changed every 10 seconds by moonrise_artcolour.py (OnlineFanart) -->
 	<expression name="MR_FanartCycleOn">$EXP[MR_TMDbH] + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))</expression>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>

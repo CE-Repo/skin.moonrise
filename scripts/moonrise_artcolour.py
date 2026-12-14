@@ -54,6 +54,7 @@ import colorsys
 import json
 import math
 import os
+import random
 import sys
 import time
 
@@ -75,7 +76,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '3'
+REV = '4'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -90,6 +91,16 @@ INFO_OPEN = 'moonrise.art.info'
 TMDB_ENABLE = 'TMDbHelper.EnableColors'
 TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'  # TMDb Helper there and not switched off (MR_TMDbH)
 TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
+# Cycle fanart (moonrise.fanart.cycle, MR_FanartCycleOn): TMDb Helper's own cycle (its blur function, see
+# Includes_Moonrise.xml) only goes through the extra fanart Kodi has stored (fanart1 ...). For an item with just
+# the one fanart in Kodi this loop takes over: every CYCLE_SECS another of the online fanarts TMDb Helper has for
+# it (its properties TMDbHelper.ListItem.fanart / fanart1-10, tvshow.fanart ... for episodes) goes to
+# CYCLE_PICTURE, with the tmdb_id it belongs to in CYCLE_ID. The fanart variables show it only while the item has
+# no fanart1 of its own and the id is the item's
+FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
+CYCLE_SECS = 10.0
+CYCLE_PICTURE = 'moonrise.fanart.tmdb'
+CYCLE_ID = 'moonrise.fanart.tmdb.id'
 TMDB_SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
 # poll while something changes (a focus change is seen within a tenth of a second)
@@ -615,6 +626,54 @@ def player_art():
 # Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
 # focused item's artwork labels (Focus.labels, see main)
 HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
+# TMDb Helper's id and online fanart of the focused item, read with them while Cycle fanart is on
+FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
+                                                               for kind in ('', 'tvshow.') for i in range(11)))
+
+
+class OnlineFanart(object):
+    """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats."""
+
+    def __init__(self, home):
+        self.home = home
+        self.id = None
+        self.since = 0.0
+        self.order = []
+        self.shown = None
+        self.clear()
+
+    def clear(self):
+        self.id = None
+        self.home.clearProperty(CYCLE_PICTURE)
+        self.home.clearProperty(CYCLE_ID)
+
+    def update(self, values, now):
+        """values: what the loop read for FANART_LABELS this tick."""
+        tmdb_id = values[0]
+        if tmdb_id != self.id:
+            # a new item: its own fanart first (CYCLE_PICTURE empty), the online ones from CYCLE_SECS on
+            self.id, self.since, self.order, self.shown = tmdb_id, now, [], None
+            self.home.clearProperty(CYCLE_PICTURE)
+            if tmdb_id:
+                self.home.setProperty(CYCLE_ID, tmdb_id)
+            else:
+                self.home.clearProperty(CYCLE_ID)
+            return
+        if not tmdb_id or now - self.since < CYCLE_SECS:
+            return
+        self.since = now
+        found = []
+        for value in values[1:]:
+            if value and value not in found:
+                found.append(value)
+        if len(found) < 2:
+            return
+        self.order = [p for p in self.order if p in found]
+        if not self.order:
+            self.order = [p for p in found if p != self.shown]
+            random.shuffle(self.order)
+        self.shown = self.order.pop()
+        self.home.setProperty(CYCLE_PICTURE, self.shown)
 
 
 class Focus(object):
@@ -836,6 +895,8 @@ def run(home, token):
     current_level = new_level = strength()
     home.clearProperty(RECHECK)
     slow_due = time.time() + SLOW_EVERY
+    online = OnlineFanart(home)
+    cycle_on = xbmc.getCondVisibility(FANART_CYCLE)
 
     def show(rgb, mood_key, instant=False):
         # the palette is computed once and shared by the backdrop and the stepped tokens
@@ -854,8 +915,10 @@ def run(home, token):
         now = time.time()
         # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
         # properties and the focused item's artwork labels of the last source
-        values = info_labels(*(HOME_LABELS + (focus.labels if own else ())))
+        extra = FANART_LABELS if cycle_on else ()
+        values = info_labels(*(HOME_LABELS + extra + (focus.labels if own else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
+        focus_values = values[len(HOME_LABELS) + len(extra):]
         if run_token != token:
             break
         monitor.woken = False  # reports from here on end a sleep below
@@ -866,6 +929,12 @@ def run(home, token):
                 home.clearProperty(RECHECK)
             new_mood = mood()
             new_level = strength()
+            if xbmc.getCondVisibility(FANART_CYCLE) != cycle_on:
+                cycle_on = not cycle_on
+                if not cycle_on:
+                    online.clear()
+        if cycle_on:
+            online.update(values[len(HOME_LABELS):len(HOME_LABELS) + len(extra)], now)
         rgb = None
         current_file = playing_file(player) if own else ''
         if current_file:
@@ -882,7 +951,7 @@ def run(home, token):
             played_file, played_art, player_rgb = '', '', None
         if not rgb:
             # the focused cover: an empty one (menus, settings, TMDb Helper cleared) keeps the last colour
-            value = (focus.art(spec, info_open, widget, values[len(HOME_LABELS):]) if own
+            value = (focus.art(spec, info_open, widget, focus_values) if own
                      else (tmdb_target or tmdb_source))
             if value != seen:
                 seen, seen_since, seen_rgb, seen_done = value, now, None, not value
@@ -948,6 +1017,7 @@ def run(home, token):
         cache.save()
     if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits): the palette goes too
         clear(home)
+        online.clear()
 
 
 if __name__ == '__main__':
