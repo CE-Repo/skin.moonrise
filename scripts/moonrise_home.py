@@ -694,8 +694,8 @@ def home_main():
         else:
             current = item
         now_ident = (CARD_ITEMS.get(current[0], (None, ''))[1] if is_card else '') if current is not item else item_ident
-        # the library (moonrise_studio.py, src "lib") wrote the ratings meanwhile: write them again
-        lib_wrote = rt_src == 'lib'
+        # the library or the info dialog (moonrise_studio.py, src "lib" / "info") wrote the ratings meanwhile: write them again
+        lib_wrote = rt_src in ('lib', 'info')
         if lib_wrote:
             write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
         if current != item or now_ident != item_ident or lib_wrote:

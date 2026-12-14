@@ -475,6 +475,10 @@ def main():
     tick_at = activity = time.time()
     token_at = full_at = 0.0
     focused_last = None
+    # the ratings of the dialog's item from moonrise_home.py's TMDb cache (src "info"): TMDb Helper's
+    # service fills fewer ratings in the dialog than on Home, the cache has them all (LibRatings.tick)
+    rat = LibRatings(home, 'info')
+    rat_wait = False
     item = None          # (tmdb type, TMDb id, studio, writer, director) of the last full read
     tmdb_type = uid = ''
     ratings_on = False
@@ -527,11 +531,16 @@ def main():
                         rescue_focus(focused)
                     if ratings_on:
                         watch.tick(uid, helper_id, timeout_id)
+                if ratings_on and not moving and (full_at == now or rat_wait):
+                    rat_wait = rat.tick(now, read=full_at == now)
+                    if rat_wait:
+                        activity = now
             if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
                 break
     finally:
         stop.set()
         changed.set()  # wakes the review thread
+        rat.close()
     if home.getProperty(TOKEN) == token:
         home.clearProperty(TOKEN)
     reviews.join(3 * REVIEWS_TIMEOUT)  # it ends with the dialog (at most one request later)
@@ -541,8 +550,9 @@ class LibRatings(object):
     """Ratings of the focused library item: from the cache at once, else from TMDb Helper's service
     (it looks the focused item up anyway) once it has finished that item; see the module doc."""
 
-    def __init__(self, home):
+    def __init__(self, home, src='lib'):
         self.home = home
+        self.src = src            # moonrise.rt.src: "lib" (library), "info" (info dialog)
         self.cache = mh.Cache()
         self.db = mh.awards_db()
         self.service = mh.ServiceRatings(home)
@@ -555,7 +565,7 @@ class LibRatings(object):
 
     def _write(self, ratings):
         key, tmdb_type, tmdb_id = self.item
-        mh.write_ratings(self.home, ratings, tmdb_id, 'lib', self.ident)
+        mh.write_ratings(self.home, ratings, tmdb_id, self.src, self.ident)
         if tmdb_type in ('movie', 'tv') and tmdb_id:
             mh.write_awards(self.home, tmdb_id, mh.get_awards(self.db, tmdb_type, tmdb_id))
         else:
@@ -575,6 +585,15 @@ class LibRatings(object):
         else:
             current = self.item
         path, ident = mh.CARD_ITEMS.get(current[0], (None, ''))
+        if self.src == 'info':
+            # info dialog: only what the cache holds. TMDb Helper's service has fewer ratings there and
+            # must not go into the cache; without a cache entry the skin reads the service directly.
+            if current != self.item or ident != self.ident:
+                self.item, self.ident = current, ident
+                cached = self.cache.ratings(current[0]) if path else None
+                # nothing cached: an empty entry, so src stays "info" (Home writes its own again after)
+                self._write(cached or {})
+            return False
         if current != self.item or ident != self.ident:
             self.item, self.ident, self.since, self.done = current, ident, now, None
             if not path:
