@@ -24,6 +24,9 @@ TMDb cache
     as well cost a second Python start per title, which slow boxes (CoreELEC) feel. Only the spotlight
     falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
+    The service only has some of the ratings (not Rotten Tomatoes, Trakt and the like): once a spotlight
+    item or card has stood UPGRADE_AFTER seconds, one plugin call fetches all of them, cached as "full"
+    (a partial entry never replaces a full one, and the info dialog shows the full set from here too).
 """
 import os
 import sqlite3
@@ -80,7 +83,12 @@ HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
 CACHE_FILE = CACHE_DIR + 'tmdbcache.json'
 # 2: drops entries that may hold the previous title's ratings (taken from the service too early)
-CACHE_VERSION = 2
+# 3: entries carry "f" (full: from a plugin call); drops the partial ones taken from the service
+CACHE_VERSION = 3
+# TMDb Helper's service fills only some of the ratings (IMDb, TMDb, Metacritic; not Rotten Tomatoes,
+# Trakt and the like): its answer shows at once, then one plugin call per title (TMDb Helper "details" with
+# ratings=true) fetches all of them, once the item has stood this long; cached as full, never asked again
+UPGRADE_AFTER = 1.5
 TTL_RATINGS = 3 * 24 * 3600   # online ratings change slowly
 TTL_TRAILER = 30 * 24 * 3600
 TTL_EMPTY = 3600              # nothing found (online): try again after an hour
@@ -237,8 +245,12 @@ class Cache(object):
                 continue
             for stamp, value in (('rt', 'r'), ('trt', 'tr')):
                 if entry.get(stamp, 0) > old.get(stamp, 0):
+                    if value == 'r' and old.get('f') and not entry.get('f') and self._fresh(old, 'rt', 'r', TTL_RATINGS):
+                        continue  # a full entry is not replaced by a partial one (the service's)
                     old[stamp] = entry[stamp]
                     old[value] = entry.get(value)
+                    if value == 'r':
+                        old['f'] = entry.get('f', False)
         self.data = disk
         if len(self.data) > CACHE_MAX:
             newest = sorted(self.data.items(), key=lambda kv: -max(kv[1].get('rt', 0), kv[1].get('trt', 0)))
@@ -262,9 +274,19 @@ class Cache(object):
             return entry.get('r') or {}
         return None
 
-    def set_ratings(self, key, ratings):
-        self.data.setdefault(key, {}).update({'r': ratings or {}, 'rt': time.time()})
+    def set_ratings(self, key, ratings, full=False):
+        """full: all ratings (a plugin call); else what TMDb Helper's service had, which never
+        replaces a full entry that is still fresh."""
+        entry = self.data.setdefault(key, {})
+        if not full and self.full(key):
+            return
+        entry.update({'r': ratings or {}, 'rt': time.time(), 'f': full})
         self.dirty = True
+
+    def full(self, key):
+        """True when the cached ratings of key are fresh and came from a plugin call (all of them)."""
+        entry = self.data.get(key)
+        return bool(entry and entry.get('f')) and self._fresh(entry, 'rt', 'r', TTL_RATINGS)
 
     def trailer(self, key):
         """url ('' = none found) or None when not cached."""
@@ -767,7 +789,7 @@ def home_main():
                 if got:  # an empty answer may only mean the service was not done: show it, do not cache it
                     cache.set_ratings(key, got)
                 write_ratings(home, got, tmdb_id, 'hero', ident)
-                done_ratings = key
+                done_ratings = key  # the rest: the plugin call below (UPGRADE_AFTER)
             elif now - since >= FETCH_TIMEOUT and fetch_tried != key:
                 fetch_tried = key
                 if is_card:
@@ -775,15 +797,26 @@ def home_main():
                     done_ratings = key
                 else:
                     fetch.start(key, details_path(tmdb_type, tmdb_id))
+        # all ratings: one plugin call for a title whose ratings are shown but not all there (the service's,
+        # or a partial cache entry written by the library loop), once it has stood UPGRADE_AFTER seconds
+        if (key and done_ratings == key and ratings_on and front and not fetch.busy and fetch_tried != key
+                and now - since >= UPGRADE_AFTER and not cache.full(key)):
+            fetch_tried = key
+            path = CARD_ITEMS.get(key, (None, ''))[0] if is_card else (details_path(tmdb_type, tmdb_id) if tmdb_id else None)
+            if path:
+                fetch.start(key, path)
         if fetch.busy and front:
             state = fetch.poll()
             if state:
                 result = read_list(9102) if state == 'done' else {}
+                # what the service had stays where the plugin call has nothing of its own
+                merged = dict(cache.ratings(fetch.key) or {})
+                merged.update(result)
                 # an error (timeout, offline) is shown as "nothing" (the Kodi rating) but not cached
                 if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
-                    cache.set_ratings(fetch.key, result)
+                    cache.set_ratings(fetch.key, merged, full=True)
                 if fetch.key == key:
-                    write_ratings(home, result, tmdb_id, 'hero', ident)
+                    write_ratings(home, merged, tmdb_id, 'hero', ident)
                     done_ratings = key
                 fetch.stop()
             elif fetch.key != key and now - fetch.began > 1.0:
@@ -920,7 +953,7 @@ def _player(home, token):
         state = fetch.poll()
         if state == 'done':
             result = read_list(9102)
-            cache.set_ratings(key, result)
+            cache.set_ratings(key, result, full=True)
             cache.save()
             write_ratings(home, result, tmdb_id, 'player')
             home.setProperty(PLAYER_DONE, playing)
