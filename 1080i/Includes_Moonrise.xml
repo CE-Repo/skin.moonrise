@@ -256,14 +256,15 @@
 		<value condition="$EXP[MR_IsNight]">n_panel</value>
 		<value>e_panel</value>
 	</variable>
-	<variable name="MR_ColorLum">
-		<value condition="$EXP[MR_IsNight]">0.30</value>
-		<value>0.46</value>
-	</variable>
-	<variable name="MR_ColorSat">
-		<value condition="$EXP[MR_IsNight]">0.42</value>
-		<value>0.52</value>
-	</variable>
+	<!-- TMDb Helper's two colour strings, luminance and saturation (night 0.30 / 0.42, else 0.46 / 0.52), as the windows
+	     open (Home, MyVideoNav, MyMusicNav). Only set when they differ: each Skin.SetString saves all of Kodi's settings
+	     to disk, and they were set on every opening of Home and of the library -->
+	<include name="MR_TMDbHColours">
+		<onload condition="$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Luminance),0.30)">Skin.SetString(TMDbHelper.Colors.Luminance,0.30)</onload>
+		<onload condition="!$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Luminance),0.46)">Skin.SetString(TMDbHelper.Colors.Luminance,0.46)</onload>
+		<onload condition="$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Saturation),0.42)">Skin.SetString(TMDbHelper.Colors.Saturation,0.42)</onload>
+		<onload condition="!$EXP[MR_IsNight] + !String.IsEqual(Skin.String(TMDbHelper.Colors.Saturation),0.52)">Skin.SetString(TMDbHelper.Colors.Saturation,0.52)</onload>
+	</include>
 	<!-- colour strength slider (SkinSettings.xml, Look): value text and fill colour (accent while focused) -->
 	<variable name="MR_ColourStrengthLabel">
 		<value condition="String.IsEmpty(Skin.String(moonrise.colour.strength))">33 %</value>
