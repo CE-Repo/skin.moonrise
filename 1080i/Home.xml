@@ -27,20 +27,23 @@
 	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
-	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
 	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
 	     online ratings while the skin hides them -->
-	<onload condition="!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
-	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)]">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
-	<onload condition="$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)]">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
-	<onload condition="!Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
 	     moonrise.home.rows; the alarm only in case the script does not run). Kept when Home was left from a

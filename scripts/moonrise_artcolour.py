@@ -83,6 +83,7 @@ WIDGET = 'TMDbHelper.WidgetContainer'
 INFO_OPEN = 'moonrise.art.info'
 # only without PIL: TMDb Helper's colour (its finished target first, else the fading Colors.Main)
 TMDB_ENABLE = 'TMDbHelper.EnableColors'
+TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'  # TMDb Helper there and not switched off (MR_TMDbH)
 TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
 TMDB_SOURCE = 'TMDbHelper.ListItem.Colors.Main'
 PREFIX = 'moonrise.art.'
@@ -808,7 +809,7 @@ def run(home, token):
     xbmc.executebuiltin('NotifyAll(%s,takeover)' % NOTIFY_SENDER)
     player = xbmc.Player()
     own = have_pil()
-    tmdb_colours(not own)
+    tmdb_colours(not own and xbmc.getCondVisibility(TMDBH))
     if not own:
         log('PIL missing: the colour comes from TMDb Helper', xbmc.LOGWARNING)
     cache = ColourCache() if own else None

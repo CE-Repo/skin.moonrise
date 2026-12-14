@@ -98,9 +98,13 @@ TR = 'moonrise.tr.'
 PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 
 # --- conditions --------------------------------------------------------------------------------
-RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
-OSD_RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
-TRAILER_ON = '!Skin.HasSetting(moonrise.hidetrailer)'
+# TMDb Helper is optional: without it nothing is asked of it (no plugin calls, no waiting for its
+# service); the skin then shows the Kodi rating and only the item's own trailer
+# (and not switched off in Skin settings > Artwork; as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
+TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'
+RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
+OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
+TRAILER_ON = TMDBH + ' + !Skin.HasSetting(moonrise.hidetrailer)'
 READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
          ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
          ' + !Skin.HasSetting(HideMenu.Movies)'

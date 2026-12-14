@@ -76,7 +76,7 @@ PREFETCH = 8
 LAZY = 'moonrise.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
-RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings)'
+RATINGS_ON = mh.TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings)'  # TMDb Helper is optional
 # who wrote Window(Home).Property(moonrise.rt.*): "lib" = this loop
 RT_SRC = 'moonrise.rt.src'
 # video library: what each tick reads (one info label call): the focused item's identity (its path, else
@@ -404,7 +404,7 @@ def reviews_main(stop, changed):
     token = '%.6f' % time.time()
     home.setProperty(REVIEWS_TOKEN, token)
     monitor = xbmc.Monitor()
-    key = reviews_api_key()
+    key = reviews_api_key()  # '' without TMDb Helper: no reviews
     cache = reviews_load_cache(home)
     written = {}
     shown = None

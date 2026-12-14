@@ -2,6 +2,16 @@
 <!-- Time engine: moods, colour tokens, greeting, bedtime countdown, contextual rows, weather. -->
 <includes>
 	<!-- moods (palette) -->
+	<!-- TMDb Helper (plugin.video.themoviedb.helper) is optional: everything that asks it (online rows, cast and crew from
+	     TMDb, search online, "Play with", Trakt / artwork / refresh, its service, waiting for its ratings) only runs while
+	     it is enabled and not switched off in Skin settings > Artwork (moonrise.tmdbh.off); without it the info dialog
+	     shows Kodi's own cast and rating, the logo stays uncropped. Keep scripts/moonrise_home.py TMDBH in step -->
+	<expression name="MR_TMDbHInstalled">System.AddonIsEnabled(plugin.video.themoviedb.helper)</expression>
+	<expression name="MR_TMDbH">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)</expression>
+	<variable name="MR_TMDbHHint">
+		<value condition="!$EXP[MR_TMDbHInstalled]">$LOCALIZE[31111]</value>
+		<value>$LOCALIZE[31110]</value>
+	</variable>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>

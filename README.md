@@ -48,8 +48,11 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 | Dependency | Version | |
 |---|---|---|
 | Kodi | 22 "Piers" or later | required |
-| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | required |
+| [script.module.pil](https://github.com/xbmc/repo-scripts) | ≥ 1.1.7 | required – Borrowed colour, button bar on dark art |
+| [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | optional – everything marked TMDb Helper below |
 | [plugin.program.autocompletion](https://github.com/phil65/plugin.program.autocompletion) | ≥ 2.0.0 | optional – keyboard suggestions |
+
+Without TMDb Helper (or with it switched off under *Skin settings → Artwork → TMDb Helper*) Moonrise uses only Kodi's own library: the info page shows Kodi's cast and rating, logos stay untrimmed, and the online rows, online search, show status, online ratings and awards, reviews and the TMDb Helper actions under *More* are left out.
 
 The weather features need a weather add-on, set up in Kodi under **Settings → Services → Weather**. Without one, Moonrise simply leaves the weather out.
 
