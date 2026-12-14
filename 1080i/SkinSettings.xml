@@ -401,7 +401,7 @@
 						<control type="button" id="9526">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9510</onup>
-							<ondown>9529</ondown>
+							<ondown>9511</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,1)</onclick>
 							<onright condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,1)</onright>
@@ -2343,6 +2343,55 @@
 						<width>880</width>
 						<height>102</height>
 						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9511"/>
+							<param name="label" value="$LOCALIZE[31174]"/>
+							<param name="hint" value="$LOCALIZE[31175]"/>
+						</include>
+						<!-- second colour from the fanart (moonrise_artcolour.py, main2): the glow top right takes the
+						     colour of the fanart shown, the poster's stays bottom left and in the interface. On unless
+						     moonrise.colour.fanart.off is set -->
+						<control type="button" id="9511">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9526</onup>
+							<ondown>9529</ondown>
+							<onback>9550</onback>
+							<onclick>Skin.ToggleSetting(moonrise.colour.fanart.off)</onclick>
+							<onright condition="!Skin.HasSetting(moonrise.colour.fanart.off)">Skin.SetBool(moonrise.colour.fanart.off)</onright>
+							<onleft condition="!Skin.HasSetting(moonrise.colour.fanart.off)">SetFocus(9550)</onleft>
+							<onleft condition="Skin.HasSetting(moonrise.colour.fanart.off)">Skin.Reset(moonrise.colour.fanart.off)</onleft>
+							<!-- the palette follows at once (and wakes the loop asleep during playback) -->
+							<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
+							<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
+							<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
+							<onclick>NotifyAll(moonrise.artcolour,recheck)</onclick>
+							<onright>NotifyAll(moonrise.artcolour,recheck)</onright>
+							<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="730"/>
+							<param name="width" value="62"/>
+							<param name="label" value="$LOCALIZE[31548]"/>
+							<param name="selected" value="!Skin.HasSetting(moonrise.colour.fanart.off)"/>
+							<param name="row" value="9511"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="792"/>
+							<param name="width" value="68"/>
+							<param name="label" value="$LOCALIZE[31072]"/>
+							<param name="selected" value="Skin.HasSetting(moonrise.colour.fanart.off)"/>
+							<param name="row" value="9511"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="730"/>
+							<param name="width" value="130"/>
+						</include>
+					</control>
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
 							<param name="id" value="9529"/>
 							<param name="label" value="$LOCALIZE[31070]"/>
 							<param name="hint" value="$LOCALIZE[31071]"/>
@@ -2350,7 +2399,7 @@
 						<!-- slider 40-100 % in steps of 1 (Skin.String(moonrise.home.cardalpha), empty = 55) -->
 						<control type="button" id="9529">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9526</onup>
+							<onup>9511</onup>
 							<ondown>9520</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),40)">Skin.SetString(moonrise.home.cardalpha,41)</onclick>

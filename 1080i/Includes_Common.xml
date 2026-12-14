@@ -78,14 +78,22 @@
 				<height>1280</height>
 				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].glowa)]">moonrise/glow.png</texture>
 			</control>
-			<!-- both film-colour glows baked into one screen-sized texture (one layer instead of two
-			     oversized ones: less to blend on slow GPUs) -->
+			<!-- the film-colour glows: bottom left in the poster's colour (main), top right in the fanart's
+			     (main2, the same as main while "Second colour from fanart" is off or the item has no colourful
+			     fanart). Each is cropped to where it shows (together less to blend than one screen-sized layer) -->
 			<control type="image">
 				<left>0</left>
+				<top>484</top>
+				<width>944</width>
+				<height>596</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowLeftTex]</texture>
+			</control>
+			<control type="image">
+				<left>576</left>
 				<top>0</top>
-				<width>screen_w</width>
-				<height>screen_h</height>
-				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main)]">$VAR[MR_ArtGlowTex]</texture>
+				<width>1344</width>
+				<height>748</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(moonrise.art.$PARAM[slot].main2)]">$VAR[MR_ArtGlowRightTex]</texture>
 			</control>
 		</definition>
 	</include>
