@@ -50,15 +50,10 @@
 	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.home.keeprows))">AlarmClock(moonrise_rows,SetProperty(moonrise.home.rows,1,home),00:06,silent)</onload>
 	<onunload condition="$EXP[Home_RowsFocus]">SetProperty(moonrise.home.keeprows,1,home)</onunload>
 	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(moonrise.home.keeprows,home)</onunload>
-	<!-- own menu items not counted yet (older versions): count them once -->
-	<onload condition="String.IsEmpty(Skin.String(moonrise.cmenu.n))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:count)</onload>
-	<!-- generated row slots / menu pills that do not match (an update ships them for 0 / 0 and reloads the
-	     skin without Startup.xml): build them again (scripts/moonrise_rowsgen.py, reloads the skin once) -->
-	<onload condition="$EXP[Rowsgen_Stale]">RunScript(special://skin/scripts/moonrise_rowsgen.py)</onload>
 	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
 	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
-	<!-- back from an own menu item: focus it again once the list has loaded -->
-	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">RunScript(special://skin/scripts/moonrise_slots.py,cmenu:focus:$INFO[Window(Home).Property(moonrise.custommenu)])</onload>
+	<!-- back from an own menu item: focus its pill again (the property holds the pill's control id) -->
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">SetFocus($INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
 	<controls>
@@ -134,7 +129,6 @@
 				<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
 			</control>
 			<include>Home_GridCounters</include>
-			<include>CustomMenu_Data</include>
 			<control type="group">
 				<include>Home_CustomRowsPageAnim</include>
 				<include>Home_TopLine</include>

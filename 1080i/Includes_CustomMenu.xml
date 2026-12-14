@@ -1,27 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Own main-menu items (Skin settings > Custom menu items): a list of any length.
-     The items live in script.skinvariables' shortcut file (scripts/moonrise_slots.py, cmenu:*). -->
+<!-- Own main-menu items (Skin settings > Custom menu items): up to 10, packed from 1.
+     Each lives in Skin.String(CustomMenu.<n>.Path / Label / Target / Icon / Addon) (scripts/moonrise_slots.py, cmenu:*).
+     The pills (MR_CustomMenuPills), CustomMenu_Has, CustomMenu_LastPill and the settings items are generated:
+     Includes_CustomRowsGenerated.xml, scripts/moonrise_rowsgen.py -->
 <includes>
-	<!-- no own items (counted by scripts/moonrise_slots.py, cmenu:count): no plugin call on every Home visit -->
-	<variable name="CustomMenu_Path">
-		<value condition="String.IsEqual(Skin.String(moonrise.cmenu.n),0)"></value>
-		<value>plugin://script.skinvariables/?info=get_shortcuts_node&amp;menu=custommenu&amp;skin=skin.moonrise&amp;reload=$INFO[Window(Home).Property(SkinVariables.ShortcutsNode.Reload)]</value>
-	</variable>
-	<expression name="CustomMenu_Has">Integer.IsGreater(Container(9098).NumItems,0)</expression>
-	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
-	<include name="CustomMenu_Data">
-		<control type="list" id="9098">
-			<left>-20</left>
-			<top>-20</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content>$VAR[CustomMenu_Path]</content>
-		</control>
-	</include>
-	<!-- the pills themselves (MR_CustomMenuPills, one per item) and CustomMenu_LastPill are generated:
-	     Includes_CustomRowsGenerated.xml, scripts/moonrise_rowsgen.py -->
 	<!-- settings: the items, in their order -->
 	<include name="CustomMenu_SettingsItem">
 		<definition>
