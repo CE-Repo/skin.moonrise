@@ -35,9 +35,10 @@ Second colour from the fanart (main2)
     the item's fanart, the one the page shows: while Cycle fanart is on, the picture of the cycle (this loop's own
     online one, OnlineFanart, or TMDb Helper's BlurImage.Original), so the colour changes with every picture;
     otherwise Art(fanart) / Art(tvshow.fanart). During playback it is Player.Art(fanart). Only the backdrop takes it:
-    the accent, cards and text stay with the poster. Its hue is kept within FAN_HUE_MAX of the poster's (when the
-    poster has a colour) so the two glows go together; without a fanart, or with a colourless one, main2 is main.
-    Its glow (glow_art_right_*.png) is larger and stronger than the poster's: it reaches down the right side.
+    the accent, cards and text stay with the poster. It keeps the fanart's own hue, made clear and of a lightness
+    that glows (FAN_L, FAN_VIVID); without a fanart, or with a colourless one, main2 is main.
+    Its glow (glow_art_right_*.png) is larger and much stronger than the poster's (up to 70-75 %): it reaches down
+    the right side and covers the page's own colour there with a clear one instead of mixing to grey.
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
 while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
@@ -230,9 +231,12 @@ LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
 # second colour from the fanart (see the module doc): off while this skin bool is set
 FAN_OFF = 'Skin.HasSetting(moonrise.colour.fanart.off)'
-FAN_HUE_MAX = math.radians(120)  # the fanart glow's hue at most this far from the poster's (only clashing ones)
-FAN_L_MIN = 0.58                 # OKLab lightness at least this: a dark fanart colour would not glow on the dark page
-FAN_K_MIN = 0.85                 # its chroma keeps at least this share at low colour strength
+# its OKLab lightness kept in this range: darker would not glow on the dark page, lighter turns pale (and a light
+# colour mixed thinly over the page's own hue goes grey; the glow is strong instead, see glow_art_right_*.png)
+FAN_L = (0.46, 0.62)
+# its chroma at least this share of the most sRGB has at its lightness and hue (0 % / 100 % colour strength):
+# a clear colour, not a muddy one, where it covers the page's own
+FAN_VIVID = (0.55, 0.85)
 # the focused item's fanart, as the fanart variables pick it (prefix: 'ListItem.' or 'Container(id).ListItem.')
 FAN_ITEM = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)')
 FAN_HOME = window_labels('TMDbHelper.ListItem.BlurImage.Original', 'TMDbHelper.ListItem.tmdb_id')
@@ -440,8 +444,8 @@ def _base_contrast(mood):
 
 def second_glow(main, fan, k):
     """main2: the fanart's colour fan (rrggbb or None) for the glow top right, next to the poster glow main
-    (rrggbb, already at strength k). Lit to at least FAN_L_MIN, its chroma scaled by k (not below FAN_K_MIN) and,
-    when the poster has a colour, its hue kept within FAN_HUE_MAX of main's. No fanart or a colourless one: main."""
+    (rrggbb, already at strength k). Its lightness kept within FAN_L, its chroma at least FAN_VIVID of the most
+    sRGB allows (by the strength k); its hue is the fanart's own. No fanart or a colourless one: main."""
     if not fan:
         return main
     fL, fC, fh = lch(lab(fan))
@@ -449,11 +453,10 @@ def second_glow(main, fan, k):
     if weight <= 0.0:
         return main
     own = lab(main)
-    mL, mC, mh = lch(own)
-    if mC >= GREY_TO:
-        diff = math.atan2(math.sin(fh - mh), math.cos(fh - mh))
-        fh = mh + max(-FAN_HUE_MAX, min(FAN_HUE_MAX, diff))
-    tinted = from_lch(max(fL, FAN_L_MIN), fC * max(FAN_K_MIN, min(1.0, k)), fh)
+    L = max(FAN_L[0], min(FAN_L[1], fL))
+    level = max(0.0, min(1.0, (k - SLIDER_FLOOR) / (1.0 - SLIDER_FLOOR)))
+    vivid = FAN_VIVID[0] + (FAN_VIVID[1] - FAN_VIVID[0]) * level
+    tinted = from_lch(L, max(fC, vivid * max_chroma(L, fh)), fh)
     return lab_hex(mix_lab(own, tinted, weight))
 
 
