@@ -883,26 +883,22 @@
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
 	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
-	<expression name="MR_RowA_NextUp">$EXP[MR_RowA_FbEp] + System.AddonIsEnabled(script.embuary.helper)</expression>
 	<variable name="MR_RowA_Path">
-		<value condition="$EXP[MR_RowA_NextUp]">plugin://script.embuary.helper/?info=getnextup</value>
 		<value condition="$EXP[MR_RowA_FbEp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A20%7D</value>
 		<value condition="$EXP[MR_RowA_FbAgain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 		<value>$VAR[MR_RowA_PathMain]</value>
 	</variable>
-	<expression name="MR_RowA_Rewatch">!$EXP[MR_RowA_NextUp] + !$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]] + !Container(9105).IsUpdating + Integer.IsGreater(Container(9105).NumItems,0) + Integer.IsLess(Container(9105).NumItems,10)</expression>
+	<expression name="MR_RowA_Rewatch">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]] + !Container(9105).IsUpdating + Integer.IsGreater(Container(9105).NumItems,0) + Integer.IsLess(Container(9105).NumItems,10)</expression>
 	<!-- "Short and unwatched" (row A fallback): when the unwatched films run out, the card is topped up with the 10 best
 	     rated films under 2 hours already watched (MR_RowA_Path2), and ends with a tile that opens all films, shortest first (Includes_Home.xml, Home_Cards) -->
 		<variable name="MR_RowA_Path2">
 		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A10%7D</value>
 		<value condition="$EXP[MR_RowA_Rewatch]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
-		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
 	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
 	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
 	<variable name="MR_RowA_Sort">
-		<value condition="$EXP[MR_RowA_NextUp]">none</value>
 		<value>random</value>
 	</variable>
 	<variable name="MR_RowA_Order">
@@ -923,19 +919,15 @@
 	</variable>
 	<!-- row A fallbacks -->
 	<expression name="MR_RowAMainEmpty">Integer.IsEqual(Container(9105).NumItems,0) + !Container(9105).IsUpdating</expression>
-	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0) | Integer.IsGreater(Container(9108).NumItems,0)</expression>
+	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0)</expression>
 	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
-	<!-- probes (Home.xml, lists 9106-9108) only ask "is there any?": "limit":1 in the smart playlist lets the
-	     database stop at the first match instead of reading every unwatched film or episode. The Next Up
-	     probe starts a Python plugin (Embuary Helper): only asked for when row A needs its fallback -->
+	<!-- probes (Home.xml, lists 9106-9107) only ask "is there any?": "limit":1 in the smart playlist lets the
+	     database stop at the first match instead of reading every unwatched film or episode -->
 	<variable name="MR_Probe_EpisodesFit">
 		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%2C%22limit%22%3A1%7D</value>
 	</variable>
 	<variable name="MR_Probe_Unwatched">
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22limit%22%3A1%7D</value>
-	</variable>
-	<variable name="MR_Probe_NextUp">
-		<value condition="$EXP[MR_FitsOn] + $EXP[MR_RowAMainEmpty] + System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 	</variable>
 	<expression name="MR_RowA_ShowsEnd">$EXP[MR_FitsOn]</expression>
 	<variable name="MR_RowB_Title">
@@ -945,7 +937,6 @@
 	<!-- second page of Home: loads once the spotlight is there (see CustomRow_Path1) -->
 	<variable name="MR_RowB_Path">
 		<value condition="String.IsEmpty(Window(Home).Property(moonrise.home.rows))"></value>
-		<value condition="System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 		<value>special://skin/playlists/moonrise_inprogress_tvshows.xsp</value>
 	</variable>
 	<variable name="MR_RowC_Title">
