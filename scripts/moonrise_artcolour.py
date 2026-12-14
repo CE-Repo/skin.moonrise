@@ -76,7 +76,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '7'
+REV = '8'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -647,16 +647,14 @@ class OnlineFanart(object):
         self.order = []
         self.shown = None
         self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
+        self.shown = None
         self.known = {}       # id: its online fanart, oldest first
         self.shows = {}       # a show's library id: its tmdb id ('' when it has none)
-        self.show = None
         self.clear()
 
     def clear(self):
-        self.id = self.show = None
-        self.home.clearProperty(CYCLE_PICTURE)
-        self.home.clearProperty(CYCLE_ID)
-        self.home.clearProperty(CYCLE_SHOW)
+        self.id = None
+        self.drop()
 
     def show_id(self, dbid):
         """The tmdb id of the library show dbid, read once per show."""
@@ -674,9 +672,10 @@ class OnlineFanart(object):
             self.shows[dbid] = tmdb_id
         return self.shows[dbid]
 
-    def update(self, values, item_id, dbtype, show_dbid, now):
+    def update(self, values, item_id, dbtype, show_dbid, extras, now):
         """values: what the loop read for FANART_LABELS this tick; item_id, dbtype, show_dbid: the focused
-        item's UniqueID(tmdb), DBType and TvShowDBID in Kodi."""
+        item's UniqueID(tmdb), DBType and TvShowDBID in Kodi; extras: whether Kodi has extra fanart for it
+        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through."""
         helper_id = values[0]
         show = show_dbid if dbtype in ('season', 'episode') and show_dbid.isdigit() else ''
         if show:  # TMDb Helper's id of a season or an episode is its show's
@@ -696,25 +695,18 @@ class OnlineFanart(object):
                     del self.known[next(iter(self.known))]
         ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
         if ident != self.id:
-            # a new item (or back on an earlier one): a random one of its online fanart as soon as it is known
-            # (until then, or without any, its own fanart: CYCLE_PICTURE empty)
-            self.id, self.since, self.order, self.shown, self.waiting = ident, now, [], None, bool(key)
-            self.home.clearProperty(CYCLE_PICTURE)
-            if key:
-                self.home.setProperty(CYCLE_ID, key)
-            else:
-                self.home.clearProperty(CYCLE_ID)
-        if (show if own else '') != self.show:
-            self.show = show if own else ''
-            if self.show:
-                self.home.setProperty(CYCLE_SHOW, self.show)
-            else:
-                self.home.clearProperty(CYCLE_SHOW)
-        if not key:
+            # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
+            # shown stays until the new item's random one is there. Without an id, or with extra fanart in
+            # Kodi (TMDb Helper's own cycle shows those), it goes at once
+            self.id, self.since, self.order, self.waiting = ident, now, [], bool(key) and not extras
+            if not self.waiting:
+                self.drop()
+        if not self.waiting and (not key or extras):
             return
         if self.waiting:
-            if now - self.since >= FIRST_WAIT:  # nothing more coming for it: the cycle as usual
+            if now - self.since >= FIRST_WAIT:  # nothing coming for it: its own fanart
                 self.waiting = False
+                self.drop()
         elif now - self.since < CYCLE_SECS:
             return
         if len(found) < 2:
@@ -728,7 +720,20 @@ class OnlineFanart(object):
             self.order = [p for p in found if p != self.shown]
             random.shuffle(self.order)
         self.shown = self.order.pop()
+        # the picture with the item it belongs to (the fanart variables of Home's hero check it)
         self.home.setProperty(CYCLE_PICTURE, self.shown)
+        self.home.setProperty(CYCLE_ID, key)
+        if show and own:
+            self.home.setProperty(CYCLE_SHOW, show)
+        else:
+            self.home.clearProperty(CYCLE_SHOW)
+
+    def drop(self):
+        """No online picture for the focused item: the fanart variables fall back to TMDb Helper's / its own."""
+        self.shown = None
+        self.home.clearProperty(CYCLE_PICTURE)
+        self.home.clearProperty(CYCLE_ID)
+        self.home.clearProperty(CYCLE_SHOW)
 
 
 class Focus(object):
@@ -974,7 +979,8 @@ def run(home, token):
         if cycle_on:  # the focused item's own id in Kodi: as Focus.art, Home's container or the info dialog's item
             item = ('Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info
                     else 'ListItem.')
-            extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID')
+            extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
+                                     item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)')
         else:
             extra = ()
         values = info_labels(*(HOME_LABELS + extra + (focus.labels if own else ())))
@@ -997,7 +1003,7 @@ def run(home, token):
                     online.clear()
         if cycle_on:
             fanart = values[len(HOME_LABELS):len(HOME_LABELS) + len(extra)]
-            online.update(fanart[:-3], fanart[-3], fanart[-2], fanart[-1], now)
+            online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
         rgb = None
         current_file = playing_file(player) if own else ''
         if current_file:
