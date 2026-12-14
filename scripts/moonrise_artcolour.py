@@ -75,6 +75,11 @@ TOKEN = 'moonrise.artcolour.token'
 # the skin version the running loop belongs to (see the module doc: the skin starts a new run only when no
 # run is going or the running one is of another version)
 VERSION = 'moonrise.artcolour.version'
+# the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
+# (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
+# every change to this file and change the number in both onload conditions with it
+REV = '2'
+REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
 SOURCE_IMAGE = 'TMDbHelper.Colors.SourceImage'
@@ -689,6 +694,7 @@ class FanartCycle(object):
             return
         if self.order is None:
             self.pictures = self.slots()
+            log('cycle fanart: %d picture(s) for %s' % (len(self.pictures), base), xbmc.LOGINFO)
             if len(self.pictures) < 2:
                 self.order = False
                 return
@@ -886,6 +892,7 @@ def main():
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
+    home.setProperty(REV_PROP, REV)
     try:
         run(home, token)
     finally:
@@ -893,6 +900,7 @@ def main():
         if home.getProperty(TOKEN) == token:
             home.clearProperty(TOKEN)
             home.clearProperty(VERSION)
+            home.clearProperty(REV_PROP)
 
 
 def run(home, token):
