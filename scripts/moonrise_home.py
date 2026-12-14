@@ -79,7 +79,8 @@ HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
 CACHE_FILE = CACHE_DIR + 'tmdbcache.json'
-CACHE_VERSION = 1
+# 2: drops entries that may hold the previous title's ratings (taken from the service too early)
+CACHE_VERSION = 2
 TTL_RATINGS = 3 * 24 * 3600   # online ratings change slowly
 TTL_TRAILER = 30 * 24 * 3600
 TTL_EMPTY = 3600              # nothing found (online): try again after an hour
@@ -302,6 +303,8 @@ SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
 # read with one info label call each (see moonrise_common.info_labels)
 SVC_IDENT = window_labels(*(SVC + name for name in ('monitor.tmdb_id', 'monitor.tmdb_type', 'monitor.season',
                                                     'monitor.episode', 'title', 'tvshowtitle')))
+# the item and the ratings last taken from the service ("key#name=value|...")
+SVC_LAST = 'moonrise.svc.last'
 SVC_RATINGS = window_labels(*(SVC + name for name in RATINGS))
 
 
@@ -338,17 +341,35 @@ class ServiceRatings(object):
         self.home = home
         self.key = None
         self.seen = 0
+        self.before = None   # the ratings standing there while the service was still on another item
+
+    def _read(self):
+        got = dict((name, value) for name, value in zip(RATINGS, info_labels(*SVC_RATINGS)) if value)
+        return got, '|'.join('%s=%s' % pair for pair in sorted(got.items()))
 
     def poll(self, key):
+        matches = service_matches(key)
         if key != self.key:
             self.key, self.seen = key, 0
-        if service_matches(key) and xbmc.getCondVisibility(SVC_DONE):
+            self.before = None if matches else self._read()[1]
+        if matches and xbmc.getCondVisibility(SVC_DONE):
             self.seen += 1
         else:
             self.seen = 0
         if self.seen < 2:
             return None
-        return dict((name, value) for name, value in zip(RATINGS, info_labels(*SVC_RATINGS)) if value)
+        got, sig = self._read()
+        # TMDb Helper names the new item (monitor.*) before it replaces the ratings, and its "updating"
+        # flags can be clear for a moment in between: then the previous item's ratings still stand there
+        # and would be taken (and cached for days) as this item's. Two titles with the very same set of
+        # several ratings do not happen: such an answer is the previous one, so wait (FETCH_TIMEOUT).
+        # Compared with what stood there before the service turned to this item, and with the ratings
+        # last taken (kept on the window, so the Home loop and the library loop, moonrise_studio.py, both see it).
+        last_key, _sep, last_sig = self.home.getProperty(SVC_LAST).partition('#')
+        if len(got) > 1 and (sig == self.before or (last_key != key and sig == last_sig)):
+            return None
+        self.home.setProperty(SVC_LAST, '%s#%s' % (key, sig))
+        return got
 
 
 def read_list(list_id):
