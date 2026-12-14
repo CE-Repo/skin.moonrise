@@ -9,10 +9,17 @@
 	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
 	<!-- person pages load their rows page by page (lazy loading, see moonrise_studio.py) -->
 	<onload>ClearProperty(moonrise.lazy.id,home)</onload>
-	<!-- lower rows: 2 s later (VidInfo_Late) -->
+	<!-- lower rows, crew and images: 2 s later (VidInfo_Late). Kodi loads the containers before these onload
+	     actions run, so the flags are cleared again on unload (and the alarm cancelled): kept from the last
+	     opening they would load every row at once and again after 2 s. moonrise.info.open: the rows' focus only
+	     counts once the dialog is open (Kodi keeps the last focused control while it is closed) -->
 	<onload>ClearProperty(moonrise.info.late,home)</onload>
 	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
 	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
+	<onload>SetProperty(moonrise.info.open,1,home)</onload>
+	<onunload>ClearProperty(moonrise.info.open,home)</onunload>
+	<onunload>ClearProperty(moonrise.info.late,home)</onunload>
+	<onunload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onunload>
 	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<include content="MR_PyRun"><param name="task" value="info"/></include>
 	<!-- borrowed colour: moonrise_artcolour.py takes the info's own item, not the focused one of Home underneath -->
