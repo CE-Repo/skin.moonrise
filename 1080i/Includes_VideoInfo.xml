@@ -185,6 +185,14 @@
 	<!-- the lower rows start their TMDb Helper call 2 s after the dialog opened (or at once when a row gets focus): every
 	     row is a Python start of its own, and all of them at once made opening the dialog slow on small boxes (CoreELEC) -->
 	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(moonrise.info.late)) | [ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(moonrise.info.open))]</expression>
+	<!-- Kodi only reads the path of a list it processes, and it skips every control of a hidden group. The late rows hide
+	     while their list is empty and not loading, so a path that only appears after the dialog opened would never be
+	     read (before, the rows only loaded thanks to the late flag left over from the last opening, at once, and not
+	     at all on the first opening). VidInfo_Wake shows them from the start of VidInfo_Late until the
+	     moonrise.info.settled alarm (4 s after opening): their lists fire, loading or items then keep them visible,
+	     an empty one hides again. While waking they show the loading shapes. Before VidInfo_Late they stay hidden:
+	     Kodi keeps the items of the last opening until the new path has loaded -->
+	<expression name="VidInfo_Wake">$EXP[VidInfo_Late] + String.IsEmpty(Window(Home).Property(moonrise.info.settled))</expression>
 	<expression name="VidInfo_On_set">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_set] + $EXP[VidInfo_Late]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
@@ -391,17 +399,17 @@
 	</variable>
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
-	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
+	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
 	<expression name="VidInfo_SetFromTmdb">String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_Show_set]</expression>
 	<variable name="VidInfo_SetRowHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31821]</value>
 	</variable>
-	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
-	<expression name="VidInfo_Show_similar">$EXP[VidInfo_On_similar] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating]</expression>
-	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating]</expression>
-	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
+	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_similar">$EXP[VidInfo_On_similar] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating | $EXP[VidInfo_Wake]]</expression>
 	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0)</expression>
 	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) | !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))]</expression>
 	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
@@ -3350,6 +3358,7 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
+					<onfocus condition="String.IsEmpty(Window(Home).Property(moonrise.info.late))">SetProperty(moonrise.info.late,1,home)</onfocus>
 					<onup condition="Control.IsVisible(9001)">9001</onup>
 					<onup condition="!Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
 					<onup condition="!Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
@@ -3420,6 +3429,7 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
+					<onfocus condition="String.IsEmpty(Window(Home).Property(moonrise.info.late))">SetProperty(moonrise.info.late,1,home)</onfocus>
 					<onup condition="$EXP[VidInfo_Nav_tcast]">9405</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
@@ -3475,10 +3485,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3656,10 +3666,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3746,10 +3756,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3836,10 +3846,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + [Container(9450).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9450).NumItems,0) + [Container(9450).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<control type="image">
 						<left>18</left>
@@ -3986,10 +3996,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + [Container(9460).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9460).NumItems,0) + [Container(9460).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<control type="image">
 						<left>18</left>
