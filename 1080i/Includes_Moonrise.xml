@@ -31,13 +31,15 @@
 	     went missing -->
 	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),10) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos): the request property, a notification that
-	     wakes the instance at once, and the instance started first while none runs -->
+	     wakes the instance at once, and the instance started first while none runs. While a new instance starts there is
+	     no notification: an outdated one (after a skin update) would otherwise take the request and run the task with its
+	     old code; the new instance takes it with its first tick -->
 	<include name="MR_PyRun">
 		<param name="condition">true</param>
 		<definition>
 			<onload condition="$PARAM[condition] + $EXP[MR_PyHostDown]">RunScript(special://skin/scripts/moonrise_service.py)</onload>
 			<onload condition="$PARAM[condition]">SetProperty(moonrise.run.$PARAM[task],1,home)</onload>
-			<onload condition="$PARAM[condition]">NotifyAll(moonrise.run,$PARAM[task])</onload>
+			<onload condition="$PARAM[condition] + !$EXP[MR_PyHostDown]">NotifyAll(moonrise.run,$PARAM[task])</onload>
 		</definition>
 	</include>
 	<!-- Conditions of the Python loops (moonrise_home.py, moonrise_studio.py): each holds 1 while true. The loops read
