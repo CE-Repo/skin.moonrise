@@ -81,7 +81,7 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
   - **Search** – search keyboard, keyboard suggestions
   - **Online data** – TMDb Helper on / off, cycle fanart
 - **Home** – main menu, custom menu items, widgets (spotlight, cards and your own widgets with their format)
-- **Info & ratings** – info page, ratings, info line on Home (also the info page and the other library views), in the library (beside grid & list) and in the Video OSD (order and on / off of the small details)
+- **Info & ratings** – info page, ratings, info line for Home & info (also the other library views), for the library (beside grid & list) and for the OSD (order and on / off of the small details)
 - **System** – reset all skin settings
 
 ## Project structure
