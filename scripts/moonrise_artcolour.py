@@ -37,6 +37,7 @@ Second colour from the fanart (main2)
     otherwise Art(fanart) / Art(tvshow.fanart). During playback it is Player.Art(fanart). Only the backdrop takes it:
     the accent, cards and text stay with the poster. Its hue is kept within FAN_HUE_MAX of the poster's (when the
     poster has a colour) so the two glows go together; without a fanart, or with a colourless one, main2 is main.
+    Its glow (glow_art_right_*.png) is larger and stronger than the poster's: it reaches down the right side.
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
 while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
@@ -229,8 +230,9 @@ LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
 # second colour from the fanart (see the module doc): off while this skin bool is set
 FAN_OFF = 'Skin.HasSetting(moonrise.colour.fanart.off)'
-FAN_HUE_MAX = math.radians(90)   # the fanart glow's hue at most this far from the poster's
-FAN_L_PULL = 0.25                # its lightness moved this much towards the poster glow's, so neither is a spot
+FAN_HUE_MAX = math.radians(120)  # the fanart glow's hue at most this far from the poster's (only clashing ones)
+FAN_L_MIN = 0.58                 # OKLab lightness at least this: a dark fanart colour would not glow on the dark page
+FAN_K_MIN = 0.85                 # its chroma keeps at least this share at low colour strength
 # the focused item's fanart, as the fanart variables pick it (prefix: 'ListItem.' or 'Container(id).ListItem.')
 FAN_ITEM = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)')
 FAN_HOME = window_labels('TMDbHelper.ListItem.BlurImage.Original', 'TMDbHelper.ListItem.tmdb_id')
@@ -438,9 +440,8 @@ def _base_contrast(mood):
 
 def second_glow(main, fan, k):
     """main2: the fanart's colour fan (rrggbb or None) for the glow top right, next to the poster glow main
-    (rrggbb, already at strength k). Its chroma is scaled by k as main's, its lightness pulled a little towards
-    main's and, when the poster has a colour, its hue kept within FAN_HUE_MAX of main's. No fanart or a colourless
-    one: main."""
+    (rrggbb, already at strength k). Lit to at least FAN_L_MIN, its chroma scaled by k (not below FAN_K_MIN) and,
+    when the poster has a colour, its hue kept within FAN_HUE_MAX of main's. No fanart or a colourless one: main."""
     if not fan:
         return main
     fL, fC, fh = lch(lab(fan))
@@ -452,7 +453,7 @@ def second_glow(main, fan, k):
     if mC >= GREY_TO:
         diff = math.atan2(math.sin(fh - mh), math.cos(fh - mh))
         fh = mh + max(-FAN_HUE_MAX, min(FAN_HUE_MAX, diff))
-    tinted = from_lch(fL + (mL - fL) * FAN_L_PULL, fC * min(1.0, k), fh)
+    tinted = from_lch(max(fL, FAN_L_MIN), fC * max(FAN_K_MIN, min(1.0, k)), fh)
     return lab_hex(mix_lab(own, tinted, weight))
 
 
