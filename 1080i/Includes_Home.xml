@@ -240,7 +240,7 @@
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(moonrise.fanart)) + String.IsEqual(Window(Home).Property(moonrise.fanart.base),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(moonrise.fanart)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),Container(9101).ListItem.Art(fanart)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(landscape))">$INFO[Container(9101).ListItem.Art(landscape)]</value>
 		<value>$INFO[Container(9101).ListItem.Art(poster)]</value>
@@ -1576,7 +1576,7 @@
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(moonrise.fanart)) + String.IsEqual(Window(Home).Property(moonrise.fanart.base),ListItem.Art(fanart))">$INFO[Window(Home).Property(moonrise.fanart)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>

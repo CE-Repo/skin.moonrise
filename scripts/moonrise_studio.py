@@ -683,7 +683,8 @@ def videos():
             if (now - activity >= IDLE_AFTER and (watch.uid is None or home.getProperty('moonrise.tmdb.timeout') == watch.uid)
                     and xbmc.getCondVisibility(rest_cond)):
                 resting = True
-                library.setProperty(mh.PAUSE, 'True')
+                if not xbmc.getCondVisibility(mh.FANART_CYCLE):
+                    library.setProperty(mh.PAUSE, 'True')
                 lib.cache.save()
             if monitor.waitForAbort(mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK):
                 break

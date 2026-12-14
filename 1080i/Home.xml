@@ -24,7 +24,7 @@
 	<!-- the loop runs in every window: started only while none runs, or the running one is of another skin
 	     version (after an update) or one from before the see-through colours (no moonrise.art.surface.rgb),
 	     not again on every return here (no new Python, no cache read) -->
-	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),2) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),3) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
 	<onload condition="$EXP[MR_TMDbH] + [[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
@@ -44,6 +44,12 @@
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<!-- Cycle fanart (Includes_Moonrise.xml, MR_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}), kept tiny -->
+	<onload condition="$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart{x})|Art(tvshow.fanart{x})|Art(artist.fanart{x}),home)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),16)">Skin.SetString(TMDbHelper.Blur.Size,16)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Radius),1)">Skin.SetString(TMDbHelper.Blur.Radius,1)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_FanartCycleOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
 	     moonrise.home.rows; the alarm only in case the script does not run). Kept when Home was left from a

@@ -102,6 +102,8 @@ PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 # service); the skin then shows the Kodi rating and only the item's own trailer
 # (and not switched off in Skin settings > Artwork; as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
 TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'
+# Cycle fanart runs on TMDb Helper's image monitor, which ServicePause stops too: no pause while it is on
+FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
 RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
 OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
 TRAILER_ON = TMDBH + ' + !Skin.HasSetting(moonrise.hidetrailer)'
@@ -854,7 +856,8 @@ def home_main():
             activity = now
         elif now - activity >= IDLE_AFTER and xbmc.getCondVisibility(rest_cond):
             resting = True
-            home.setProperty(PAUSE, 'True')
+            if not xbmc.getCondVisibility(FANART_CYCLE):
+                home.setProperty(PAUSE, 'True')
             if cache.dirty:
                 cache.save()
                 last_save = now

@@ -6740,7 +6740,9 @@
 					</include>
 					<control type="button" id="9500">
 						<include>Dlg_SkinRowButton</include>
-						<onup>9504</onup>
+						<onup condition="$EXP[MR_TMDbH]">9504</onup>
+						<onup condition="!$EXP[MR_TMDbH] + $EXP[MR_TMDbHInstalled]">9503</onup>
+						<onup condition="!$EXP[MR_TMDbHInstalled]">9502</onup>
 						<ondown>9501</ondown>
 						<onback>9548</onback>
 						<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onclick>
@@ -6825,7 +6827,7 @@
 						<include>Dlg_SkinRowButton</include>
 						<onup>9501</onup>
 						<ondown condition="$EXP[MR_TMDbHInstalled]">9503</ondown>
-						<ondown condition="!$EXP[MR_TMDbHInstalled]">9504</ondown>
+						<ondown condition="!$EXP[MR_TMDbHInstalled]">9500</ondown>
 						<onback>9548</onback>
 						<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(moonrise.hero.desat)</onclick>
 						<onclick condition="Skin.HasSetting(moonrise.hero.desat)">Skin.Reset(TMDbHelper.EnableDesaturate)</onclick>
@@ -6871,7 +6873,8 @@
 						<include>Dlg_SkinRowButton</include>
 						<enable>$EXP[MR_TMDbHInstalled]</enable>
 						<onup>9502</onup>
-						<ondown>9504</ondown>
+						<ondown condition="$EXP[MR_TMDbH]">9504</ondown>
+						<ondown condition="!$EXP[MR_TMDbH]">9500</ondown>
 						<onback>9548</onback>
 						<onclick>Skin.ToggleSetting(moonrise.tmdbh.off)</onclick>
 						<onright condition="!Skin.HasSetting(moonrise.tmdbh.off)">Skin.SetBool(moonrise.tmdbh.off)</onright>
@@ -6897,66 +6900,56 @@
 						<param name="width" value="130"/>
 					</include>
 				</control>
-				<!-- Cycle fanart (moonrise.fanart.cycle: off / seconds per picture), scripts/moonrise_artcolour.py FanartCycle -->
+				<!-- Cycle fanart (moonrise.fanart.cycle, $EXP[MR_FanartCycleOn]): TMDb Helper's extra fanart cycle, every 10 s
+				     (its own timer). Greyed out while TMDb Helper is not there or switched off (row 9503) -->
 				<control type="group">
 					<top>672</top>
 					<include content="Dlg_SkinRowChrome">
 						<param name="id" value="9504"/>
 						<param name="label" value="$LOCALIZE[31112]"/>
 						<param name="hint" value="$LOCALIZE[31113]"/>
+						<param name="enable" value="$EXP[MR_TMDbH]"/>
 					</include>
 					<control type="button" id="9504">
 						<include>Dlg_SkinRowButton</include>
-						<onup condition="$EXP[MR_TMDbHInstalled]">9503</onup>
-						<onup condition="!$EXP[MR_TMDbHInstalled]">9502</onup>
+						<enable>$EXP[MR_TMDbH]</enable>
+						<onup>9503</onup>
 						<ondown>9500</ondown>
 						<onback>9548</onback>
-						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(moonrise.fanart.cycle,10)</onclick>
-						<onclick condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),10)">Skin.SetString(moonrise.fanart.cycle,20)</onclick>
-						<onclick condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),20)">Skin.SetString(moonrise.fanart.cycle,30)</onclick>
-						<onclick condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),30)">Skin.Reset(moonrise.fanart.cycle)</onclick>
-						<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
-						<onright condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(moonrise.fanart.cycle,10)</onright>
-						<onright condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),10)">Skin.SetString(moonrise.fanart.cycle,20)</onright>
-						<onright condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),20)">Skin.SetString(moonrise.fanart.cycle,30)</onright>
-						<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
-						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">SetFocus(9548)</onleft>
-						<onleft condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),10)">Skin.Reset(moonrise.fanart.cycle)</onleft>
-						<onleft condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),20)">Skin.SetString(moonrise.fanart.cycle,10)</onleft>
-						<onleft condition="String.IsEqual(Skin.String(moonrise.fanart.cycle),30)">Skin.SetString(moonrise.fanart.cycle,20)</onleft>
-						<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
+						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart{x})|Art(tvshow.fanart{x})|Art(artist.fanart{x}),home)</onclick>
+						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Size,16)</onclick>
+						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Radius,1)</onclick>
+						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetBool(TMDbHelper.EnableBlur)</onclick>
+						<onclick condition="!String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.Reset(TMDbHelper.EnableBlur)</onclick>
+						<onclick condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(moonrise.fanart.cycle,on)</onclick>
+						<onclick condition="!String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.Reset(moonrise.fanart.cycle)</onclick>
+						<!-- An | Aus: right turns it off, left turns it on (left again: the categories) -->
+						<onright condition="!String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.Reset(moonrise.fanart.cycle)</onright>
+						<onright condition="!String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.Reset(TMDbHelper.EnableBlur)</onright>
+						<onleft condition="!String.IsEmpty(Skin.String(moonrise.fanart.cycle))">SetFocus(9548)</onleft>
+						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(moonrise.fanart.cycle,on)</onleft>
+						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart{x})|Art(tvshow.fanart{x})|Art(artist.fanart{x}),home)</onleft>
+						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Size,16)</onleft>
+						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Radius,1)</onleft>
+						<onleft condition="String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetBool(TMDbHelper.EnableBlur)</onleft>
 					</control>
 					<include content="Dlg_SegOption">
-						<param name="left" value="600"/>
+						<param name="left" value="730"/>
+						<param name="width" value="62"/>
+						<param name="label" value="$LOCALIZE[31548]"/>
+						<param name="selected" value="$EXP[MR_FanartCycleOn]"/>
+						<param name="row" value="9504"/>
+					</include>
+					<include content="Dlg_SegOption">
+						<param name="left" value="792"/>
 						<param name="width" value="68"/>
 						<param name="label" value="$LOCALIZE[31072]"/>
-						<param name="selected" value="String.IsEmpty(Skin.String(moonrise.fanart.cycle))"/>
-						<param name="row" value="9504"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="668"/>
-						<param name="width" value="64"/>
-						<param name="label" value="10 s"/>
-						<param name="selected" value="String.IsEqual(Skin.String(moonrise.fanart.cycle),10)"/>
-						<param name="row" value="9504"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="732"/>
-						<param name="width" value="64"/>
-						<param name="label" value="20 s"/>
-						<param name="selected" value="String.IsEqual(Skin.String(moonrise.fanart.cycle),20)"/>
-						<param name="row" value="9504"/>
-					</include>
-					<include content="Dlg_SegOption">
-						<param name="left" value="796"/>
-						<param name="width" value="64"/>
-						<param name="label" value="30 s"/>
-						<param name="selected" value="String.IsEqual(Skin.String(moonrise.fanart.cycle),30)"/>
+						<param name="selected" value="!$EXP[MR_FanartCycleOn]"/>
 						<param name="row" value="9504"/>
 					</include>
 					<include content="Dlg_SegFrame">
-						<param name="left" value="600"/>
-						<param name="width" value="260"/>
+						<param name="left" value="730"/>
+						<param name="width" value="130"/>
 					</include>
 				</control>
 			</control>
