@@ -21,26 +21,31 @@
 	     TMDb Helper's own colour service (EnableColors, set by the script) and the two strings above
 	     are only used where PIL is missing -->
 	<onload>SetProperty(TMDbHelper.Colors.SourceImage,Art(poster)||Art(tvshow.poster)||Art(fanart)||Art(tvshow.fanart)||Art(thumb),home)</onload>
-	<!-- the loop runs in every window: started only while none runs, or the running one is of another skin
-	     version (after an update) or one from before the see-through colours (no moonrise.art.surface.rgb),
-	     not again on every return here (no new Python, no cache read) -->
-	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]">RunScript(special://skin/scripts/moonrise_artcolour.py)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
 	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
-	<onload condition="[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
 	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
 	     online ratings while the skin hides them -->
-	<onload condition="!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
-	<onload condition="Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)]">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
 	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
-	<onload condition="$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)]">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
-	<onload condition="!Skin.HasSetting(TMDbHelper.Service)">Skin.SetBool(TMDbHelper.Service)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<!-- Cycle fanart (Includes_Moonrise.xml, MR_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}), kept tiny -->
+	<onload condition="$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),16)">Skin.SetString(TMDbHelper.Blur.Size,16)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Radius),1)">Skin.SetString(TMDbHelper.Blur.Radius,1)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_FanartCycleOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
 	     moonrise.home.rows; the alarm only in case the script does not run). Kept when Home was left from a
@@ -51,7 +56,8 @@
 	<onunload condition="$EXP[Home_RowsFocus]">SetProperty(moonrise.home.keeprows,1,home)</onunload>
 	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(moonrise.home.keeprows,home)</onunload>
 	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
-	<onload>RunScript(special://skin/scripts/moonrise_home.py)</onload>
+	<!-- the colour loop and the Home loop (moonrise_service.py: one Python instance for the session) -->
+	<include content="MR_PyRun"><param name="task" value="home"/></include>
 	<!-- back from an own menu item: focus its pill again (the property holds the pill's control id) -->
 	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">SetFocus($INFO[Window(Home).Property(moonrise.custommenu)])</onload>
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
@@ -94,15 +100,6 @@
 			<itemlayout width="1" height="1"/>
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1" browse="never">$VAR[MR_Probe_Unwatched]</content>
-		</control>
-		<control type="list" id="9108">
-			<left>-20</left>
-			<top>-20</top>
-			<width>1</width>
-			<height>1</height>
-			<itemlayout width="1" height="1"/>
-			<focusedlayout width="1" height="1"/>
-			<content target="videos" limit="1" browse="never">$VAR[MR_Probe_NextUp]</content>
 		</control>
 		<control type="list" id="9109">
 			<left>-20</left>

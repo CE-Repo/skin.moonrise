@@ -7,7 +7,10 @@
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<variable name="MusInfo_Fanart">
+		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb))">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(artist.fanart))">$INFO[ListItem.Art(artist.fanart)]</value>
 	</variable>
 	<variable name="MusInfo_CoverMask">
@@ -456,7 +459,6 @@
 			</include>
 			<include content="MR_FocusRing">
 				<param name="r" value="28"/>
-				<param name="gap" value="$VAR[MR_Ground]"/>
 				<param name="visible" value="Control.HasFocus(9001)"/>
 			</include>
 			<control type="label">

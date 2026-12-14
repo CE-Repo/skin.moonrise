@@ -1,7 +1,8 @@
 """Moonrise Home service: one loop instead of three (spotlight rotation, award counts, TMDb cache).
 
-RunScript(special://skin/scripts/moonrise_home.py)          Home (started by Home.xml onload)
-RunScript(special://skin/scripts/moonrise_home.py,player)   Video OSD / fullscreen info
+home_main     Home: a task of moonrise_service.py (Home.xml, MR_PyRun task "home")
+player_main   Video OSD / fullscreen info: task "player" (Includes_OSD_Moonrise.xml)
+On their own, as before: RunScript(special://skin/scripts/moonrise_home.py[,player])
 
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds. Paused
@@ -24,7 +25,6 @@ TMDb cache
     falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
-import json
 import os
 import sqlite3
 import sys
@@ -41,10 +41,9 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import info_labels, open_image, window_labels  # noqa: E402
+from moonrise_common import HOME, TMDBH, flag, info_labels, logger, open_image, read_items, window_labels, write_items  # noqa: E402,F401
 
 
-HOME = 10000
 HERO = 9101
 TOKEN = 'moonrise.home.token'
 PLAYER_TOKEN = 'moonrise.player.token'
@@ -58,11 +57,10 @@ SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are r
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 TOKEN_EVERY = 1.0     # the token property (a newer run takes over) is looked at this often
 DARK_EVERY = 1.0      # at idle the art under the button bar (DarkArt) is looked at this often
-# rest: nobody has touched the remote for REST_IDLE seconds and nothing loads -> the loop only checks
-# whether that is still so (one condition per tick), and TMDb Helper's service skips its focus lookups
-# (TMDbHelper.ServicePause on the window, as in Moonrise's own dialogs; its properties, the logo and the
-# colour stay). The first key press ends it within IDLE_TICK seconds.
-REST_IDLE = 15
+# rest: nobody has touched the remote for 15 seconds and nothing loads ($VAR[MRPy_HomeRest] in
+# Includes_Moonrise.xml) -> the loop only checks whether that is still so (one label per tick), and TMDb
+# Helper's service skips its focus lookups (TMDbHelper.ServicePause on the window, as in Moonrise's own
+# dialogs; its properties, the logo and the colour stay). The first key press ends it within IDLE_TICK seconds.
 REST_LEAD = 1.0       # the rest ends this long before the spotlight rotates, so TMDb Helper sees the new item
 PAUSE = 'TMDbHelper.ServicePause'
 FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not cached: an error)
@@ -75,12 +73,8 @@ ROWS_MAX = 4.0
 ROWS_NOW = 'Control.HasFocus(9120) | Control.HasFocus(9140)'
 HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
 # a row of the second page takes the focus while it still loads; one that then stays empty is hidden
-# with the focus on it. True then (cell 1 Next Up 9130 / 9131, cell g = custom row g - 1: narrow 9739 + g,
-# wide 9759 + g, its items counted in the narrow one; 10 rows: scripts/moonrise_rowsgen.py, MAX_ROWS),
+# with the focus on it: $VAR[MRPy_HomeRowsLost] holds 1 then (Home_RowsLost, scripts/moonrise_rowsgen.py),
 # and $VAR[Home_RowsRescue] names where the focus goes instead
-ROWS_LOST = ' | '.join(
-    '[[Control.HasFocus(%d) | Control.HasFocus(%d)] + !Integer.IsGreater(Container(%d).NumItems,0) + !Container(%d).IsUpdating]'
-    % (n, w, n, n) for n, w in [(9130, 9131)] + [(9739 + g, 9759 + g) for g in range(2, 12)])
 
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.moonrise/'
@@ -98,24 +92,21 @@ TR = 'moonrise.tr.'
 PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 
 # --- conditions --------------------------------------------------------------------------------
-RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
-OSD_RATINGS_ON = '!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
-TRAILER_ON = '!Skin.HasSetting(moonrise.hidetrailer)'
-READY = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
-         ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
-         ' + !Skin.HasSetting(HideMenu.Movies)'
-         ' + Integer.IsGreater(Container(9101).NumItems,1)'
-         # without hero buttons (moonrise.hero.nobuttons) the spotlight also turns while it has the focus
-         ' + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)]'
-         ' + !Control.HasFocus(9111) + !Control.HasFocus(9112)'
-         ' + !Control.HasFocus(9101)'
-         # a card below (9120/9140) stops it only while the hero shows that card (unless moonrise.hero.stay);
-         # otherwise the hero keeps the spotlight, so it goes on turning
-         ' + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]')
-# Container(id) is read from the window in front: Home's hidden lists only while Home is in front
-FRONT = ('Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog'
-         ' + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161)'
-         ' + !Window.IsVisible(movieinformation)')
+# TMDb Helper is optional: without it nothing is asked of it (no plugin calls, no waiting for its
+# service); the skin then shows the Kodi rating and only the item's own trailer
+# (and not switched off in Skin settings > Online data; as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
+# (TMDBH comes from moonrise_common)
+# Cycle fanart runs on TMDb Helper's image monitor, which ServicePause stops too: no pause while it is on
+FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
+RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
+OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
+TRAILER_ON = TMDBH + ' + !Skin.HasSetting(moonrise.hidetrailer)'
+# The conditions each tick looks at are skin variables (Includes_Moonrise.xml), read with the tick's labels:
+#   MRPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on the hero's
+#                      buttons or on a card the hero shows)
+#   MRPy_HomeFront     Home in front: Container(id) is read from the window in front, Home's hidden lists
+#                      only while Home is
+#   MRPy_HomeCard      a card is focused whose item the hero shows (only while the hero follows the cards)
 ONLINE = 'System.InternetState'
 OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
 
@@ -215,8 +206,7 @@ class DarkArt(object):
         self.home.setProperty(self.prop, '1' if value is not None and value < DARK_BELOW else '')
         self.shown = path
 
-def log(msg, level=xbmc.LOGDEBUG):
-    xbmc.log('Moonrise home: %s' % msg, level)
+log = logger('moonrise_home')
 
 
 # ==============================================================================================
@@ -232,24 +222,13 @@ class Cache(object):
         self.load()
 
     def load(self):
-        try:
-            with open(self.path, 'r', encoding='utf-8') as handle:
-                raw = json.load(handle)
-            if raw.get('v') == CACHE_VERSION:
-                self.data = raw.get('items', {})
-        except (OSError, ValueError, AttributeError):
-            self.data = {}
+        self.data = read_items(self.path, CACHE_VERSION)
 
     def save(self):
         if not self.dirty:
             return
         # the library loop (moonrise_studio.py) keeps a cache of its own: merge, newer entries win
-        try:
-            with open(self.path, 'r', encoding='utf-8') as handle:
-                raw = json.load(handle)
-            disk = raw.get('items', {}) if raw.get('v') == CACHE_VERSION else {}
-        except (OSError, ValueError, AttributeError):
-            disk = {}
+        disk = read_items(self.path, CACHE_VERSION)
         for key, entry in self.data.items():
             old = disk.get(key)
             if not isinstance(old, dict):
@@ -264,13 +243,7 @@ class Cache(object):
             newest = sorted(self.data.items(), key=lambda kv: -max(kv[1].get('rt', 0), kv[1].get('trt', 0)))
             self.data = dict(newest[:CACHE_MAX])
         try:
-            folder = os.path.dirname(self.path)
-            if not os.path.isdir(folder):
-                os.makedirs(folder)
-            tmp = self.path + '.tmp'
-            with open(tmp, 'w', encoding='utf-8') as handle:
-                json.dump({'v': CACHE_VERSION, 'items': self.data}, handle, separators=(',', ':'))
-            os.replace(tmp, self.path)
+            write_items(self.path, CACHE_VERSION, self.data)
             self.dirty = False
         except OSError as exc:
             log('cache not saved (%s)' % exc, xbmc.LOGWARNING)
@@ -488,11 +461,6 @@ def rotate_interval():
 # $EXP[Home_CardHero] + $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones
 # stay while it loads. Seasons and episodes: TMDb Helper's details of that season / episode of the show
 # (by the show's TMDb id when the item has it, else by the show's title).
-CARD = ('[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label)'
-        ' + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)]'
-        ' + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
-        ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]'
-        ' + !Skin.HasSetting(moonrise.hero.stay)')  # only while the hero follows the cards (setting, Look)
 CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the card with)
 # the focused item's labels listitem_item() needs, read with one info label call
 LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'ListItem.UniqueID(tmdb)',
@@ -500,12 +468,13 @@ LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'Li
             'ListItem.Season', 'ListItem.Episode')
 # what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
 # (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
-# item's own trailer, the art under the button bar (DarkArt), who wrote the ratings last (src) and the
-# item TMDb Helper's service has answered for
+# item's own trailer, the art under the button bar (DarkArt), who wrote the ratings last (src), the
+# item TMDb Helper's service has answered for, and the conditions (MRPy_*, see above)
 TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
                 'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
                 'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, 'Control.GetLabel(%d)' % ART_LABEL)
-               + window_labels(RT + 'src', SVC + 'tmdb_id'))
+               + window_labels(RT + 'src', SVC + 'tmdb_id')
+               + ('$VAR[MRPy_HomeFront]', '$VAR[MRPy_HomeReady]', '$VAR[MRPy_HomeCard]', '$VAR[MRPy_HomeRowsLost]'))
 
 
 def listitem_item():
@@ -603,8 +572,6 @@ def home_main():
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
     resting = False
-    rest_cond = ('System.IdleTime(%d) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + %s + ![%s]'
-                 % (REST_IDLE, FRONT, ROWS_LOST))
 
     while not monitor.abortRequested():
         now = time.time()
@@ -617,7 +584,7 @@ def home_main():
         # --- rest: one condition per tick until a key is pressed or the spotlight is about to rotate
         if resting:
             due = secs > 0 and secs - (waited + dt) < REST_LEAD
-            if not due and xbmc.getCondVisibility(rest_cond):
+            if not due and flag('MRPy_HomeRest'):
                 if secs > 0:
                     waited += dt
                 if monitor.waitForAbort(IDLE_TICK):
@@ -626,8 +593,11 @@ def home_main():
             resting = False
             home.clearProperty(PAUSE)
             activity = now
-        # FRONT implies Window.IsActive(home): the second condition only while something covers Home
-        front = xbmc.getCondVisibility(FRONT)
+        # one info label call for everything this tick reads (TICK_LABELS)
+        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
+         rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
+        front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
+        # Home in front implies Window.IsActive(home): the condition only while something covers Home
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0
         else:
@@ -648,14 +618,10 @@ def home_main():
             ratings_on = xbmc.getCondVisibility(RATINGS_ON)
             trailer_on = xbmc.getCondVisibility(TRAILER_ON)
 
-        # one info label call for everything this tick reads (TICK_LABELS)
-        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
-         rt_src, svc_id) = info_labels(*TICK_LABELS)
-
         # --- spotlight rotation ------------------------------------------------------------
         if pos != last_pos:
             activity = now
-        if secs <= 0 or pos != last_pos or not xbmc.getCondVisibility(READY):
+        if secs <= 0 or pos != last_pos or not ready:
             last_pos = pos
             waited = 0.0
         elif waited >= secs:
@@ -670,7 +636,6 @@ def home_main():
         # topmost modal dialog before Home), so the spotlight read as empty and its ratings were cleared
         # under the dialog. Meanwhile the hero keeps its item, as the library loop does (LIB_FRONT)
         if front:
-            card_on = xbmc.getCondVisibility(CARD)
             if card_on:
                 now_probe = ('card', li_path or li_label)
             elif not hero_type and item is not None:
@@ -699,7 +664,7 @@ def home_main():
             read_probe = probe
             card = listitem_item() if card_on else None
             current = card or (hero_item() if card_on else probe[1])
-            if not current[0] and item is not None and not xbmc.getCondVisibility(FRONT):
+            if not current[0] and item is not None and not flag('MRPy_HomeFront'):
                 # a dialog opened between the probe and this read and answered it: keep the item (and
                 # read it again once Home is in front)
                 current, read_probe = item, None
@@ -758,7 +723,7 @@ def home_main():
         if rows_at is not None and now >= rows_at:
             home.setProperty(ROWS, '1')
             rows_at = None
-        elif rows_at is None and xbmc.getCondVisibility(ROWS_LOST):
+        elif rows_at is None and rows_lost:
             rescue = xbmc.getInfoLabel('$VAR[Home_RowsRescue]')
             xbmc.executebuiltin(rescue if rescue.startswith('SetFocus(') else 'SetFocus(9000)')
 
@@ -848,9 +813,10 @@ def home_main():
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now
-        elif now - activity >= IDLE_AFTER and xbmc.getCondVisibility(rest_cond):
+        elif now - activity >= IDLE_AFTER and flag('MRPy_HomeRest'):
             resting = True
-            home.setProperty(PAUSE, 'True')
+            if not xbmc.getCondVisibility(FANART_CYCLE):
+                home.setProperty(PAUSE, 'True')
             if cache.dirty:
                 cache.save()
                 last_save = now

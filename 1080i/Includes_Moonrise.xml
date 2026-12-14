@@ -2,6 +2,66 @@
 <!-- Time engine: moods, colour tokens, greeting, bedtime countdown, contextual rows, weather. -->
 <includes>
 	<!-- moods (palette) -->
+	<!-- TMDb Helper (plugin.video.themoviedb.helper) is optional: everything that asks it (online rows, cast and crew from
+	     TMDb, search online, "Play with", Trakt / artwork / refresh, its service, waiting for its ratings) only runs while
+	     it is enabled and not switched off in Skin settings > Online data (moonrise.tmdbh.off); without it the info dialog
+	     shows Kodi's own cast and rating, the logo stays uncropped. Keep scripts/moonrise_home.py TMDBH in step -->
+	<expression name="MR_TMDbHInstalled">System.AddonIsEnabled(plugin.video.themoviedb.helper)</expression>
+	<expression name="MR_TMDbH">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)</expression>
+	<variable name="MR_TMDbHHint">
+		<value condition="!$EXP[MR_TMDbHInstalled]">$LOCALIZE[31111]</value>
+		<value>$LOCALIZE[31110]</value>
+	</variable>
+	<!-- "Cycle fanart" (Skin settings > Online data, moonrise.fanart.cycle): as Arctic Fuse 3's "Extra fanart", TMDb Helper's
+	     extra fanart cycle. Its blur function gets Arctic Fuse 3's source Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)
+	     ||PicturePath (TMDbHelper.Blur.SourceImage, set in Home.xml): TMDb Helper's service
+	     draws a random one of fanart, fanart1-9 as soon as the focus comes to an item and another every 10 seconds (shuffled,
+	     its own timer), and writes the picture it took to TMDbHelper.ListItem.BlurImage.Original. The skin shows that original
+	     as Arctic Fuse 3 does, everywhere: directly, the last picture staying until the new one is there (only with
+	     moonrise.hero.stay do Home's hero and focused card check it is theirs: their container is then not always the one
+	     TMDb Helper watches). The blur
+	     is kept tiny (TMDbHelper.Blur.Size / Radius) so it costs next to nothing.
+	     TMDb Helper's cycle only reads the extra fanart stored in Kodi, so scraped videos with a single fanart would not
+	     change: for an item with no fanart1 there, the fanart variables show moonrise.fanart.tmdb instead, TMDb Helper's
+	     online fanart of the item (TMDbHelper.ListItem.fanart1-10), cycled the same way by moonrise_artcolour.py
+	     (OnlineFanart) -->
+	<!-- Moonrise's one Python instance (scripts/moonrise_service.py): the colour loop, and the loops of Home, the video
+	     info dialog, the video library and the video OSD as threads of it. MR_PyHostDown: none runs, or the running one
+	     is of another skin version or revision (after an update; the 10 is moonrise_artcolour.REV), or the palette
+	     went missing -->
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),10) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
+	<!-- a window asks the instance for its task (home, player, info, videos): the request property, a notification that
+	     wakes the instance at once, and the instance started first while none runs. While a new instance starts there is
+	     no notification: an outdated one (after a skin update) would otherwise take the request and run the task with its
+	     old code; the new instance takes it with its first tick -->
+	<include name="MR_PyRun">
+		<param name="condition">true</param>
+		<definition>
+			<onload condition="$PARAM[condition] + $EXP[MR_PyHostDown]">RunScript(special://skin/scripts/moonrise_service.py)</onload>
+			<onload condition="$PARAM[condition]">SetProperty(moonrise.run.$PARAM[task],1,home)</onload>
+			<onload condition="$PARAM[condition] + !$EXP[MR_PyHostDown]">NotifyAll(moonrise.run,$PARAM[task])</onload>
+		</definition>
+	</include>
+	<!-- Conditions of the Python loops (moonrise_home.py, moonrise_studio.py): each holds 1 while true. The loops read
+	     them as $VAR[MRPy_*] together with their info labels, in one getInfoLabel call per tick (moonrise_common.
+	     info_labels), instead of one getCondVisibility call each: every such call takes Kodi's GUI lock.
+	     Home: in front (Container(id) is read from the window in front), the spotlight may turn, a card is focused
+	     whose item the hero shows, a focused row of the second page finished empty (Home_RowsLost, generated), and
+	     the rest (no key for 15 s, nothing loading: TMDb Helper's service is paused, see moonrise_home.REST_IDLE).
+	     Info dialog: on top, and the focused row's card is hidden (it loaded empty: the focus moves on).
+	     Video library: in front, and its rest -->
+	<expression name="MRPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
+	<variable name="MRPy_HomeFront"><value condition="$EXP[MRPyE_HomeFront]">1</value></variable>
+	<variable name="MRPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]">1</value></variable>
+	<variable name="MRPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(moonrise.hero.stay)">1</value></variable>
+	<variable name="MRPy_HomeRowsLost"><value condition="$EXP[Home_RowsLost]">1</value></variable>
+	<variable name="MRPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[MRPyE_HomeFront] + ![$EXP[Home_RowsLost]]">1</value></variable>
+	<variable name="MRPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
+	<variable name="MRPy_InfoRowGone"><value condition="[Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
+	<expression name="MRPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
+	<variable name="MRPy_LibFront"><value condition="$EXP[MRPyE_LibFront]">1</value></variable>
+	<variable name="MRPy_LibRest"><value condition="System.IdleTime(15) + $EXP[MRPyE_LibFront] + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))">1</value></variable>
+	<expression name="MR_FanartCycleOn">$EXP[MR_TMDbH] + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))</expression>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>
@@ -883,26 +943,22 @@
 	<expression name="MR_RowA_FbEp">$EXP[MR_RowAMainEmpty] + $EXP[MR_FitsOn] + $EXP[MR_EpisodesFit]</expression>
 	<expression name="MR_RowA_FbShort">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + $EXP[MR_HasUnwatchedFilm]</expression>
 	<expression name="MR_RowA_FbAgain">$EXP[MR_RowAMainEmpty] + !$EXP[MR_RowA_FbEp] + !$EXP[MR_HasUnwatchedFilm]</expression>
-	<expression name="MR_RowA_NextUp">$EXP[MR_RowA_FbEp] + System.AddonIsEnabled(script.embuary.helper)</expression>
 	<variable name="MR_RowA_Path">
-		<value condition="$EXP[MR_RowA_NextUp]">plugin://script.embuary.helper/?info=getnextup</value>
 		<value condition="$EXP[MR_RowA_FbEp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22time%22%2C%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A20%7D</value>
 		<value condition="$EXP[MR_RowA_FbAgain]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 		<value>$VAR[MR_RowA_PathMain]</value>
 	</variable>
-	<expression name="MR_RowA_Rewatch">!$EXP[MR_RowA_NextUp] + !$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]] + !Container(9105).IsUpdating + Integer.IsGreater(Container(9105).NumItems,0) + Integer.IsLess(Container(9105).NumItems,10)</expression>
+	<expression name="MR_RowA_Rewatch">!$EXP[MR_FitsOn] + [$EXP[MR_PastBedtime] | $EXP[MR_TimeNight]] + !Container(9105).IsUpdating + Integer.IsGreater(Container(9105).NumItems,0) + Integer.IsLess(Container(9105).NumItems,10)</expression>
 	<!-- "Short and unwatched" (row A fallback): when the unwatched films run out, the card is topped up with the 10 best
 	     rated films under 2 hours already watched (MR_RowA_Path2), and ends with a tile that opens all films, shortest first (Includes_Home.xml, Home_Cards) -->
 		<variable name="MR_RowA_Path2">
 		<value condition="$EXP[MR_RowA_FbShort]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2202%3A00%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%2C%22limit%22%3A10%7D</value>
 		<value condition="$EXP[MR_RowA_Rewatch]">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%2201%3A40%3A00%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22order%22%3A%7B%22method%22%3A%22rating%22%2C%22direction%22%3A%22descending%22%2C%22ignorefolders%22%3A0%7D%7D</value>
-		<value condition="$EXP[MR_RowA_NextUp]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
 	<!-- the cards show their films in random order (each Home load); a rule that picks by rank keeps that
 	     order and a limit inside its smart playlist, so the pick stays the same and only the order is shuffled -->
 	<variable name="MR_RowA_Sort">
-		<value condition="$EXP[MR_RowA_NextUp]">none</value>
 		<value>random</value>
 	</variable>
 	<variable name="MR_RowA_Order">
@@ -923,19 +979,15 @@
 	</variable>
 	<!-- row A fallbacks -->
 	<expression name="MR_RowAMainEmpty">Integer.IsEqual(Container(9105).NumItems,0) + !Container(9105).IsUpdating</expression>
-	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0) | Integer.IsGreater(Container(9108).NumItems,0)</expression>
+	<expression name="MR_EpisodesFit">Integer.IsGreater(Container(9106).NumItems,0)</expression>
 	<expression name="MR_HasUnwatchedFilm">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
-	<!-- probes (Home.xml, lists 9106-9108) only ask "is there any?": "limit":1 in the smart playlist lets the
-	     database stop at the first match instead of reading every unwatched film or episode. The Next Up
-	     probe starts a Python plugin (Embuary Helper): only asked for when row A needs its fallback -->
+	<!-- probes (Home.xml, lists 9106-9107) only ask "is there any?": "limit":1 in the smart playlist lets the
+	     database stop at the first match instead of reading every unwatched film or episode -->
 	<variable name="MR_Probe_EpisodesFit">
 		<value condition="$EXP[MR_FitsOn]">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22greaterthan%22%2C%22value%22%3A%2200%3A00%3A00%22%7D%2C%7B%22field%22%3A%22time%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%22$VAR[MR_FitsMax]%22%7D%5D%7D%2C%22type%22%3A%22episodes%22%2C%22limit%22%3A1%7D</value>
 	</variable>
 	<variable name="MR_Probe_Unwatched">
 		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%220%22%7D%5D%7D%2C%22type%22%3A%22movies%22%2C%22limit%22%3A1%7D</value>
-	</variable>
-	<variable name="MR_Probe_NextUp">
-		<value condition="$EXP[MR_FitsOn] + $EXP[MR_RowAMainEmpty] + System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 	</variable>
 	<expression name="MR_RowA_ShowsEnd">$EXP[MR_FitsOn]</expression>
 	<variable name="MR_RowB_Title">
@@ -945,7 +997,6 @@
 	<!-- second page of Home: loads once the spotlight is there (see CustomRow_Path1) -->
 	<variable name="MR_RowB_Path">
 		<value condition="String.IsEmpty(Window(Home).Property(moonrise.home.rows))"></value>
-		<value condition="System.AddonIsEnabled(script.embuary.helper)">plugin://script.embuary.helper/?info=getnextup</value>
 		<value>special://skin/playlists/moonrise_inprogress_tvshows.xsp</value>
 	</variable>
 	<variable name="MR_RowC_Title">
