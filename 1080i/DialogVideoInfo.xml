@@ -14,7 +14,7 @@
 	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
 	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
 	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
-	<onload>RunScript(special://skin/scripts/moonrise_studio.py)</onload>
+	<include content="MR_PyRun"><param name="task" value="info"/></include>
 	<!-- borrowed colour: moonrise_artcolour.py takes the info's own item, not the focused one of Home underneath -->
 	<onload>SetProperty(moonrise.art.info,1,home)</onload>
 	<onunload>ClearProperty(moonrise.art.info,home)</onunload>

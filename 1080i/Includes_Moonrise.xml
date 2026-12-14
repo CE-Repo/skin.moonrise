@@ -25,6 +25,40 @@
 	     change: for an item with no fanart1 there, the fanart variables show moonrise.fanart.tmdb instead, TMDb Helper's
 	     online fanart of the item (TMDbHelper.ListItem.fanart1-10), cycled the same way by moonrise_artcolour.py
 	     (OnlineFanart) -->
+	<!-- Moonrise's one Python instance (scripts/moonrise_service.py): the colour loop, and the loops of Home, the video
+	     info dialog, the video library and the video OSD as threads of it. MR_PyHostDown: none runs, or the running one
+	     is of another skin version or revision (after an update; the 10 is moonrise_artcolour.REV), or the palette
+	     went missing -->
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),10) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
+	<!-- a window asks the instance for its task (home, player, info, videos): the request property, a notification that
+	     wakes the instance at once, and the instance started first while none runs -->
+	<include name="MR_PyRun">
+		<param name="condition">true</param>
+		<definition>
+			<onload condition="$PARAM[condition] + $EXP[MR_PyHostDown]">RunScript(special://skin/scripts/moonrise_service.py)</onload>
+			<onload condition="$PARAM[condition]">SetProperty(moonrise.run.$PARAM[task],1,home)</onload>
+			<onload condition="$PARAM[condition]">NotifyAll(moonrise.run,$PARAM[task])</onload>
+		</definition>
+	</include>
+	<!-- Conditions of the Python loops (moonrise_home.py, moonrise_studio.py): each holds 1 while true. The loops read
+	     them as $VAR[MRPy_*] together with their info labels, in one getInfoLabel call per tick (moonrise_common.
+	     info_labels), instead of one getCondVisibility call each: every such call takes Kodi's GUI lock.
+	     Home: in front (Container(id) is read from the window in front), the spotlight may turn, a card is focused
+	     whose item the hero shows, a focused row of the second page finished empty (Home_RowsLost, generated), and
+	     the rest (no key for 15 s, nothing loading: TMDb Helper's service is paused, see moonrise_home.REST_IDLE).
+	     Info dialog: on top, and the focused row's card is hidden (it loaded empty: the focus moves on).
+	     Video library: in front, and its rest -->
+	<expression name="MRPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
+	<variable name="MRPy_HomeFront"><value condition="$EXP[MRPyE_HomeFront]">1</value></variable>
+	<variable name="MRPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]">1</value></variable>
+	<variable name="MRPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(moonrise.hero.stay)">1</value></variable>
+	<variable name="MRPy_HomeRowsLost"><value condition="$EXP[Home_RowsLost]">1</value></variable>
+	<variable name="MRPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[MRPyE_HomeFront] + ![$EXP[Home_RowsLost]]">1</value></variable>
+	<variable name="MRPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
+	<variable name="MRPy_InfoRowGone"><value condition="[Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
+	<expression name="MRPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
+	<variable name="MRPy_LibFront"><value condition="$EXP[MRPyE_LibFront]">1</value></variable>
+	<variable name="MRPy_LibRest"><value condition="System.IdleTime(15) + $EXP[MRPyE_LibFront] + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))">1</value></variable>
 	<expression name="MR_FanartCycleOn">$EXP[MR_TMDbH] + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))</expression>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>

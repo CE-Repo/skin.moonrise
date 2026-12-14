@@ -42,18 +42,18 @@ How strongly the film's colour shows is set in Skin.String(moonrise.colour.stren
 a slider from 0 to 100 % (empty = 50). The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
 
-One instance at a time. Home.xml and MyVideoNav.xml start it only while none runs (Window(Home).Property
-(moonrise.artcolour.token) empty) or the running one belongs to another skin version (moonrise.artcolour.version,
-e.g. after an update, which reloads the skin but leaves running scripts as they are): the loop works in every
-window, so going back to Home starts no new Python and reads no cache again. A run that ends for any reason,
-an error included, clears the token, so the next Home or library starts it again. Should two start anyway,
-the newer one takes over and the older loop ends.
-RunScript(special://skin/scripts/moonrise_artcolour.py)
+One instance at a time: this loop is the main thread of Moonrise's one Python instance (moonrise_service.py,
+which also runs the loops of Home, the info dialog, the library and the OSD as threads). The windows start it
+(MR_PyRun) only while none runs (Window(Home).Property(moonrise.artcolour.token) empty) or the running one
+belongs to another skin version or revision (moonrise.artcolour.version / .rev, e.g. after an update, which
+reloads the skin but leaves running scripts as they are; $EXP[MR_PyHostDown]). A run that ends for any reason,
+an error included, clears the token, so the next window starts it again. Should two start anyway, the newer
+one takes over and the older loop ends.
+RunScript(special://skin/scripts/moonrise_service.py)
 """
 import colorsys
 import json
 import math
-import os
 import random
 import sys
 import time
@@ -66,9 +66,10 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import first_label, info_labels, open_image, window_labels  # noqa: E402
+from moonrise_common import (HOME, TMDBH, first_label, info_labels, logger, open_image, read_items,  # noqa: E402
+                             window_labels, write_items)
+from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 
-HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
 # the skin version the running loop belongs to (see the module doc: the skin starts a new run only when no
 # run is going or the running one is of another version)
@@ -76,7 +77,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '9'
+REV = '10'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -89,7 +90,6 @@ WIDGET = 'TMDbHelper.WidgetContainer'
 INFO_OPEN = 'moonrise.art.info'
 # only without PIL: TMDb Helper's colour (its finished target first, else the fading Colors.Main)
 TMDB_ENABLE = 'TMDbHelper.EnableColors'
-TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'  # TMDb Helper there and not switched off (MR_TMDbH)
 TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
 # Cycle fanart (moonrise.fanart.cycle, MR_FanartCycleOn): TMDb Helper's own cycle (its blur function, see
 # Includes_Moonrise.xml) only goes through the extra fanart Kodi has stored (fanart1 ...). For an item with just
@@ -111,7 +111,7 @@ TICK = 0.1
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
-# nobody has touched the remote for REST_IDLE seconds (moonrise_home.py then pauses TMDb Helper too): REST_TICK
+# nobody has touched the remote for 15 seconds (moonrise_home.py then pauses TMDb Helper too, MRPy_HomeRest): REST_TICK
 REST = 'System.IdleTime(15)'
 REST_TICK = 0.5
 # during playback the colour is the playing video's, taken once at its start and never changed: then the
@@ -224,8 +224,7 @@ DEFAULT_STRENGTH = 0.33
 SLIDER_FLOOR = 0.5
 
 
-def log(msg, level=xbmc.LOGDEBUG):
-    xbmc.log('moonrise_artcolour: %s' % msg, level)
+log = logger('moonrise_artcolour')
 
 
 def strength():
@@ -567,13 +566,7 @@ class ColourCache(object):
         self.data = {}
         self.dirty = False
         self.touched = 0.0
-        try:
-            with open(self.path, 'r', encoding='utf-8') as handle:
-                raw = json.load(handle)
-            if raw.get('v') == CACHE_VERSION and isinstance(raw.get('items'), dict):
-                self.data = raw['items']
-        except (OSError, ValueError, AttributeError):
-            self.data = {}
+        self.data = read_items(self.path, CACHE_VERSION)
 
     def get(self, key):
         value = self.data.pop(key, None)
@@ -598,25 +591,14 @@ class ColourCache(object):
         if not self.dirty:
             return
         # another run (a takeover) may have written meanwhile: keep its entries, ours are the newer ones
-        try:
-            with open(self.path, 'r', encoding='utf-8') as handle:
-                raw = json.load(handle)
-            disk = raw.get('items', {}) if raw.get('v') == CACHE_VERSION else {}
-        except (OSError, ValueError, AttributeError):
-            disk = {}
+        disk = read_items(self.path, CACHE_VERSION)
         merged = dict((k, v) for k, v in disk.items() if k not in self.data)
         merged.update(self.data)
         while len(merged) > CACHE_MAX:
             del merged[next(iter(merged))]
         self.data = merged
         try:
-            folder = os.path.dirname(self.path)
-            if not os.path.isdir(folder):
-                os.makedirs(folder)
-            tmp = self.path + '.tmp'
-            with open(tmp, 'w', encoding='utf-8') as handle:
-                json.dump({'v': CACHE_VERSION, 'items': self.data}, handle, separators=(',', ':'))
-            os.replace(tmp, self.path)
+            write_items(self.path, CACHE_VERSION, self.data)
             self.dirty = False
         except OSError as exc:
             log('cache not saved (%s)' % exc, xbmc.LOGWARNING)
@@ -629,6 +611,8 @@ def player_art():
 # Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
 # focused item's artwork labels (Focus.labels, see main)
 HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
+# moonrise_service's task requests (moonrise.run.*, RUN_LABELS) are read in the same call
+TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 # TMDb Helper's id and online fanart of the focused item, read with them while Cycle fanart is on
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
@@ -889,14 +873,18 @@ def playing_file(player):
 
 
 class Events(xbmc.Monitor):
-    """Notes Kodi's reports that end the sleep during playback (see PARK_TICK)."""
+    """Notes Kodi's reports that end the sleep during playback (see PARK_TICK), and hands the windows'
+    task requests (NotifyAll(moonrise.run,...)) to moonrise_service.Tasks at once."""
 
-    def __init__(self):
+    def __init__(self, tasks=None):
         super(Events, self).__init__()
         self.woken = False
+        self.tasks = tasks
 
     def onNotification(self, sender, method, data):
-        if sender == NOTIFY_SENDER or method in WAKE_METHODS:
+        if sender == RUN_SENDER and self.tasks:
+            self.tasks.poll()
+        elif sender == NOTIFY_SENDER or method in WAKE_METHODS:
             self.woken = True
 
 
@@ -915,14 +903,15 @@ def tmdb_colours(on):
         xbmc.executebuiltin('Skin.%s(%s)' % ('SetBool' if on else 'Reset', TMDB_ENABLE))
 
 
-def main():
+def main(tasks=None):
+    """tasks: moonrise_service.Tasks, whose requests this loop looks at with every tick."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
     home.setProperty(REV_PROP, REV)
     try:
-        run(home, token)
+        run(home, token, tasks)
     finally:
         # also after an error: Home.xml / MyVideoNav.xml start the loop again only while no token is set
         if home.getProperty(TOKEN) == token:
@@ -931,8 +920,8 @@ def main():
             home.clearProperty(REV_PROP)
 
 
-def run(home, token):
-    monitor = Events()
+def run(home, token, tasks=None):
+    monitor = Events(tasks)
     # an older run asleep during playback: wake it, so it sees the new token and ends
     xbmc.executebuiltin('NotifyAll(%s,takeover)' % NOTIFY_SENDER)
     player = xbmc.Player()
@@ -985,10 +974,12 @@ def run(home, token):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)')
         else:
             extra = ()
-        values = info_labels(*(HOME_LABELS + extra + (focus.labels if own else ())))
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + (focus.labels if own else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
         last_widget, last_info = widget, info_open
-        focus_values = values[len(HOME_LABELS) + len(extra):]
+        if tasks:  # a window's request made while this instance was still starting, or a lost notification
+            tasks.poll(values[len(HOME_LABELS):TICK_BASE])
+        focus_values = values[TICK_BASE + len(extra):]
         if run_token != token:
             break
         monitor.woken = False  # reports from here on end a sleep below
@@ -1004,7 +995,7 @@ def run(home, token):
                 if not cycle_on:
                     online.clear()
         if cycle_on:
-            fanart = values[len(HOME_LABELS):len(HOME_LABELS) + len(extra)]
+            fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
         rgb = None
         current_file = playing_file(player) if own else ''
@@ -1093,5 +1084,6 @@ def run(home, token):
         online.clear()
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == '__main__':  # as before: started on its own, it is the one instance all the same
+    import moonrise_service
+    moonrise_service.main()

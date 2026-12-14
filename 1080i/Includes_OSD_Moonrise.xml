@@ -1033,7 +1033,11 @@
 	<expression name="MROSD_PlayerDone">String.IsEqual(Window(Home).Property(moonrise.player.done),Player.FilenameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.src),player) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
 	<include name="MROSD_AwardsOnload">
 		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">SetProperty(moonrise.player.token,pending,home)</onload>
-		<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]">RunScript(special://skin/scripts/moonrise_home.py,player)</onload>
+		<!-- the OSD ratings loop (moonrise_home.player_main), a task of moonrise_service.py -->
+		<include content="MR_PyRun">
+			<param name="task" value="player"/>
+			<param name="condition" value="[!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_PlayerDone]]"/>
+		</include>
 		<onload condition="![!Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings) + !$EXP[MROSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]]">ClearProperty(moonrise.rt.osdpath,home)</onload>
 	</include>
 	<include name="MROSD_InfoRow">

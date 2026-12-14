@@ -115,6 +115,10 @@ def grid(rows):
         out.append('\t\t<value condition="%s + $EXP[Home_GHasNext%d]">$VAR[Home_GDown%d]</value>' % (lost, g, g))
         out.append('\t\t<value condition="%s">$VAR[Home_GUp%d]</value>' % (lost, g))
     out.append('\t</variable>')
+    # true while such a row has the focus (moonrise_home.py reads it through $VAR[MRPy_HomeRowsLost])
+    out += expression('Home_RowsLost', ' | '.join(
+        '[[Control.HasFocus(%d) | Control.HasFocus(%d)] + !$EXP[Home_GOn%d]]' % (nid(g), wid(g), g)
+        for g in range(1, cells + 1)))
     # the rows themselves: a narrow and a wide copy per cell
     out.append('\t<include name="Home_CustomRows">')
     for g in range(2, cells + 1):
