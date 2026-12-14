@@ -1737,22 +1737,14 @@
 		</definition>
 	</include>
 	<include name="MR_WatchedMarkers">
-		<!-- not watched yet: the empty ring with a dot; started: the ring fills with the resume point -->
+		<!-- not watched yet: no mark; started: the ring fills with the resume point -->
 		<control type="group">
 			<right>5</right>
 			<top>5</top>
 			<width>30</width>
 			<height>30</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + [$EXP[ListItemUnwatched] | ListItem.IsResumable]</visible>
+			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + ListItem.IsResumable</visible>
 			<include>MR_RingBase</include>
-			<control type="image">
-				<left>11</left>
-				<top>11</top>
-				<width>8</width>
-				<height>8</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
-				<visible>!ListItem.IsResumable</visible>
-			</control>
 			<include content="MR_RingArcs">
 				<param name="value" value="ListItem.PercentPlayed"/>
 			</include>
