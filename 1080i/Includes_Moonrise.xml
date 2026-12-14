@@ -27,9 +27,9 @@
 	     (OnlineFanart) -->
 	<!-- Moonrise's one Python instance (scripts/moonrise_service.py): the colour loop, and the loops of Home, the video
 	     info dialog, the video library and the video OSD as threads of it. MR_PyHostDown: none runs, or the running one
-	     is of another skin version or revision (after an update; the 10 is moonrise_artcolour.REV), or the palette
+	     is of another skin version or revision (after an update; the 12 is moonrise_artcolour.REV), or the palette
 	     went missing -->
-	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),10) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),12) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos): the request property, a notification that
 	     wakes the instance at once, and the instance started first while none runs. While a new instance starts there is
 	     no notification: an outdated one (after a skin update) would otherwise take the request and run the task with its
@@ -109,9 +109,13 @@
 		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.paneltint)]</value>
 		<value>ffffffff</value>
 	</variable>
-	<variable name="MR_ArtGlowTex">
-		<value condition="$EXP[MR_IsNight]">moonrise/glow_art_full_n.png</value>
-		<value>moonrise/glow_art_full_e.png</value>
+	<variable name="MR_ArtGlowLeftTex">
+		<value condition="$EXP[MR_IsNight]">moonrise/glow_art_left_n.png</value>
+		<value>moonrise/glow_art_left_e.png</value>
+	</variable>
+	<variable name="MR_ArtGlowRightTex">
+		<value condition="$EXP[MR_IsNight]">moonrise/glow_art_right_n.png</value>
+		<value>moonrise/glow_art_right_e.png</value>
 	</variable>
 	<!-- colour tokens -->
 	<variable name="MR_Ground">

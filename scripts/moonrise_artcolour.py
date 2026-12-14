@@ -30,6 +30,16 @@ How the palette is built (palette)
     own accent. Last, text and accent are checked against the backgrounds (WCAG contrast) and lightened
     where a hue would bring them below the mood's own contrast (at most the usual 4.5:1 / 3:1).
 
+Second colour from the fanart (main2)
+    Unless Skin.HasSetting(moonrise.colour.fanart.off) is set, the glow top right of the page takes the colour of
+    the item's fanart, the one the page shows: while Cycle fanart is on, the picture of the cycle (this loop's own
+    online one, OnlineFanart, or TMDb Helper's BlurImage.Original), so the colour changes with every picture;
+    otherwise Art(fanart) / Art(tvshow.fanart). During playback it is Player.Art(fanart). Only the backdrop takes it:
+    the accent, cards and text stay with the poster. It keeps the fanart's own hue, made clear and of a lightness
+    that glows (FAN_L, FAN_VIVID); without a fanart, or with a colourless one, main2 is main.
+    Its glow (glow_art_right_*.png) is larger and much stronger than the poster's (up to 70-75 %): it reaches down
+    the right side and covers the page's own colour there with a clear one instead of mixing to grey.
+
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
 while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
 or a pinned mood) the palette is rewritten for the new one.
@@ -77,7 +87,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '10'
+REV = '12'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -128,12 +138,13 @@ SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
 PLAYER_ART_WAIT = 10.0
 LAST = 'moonrise.art.last'
+LAST_FAN = 'moonrise.art.last2'   # the fanart's colour that went with it ('' = none)
 SAVE_AFTER = 3.0
 # The page background (ground colour and glows) is not stepped by this loop: MR_Background has two
 # backdrops, a and b. The new colours go to the hidden one and moonrise.art.slot flips, so Kodi
 # crossfades them on the GPU in CROSSFADE seconds (Anim_ArtCrossfade), smooth also on slow boxes
 SLOT = PREFIX + 'slot'
-BACKDROP = ('ground', 'glowa', 'main')
+BACKDROP = ('ground', 'glowa', 'main', 'main2')
 CROSSFADE = 0.3
 # the other tokens (cards, lines, text, accent) are written by this loop (eased in FADE seconds, FRAME seconds
 # per step. Every step rewrites ~20 properties, each one a trip through Kodi's GUI lock, so few steps:
@@ -141,7 +152,7 @@ CROSSFADE = 0.3
 FADE = 0.3
 FRAME = 0.075
 # tokens only the backdrop uses: not stepped at all
-BACKDROP_ONLY = ('glowa', 'main')
+BACKDROP_ONLY = ('glowa', 'main', 'main2')
 # a focused cover must stand this long before the palette follows it: scrolling through a row recolours
 # once, when it stops, instead of once per film passed. A cover not in the cache waits a little longer,
 # so no picture is decoded for a film only passed over
@@ -218,6 +229,18 @@ RECHECK = 'moonrise.art.recheck'
 # values of the earlier three-step setting
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
+# second colour from the fanart (see the module doc): off while this skin bool is set
+FAN_OFF = 'Skin.HasSetting(moonrise.colour.fanart.off)'
+# its OKLab lightness kept in this range: darker would not glow on the dark page, lighter turns pale (and a light
+# colour mixed thinly over the page's own hue goes grey; the glow is strong instead, see glow_art_right_*.png)
+FAN_L = (0.46, 0.62)
+# its chroma at least this share of the most sRGB has at its lightness and hue (0 % / 100 % colour strength):
+# a clear colour, not a muddy one, where it covers the page's own
+FAN_VIVID = (0.55, 0.85)
+# the focused item's fanart, as the fanart variables pick it (prefix: 'ListItem.' or 'Container(id).ListItem.')
+FAN_ITEM = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)')
+FAN_HOME = window_labels('TMDbHelper.ListItem.BlurImage.Original', 'TMDbHelper.ListItem.tmdb_id')
+PLAYER_FAN = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)')
 # slider position when nothing is set
 DEFAULT_STRENGTH = 0.33
 # chroma factor at 0 % on the slider (below half the colour the palette turns a flat grey)
@@ -353,7 +376,7 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
-TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'main']
+TOKENS = list(BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'onaccent', 'main', 'main2']
 
 
 def warp(hue):
@@ -419,10 +442,28 @@ def _base_contrast(mood):
     return _BASE_CONTRAST[mood]
 
 
-def palette(mood, rgb, level=1.0):
+def second_glow(main, fan, k):
+    """main2: the fanart's colour fan (rrggbb or None) for the glow top right, next to the poster glow main
+    (rrggbb, already at strength k). Its lightness kept within FAN_L, its chroma at least FAN_VIVID of the most
+    sRGB allows (by the strength k); its hue is the fanart's own. No fanart or a colourless one: main."""
+    if not fan:
+        return main
+    fL, fC, fh = lch(lab(fan))
+    weight = _smoothstep(GREY_FROM, GREY_TO, fC)
+    if weight <= 0.0:
+        return main
+    own = lab(main)
+    L = max(FAN_L[0], min(FAN_L[1], fL))
+    level = max(0.0, min(1.0, (k - SLIDER_FLOOR) / (1.0 - SLIDER_FLOOR)))
+    vivid = FAN_VIVID[0] + (FAN_VIVID[1] - FAN_VIVID[0]) * level
+    tinted = from_lch(L, max(fC, vivid * max_chroma(L, fh)), fh)
+    return lab_hex(mix_lab(own, tinted, weight))
+
+
+def palette(mood, rgb, level=1.0, fan=None):
     """The mood's tokens turned to the film's hue (OKLCH: lightness stays). level (0.0-1.0, the colour
     strength slider) scales how much of the film's colour shows; a film colour without chroma leaves the
-    mood's own palette."""
+    mood's own palette. fan: the fanart's colour (rrggbb or None) for the second glow (main2)."""
     # the slider covers the useful half: 0 % = half the film's colour, 100 % = all of it
     k = SLIDER_FLOOR + (1.0 - SLIDER_FLOOR) * max(0.0, min(1.0, level))
     k_accent = ACCENT_FLOOR + (1.0 - ACCENT_FLOOR) * k
@@ -466,6 +507,7 @@ def palette(mood, rgb, level=1.0):
         out['main'] = 'ff' + lab_hex(from_lch(L, C * k, h))
     else:
         out['main'] = 'ff' + rgb
+    out['main2'] = 'ff' + second_glow(out['main'][2:], fan, k)
     return out
 
 
@@ -608,6 +650,21 @@ def player_art():
     return first_label(*PLAYER_ART)
 
 
+def fanart_of(values, online, cycle_on):
+    """The fanart the page shows for the focused item, as its fanart variables pick it. values: what the loop read
+    for FAN_ITEM (with the item's prefix) and FAN_HOME."""
+    own, show, item_id, blur, helper_id = values
+    base = own or show
+    if cycle_on:
+        picture = online.current()
+        if picture:
+            return picture
+        # TMDb Helper's cycle through Kodi's extra fanart: only while it is this item's
+        if blur and (blur == base or (helper_id and helper_id in (item_id, online.key))):
+            return blur
+    return base
+
+
 # Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
 # focused item's artwork labels (Focus.labels, see main)
 HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
@@ -631,7 +688,7 @@ class OnlineFanart(object):
         self.order = []
         self.shown = None
         self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
-        self.shown = None
+        self.shown_key = None  # the item key the shown picture belongs to
         self.known = {}       # id: its online fanart, oldest first
         self.shows = {}       # a show's library id: its tmdb id ('' when it has none)
         self.clear()
@@ -706,6 +763,7 @@ class OnlineFanart(object):
             self.order = [p for p in found if p != self.shown]
             random.shuffle(self.order)
         self.shown = self.order.pop()
+        self.shown_key = key
         # the picture with the item it belongs to (the fanart variables of Home's hero check it)
         self.home.setProperty(CYCLE_PICTURE, self.shown)
         self.home.setProperty(CYCLE_ID, key)
@@ -714,9 +772,19 @@ class OnlineFanart(object):
         else:
             self.home.clearProperty(CYCLE_SHOW)
 
+    @property
+    def key(self):
+        """The focused item's key (its tmdb id, a season's or an episode's that of its show), '' when unknown."""
+        return self.id[0] if self.id else ''
+
+    def current(self):
+        """The online picture the fanart variables show for the focused item, or '' (none, or still the last item's)."""
+        return self.shown if self.shown and self.shown_key == self.key else ''
+
     def drop(self):
         """No online picture for the focused item: the fanart variables fall back to TMDb Helper's / its own."""
         self.shown = None
+        self.shown_key = None
         self.home.clearProperty(CYCLE_PICTURE)
         self.home.clearProperty(CYCLE_ID)
         self.home.clearProperty(CYCLE_SHOW)
@@ -896,6 +964,12 @@ def next_mood_switch(now):
     return min(x for x in times if x > now) - now + 1.0
 
 
+def save_last(rgb, fan):
+    """The colours shown, kept for the next start (Skin.String(moonrise.art.last / last2))."""
+    xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, rgb))
+    xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST_FAN, fan) if fan else 'Skin.Reset(%s)' % LAST_FAN)
+
+
 def tmdb_colours(on):
     """TMDb Helper's colour service only where this script cannot compute the colour itself (no PIL):
     otherwise it would decode every focused picture a second time."""
@@ -935,13 +1009,18 @@ def run(home, token, tasks=None):
     played_art = ''
     art_until = 0.0       # read its artwork again until then while it is still missing
     player_rgb = None
+    played_fan, player_fan, player_fan_done = '', None, False   # the playing video's fanart and its colour
     fader = Fader(home)
     backdrop = Backdrop(home)
     saved = last = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+    saved_fan = last_fan = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST_FAN)) if last else None
     changed = 0.0
     # the focused cover (artwork path, or TMDb Helper's colour without PIL), since when it stands, and
     # its colour once taken (done: nothing more is read or computed for it until the focus moves on)
     seen, seen_since, seen_rgb, seen_done = None, time.time(), None, False
+    # the same for the focused item's fanart (second colour): its path, since when, its colour, done
+    fan_seen, fan_since, fan_rgb, fan_done = None, time.time(), None, True
+    fan_on = own and not xbmc.getCondVisibility(FAN_OFF)
     current_mood = new_mood = mood()
     current_level = new_level = strength()
     home.clearProperty(RECHECK)
@@ -950,9 +1029,9 @@ def run(home, token, tasks=None):
     cycle_on = xbmc.getCondVisibility(FANART_CYCLE)
     last_widget = last_info = ''
 
-    def show(rgb, mood_key, instant=False):
+    def show(rgb, fan, mood_key, instant=False):
         # the palette is computed once and shared by the backdrop and the stepped tokens
-        colours = palette(mood_key, rgb, current_level)
+        colours = palette(mood_key, rgb, current_level, fan)
         backdrop.go(colours, instant)
         # cards, lines and text are eased in FADE / FRAME write rounds ; every round
         # makes Kodi re-evaluate the colour variables of the page, so only a handful of them.
@@ -960,26 +1039,28 @@ def run(home, token, tasks=None):
         fader.go(stepped(colours), instant=instant)
 
     if last:  # restore the last film's colour at once (after a restart)
-        show(last, current_mood, instant=True)
+        show(last, last_fan, current_mood, instant=True)
     else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
         clear(home)
     while not monitor.abortRequested():
         now = time.time()
         # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
         # properties and the focused item's artwork labels of the last source
-        if cycle_on:  # the focused item's own id in Kodi: as Focus.art, Home's container or the info dialog's item
-            item = ('Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info
-                    else 'ListItem.')
+        # the focused item's labels: as Focus.art, Home's container or the info dialog's item
+        item = 'Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info else 'ListItem.'
+        if cycle_on:  # the focused item's own id in Kodi
             extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)')
         else:
             extra = ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + (focus.labels if own else ())))
+        fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on else ()
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels + (focus.labels if own else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
         last_widget, last_info = widget, info_open
         if tasks:  # a window's request made while this instance was still starting, or a lost notification
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
-        focus_values = values[TICK_BASE + len(extra):]
+        fan_values = values[TICK_BASE + len(extra):TICK_BASE + len(extra) + len(fan_labels)]
+        focus_values = values[TICK_BASE + len(extra) + len(fan_labels):]
         if run_token != token:
             break
         monitor.woken = False  # reports from here on end a sleep below
@@ -990,27 +1071,37 @@ def run(home, token, tasks=None):
                 home.clearProperty(RECHECK)
             new_mood = mood()
             new_level = strength()
+            fan_on = own and not xbmc.getCondVisibility(FAN_OFF)
             if xbmc.getCondVisibility(FANART_CYCLE) != cycle_on:
                 cycle_on = not cycle_on
                 if not cycle_on:
                     online.clear()
-        if cycle_on:
+        # only with the labels read this tick: the settings above may have switched the cycle on after they were read
+        if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
-        rgb = None
+        rgb = fan = None
+        fan_pending = False
         current_file = playing_file(player) if own else ''
         if current_file:
             # the playing video's colour: its artwork is read once per video, not on every tick
             if current_file != played_file:
                 played_file, played_art, player_rgb = current_file, '', None
+                played_fan, player_fan, player_fan_done = '', None, False
                 art_until = now + PLAYER_ART_WAIT
             if not played_art and now < art_until:
                 played_art = player_art()
                 if played_art:
                     player_rgb = cache.colour(played_art)
+                    played_fan = first_label(*PLAYER_FAN)
             rgb = player_rgb
+            if rgb and fan_on and played_fan:
+                if not player_fan_done:  # once per video (also when the setting is switched on during it)
+                    player_fan, player_fan_done = cache.colour(played_fan), True
+                fan = player_fan
         else:
             played_file, played_art, player_rgb = '', '', None
+            played_fan, player_fan, player_fan_done = '', None, False
         if not rgb:
             # the focused cover: an empty one (menus, settings, TMDb Helper cleared) keeps the last colour
             value = (focus.art(spec, info_open, widget, focus_values) if own
@@ -1025,33 +1116,45 @@ def run(home, token, tasks=None):
                 elif now - seen_since >= SETTLE:
                     seen_rgb, seen_done = clean(seen), True
             rgb = seen_rgb
+            # the fanart the page shows for it: a new picture of the cycle brings a new second colour
+            # (as the cycle: when the setting was switched on this tick, its labels are read from the next one)
+            path = fanart_of(fan_values, online, cycle_on) if fan_on and fan_values else fan_seen if fan_on else ''
+            if path != fan_seen:
+                fan_seen, fan_since, fan_rgb, fan_done = path, now, None, not path
+            if not fan_done:
+                known = cache.get(fan_seen)
+                if now - fan_since >= (SETTLE if known else DECODE_SETTLE):
+                    fan_rgb, fan_done = known or cache.colour(fan_seen), True
+            fan = fan_rgb
+            # a new item: its two colours together, in one crossfade
+            fan_pending = not fan_done
         # a running crossfade is let finish first
-        if rgb and rgb != last and not backdrop.busy:
-            last = rgb
+        if rgb and (rgb, fan) != (last, last_fan) and not backdrop.busy and not fan_pending:
+            last, last_fan = rgb, fan
             changed = now
             current_mood = new_mood
             current_level = new_level
-            show(rgb, current_mood)
-        elif not rgb or rgb == last:
+            show(last, last_fan, current_mood)
+        elif not rgb or (rgb, fan) == (last, last_fan):
             if last and new_mood != current_mood:
                 current_mood = new_mood
                 current_level = new_level
-                show(last, current_mood, instant=True)
+                show(last, last_fan, current_mood, instant=True)
             elif last and new_level != current_level and not backdrop.busy:
                 current_level = new_level
-                show(last, current_mood)  # eased, as a new film's colour
-        if last and last != saved and now - changed > SAVE_AFTER:
-            saved = last
-            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+                show(last, last_fan, current_mood)  # eased, as a new film's colour
+        if last and (last, last_fan) != (saved, saved_fan) and now - changed > SAVE_AFTER:
+            saved, saved_fan = last, last_fan
+            save_last(last, last_fan)
         if cache and cache.dirty and now - cache.touched > CACHE_SAVE_AFTER:
             cache.save()
         fader.step()
         # playing, its colour shown and nothing left to do: sleep until playback ends (see PARK_TICK)
-        if (current_file and player_rgb and rgb == last and not fader.busy
+        if (current_file and player_rgb and (rgb, fan) == (last, last_fan) and not fader.busy
                 and not backdrop.busy and new_mood == current_mood and new_level == current_level):
-            if last != saved:
-                saved = last
-                xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, last))
+            if (last, last_fan) != (saved, saved_fan):
+                saved, saved_fan = last, last_fan
+                save_last(last, last_fan)
             if cache:
                 cache.save()
             due = now + next_mood_switch(now)
@@ -1065,7 +1168,7 @@ def run(home, token, tasks=None):
             slow_due = 0.0  # settings and mood are read again at once
             continue
         # how long to sleep: short while something moves, longer the calmer it is
-        if fader.busy or (rgb and rgb != last) or (seen and not seen_done):
+        if fader.busy or (rgb and (rgb, fan) != (last, last_fan)) or (seen and not seen_done) or fan_pending:
             wait = FRAME
         elif current_file and not (played_art or now >= art_until):
             wait = TICK  # the playing video's artwork is still awaited
