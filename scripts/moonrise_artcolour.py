@@ -87,7 +87,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '11'
+REV = '12'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -1076,7 +1076,8 @@ def run(home, token, tasks=None):
                 cycle_on = not cycle_on
                 if not cycle_on:
                     online.clear()
-        if cycle_on:
+        # only with the labels read this tick: the settings above may have switched the cycle on after they were read
+        if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
         rgb = fan = None
@@ -1116,7 +1117,8 @@ def run(home, token, tasks=None):
                     seen_rgb, seen_done = clean(seen), True
             rgb = seen_rgb
             # the fanart the page shows for it: a new picture of the cycle brings a new second colour
-            path = fanart_of(fan_values, online, cycle_on) if fan_on else ''
+            # (as the cycle: when the setting was switched on this tick, its labels are read from the next one)
+            path = fanart_of(fan_values, online, cycle_on) if fan_on and fan_values else fan_seen if fan_on else ''
             if path != fan_seen:
                 fan_seen, fan_since, fan_rgb, fan_done = path, now, None, not path
             if not fan_done:
