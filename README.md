@@ -48,7 +48,6 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 | Dependency | Version | |
 |---|---|---|
 | Kodi | 22 "Piers" or later | required |
-| [script.skinvariables](https://github.com/jurialmunkey/script.skinvariables) | ≥ 2.3.15 | required |
 | [plugin.video.themoviedb.helper](https://github.com/jurialmunkey/plugin.video.themoviedb.helper) | ≥ 6.22.7 | required |
 | [script.embuary.helper](https://github.com/sualfred/script.embuary.helper) | ≥ 2.0.0 | optional |
 | [plugin.program.autocompletion](https://github.com/phil65/plugin.program.autocompletion) | ≥ 2.0.0 | optional – keyboard suggestions |
@@ -86,8 +85,7 @@ fonts/       Fonts (Fraunces/Figtree, OFL)
 language/    Translations (de_de, en_gb)
 media/       Graphics, packed into Textures.xbt
 playlists/   Smart playlists for Home
-scripts/     Python helpers (borrowed colour, Home service, menu order)
-shortcuts/   Configuration for script.skinvariables
+scripts/     Python helpers (borrowed colour, Home service, menu order, shortcut browser, OSD streams, search)
 ```
 
 ## Performance notes

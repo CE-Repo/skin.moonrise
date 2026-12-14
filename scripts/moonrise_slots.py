@@ -7,21 +7,29 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
   reset:<Hero|CardA|CardC>    the Home spotlight / right card / left card shows the skin's own choice again
+  row:<n>                     options of custom row n (what it shows, rename, hide, remove, move)
+  row:add                     + Add row: choose what a new row shows
+  source:<Hero|CardA|CardC>   what the Home spotlight / right card / left card shows
   cmenu:add                   add an item to the own main menu items (up to 10)
   cmenu:edit:<n>              options of own menu item n (1-based)
-  cmenu:commit:<n|new>        store the shortcut just picked into CustomMenu.Tmp as item n / a new item
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   osdpill:<n>                 move / show / hide pill n of the video OSD
   panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
 import json
+import os
 import re
 import sys
 
 import xbmc
 import xbmcgui
-import xbmcvfs
+
+# the skin's scripts folder, for the browser module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_browse import browse  # noqa: E402
 
 NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
                'programs', 'favourites', 'files']
@@ -212,11 +220,136 @@ def probe():
         home.setProperty('moonrise.customrow.%d.probed' % n, addon)
 
 
+# what a custom row (CustomRow.<n>.*) or the Home spotlight / a card (CustomRow.<Hero|CardA|CardC>.*) shows
+SOURCE_HEADINGS = {'Hero': 31163, 'CardC': 31164, 'CardA': 31165}
+
+
+def row_heading(name):
+    return loc(SOURCE_HEADINGS[name]) if name in SOURCE_HEADINGS else '%s %s' % (loc(31000), name)
+
+
+def row_store(name, values):
+    for f in ('Path', 'Label', 'Target', 'Icon', 'Addon'):
+        set_string('CustomRow.%s.%s' % (name, f), values.get(f.lower(), ''))
+
+
+def row_pick(name):
+    """choose a folder for row / source name with the browser"""
+    chosen = browse(row_heading(name), folders_only=True)
+    if chosen:
+        row_store(name, dict(chosen, addon=addon_of(chosen['path'])))
+    return bool(chosen)
+
+
+def row_favourite(name):
+    """use a favourite that opens a folder for row / source name"""
+    favs = favourites()
+    if not favs:
+        return False
+    rows = []
+    for fav in favs:
+        li = xbmcgui.ListItem(fav.get('title', ''))
+        li.setArt({'icon': fav.get('thumbnail', ''), 'thumb': fav.get('thumbnail', '')})
+        rows.append(li)
+    choice = xbmcgui.Dialog().select(loc(1036), rows, useDetails=True)
+    if choice < 0:
+        return False
+    item = favourite_item(favs[choice])
+    if not item or not item['target'] or not re.match(r'[a-z]+://', item['path']):
+        xbmcgui.Dialog().notification(row_heading(name), loc(31949))
+        return False
+    if item['addon'] and not xbmc.getCondVisibility('System.HasAddon(%s)' % item['addon']):
+        xbmcgui.Dialog().notification(row_heading(name), loc(31956))
+    row_store(name, dict(item, icon=''))
+    return True
+
+
+def row_choose(name, options, actions):
+    """the options every row and source starts with: browse, a favourite"""
+    options.append(loc(31945))
+    actions.append('pick')
+    if favourites():
+        options.append(loc(31946))
+        actions.append('fav')
+
+
+def row_run(name, action):
+    if action == 'pick':
+        row_pick(name)
+    elif action == 'fav':
+        row_favourite(name)
+    elif action == 'rename':
+        label = xbmcgui.Dialog().input(loc(31947), skin_string('CustomRow.%s.Label' % name))
+        if label:
+            set_string('CustomRow.%s.Label' % name, label)
+    elif action == 'hide':
+        hidden = skin_string('CustomRow.%s.Hidden' % name)
+        set_string('CustomRow.%s.Hidden' % name, '' if hidden else '1')
+    elif action == 'reset':
+        reset_source(name)
+
+
+def row_options(num):
+    """options of used custom row num (Skin settings > Custom rows)"""
+    if not 1 <= num <= KIND_SLOTS['CustomRow'] or not skin_string('CustomRow.%d.Path' % num):
+        return
+    options, actions = [], []
+    row_choose(num, options, actions)
+    options += [loc(31947), loc(31785) if skin_string('CustomRow.%d.Hidden' % num) else loc(31784), loc(31032)]
+    actions += ['rename', 'hide', 'remove']
+    if num > 1:
+        options.append(loc(31001))
+        actions.append('up')
+    if num < KIND_SLOTS['CustomRow'] and skin_string('CustomRow.%d.Path' % (num + 1)):
+        options.append(loc(31002))
+        actions.append('down')
+    choice = xbmcgui.Dialog().select(row_heading(num), options)
+    if choice < 0:
+        return
+    action = actions[choice]
+    if action == 'remove':
+        remove('CustomRow', num)
+    elif action in ('up', 'down'):
+        move('CustomRow', num, action)
+    else:
+        row_run(str(num), action)
+
+
+def source_options(name):
+    """what the Home spotlight / a card shows: an own source, its name (cards), or the skin's choice"""
+    if name not in SOURCES:
+        return
+    options, actions = [], []
+    row_choose(name, options, actions)
+    has = bool(skin_string('CustomRow.%s.Path' % name))
+    if has and name != 'Hero':
+        options.append(loc(31947))
+        actions.append('rename')
+    if has:
+        options.append(loc(31167))
+        actions.append('reset')
+    choice = xbmcgui.Dialog().select(row_heading(name), options)
+    if choice >= 0:
+        row_run(name, actions[choice])
+
+
+def row_add():
+    """+ Add row: what the new row shows; it goes into the first free slot"""
+    free = [n for n in range(1, KIND_SLOTS['CustomRow'] + 1) if not skin_string('CustomRow.%d.Path' % n)]
+    if not free:
+        return
+    num = free[0]
+    options, actions = [], []
+    row_choose(num, options, actions)
+    choice = xbmcgui.Dialog().select(row_heading(num), options)
+    if choice >= 0:
+        row_run(str(num), actions[choice])
+
+
 # own main menu items: up to CMENU_SLOTS, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...).
 # Home holds a pill for every slot (Includes_CustomRowsGenerated.xml), so nothing here needs a skin reload.
 CMENU_SLOTS = 10  # scripts/moonrise_rowsgen.py, MAX_PILLS
 CMENU_LIST = 9591  # settings list of the items
-CMENU_TMP = 'CustomMenu.Tmp'
 CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 
 
@@ -255,7 +388,7 @@ def addon_of(path):
     if m:
         return m.group(1)
     m = re.match(r'(?is)\s*run(?:addon|script)\(\s*"?([^",)/\s]+)/?"?\s*[,)]', path or '')
-    if m and m.group(1) != 'script.skinvariables' and not re.search(r'[/:]', m.group(1)):
+    if m and not re.search(r'[/:]', m.group(1)):
         return m.group(1)
     return ''
 
@@ -267,32 +400,19 @@ def cmenu_item(path, label, target='', icon='', addon=''):
     return {'label': label or loc(31987), 'icon': icon or '', 'path': path, 'target': target or '', 'addon': addon}
 
 
-def cmenu_pick(index):
-    """choose a shortcut with script.skinvariables, then store it via cmenu:commit"""
-    for f in CMENU_FIELDS:
-        builtin('Skin.Reset(%s.%s)' % (CMENU_TMP, f))
-    chain = '||'.join([
-        'route=set_shortcut=%s' % CMENU_TMP,
-        'sleep=0.5',
-        'route=run_executebuiltin=special://skin/shortcuts/custommenu-addon.json&use_rules=True&item=Tmp',
-        'RunScript(special://skin/scripts/moonrise_slots.py,cmenu:commit:%s)' % index])
-    xbmc.executebuiltin('RunScript(script.skinvariables,run_executebuiltin=%s)' % chain)
-
-
-def cmenu_commit(index):
-    tmp = dict((f, skin_string('%s.%s' % (CMENU_TMP, f))) for f in CMENU_FIELDS)
-    for f in CMENU_FIELDS:
-        builtin('Skin.Reset(%s.%s)' % (CMENU_TMP, f))
-    if not tmp['Path']:
+def cmenu_pick(num):
+    """choose what own menu item num (1-based, 'new' for a new one) opens"""
+    chosen = browse(loc(31987), folders_only=False)
+    if not chosen:
         return
-    item = cmenu_item(tmp['Path'], tmp['Label'], tmp['Target'], tmp['Icon'], tmp['Addon'])
+    item = cmenu_item(chosen['path'], chosen['label'], chosen['target'], chosen['icon'])
     items = cmenu_load()
-    if index == 'new' or not index.isdigit() or not 1 <= int(index) <= len(items):
+    if num == 'new' or not 1 <= num <= len(items):
         items.append(item)
         cmenu_save(items, len(items) - 1)
         return
-    items[int(index) - 1] = item
-    cmenu_save(items, int(index) - 1)
+    items[num - 1] = item
+    cmenu_save(items, num - 1)
 
 
 def favourites():
@@ -391,7 +511,7 @@ def cmenu_edit(num):
         return
     action = actions[choice]
     if action == 'pick':
-        cmenu_pick(str(num))
+        cmenu_pick(num)
     elif action == 'fav':
         cmenu_favourite(index)
     elif action == 'rename':
@@ -542,13 +662,17 @@ def main(args):
         remove(parts[1], int(parts[2]))
     elif parts[0] == 'reset' and len(parts) == 2:
         reset_source(parts[1])
+    elif parts[0] == 'row' and len(parts) == 2 and parts[1].isdigit():
+        row_options(int(parts[1]))
+    elif parts[0] == 'row' and len(parts) == 2 and parts[1] == 'add':
+        row_add()
+    elif parts[0] == 'source' and len(parts) == 2:
+        source_options(parts[1])
     elif parts[0] == 'cmenu' and len(parts) >= 2:
         if parts[1] == 'add':
             cmenu_add()
         elif parts[1] == 'edit' and len(parts) == 3 and parts[2].isdigit():
             cmenu_edit(int(parts[2]))
-        elif parts[1] == 'commit' and len(parts) == 3:
-            cmenu_commit(parts[2])
 
 
 if __name__ == '__main__':

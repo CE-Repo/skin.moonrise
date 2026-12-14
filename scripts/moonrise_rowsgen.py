@@ -197,7 +197,6 @@ SETTINGS_ITEM = '''		<item>
 			<label2>$VAR[CustomRow_Value{n}]</label2>
 			<include content="CustomRows_SettingsClick">
 				<param name="row" value="{n}"/>
-				<param name="heading" value="$LOCALIZE[31000] {n}"/>
 			</include>
 			<visible>$EXP[CustomRow{n}Used]</visible>
 		</item>'''
