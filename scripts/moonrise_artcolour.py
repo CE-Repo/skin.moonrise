@@ -76,7 +76,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '5'
+REV = '6'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -99,6 +99,7 @@ TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
 # no fanart1 of its own and the id is the item's
 FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
 CYCLE_SECS = 10.0
+KNOWN_MAX = 300   # items whose online fanart is remembered
 FIRST_WAIT = 5.0   # how long a new item's online fanart is awaited for its random first picture
 CYCLE_PICTURE = 'moonrise.fanart.tmdb'
 CYCLE_ID = 'moonrise.fanart.tmdb.id'
@@ -633,7 +634,9 @@ FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListI
 
 
 class OnlineFanart(object):
-    """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats."""
+    """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats.
+    Movies and shows are known by Kodi's own tmdb id at once, and the fanart TMDb Helper had for them is
+    remembered (KNOWN_MAX items): back on one, a random picture of it is shown without waiting for TMDb Helper."""
 
     def __init__(self, home):
         self.home = home
@@ -641,7 +644,8 @@ class OnlineFanart(object):
         self.since = 0.0
         self.order = []
         self.shown = None
-        self.waiting = False  # a new item: its first picture is taken as soon as TMDb Helper has its fanart
+        self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
+        self.known = {}       # id: its online fanart, oldest first
         self.clear()
 
     def clear(self):
@@ -649,31 +653,42 @@ class OnlineFanart(object):
         self.home.clearProperty(CYCLE_PICTURE)
         self.home.clearProperty(CYCLE_ID)
 
-    def update(self, values, now):
-        """values: what the loop read for FANART_LABELS this tick."""
-        tmdb_id = values[0]
-        if tmdb_id != self.id:
-            # a new item (or back on an earlier one): a random one of its online fanart as soon as TMDb Helper
-            # has them (until then, or without them, its own fanart: CYCLE_PICTURE empty)
-            self.id, self.since, self.order, self.shown, self.waiting = tmdb_id, now, [], None, bool(tmdb_id)
+    def update(self, values, item_id, dbtype, now):
+        """values: what the loop read for FANART_LABELS this tick; item_id, dbtype: the focused item's
+        UniqueID(tmdb) and DBType in Kodi."""
+        helper_id = values[0]
+        own = item_id if item_id and dbtype in ('movie', 'tvshow') else ''
+        key = own or helper_id  # episodes and the rest: TMDb Helper's id (the show's for an episode)
+        found = []
+        if helper_id and (not own or helper_id == own):  # TMDb Helper's properties are this item's
+            for value in values[1:]:
+                if value and value not in found:
+                    found.append(value)
+            if len(found) > 1:
+                self.known.pop(key, None)
+                self.known[key] = found
+                if len(self.known) > KNOWN_MAX:
+                    del self.known[next(iter(self.known))]
+        if key != self.id:
+            # a new item (or back on an earlier one): a random one of its online fanart as soon as it is known
+            # (until then, or without any, its own fanart: CYCLE_PICTURE empty)
+            self.id, self.since, self.order, self.shown, self.waiting = key, now, [], None, bool(key)
             self.home.clearProperty(CYCLE_PICTURE)
-            if tmdb_id:
-                self.home.setProperty(CYCLE_ID, tmdb_id)
+            if key:
+                self.home.setProperty(CYCLE_ID, key)
             else:
                 self.home.clearProperty(CYCLE_ID)
-        if not tmdb_id:
+        if not key:
             return
         if self.waiting:
-            if now - self.since >= FIRST_WAIT:  # TMDb Helper has nothing more for it: the cycle as usual
+            if now - self.since >= FIRST_WAIT:  # nothing more coming for it: the cycle as usual
                 self.waiting = False
         elif now - self.since < CYCLE_SECS:
             return
-        found = []
-        for value in values[1:]:
-            if value and value not in found:
-                found.append(value)
         if len(found) < 2:
-            return
+            found = self.known.get(key) or []
+            if len(found) < 2:
+                return
         self.waiting = False
         self.since = now
         self.order = [p for p in self.order if p in found]
@@ -905,6 +920,7 @@ def run(home, token):
     slow_due = time.time() + SLOW_EVERY
     online = OnlineFanart(home)
     cycle_on = xbmc.getCondVisibility(FANART_CYCLE)
+    last_widget = last_info = ''
 
     def show(rgb, mood_key, instant=False):
         # the palette is computed once and shared by the backdrop and the stepped tokens
@@ -923,9 +939,15 @@ def run(home, token):
         now = time.time()
         # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
         # properties and the focused item's artwork labels of the last source
-        extra = FANART_LABELS if cycle_on else ()
+        if cycle_on:  # the focused item's own id in Kodi: as Focus.art, Home's container or the info dialog's item
+            item = ('Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info
+                    else 'ListItem.')
+            extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType')
+        else:
+            extra = ()
         values = info_labels(*(HOME_LABELS + extra + (focus.labels if own else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
+        last_widget, last_info = widget, info_open
         focus_values = values[len(HOME_LABELS) + len(extra):]
         if run_token != token:
             break
@@ -942,7 +964,8 @@ def run(home, token):
                 if not cycle_on:
                     online.clear()
         if cycle_on:
-            online.update(values[len(HOME_LABELS):len(HOME_LABELS) + len(extra)], now)
+            fanart = values[len(HOME_LABELS):len(HOME_LABELS) + len(extra)]
+            online.update(fanart[:-2], fanart[-2], fanart[-1], now)
         rgb = None
         current_file = playing_file(player) if own else ''
         if current_file:
@@ -1019,6 +1042,8 @@ def run(home, token):
             wait = TICK
         else:
             wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
+            if cycle_on:  # a new focus is seen quickly, so its own fanart barely shows before the random one
+                wait = TICK if wait == IDLE_TICK else IDLE_TICK
         if monitor.waitForAbort(wait):
             break
     if cache:
