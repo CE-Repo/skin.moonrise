@@ -1,4 +1,5 @@
 """Tint the whole skin with the focused film's colour ("Borrowed colour"), taken from its poster.
+Also cycles the big fanart of the focused item ("Cycle fanart", see FanartCycle below), in the same loop.
 
 Where the colour comes from
     The focused item's artwork, in the order Window(Home).Property(TMDbHelper.Colors.SourceImage) names
@@ -65,7 +66,9 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import first_label, info_labels, open_image, window_labels  # noqa: E402
+import random  # noqa: E402
+
+from moonrise_common import SEP, first_label, open_image, window_labels  # noqa: E402
 
 HOME = 10000
 TOKEN = 'moonrise.artcolour.token'
@@ -612,6 +615,95 @@ def player_art():
 HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
 
 
+# --- Cycle fanart ------------------------------------------------------------------------------
+# Skin settings > Artwork > "Cycle fanart" (Skin.String(moonrise.fanart.cycle): '' off, else seconds per
+# picture). While the focus rests on an item its big fanart changes through Kodi's own extra fanart
+# (fanart1-9; tvshow.fanart* / artist.fanart*), shuffled: none twice before all were shown, empty slots
+# left out. Which item counts is the skin's choice ($VAR[MR_CycleArt0-9], Includes_Moonrise.xml: the Home
+# spotlight, else the focused / info dialog item). Written for the skin:
+#     Window(Home).Property(moonrise.fanart.base)   the item's own fanart
+#     Window(Home).Property(moonrise.fanart)        the picture to show instead (empty: the own fanart)
+# The skin's fanart variables show it only while .base is their own item's fanart. Costs nothing extra
+# per tick: the base fanart is read in the loop's one info label call (CYCLE_BASE); the ten slots are
+# read once per item, after it has rested for one interval. Asleep with the loop during playback.
+FANART = 'moonrise.fanart'
+FANART_BASE = 'moonrise.fanart.base'
+CYCLE_SETTING = 'Skin.String(moonrise.fanart.cycle)'
+CYCLE_BASE = '$VAR[MR_CycleArt0]'
+CYCLE_SLOTS = 10
+
+
+def cycle_interval():
+    """Seconds per picture, or 0 when cycling is off."""
+    try:
+        return max(5, int(xbmc.getInfoLabel(CYCLE_SETTING)))
+    except ValueError:
+        return 0
+
+
+class FanartCycle(object):
+    def __init__(self, home):
+        self.home = home
+        self.secs = cycle_interval()
+        self.base = None      # the focused item's own fanart
+        self.since = 0.0      # when the focus came to it, or the last picture changed
+        self.order = None     # pictures still to show in this round (None: not read yet, False: nothing to cycle)
+        self.pictures = ()
+        self.shown = None
+        if not self.secs:
+            self.clear()
+
+    def clear(self):
+        self.base = None
+        self.home.clearProperty(FANART)
+        self.home.clearProperty(FANART_BASE)
+
+    def setting(self):
+        secs = cycle_interval()
+        if secs != self.secs:
+            self.secs = secs
+            if not secs:
+                self.clear()
+
+    def slots(self):
+        labels = tuple('$VAR[MR_CycleArt%d]' % i for i in range(CYCLE_SLOTS))
+        values = xbmc.getInfoLabel(SEP.join(labels)).split(SEP)
+        if len(values) != CYCLE_SLOTS:  # a path held the separator: one by one
+            values = [xbmc.getInfoLabel(label) for label in labels]
+        found = []
+        for value in values:
+            if value and value not in found:
+                found.append(value)
+        return found
+
+    def update(self, base, now):
+        """base: $VAR[MR_CycleArt0] as read this tick."""
+        if not self.secs:
+            return
+        if base != self.base:
+            self.base, self.since, self.order, self.shown = base, now, None, base
+            self.home.clearProperty(FANART)  # the item's own fanart first
+            self.home.setProperty(FANART_BASE, base)
+            return
+        if not base or self.order is False or now - self.since < self.secs:
+            return
+        if self.order is None:
+            self.pictures = self.slots()
+            if len(self.pictures) < 2:
+                self.order = False
+                return
+            self.order = []
+        if not self.order:
+            self.order = [p for p in self.pictures if p != self.shown]
+            random.shuffle(self.order)
+        self.shown = self.order.pop()
+        if self.shown == base:
+            self.home.clearProperty(FANART)
+        else:
+            self.home.setProperty(FANART, self.shown)
+        self.since = now
+
+
 class Focus(object):
     """The focused item's artwork path (the first of SOURCE_IMAGE that is set). The loop reads the labels
     of the last source (Focus.labels) in its one info label call per tick and passes their values to art();
@@ -814,6 +906,7 @@ def run(home, token):
         log('PIL missing: the colour comes from TMDb Helper', xbmc.LOGWARNING)
     cache = ColourCache() if own else None
     focus = Focus()
+    fanart = FanartCycle(home)
     played_file = ''      # the playing video the colour below belongs to
     played_art = ''
     art_until = 0.0       # read its artwork again until then while it is still missing
@@ -847,7 +940,13 @@ def run(home, token):
         now = time.time()
         # everything this tick reads, in one info label call (each call takes Kodi's GUI lock): Window(Home)'s
         # properties and the focused item's artwork labels of the last source
-        values = info_labels(*(HOME_LABELS + (focus.labels if own else ())))
+        labels = HOME_LABELS + (focus.labels if own else ())
+        parts = ['$INFO[%s]' % label for label in labels] + ([CYCLE_BASE] if fanart.secs else [])
+        values = xbmc.getInfoLabel(SEP.join(parts)).split(SEP)
+        if len(values) != len(parts):  # a value held the separator: one by one
+            values = [xbmc.getInfoLabel(part) for part in parts]
+        if fanart.secs:
+            fanart.update(values.pop(), now)
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
         if run_token != token:
             break
@@ -859,6 +958,7 @@ def run(home, token):
                 home.clearProperty(RECHECK)
             new_mood = mood()
             new_level = strength()
+            fanart.setting()
         rgb = None
         current_file = playing_file(player) if own else ''
         if current_file:
@@ -941,6 +1041,7 @@ def run(home, token):
         cache.save()
     if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits): the palette goes too
         clear(home)
+        fanart.clear()
 
 
 if __name__ == '__main__':
