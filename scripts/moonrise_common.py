@@ -27,7 +27,7 @@ import xbmc
 import xbmcvfs
 
 HOME = 10000
-# TMDb Helper there and not switched off in Skin settings > Artwork (as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
+# TMDb Helper there and not switched off in Skin settings > Online data (as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
 TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'
 
 # between the values of one info_labels call: a control character no title, path or rating holds

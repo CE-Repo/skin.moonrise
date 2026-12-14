@@ -94,7 +94,7 @@ PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 # --- conditions --------------------------------------------------------------------------------
 # TMDb Helper is optional: without it nothing is asked of it (no plugin calls, no waiting for its
 # service); the skin then shows the Kodi rating and only the item's own trailer
-# (and not switched off in Skin settings > Artwork; as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
+# (and not switched off in Skin settings > Online data; as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
 # (TMDBH comes from moonrise_common)
 # Cycle fanart runs on TMDb Helper's image monitor, which ServicePause stops too: no pause while it is on
 FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
