@@ -76,7 +76,7 @@ VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
 # every change to this file and change the number in both onload conditions with it
-REV = '4'
+REV = '5'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -93,12 +93,13 @@ TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSettin
 TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
 # Cycle fanart (moonrise.fanart.cycle, MR_FanartCycleOn): TMDb Helper's own cycle (its blur function, see
 # Includes_Moonrise.xml) only goes through the extra fanart Kodi has stored (fanart1 ...). For an item with just
-# the one fanart in Kodi this loop takes over: every CYCLE_SECS another of the online fanarts TMDb Helper has for
+# the one fanart in Kodi this loop takes over: at once a random one, then every CYCLE_SECS another of the online fanarts TMDb Helper has for
 # it (its properties TMDbHelper.ListItem.fanart / fanart1-10, tvshow.fanart ... for episodes) goes to
 # CYCLE_PICTURE, with the tmdb_id it belongs to in CYCLE_ID. The fanart variables show it only while the item has
 # no fanart1 of its own and the id is the item's
 FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
 CYCLE_SECS = 10.0
+FIRST_WAIT = 5.0   # how long a new item's online fanart is awaited for its random first picture
 CYCLE_PICTURE = 'moonrise.fanart.tmdb'
 CYCLE_ID = 'moonrise.fanart.tmdb.id'
 TMDB_SOURCE = 'TMDbHelper.ListItem.Colors.Main'
@@ -640,6 +641,7 @@ class OnlineFanart(object):
         self.since = 0.0
         self.order = []
         self.shown = None
+        self.waiting = False  # a new item: its first picture is taken as soon as TMDb Helper has its fanart
         self.clear()
 
     def clear(self):
@@ -651,23 +653,29 @@ class OnlineFanart(object):
         """values: what the loop read for FANART_LABELS this tick."""
         tmdb_id = values[0]
         if tmdb_id != self.id:
-            # a new item: its own fanart first (CYCLE_PICTURE empty), the online ones from CYCLE_SECS on
-            self.id, self.since, self.order, self.shown = tmdb_id, now, [], None
+            # a new item (or back on an earlier one): a random one of its online fanart as soon as TMDb Helper
+            # has them (until then, or without them, its own fanart: CYCLE_PICTURE empty)
+            self.id, self.since, self.order, self.shown, self.waiting = tmdb_id, now, [], None, bool(tmdb_id)
             self.home.clearProperty(CYCLE_PICTURE)
             if tmdb_id:
                 self.home.setProperty(CYCLE_ID, tmdb_id)
             else:
                 self.home.clearProperty(CYCLE_ID)
+        if not tmdb_id:
             return
-        if not tmdb_id or now - self.since < CYCLE_SECS:
+        if self.waiting:
+            if now - self.since >= FIRST_WAIT:  # TMDb Helper has nothing more for it: the cycle as usual
+                self.waiting = False
+        elif now - self.since < CYCLE_SECS:
             return
-        self.since = now
         found = []
         for value in values[1:]:
             if value and value not in found:
                 found.append(value)
         if len(found) < 2:
             return
+        self.waiting = False
+        self.since = now
         self.order = [p for p in self.order if p in found]
         if not self.order:
             self.order = [p for p in found if p != self.shown]
