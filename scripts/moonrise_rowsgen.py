@@ -199,10 +199,6 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(moonrise.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]]">$INFO[Skin.String(CustomRow.{n}.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://)">$INFO[Skin.String(CustomRow.{n}.Path)]</value>
 		<value></value>
-	</variable>
-	<variable name="Dlg_RowArtCustom{n}">
-		<value condition="$EXP[Home_LandCustom{n}]">$LOCALIZE[31782]</value>
-		<value>$LOCALIZE[31781]</value>
 	</variable>'''
 
 SETTINGS_ITEM = '''		<item>
@@ -213,15 +209,6 @@ SETTINGS_ITEM = '''		<item>
 			</include>
 			<visible>$EXP[CustomRow{n}Used]</visible>
 		</item>'''
-
-ART_ITEM = '''		<item>
-			<label>$VAR[CustomRow_Title{n}]</label>
-			<label2>$VAR[Dlg_RowArtCustom{n}]</label2>
-			<onclick condition="$EXP[Home_LandCustom{n}]">Skin.SetString(CustomRow.{n}.Art,poster)</onclick>
-			<onclick condition="!$EXP[Home_LandCustom{n}]">Skin.SetString(CustomRow.{n}.Art,landscape)</onclick>
-			<visible>!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</visible>
-		</item>'''
-
 
 def rows_part():
     """per-row variables and settings items: always all MAX_ROWS rows"""
@@ -240,10 +227,6 @@ def rows_part():
     out.append('\t<include name="CustomRows_SettingsItems">')
     for n in range(1, rows + 1):
         out += SETTINGS_ITEM.format(n=n).split('\n')
-    out.append('\t</include>')
-    out.append('\t<include name="CustomRows_ArtItems">')
-    for n in range(1, rows + 1):
-        out += ART_ITEM.format(n=n).split('\n')
     out.append('\t</include>')
     return out
 

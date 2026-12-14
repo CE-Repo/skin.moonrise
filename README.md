@@ -15,10 +15,10 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 
 ### Home
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
-- **Your own spotlight and cards:** under *Skin settings → Custom widgets*, the spotlight and the two cards below it can each show something else instead of Moonrise's own choice: a folder of an add-on (a widget such as TMDb Helper's *Trending* or JellyCon's *Continue Watching*), a smart playlist, a library node or a favourite. Cards can be renamed; *Back to Moonrise's choice* restores the default. Shows and folders in the spotlight open instead of playing.
+- **Your own spotlight and cards:** under *Skin settings → Widgets*, the spotlight and the two cards below it can each show something else instead of Moonrise's own choice: a folder of an add-on (a widget such as TMDb Helper's *Trending* or JellyCon's *Continue Watching*), a smart playlist, a library node or a favourite. Cards can be renamed and show posters or landscape images with the title or details below (OK on the card); *Back to Moonrise's choice* restores the default. Shows and folders in the spotlight open instead of playing.
 - **Weather widget & rain:** when it rains or snows, Home suggests something long and a few still streaks lie over the background.
 - **Context-aware widgets:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
-- **Up to 10 custom widgets:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each widget can show posters or landscape images (*Widget format*). Add widgets with *+ Add widget*; removing one moves the widgets below up. Home scrolls when there are more widgets than fit on the screen. Home always holds all 10 widget slots (generated once by `scripts/moonrise_rowsgen.py`), so adding, removing or reordering widgets never reloads the skin.
+- **Up to 10 custom widgets:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each widget can show posters or landscape images (OK on the widget; Moonrise's own row of shows in progress has its own entry there). Add widgets with *+ Add widget*; removing one moves the widgets below up. Home scrolls when there are more widgets than fit on the screen. Home always holds all 10 widget slots (generated once by `scripts/moonrise_rowsgen.py`), so adding, removing or reordering widgets never reloads the skin.
 - **Freely ordered main menu:** move, show or hide items, plus up to 10 custom menu items (add-ons, favourites, library folders), kept in the skin's own settings. From the fifth item on, they scroll inside the menu bar.
 - **Borrowed colour:** the focused film's poster colour (read by TMDb Helper; fanart when there is no poster) tints the whole skin in both moods: backgrounds, cards, dialogs, lines, text tones, the accent and the glows behind the page. During playback the OSD follows the playing video's own poster. The last colour stays everywhere, settings included, and comes back after a restart; until the first film has given one, the original amber palette shows.
 
@@ -80,8 +80,8 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
   - **Playback** – OSD auto-hide, OSD opacity, title in the player, sync bar
   - **Search** – search keyboard, keyboard suggestions
   - **Online data** – TMDb Helper on / off, cycle fanart
-- **Home** – main menu, custom menu items, custom widgets, widget format
-- **Info & ratings** – info pills on Home, in the library and in the Video OSD, ratings, info page
+- **Home** – main menu, custom menu items, widgets (spotlight, cards and your own widgets with their format)
+- **Info & ratings** – info page, ratings, info pills on Home, in the library and in the Video OSD
 - **System** – reset all skin settings
 
 ## Project structure

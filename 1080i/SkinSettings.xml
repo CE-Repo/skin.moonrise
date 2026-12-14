@@ -178,26 +178,11 @@
 				<include content="Dlg_SkinCategory">
 					<param name="id" value="9555"/>
 					<param name="top" value="0"/>
-					<param name="label" value="$LOCALIZE[31940]"/>
+					<param name="label" value="$LOCALIZE[31173]"/>
 					<param name="key" value="rows"/>
 					<param name="onright" value="9580"/>
 					<param name="onup" value="9556"/>
-					<param name="ondown" value="9557"/>
-					<param name="h" value="56"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>8</height>
-					<texture/>
-				</control>
-				<include content="Dlg_SkinCategory">
-					<param name="id" value="9557"/>
-					<param name="top" value="0"/>
-					<param name="label" value="$LOCALIZE[31780]"/>
-					<param name="key" value="rowart"/>
-					<param name="onright" value="9570"/>
-					<param name="onup" value="9555"/>
-					<param name="ondown" value="9549"/>
+					<param name="ondown" value="9558"/>
 					<param name="h" value="56"/>
 				</include>
 				<control type="group">
@@ -222,12 +207,42 @@
 					<label>$LOCALIZE[31143]</label>
 				</control>
 				<include content="Dlg_SkinCategory">
+					<param name="id" value="9558"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31828]"/>
+					<param name="key" value="inforows"/>
+					<param name="onright" value="9575"/>
+					<param name="onup" value="9555"/>
+					<param name="ondown" value="9559"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9559"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31886]"/>
+					<param name="key" value="ratings"/>
+					<param name="onright" value="9576"/>
+					<param name="onup" value="9558"/>
+					<param name="ondown" value="9549"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="image">
+					<width>10</width>
+					<height>8</height>
+					<texture/>
+				</control>
+				<include content="Dlg_SkinCategory">
 					<param name="id" value="9549"/>
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31129]"/>
 					<param name="key" value="hero"/>
 					<param name="onright" value="9574"/>
-					<param name="onup" value="9557"/>
+					<param name="onup" value="9559"/>
 					<param name="ondown" value="9546"/>
 					<param name="h" value="56"/>
 				</include>
@@ -258,36 +273,6 @@
 					<param name="key" value="osdpills"/>
 					<param name="onright" value="9579"/>
 					<param name="onup" value="9546"/>
-					<param name="ondown" value="9559"/>
-					<param name="h" value="56"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>8</height>
-					<texture/>
-				</control>
-				<include content="Dlg_SkinCategory">
-					<param name="id" value="9559"/>
-					<param name="top" value="0"/>
-					<param name="label" value="$LOCALIZE[31886]"/>
-					<param name="key" value="ratings"/>
-					<param name="onright" value="9576"/>
-					<param name="onup" value="9547"/>
-					<param name="ondown" value="9558"/>
-					<param name="h" value="56"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>8</height>
-					<texture/>
-				</control>
-				<include content="Dlg_SkinCategory">
-					<param name="id" value="9558"/>
-					<param name="top" value="0"/>
-					<param name="label" value="$LOCALIZE[31828]"/>
-					<param name="key" value="inforows"/>
-					<param name="onright" value="9575"/>
-					<param name="onup" value="9559"/>
 					<param name="ondown" value="9553"/>
 					<param name="h" value="56"/>
 				</include>
@@ -318,7 +303,7 @@
 					<param name="label" value="$LOCALIZE[31756]"/>
 					<param name="key" value="motion"/>
 					<param name="onright" value="9541"/>
-					<param name="onup" value="9558"/>
+					<param name="onup" value="9547"/>
 					<param name="ondown" value="9550"/>
 					<param name="h" value="56"/>
 				</include>
@@ -7254,7 +7239,8 @@
 					</focusedlayout>
 					<content>
 						<!-- what the spotlight and the two cards of Home show (Includes_CustomRows.xml, CustomRows_SourceClick);
-						     always three items, moonrise_slots.py counts them (ROWS_LIST_FIRST) -->
+						     with the row below always four items, moonrise_slots.py counts them (ROWS_LIST_FIRST). Format
+						     and caption of the cards and the format of every widget are in their OK menus (moonrise_slots.py) -->
 						<item>
 							<label>$LOCALIZE[31163]</label>
 							<label2>$VAR[Home_SrcValueHero]</label2>
@@ -7275,6 +7261,13 @@
 							<include content="CustomRows_SourceClick">
 								<param name="row" value="CardA"/>
 							</include>
+						</item>
+						<!-- Moonrise's own second row (shows in progress): only its format, posters or landscape -->
+						<item>
+							<label>$VAR[MR_RowB_Title]</label>
+							<label2>$VAR[Dlg_RowArtB]</label2>
+							<onclick condition="$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,poster)</onclick>
+							<onclick condition="!$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,landscape)</onclick>
 						</item>
 						<!-- one item per row slot (Includes_CustomRowsGenerated.xml, scripts/moonrise_rowsgen.py) -->
 						<include>CustomRows_SettingsItems</include>
@@ -7342,66 +7335,6 @@
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$LOCALIZE[31033]</label>
 					<visible>!$EXP[CustomMenu_Has]</visible>
-				</control>
-			</control>
-			<control type="group">
-				<left>600</left>
-				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),rowart)</visible>
-				<include>Anim_FadeVisible</include>
-				<control type="list" id="9570">
-					<left>-24</left>
-					<top>192</top>
-					<width>908</width>
-					<height>792</height>
-					<onleft>SetFocus(9557)</onleft>
-					<onright>noop</onright>
-					<onback>9557</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="false"/>
-							<param name="list" value="9570"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="true"/>
-							<param name="list" value="9570"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<item>
-							<label>$VAR[Home_CardNameA]</label>
-							<label2>$VAR[Dlg_RowArtA]</label2>
-							<onclick condition="$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,poster)</onclick>
-							<onclick condition="!$EXP[Home_LandA]">Skin.SetString(moonrise.rowart.A,landscape)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Home_CardNameC]</label>
-							<label2>$VAR[Dlg_RowArtC]</label2>
-							<onclick condition="$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,poster)</onclick>
-							<onclick condition="!$EXP[Home_LandC]">Skin.SetString(moonrise.rowart.C,landscape)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Home_CardNameA]  ·  $LOCALIZE[31003]</label>
-							<label2>$VAR[Dlg_CaptionA]</label2>
-							<onclick condition="$EXP[Home_CaptionTitleA]">Skin.SetString(moonrise.caption.A,info)</onclick>
-							<onclick condition="!$EXP[Home_CaptionTitleA]">Skin.Reset(moonrise.caption.A)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Home_CardNameC]  ·  $LOCALIZE[31003]</label>
-							<label2>$VAR[Dlg_CaptionC]</label2>
-							<onclick condition="$EXP[Home_CaptionTitleC]">Skin.SetString(moonrise.caption.C,info)</onclick>
-							<onclick condition="!$EXP[Home_CaptionTitleC]">Skin.Reset(moonrise.caption.C)</onclick>
-						</item>
-						<item>
-							<label>$VAR[MR_RowB_Title]</label>
-							<label2>$VAR[Dlg_RowArtB]</label2>
-							<onclick condition="$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,poster)</onclick>
-							<onclick condition="!$EXP[Home_LandB]">Skin.SetString(moonrise.rowart.B,landscape)</onclick>
-						</item>
-						<include>CustomRows_ArtItems</include>
-					</content>
 				</control>
 			</control>
 			<control type="group">

@@ -44,8 +44,11 @@ NAV_BOOL = {
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/moonrise_rowsgen.py, MAX_ROWS
 ROWS_LIST = 9580  # settings: spotlight and the two cards, then one item per used row, packed from slot 1
-ROWS_LIST_FIRST = 3  # items above the rows in ROWS_LIST (spotlight, left card, right card)
+ROWS_LIST_FIRST = 4  # items above the rows in ROWS_LIST (spotlight, left card, right card, Moonrise's second row)
 SOURCES = ('Hero', 'CardA', 'CardC')  # own sources of the Home spotlight and cards (Skin.String(CustomRow.<name>.*))
+# format and caption of the cards (Includes_Home.xml: Home_LandA / C, Home_CaptionTitleA / C): posters and the title
+# unless set otherwise
+CARD_KEYS = {'CardA': 'A', 'CardC': 'C'}
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
@@ -287,6 +290,18 @@ def row_run(name, action):
         set_string('CustomRow.%s.Hidden' % name, '' if hidden else '1')
     elif action == 'reset':
         reset_source(name)
+    elif action.startswith('format:'):
+        key = action[7:]
+        set_string(key, 'poster' if skin_string(key) == 'landscape' else 'landscape')
+    elif action.startswith('caption:'):
+        key = action[8:]
+        set_string(key, '' if skin_string(key) == 'info' else 'info')
+
+
+def format_option(key, options, actions):
+    """posters / landscape images of a card or widget (stored 'landscape', else posters)"""
+    options.append(loc(31139) if skin_string(key) == 'landscape' else loc(31138))
+    actions.append('format:' + key)
 
 
 def row_options(num):
@@ -295,8 +310,11 @@ def row_options(num):
         return
     options, actions = [], []
     row_choose(num, options, actions)
-    options += [loc(31947), loc(31785) if skin_string('CustomRow.%d.Hidden' % num) else loc(31784), loc(31032)]
-    actions += ['rename', 'hide', 'remove']
+    options += [loc(31947), loc(31785) if skin_string('CustomRow.%d.Hidden' % num) else loc(31784)]
+    actions += ['rename', 'hide']
+    format_option('CustomRow.%d.Art' % num, options, actions)
+    options.append(loc(31032))
+    actions.append('remove')
     if num > 1:
         options.append(loc(31001))
         actions.append('up')
@@ -316,7 +334,8 @@ def row_options(num):
 
 
 def source_options(name):
-    """what the Home spotlight / a card shows: an own source, its name (cards), or the skin's choice"""
+    """what the Home spotlight / a card shows: an own source, its name (cards), its format and caption (cards), or
+    the skin's choice"""
     if name not in SOURCES:
         return
     options, actions = [], []
@@ -325,6 +344,11 @@ def source_options(name):
     if has and name != 'Hero':
         options.append(loc(31947))
         actions.append('rename')
+    if name in CARD_KEYS:
+        format_option('moonrise.rowart.' + CARD_KEYS[name], options, actions)
+        caption = 'moonrise.caption.' + CARD_KEYS[name]
+        options.append(loc(31161) if skin_string(caption) == 'info' else loc(31171))
+        actions.append('caption:' + caption)
     if has:
         options.append(loc(31167))
         actions.append('reset')
