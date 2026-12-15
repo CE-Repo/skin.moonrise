@@ -138,6 +138,10 @@
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_tcast]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_crew">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.crew) + [$EXP[VidInfo_HasTmdb]]</expression>
+	<!-- crew (11 TMDb Helper calls, one per department) and images: like the lower rows, 2 s after the dialog
+	     opened or as soon as the rows have focus (VidInfo_Late). They sit below the screen, and fired at once
+	     they took the CPU from the opening dialog (14 Python runs at the moment it fades in) -->
+	<expression name="VidInfo_Load_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Late]</expression>
 	<!-- details card: credits from TMDb when the item has none (not in the library) -->
 	<variable name="VidInfo_Path_fact_dir">
 		<value condition="$EXP[MR_TMDbH] + [String.IsEmpty(ListItem.Director) + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set)]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=8&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
@@ -146,41 +150,49 @@
 		<value condition="$EXP[MR_TMDbH] + [String.IsEmpty(ListItem.Writer) + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set)]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=10&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_dir">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_wri">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_pro">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_cam">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_edi">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_snd">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_art">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_cos">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_vfx">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_lgt">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<variable name="VidInfo_Path_crew_crw">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_Load_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<!-- the lower rows start their TMDb Helper call 2 s after the dialog opened (or at once when a row gets focus): every
 	     row is a Python start of its own, and all of them at once made opening the dialog slow on small boxes (CoreELEC) -->
-	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(moonrise.info.late)) | ControlGroup(9400).HasFocus()</expression>
+	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(moonrise.info.late)) | [ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(moonrise.info.open))]</expression>
+	<!-- Kodi only reads the path of a list it processes, and it skips every control of a hidden group. The late rows hide
+	     while their list is empty and not loading, so a path that only appears after the dialog opened would never be
+	     read (before, the rows only loaded thanks to the late flag left over from the last opening, at once, and not
+	     at all on the first opening). VidInfo_Wake shows them from the start of VidInfo_Late until the
+	     moonrise.info.settled alarm (4 s after opening): their lists fire, loading or items then keep them visible,
+	     an empty one hides again. While waking they show the loading shapes. Before VidInfo_Late they stay hidden:
+	     Kodi keeps the items of the last opening until the new path has loaded -->
+	<expression name="VidInfo_Wake">$EXP[VidInfo_Late] + String.IsEmpty(Window(Home).Property(moonrise.info.settled))</expression>
 	<expression name="VidInfo_On_set">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_set] + $EXP[VidInfo_Late]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
@@ -199,7 +211,7 @@
 	</variable>
 	<expression name="VidInfo_On_images">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.images) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<variable name="VidInfo_Path_images">
-		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_images]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=fanart&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
+		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_images] + $EXP[VidInfo_Late]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=fanart&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_reviews">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.reviews) + [$EXP[VidInfo_HasTmdb]]</expression>
 	<!-- person pages: page 1 of each row loads at once, the next page only once it is asked for
@@ -387,17 +399,17 @@
 	</variable>
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
-	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
+	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
 	<expression name="VidInfo_SetFromTmdb">String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_Show_set]</expression>
 	<variable name="VidInfo_SetRowHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31821]</value>
 	</variable>
-	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
-	<expression name="VidInfo_Show_similar">$EXP[VidInfo_On_similar] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating]</expression>
-	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating]</expression>
-	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating]</expression>
+	<expression name="VidInfo_Show_recs">$EXP[VidInfo_On_recs] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_similar">$EXP[VidInfo_On_similar] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9440).NumItems,0) | Container(9440).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_videos">$EXP[VidInfo_On_videos] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9450).NumItems,0) | Container(9450).IsUpdating | $EXP[VidInfo_Wake]]</expression>
+	<expression name="VidInfo_Show_images">$EXP[VidInfo_On_images] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9460).NumItems,0) | Container(9460).IsUpdating | $EXP[VidInfo_Wake]]</expression>
 	<expression name="VidInfo_Row_reviews">$EXP[VidInfo_On_reviews] + Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0)</expression>
 	<expression name="VidInfo_Show_reviews">$EXP[VidInfo_On_reviews] + [Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) | !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))]</expression>
 	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
@@ -458,12 +470,53 @@
 	<!-- the cached ratings are this card's: moonrise_home.py writes the card's path (else its label) to
 	     moonrise.rt.item (episodes and seasons often have no TMDb id of their own) -->
 	<expression name="VidInfo_RCardIs">[!String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.item),ListItem.FileNameAndPath)] | [String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(moonrise.rt.item),ListItem.Label)]</expression>
-	<expression name="VidInfo_RatingsOn">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(moonrise.home.hideratings)] | $EXP[VidInfo_RLib] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
+	<!-- Rating flags. The rating expressions below build on each other (the source of the ratings, then each
+	     rating, then the 15 places of the row); inlined as $EXP they grew to 0.6-1.2 MB of text per condition,
+	     which Kodi has to parse when it loads a window (about 2 s for the video library on one fast core) and
+	     evaluate on every frame. Each of these is now worked out once per window by a hidden control at the top
+	     of it (before everything that reads it, and in this order: a flag only reads flags above it), and the
+	     expression of the same name reads Control.IsVisible(id). Every window that shows ratings includes it:
+	     Home, DialogVideoInfo, MyVideoNav, VideoOSD, DialogFullScreenInfo. ids 69901 on -->
+	<include name="VidInfo_RatingFlags">
+		<control type="group">
+			<width>0</width>
+			<height>0</height>
+			<control type="image" id="69901"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_RatingsOn_Def]</visible></control>
+			<control type="image" id="69902"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_RHeroList_Def]</visible></control>
+			<control type="image" id="69903"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_ROSDList_Def]</visible></control>
+			<control type="image" id="69904"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_RatingsFresh_Def]</visible></control>
+			<control type="image" id="69905"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_RatingsCurrent_Def]</visible></control>
+			<control type="image" id="69906"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Won_bafta_Def]</visible></control>
+			<control type="image" id="69907"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_bafta_Def]</visible></control>
+			<control type="image" id="69908"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Won_emmy_Def]</visible></control>
+			<control type="image" id="69909"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_emmy_Def]</visible></control>
+			<control type="image" id="69910"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Won_globe_Def]</visible></control>
+			<control type="image" id="69911"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_globe_Def]</visible></control>
+			<control type="image" id="69912"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_imdb_Def]</visible></control>
+			<control type="image" id="69913"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_kodi_Def]</visible></control>
+			<control type="image" id="69914"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_letterboxd_Def]</visible></control>
+			<control type="image" id="69915"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_metacritic_Def]</visible></control>
+			<control type="image" id="69916"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_metacriticuser_Def]</visible></control>
+			<control type="image" id="69917"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_myanimelist_Def]</visible></control>
+			<control type="image" id="69918"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Won_oscar_Def]</visible></control>
+			<control type="image" id="69919"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_oscar_Def]</visible></control>
+			<control type="image" id="69920"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_popcorn_Def]</visible></control>
+			<control type="image" id="69921"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_rogerebert_Def]</visible></control>
+			<control type="image" id="69922"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_rottentomatoes_Def]</visible></control>
+			<control type="image" id="69923"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_tmdb_Def]</visible></control>
+			<control type="image" id="69924"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_top250_Def]</visible></control>
+			<control type="image" id="69925"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_trakt_Def]</visible></control>
+		</control>
+	</include>
+	<expression name="VidInfo_RatingsOn_Def">!Skin.HasSetting(moonrise.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(moonrise.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(moonrise.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[MROSD_IsPVR]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(moonrise.home.hideratings)] | $EXP[VidInfo_RLib] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
+	<expression name="VidInfo_RatingsOn">Control.IsVisible(69901)</expression>
 	<!-- ratings of the spotlight item / the playing video, from the TMDb cache (scripts/moonrise_home.py) -->
-	<expression name="VidInfo_RHeroList">$EXP[VidInfo_RatingsOn] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_id)) + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RCard] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RLib] + String.IsEqual(Window(Home).Property(moonrise.rt.src),lib)] | [$EXP[VidInfo_ROSD] + String.IsEqual(Window(Home).Property(moonrise.rt.src),player)]]</expression>
+	<expression name="VidInfo_RHeroList_Def">$EXP[VidInfo_RatingsOn] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_id)) + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RCard] + String.IsEqual(Window(Home).Property(moonrise.rt.src),hero)] | [$EXP[VidInfo_RLib] + String.IsEqual(Window(Home).Property(moonrise.rt.src),lib)] | [$EXP[VidInfo_ROSD] + String.IsEqual(Window(Home).Property(moonrise.rt.src),player)]]</expression>
+	<expression name="VidInfo_RHeroList">Control.IsVisible(69902)</expression>
 	<!-- Video OSD, title not in the TMDb cache yet: read the hidden list 9102 directly (a script cannot read a
 	     dialog's list); scripts/moonrise_home.py,player stores it in the cache when it can -->
-	<expression name="VidInfo_ROSDList">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
+	<expression name="VidInfo_ROSDList_Def">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
+	<expression name="VidInfo_ROSDList">Control.IsVisible(69903)</expression>
 	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem]] | [$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_RItem] + $EXP[VidInfo_RCardIs]]]</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_RItem] + [String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),Window(Home).Property(moonrise.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
 	<!-- TMDb Helper's service has data for exactly this item -->
@@ -471,21 +524,34 @@
 	     title before its ratings are there, so the row dropped the previous ratings and showed only the
 	     Kodi rating for a moment. The spotlight reads moonrise_home.py's cache only (VidInfo_RHeroList),
 	     which writes a title's ratings all at once; the previous ones stay until then. -->
-	<expression name="VidInfo_RatingsFresh">$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
+	<expression name="VidInfo_RatingsFresh_Def">$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
+	<expression name="VidInfo_RatingsFresh">Control.IsVisible(69904)</expression>
 	<!-- ... or, while the new item is still loading, still the previous item's: its ratings stay until the new
 	     ones are there (no empty row while switching titles) -->
-	<expression name="VidInfo_RatingsCurrent">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
-	<expression name="VidInfo_Has_imdb">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
-	<expression name="VidInfo_Has_tmdb">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]</expression>
-	<expression name="VidInfo_Has_metacritic">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
-	<expression name="VidInfo_Has_rottentomatoes">!Skin.HasSetting(moonrise.rating.hide.rottentomatoes) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_rating))]]]</expression>
-	<expression name="VidInfo_Has_popcorn">!Skin.HasSetting(moonrise.rating.hide.popcorn) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_usermeter))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_usermeter))]]]</expression>
-	<expression name="VidInfo_Has_trakt">!Skin.HasSetting(moonrise.rating.hide.trakt) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.trakt_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.trakt_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(trakt_rating))]]]</expression>
-	<expression name="VidInfo_Has_letterboxd">Skin.HasSetting(moonrise.rating.show.letterboxd) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.letterboxd_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(letterboxd_rating))]]]</expression>
-	<expression name="VidInfo_Has_metacriticuser">Skin.HasSetting(moonrise.rating.show.metacriticuser) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacriticuser_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacriticuser_rating))]]]</expression>
-	<expression name="VidInfo_Has_rogerebert">Skin.HasSetting(moonrise.rating.show.rogerebert) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rogerebert_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))]]]</expression>
-	<expression name="VidInfo_Has_myanimelist">!Skin.HasSetting(moonrise.rating.hide.myanimelist) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))]]]</expression>
-	<expression name="VidInfo_Has_top250">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
+	<expression name="VidInfo_RatingsCurrent_Def">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
+	<expression name="VidInfo_RatingsCurrent">Control.IsVisible(69905)</expression>
+	<expression name="VidInfo_Has_imdb_Def">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
+	<expression name="VidInfo_Has_imdb">Control.IsVisible(69912)</expression>
+	<expression name="VidInfo_Has_tmdb_Def">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]</expression>
+	<expression name="VidInfo_Has_tmdb">Control.IsVisible(69923)</expression>
+	<expression name="VidInfo_Has_metacritic_Def">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
+	<expression name="VidInfo_Has_metacritic">Control.IsVisible(69915)</expression>
+	<expression name="VidInfo_Has_rottentomatoes_Def">!Skin.HasSetting(moonrise.rating.hide.rottentomatoes) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_rating))]]]</expression>
+	<expression name="VidInfo_Has_rottentomatoes">Control.IsVisible(69922)</expression>
+	<expression name="VidInfo_Has_popcorn_Def">!Skin.HasSetting(moonrise.rating.hide.popcorn) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rottentomatoes_usermeter))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rottentomatoes_usermeter))]]]</expression>
+	<expression name="VidInfo_Has_popcorn">Control.IsVisible(69920)</expression>
+	<expression name="VidInfo_Has_trakt_Def">!Skin.HasSetting(moonrise.rating.hide.trakt) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.trakt_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.trakt_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(trakt_rating))]]]</expression>
+	<expression name="VidInfo_Has_trakt">Control.IsVisible(69925)</expression>
+	<expression name="VidInfo_Has_letterboxd_Def">Skin.HasSetting(moonrise.rating.show.letterboxd) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.letterboxd_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(letterboxd_rating))]]]</expression>
+	<expression name="VidInfo_Has_letterboxd">Control.IsVisible(69914)</expression>
+	<expression name="VidInfo_Has_metacriticuser_Def">Skin.HasSetting(moonrise.rating.show.metacriticuser) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacriticuser_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacriticuser_rating))]]]</expression>
+	<expression name="VidInfo_Has_metacriticuser">Control.IsVisible(69916)</expression>
+	<expression name="VidInfo_Has_rogerebert_Def">Skin.HasSetting(moonrise.rating.show.rogerebert) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.rogerebert_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(rogerebert_rating))]]]</expression>
+	<expression name="VidInfo_Has_rogerebert">Control.IsVisible(69921)</expression>
+	<expression name="VidInfo_Has_myanimelist_Def">!Skin.HasSetting(moonrise.rating.hide.myanimelist) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.myanimelist_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(myanimelist_rating))]]]</expression>
+	<expression name="VidInfo_Has_myanimelist">Control.IsVisible(69917)</expression>
+	<expression name="VidInfo_Has_top250_Def">!Skin.HasSetting(moonrise.rating.hide.top250) + !Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(ListItem.Top250,0)] | [$EXP[VidInfo_ROSD] + $EXP[VidInfo_RatingsOn] + Integer.IsGreater(VideoPlayer.Top250,0)]]</expression>
+	<expression name="VidInfo_Has_top250">Control.IsVisible(69924)</expression>
 	<variable name="VidInfo_Top250">
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.top250))">  #$INFO[Window(Home).Property(moonrise.rt.top250)]</value>
 		<value condition="!Skin.HasSetting(moonrise.rating.hide.top250) + $EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(top250))">  #$INFO[Container(9102).ListItem.Property(top250)]</value>
@@ -505,7 +571,8 @@
 	     (info page, library) set Window(Home).Property(moonrise.tmdb.timeout) / clear the player token. -->
 	<expression name="VidInfo_TmdbPending">$EXP[MR_TMDbH] + [[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_RItem] + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_Online] + [[$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + !String.IsEmpty(Window(Home).Property(moonrise.player.token))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsFresh] + !String.IsEqual(Window(Home).Property(moonrise.tmdb.timeout),ListItem.UniqueID(tmdb))]]]]</expression>
 	<!-- in the TMDb slot: the Kodi rating only when TMDb has no rating of its own (and the Kodi source is not shown by itself) -->
-	<expression name="VidInfo_Has_kodi">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(moonrise.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]</expression>
+	<expression name="VidInfo_Has_kodi_Def">!Skin.HasSetting(moonrise.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(moonrise.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]</expression>
+	<expression name="VidInfo_Has_kodi">Control.IsVisible(69913)</expression>
 	<!-- the Kodi rating as a source of its own (off by default) -->
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
@@ -562,32 +629,40 @@
 		<value condition="String.IsEqual(ListItem.Mpaa,R) | String.IsEqual(ListItem.Mpaa,Rated R)">R</value>
 		<value condition="String.IsEqual(ListItem.Mpaa,G) | String.IsEqual(ListItem.Mpaa,Rated G)">G</value>
 	</variable>
-	<expression name="VidInfo_Won_oscar">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.academy_awards_won),0)]]</expression>
-	<expression name="VidInfo_Has_oscar">!Skin.HasSetting(moonrise.rating.hide.oscar) + $EXP[VidInfo_Won_oscar]</expression>
+	<expression name="VidInfo_Won_oscar_Def">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.academy_awards_won),0)]]</expression>
+	<expression name="VidInfo_Won_oscar">Control.IsVisible(69918)</expression>
+	<expression name="VidInfo_Has_oscar_Def">!Skin.HasSetting(moonrise.rating.hide.oscar) + $EXP[VidInfo_Won_oscar]</expression>
+	<expression name="VidInfo_Has_oscar">Control.IsVisible(69919)</expression>
 	<variable name="VidInfo_Aw_oscar">
 		<value condition="$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.academy_awards_won),0)">$INFO[Window(Home).Property(moonrise.heroaw.academy_awards_won)]</value>
 		<value condition="$EXP[VidInfo_RHeroAw] + !String.IsEmpty(Window(Home).Property(moonrise.heroaw.academy_awards_nominated))">$INFO[Window(Home).Property(moonrise.heroaw.academy_awards_nominated)]</value>
 		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_won)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated)]</value>
 	</variable>
-	<expression name="VidInfo_Won_globe">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.goldenglobe_awards_won),0)]]</expression>
-	<expression name="VidInfo_Has_globe">Skin.HasSetting(moonrise.rating.show.globe) + $EXP[VidInfo_Won_globe]</expression>
+	<expression name="VidInfo_Won_globe_Def">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.goldenglobe_awards_won),0)]]</expression>
+	<expression name="VidInfo_Won_globe">Control.IsVisible(69910)</expression>
+	<expression name="VidInfo_Has_globe_Def">Skin.HasSetting(moonrise.rating.show.globe) + $EXP[VidInfo_Won_globe]</expression>
+	<expression name="VidInfo_Has_globe">Control.IsVisible(69911)</expression>
 	<variable name="VidInfo_Aw_globe">
 		<value condition="$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.goldenglobe_awards_won),0)">$INFO[Window(Home).Property(moonrise.heroaw.goldenglobe_awards_won)]</value>
 		<value condition="$EXP[VidInfo_RHeroAw] + !String.IsEmpty(Window(Home).Property(moonrise.heroaw.goldenglobe_awards_nominated))">$INFO[Window(Home).Property(moonrise.heroaw.goldenglobe_awards_nominated)]</value>
 		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_nominated)]</value>
 	</variable>
-	<expression name="VidInfo_Won_bafta">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.bafta_awards_won),0)]]</expression>
-	<expression name="VidInfo_Has_bafta">Skin.HasSetting(moonrise.rating.show.bafta) + $EXP[VidInfo_Won_bafta]</expression>
+	<expression name="VidInfo_Won_bafta_Def">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.bafta_awards_won),0)]]</expression>
+	<expression name="VidInfo_Won_bafta">Control.IsVisible(69906)</expression>
+	<expression name="VidInfo_Has_bafta_Def">Skin.HasSetting(moonrise.rating.show.bafta) + $EXP[VidInfo_Won_bafta]</expression>
+	<expression name="VidInfo_Has_bafta">Control.IsVisible(69907)</expression>
 	<variable name="VidInfo_Aw_bafta">
 		<value condition="$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.bafta_awards_won),0)">$INFO[Window(Home).Property(moonrise.heroaw.bafta_awards_won)]</value>
 		<value condition="$EXP[VidInfo_RHeroAw] + !String.IsEmpty(Window(Home).Property(moonrise.heroaw.bafta_awards_nominated))">$INFO[Window(Home).Property(moonrise.heroaw.bafta_awards_nominated)]</value>
 		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_nominated)]</value>
 	</variable>
-	<expression name="VidInfo_Won_emmy">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.emmy_awards_won),0)]]</expression>
-	<expression name="VidInfo_Has_emmy">Skin.HasSetting(moonrise.rating.show.emmy) + $EXP[VidInfo_Won_emmy]</expression>
+	<expression name="VidInfo_Won_emmy_Def">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.emmy_awards_won),0)]]</expression>
+	<expression name="VidInfo_Won_emmy">Control.IsVisible(69908)</expression>
+	<expression name="VidInfo_Has_emmy_Def">Skin.HasSetting(moonrise.rating.show.emmy) + $EXP[VidInfo_Won_emmy]</expression>
+	<expression name="VidInfo_Has_emmy">Control.IsVisible(69909)</expression>
 	<variable name="VidInfo_Aw_emmy">
 		<value condition="$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(moonrise.heroaw.emmy_awards_won),0)">$INFO[Window(Home).Property(moonrise.heroaw.emmy_awards_won)]</value>
 		<value condition="$EXP[VidInfo_RHeroAw] + !String.IsEmpty(Window(Home).Property(moonrise.heroaw.emmy_awards_nominated))">$INFO[Window(Home).Property(moonrise.heroaw.emmy_awards_nominated)]</value>
@@ -3346,6 +3421,7 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
+					<onfocus condition="String.IsEmpty(Window(Home).Property(moonrise.info.late))">SetProperty(moonrise.info.late,1,home)</onfocus>
 					<onup condition="Control.IsVisible(9001)">9001</onup>
 					<onup condition="!Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
 					<onup condition="!Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
@@ -3416,6 +3492,7 @@
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
+					<onfocus condition="String.IsEmpty(Window(Home).Property(moonrise.info.late))">SetProperty(moonrise.info.late,1,home)</onfocus>
 					<onup condition="$EXP[VidInfo_Nav_tcast]">9405</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
 					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
@@ -3471,10 +3548,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + Container(9410).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3652,10 +3729,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + Container(9430).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3742,10 +3819,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + Container(9440).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<include>VidInfo_SkeletonPosters</include>
 					<include content="MR_FocusRingAt">
@@ -3832,10 +3909,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + [Container(9450).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9450).NumItems,0) + Container(9450).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9450).NumItems,0) + [Container(9450).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<control type="image">
 						<left>18</left>
@@ -3982,10 +4059,10 @@
 					<top>66</top>
 					<width>1636</width>
 					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating</visible>
+					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + [Container(9460).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9460).NumItems,0) + Container(9460).IsUpdating"/>
+						<param name="cond" value="!Integer.IsGreater(Container(9460).NumItems,0) + [Container(9460).IsUpdating | $EXP[VidInfo_Wake]]"/>
 					</include>
 					<control type="image">
 						<left>18</left>

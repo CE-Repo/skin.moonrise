@@ -4,8 +4,7 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<views>500,501,502,503,505,506,50,509</views>
-	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
-	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
+	<include>MR_TMDbHColours</include>
 	<!-- borrowed colour: moonrise_artcolour.py takes it from the focused item's artwork named here (first one set);
 	     TMDb Helper's own colour service (EnableColors, set by the script) and the two strings above
 	     are only used where PIL is missing -->
@@ -21,6 +20,8 @@
 	<!-- empty folder: Kodi can't focus an empty view -->
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
 	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
 		<include>VidView_Window</include>
 	</controls>
 </window>

@@ -15,8 +15,7 @@
 	<onload condition="String.IsEmpty(Skin.String(moonrise.home.cardalpha.hex))">Skin.SetString(moonrise.home.cardalpha.hex,$VAR[MR_CardAlphaHex])</onload>
 	<onload condition="String.IsEmpty(Skin.String(moonrise.osd.alpha.hex))">Skin.SetString(moonrise.osd.alpha.hex,$VAR[MR_OsdAlphaHex])</onload>
 	<onload condition="String.IsEmpty(Skin.String(moonrise.ring.alpha.hex))">Skin.SetString(moonrise.ring.alpha.hex,$VAR[MR_RingAlphaHex])</onload>
-	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,$VAR[MR_ColorLum])</onload>
-	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,$VAR[MR_ColorSat])</onload>
+	<include>MR_TMDbHColours</include>
 	<!-- borrowed colour: moonrise_artcolour.py takes it from the focused item's artwork named here (first one set);
 	     TMDb Helper's own colour service (EnableColors, set by the script) and the two strings above
 	     are only used where PIL is missing -->
@@ -63,6 +62,8 @@
 	<onload>ClearProperty(moonrise.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
 	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
 		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
 		<control type="list" id="9102">
 			<left>-20</left>
