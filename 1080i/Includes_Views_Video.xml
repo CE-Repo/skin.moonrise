@@ -26,7 +26,7 @@
 	<expression name="VidView_IsFolderType">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="VidView_IsTVType">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)</expression>
 	<expression name="VidView_HasRating">!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)</expression>
-	<expression name="VidView_TVDone">Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
+	<expression name="VidView_TVDone">!String.IsEmpty(ListItem.Property(UnWatchedEpisodes)) + Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
 	<!-- an add-on video (no library type, or "video") with a running time counts too: it gets the "Wann passt es?"
 	     card (length, end time, resume) instead of an empty "Fortschritt" that only knows episode counts -->
@@ -35,6 +35,63 @@
 	<!-- the button bar (9000) shows only while it has focus: items, top menu or anything else -> faded out -->
 	<expression name="VidView_BarHidden">!ControlGroup(9000).HasFocus</expression>
 	<expression name="VidView_Wide">Control.IsVisible(501) | Control.IsVisible(502) | Control.IsVisible(505) | Control.IsVisible(506)</expression>
+	<!-- TMDb Helper's service holds the focused item: the same TMDb id or, without one, the same title. What an
+	     add-on leaves out (PyPlexer's Watchlist and Discover rows, plugin folders) is filled in from there; what the
+	     item has itself always comes first -->
+	<expression name="VidView_Svc">$EXP[MR_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
+	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
+	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
+	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
+	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
+	<expression name="VidView_GenreOn">!String.IsEmpty(ListItem.Genre) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]</expression>
+	<expression name="VidView_CastOn">!String.IsEmpty(ListItem.Cast) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.cast))]</expression>
+	<expression name="VidView_CreditsOn">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]]</expression>
+	<!-- episode counts of a show or season: its own (Kodi's library, PyPlexer's Plex library) or else TMDb Helper's,
+	     whose watched count comes from Trakt or the Kodi library -->
+	<expression name="VidView_EpOwn">!String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
+	<expression name="VidView_EpSvc">!$EXP[VidView_EpOwn] + $EXP[VidView_IsTVType] + $EXP[VidView_Svc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),0)</expression>
+	<expression name="VidView_EpKnown">$EXP[VidView_EpOwn] | $EXP[VidView_EpSvc] | Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
+	<expression name="VidView_EpTotal1">[!$EXP[VidView_EpSvc] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)] | [$EXP[VidView_EpSvc] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),1)]</expression>
+	<expression name="VidView_EpTotalBig">[!$EXP[VidView_EpSvc] + Integer.IsGreater(ListItem.Property(TotalEpisodes),999)] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),999)]</expression>
+	<expression name="VidView_EpUnwatched1">[$EXP[VidView_EpOwn] + Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),1)] | [$EXP[VidView_EpSvc] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.unwatchedepisodes),1)] | [!$EXP[VidView_EpOwn] + !$EXP[VidView_EpSvc] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)]</expression>
+	<expression name="VidView_EpStarted">[$EXP[VidView_EpOwn] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes),0)]</expression>
+	<expression name="VidView_TVDoneAny">$EXP[VidView_TVDone] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes),0) + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.unwatchedepisodes),0)]</expression>
+	<expression name="VidView_SeasonsOn">!String.IsEmpty(ListItem.Property(TotalSeasons)) | [$EXP[VidView_Svc] + String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.totalseasons))]</expression>
+	<variable name="VidView_Plot">
+		<value condition="$EXP[VidView_OwnPlot]">$INFO[ListItem.Plot]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.plot)]</value>
+	</variable>
+	<variable name="VidView_Tagline">
+		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tagline)]</value>
+	</variable>
+	<variable name="VidView_Genre">
+		<value condition="!String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Genre]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
+	</variable>
+	<variable name="VidView_Cast">
+		<value condition="!String.IsEmpty(ListItem.Cast)">$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.cast),$LOCALIZE[31714] ,]</value>
+	</variable>
+	<variable name="VidView_EpTotal">
+		<value condition="$EXP[VidView_EpSvc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalepisodes)]</value>
+		<value>$INFO[ListItem.Property(TotalEpisodes)]</value>
+	</variable>
+	<variable name="VidView_EpWatched">
+		<value condition="$EXP[VidView_EpOwn]">$INFO[ListItem.Property(WatchedEpisodes)]</value>
+		<value condition="$EXP[VidView_EpSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes))">$INFO[Window(Home).Property(TMDbHelper.ListItem.watchedepisodes)]</value>
+		<value condition="$EXP[VidView_EpKnown]">0</value>
+	</variable>
+	<variable name="VidView_EpUnwatched">
+		<value condition="$EXP[VidView_EpOwn]">$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
+		<value condition="$EXP[VidView_EpSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.unwatchedepisodes))">$INFO[Window(Home).Property(TMDbHelper.ListItem.unwatchedepisodes)]</value>
+		<value condition="$EXP[VidView_EpSvc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalepisodes)]</value>
+		<value>$INFO[ListItem.Property(TotalEpisodes)]</value>
+	</variable>
+	<variable name="VidView_Seasons">
+		<value condition="!String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Property(TotalSeasons)]</value>
+		<value condition="$EXP[VidView_Svc] + String.IsEqual(ListItem.DBType,tvshow)">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalseasons)]</value>
+	</variable>
 	<!-- variables -->
 	<variable name="VidView_Title">
 		<value condition="$EXP[VidView_IsMoviesRoot]">$LOCALIZE[31331]</value>
@@ -74,9 +131,10 @@
 		<value condition="String.IsEqual(ListItem.DBType,set) + $EXP[VidView_SetDone]">$LOCALIZE[31301]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(Watched),0)">$LOCALIZE[31690]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31691]</value>
+		<value condition="$EXP[Home_HeroHasStatusLI]">$VAR[Home_HeroStatusLI]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Status)">$INFO[ListItem.Status]</value>
-		<value condition="$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]">$LOCALIZE[31301]</value>
-		<value condition="$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$LOCALIZE[31690]</value>
+		<value condition="$EXP[VidView_IsTVType] + $EXP[VidView_TVDoneAny]">$LOCALIZE[31301]</value>
+		<value condition="$EXP[VidView_IsTVType] + $EXP[VidView_EpStarted]">$LOCALIZE[31690]</value>
 		<value condition="$EXP[VidView_IsTVType]">$LOCALIZE[31691]</value>
 		<value condition="ListItem.IsResumable">$LOCALIZE[31692] $INFO[ListItem.PercentPlayed]%</value>
 		<value condition="Integer.IsGreater(ListItem.PlayCount,0)">$LOCALIZE[31301]</value>
@@ -103,13 +161,19 @@
 	<variable name="VidView_SeasonsWord">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalSeasons),1)">  ·  $LOCALIZE[31694]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(TotalSeasons),1)">$INFO[ListItem.Property(TotalSeasons),  ·  , $LOCALIZE[31695]]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(TotalSeasons)) | !$EXP[VidView_Svc] | !String.IsEqual(ListItem.DBType,tvshow)"/>
+		<value condition="Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.totalseasons),1)">  ·  $LOCALIZE[31694]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalseasons),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalseasons),  ·  , $LOCALIZE[31695]]</value>
 	</variable>
 	<variable name="VidView_RuntimeMeta">
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[MR_DurItem]</value>
 	</variable>
 	<variable name="VidView_Credits">
 		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.director)][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))">$LOCALIZE[32000] [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)][/COLOR]</value>
 		<value condition="!String.IsEmpty(ListItem.Studio)">$LOCALIZE[572]: [COLOR $VAR[MR_Ink]]$INFO[ListItem.Studio][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))">$LOCALIZE[572]: [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.studio)][/COLOR]</value>
 	</variable>
 	<include name="VidView_RatingsCount">
 		<param name="base">61</param>
@@ -1091,11 +1155,16 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
 		<value condition="$EXP[VidView_TVDone] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31707]</value>
 		<value condition="$EXP[VidView_TVDone]">$LOCALIZE[31689] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31633]</value>
+		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_TVDoneAny] + $EXP[VidView_EpTotal1]">$LOCALIZE[31707]</value>
+		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_TVDoneAny]">$LOCALIZE[31689] $VAR[VidView_EpTotal] $LOCALIZE[31633]</value>
+		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_EpTotal1]">$VAR[VidView_EpWatched] $LOCALIZE[31542] $LOCALIZE[31632]</value>
+		<value condition="$EXP[VidView_EpSvc]">$VAR[VidView_EpWatched] $LOCALIZE[31542] $VAR[VidView_EpTotal] $LOCALIZE[31633]</value>
 		<value>$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31542] ]$VAR[PL_TotalEpisodes_Episode2]</value>
 	</variable>
 	<variable name="VidView_ProgressLine">
 		<value condition="String.IsEqual(ListItem.DBType,set)"/>
-		<value condition="$EXP[VidView_TVDone]">$LOCALIZE[31709].</value>
+		<value condition="$EXP[VidView_TVDoneAny]">$LOCALIZE[31709].</value>
+		<value condition="$EXP[VidView_EpSvc]">$VAR[VidView_EpUnwatched] $LOCALIZE[31710]</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31710]]</value>
 	</variable>
 	<variable name="VidView_EpLine">
@@ -1577,14 +1646,14 @@
 				<height>32</height>
 				<font>ui_24_bold</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Tagline]</label>
-				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<label>$VAR[VidView_Tagline]</label>
+				<visible>$EXP[VidView_TaglineOn]</visible>
 			</control>
 			<control type="image">
 				<width>10</width>
 				<height>2</height>
 				<texture/>
-				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="textbox">
@@ -1593,9 +1662,9 @@
 				<height max="216">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline) + !String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<!-- a collection (no ratings, no credits): 13 lines under a one-line title, 11 under a two-line title or a logo -->
 			<control type="textbox">
@@ -1604,9 +1673,9 @@
 				<height max="468">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline) + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1614,9 +1683,9 @@
 				<height max="396">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.Tagline) + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1624,9 +1693,9 @@
 				<height max="180">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.Tagline)</visible>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn]</visible>
 			</control>
 			<control type="image">
 				<width>10</width>
@@ -1672,7 +1741,7 @@
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
-					<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)</visible>
+					<visible>$EXP[VidView_CreditsOn]</visible>
 					<include>Anim_FadeVisible</include>
 				</control>
 				<control type="label">
@@ -1680,16 +1749,16 @@
 					<height>30</height>
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$INFO[ListItem.Genre][/COLOR]</label>
-					<visible>!String.IsEmpty(ListItem.Genre)</visible>
+					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<visible>$EXP[VidView_GenreOn]</visible>
 				</control>
 				<control type="textbox">
 					<width>vv_panel_w</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</label>
-					<visible>!String.IsEmpty(ListItem.Cast)</visible>
+					<label>$VAR[VidView_Cast]</label>
+					<visible>$EXP[VidView_CastOn]</visible>
 				</control>
 					<control type="image">
 					<width>10</width>
@@ -1901,7 +1970,19 @@
 					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
 					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
-					<visible>$EXP[VidView_IsTVType]</visible>
+					<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
+					<include>MR_Half</include>
+				</control>
+				<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
+				<control type="progress">
+					<left>30</left>
+					<top>196</top>
+					<width>880</width>
+					<height>16</height>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
+					<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
+					<visible>$EXP[VidView_EpSvc]</visible>
 					<include>MR_Half</include>
 				</control>
 			</control>
@@ -1948,7 +2029,7 @@
 		</definition>
 	</include>
 	<expression name="VidView_CardCol2">$EXP[VidView_IsPlayable] | $EXP[VidView_IsTVType] | !String.IsEmpty(ListItem.Property(UnWatched))</expression>
-	<expression name="VidView_CardCol3">$EXP[VidView_IsPlayable] | String.IsEqual(ListItem.DBType,season) | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Property(TotalSeasons))]</expression>
+	<expression name="VidView_CardCol3">$EXP[VidView_IsPlayable] | String.IsEqual(ListItem.DBType,season) | [String.IsEqual(ListItem.DBType,tvshow) + $EXP[VidView_SeasonsOn]]</expression>
 	<variable name="VidView_CardTag">
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_WhenTitle]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]</value>
@@ -1962,8 +2043,8 @@
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.EndTime]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total), / ]</value>
-		<value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),999)">$INFO[ListItem.Property(WatchedEpisodes)]</value>
-		<value>$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes), / ]</value>
+		<value condition="$EXP[VidView_EpTotalBig]">$VAR[VidView_EpWatched]</value>
+		<value condition="$EXP[VidView_EpKnown]">$VAR[VidView_EpWatched] / $VAR[VidView_EpTotal]</value>
 	</variable>
 	<!-- under the end time: before or after midnight, in the evening (MR_CountdownOn). A resumable item is known to end
 	     before it only when even its whole length fits -->
@@ -1973,8 +2054,8 @@
 		<value condition="$EXP[VidView_IsPlayable]"/>
 		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsEqual(ListItem.Property(Total),1)">$LOCALIZE[31657]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
-		<value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),999)">$LOCALIZE[31542] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31629]</value>
-		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31603]</value>
+		<value condition="$EXP[VidView_EpTotalBig]">$LOCALIZE[31542] $VAR[VidView_EpTotal] $LOCALIZE[31629]</value>
+		<value condition="$EXP[VidView_EpTotal1]">$LOCALIZE[31603]</value>
 		<value>$LOCALIZE[31314]</value>
 	</variable>
 	<variable name="VidView_CardCap2">
@@ -1984,7 +2065,7 @@
 	<variable name="VidView_CardVal2">
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
-		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
+		<value condition="$EXP[VidView_EpKnown]">$VAR[VidView_EpUnwatched]</value>
 	</variable>
 	<!-- under the minutes the same length in hours (string checks as in MR_DurItem) -->
 	<variable name="VidView_CardSub2">
@@ -1992,7 +2073,7 @@
 		<value condition="$EXP[VidView_IsPlayable]"/>
 		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsEqual(ListItem.Property(UnWatched),1)">$LOCALIZE[31657]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
-		<value condition="Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),1)">$LOCALIZE[31603]</value>
+		<value condition="$EXP[VidView_EpUnwatched1]">$LOCALIZE[31603]</value>
 		<value>$LOCALIZE[31314]</value>
 	</variable>
 	<variable name="VidView_CardCap3">
@@ -2005,7 +2086,7 @@
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[ListItemWatched]">100%</value>
 		<value condition="$EXP[VidView_IsPlayable]">0%</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Season]</value>
-		<value>$INFO[ListItem.Property(TotalSeasons)]</value>
+		<value>$VAR[VidView_Seasons]</value>
 	</variable>
 	<variable name="VidView_WhenIcon">
 		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">moonrise/icons/person.png</value>
@@ -2081,7 +2162,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
-				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
+				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
 				<itemlayout width="178" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
@@ -2122,7 +2203,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
-				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres)</visible>
+				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
 				<itemlayout width="181" height="251" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
@@ -2409,14 +2490,14 @@
 				<height>32</height>
 				<font>ui_24_bold</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Tagline]</label>
-				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<label>$VAR[VidView_Tagline]</label>
+				<visible>$EXP[VidView_TaglineOn]</visible>
 			</control>
 			<control type="image">
 				<width>10</width>
 				<height>2</height>
 				<texture/>
-				<visible>!String.IsEmpty(ListItem.Tagline)</visible>
+				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- 4 lines under a one-line title, 3 under a two-line title or a logo (so Regie / Genre still fit);
@@ -2427,9 +2508,9 @@
 				<height max="144">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2437,9 +2518,9 @@
 				<height max="108">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2447,9 +2528,9 @@
 				<height max="324">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2457,9 +2538,9 @@
 				<height max="252">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[MR_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
+				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>!String.IsEmpty(ListItem.Plot) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<include content="VidView_RatingsBar">
 				<param name="ghost" value="$PARAM[ghost]"/>
@@ -2543,15 +2624,15 @@
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
-					<visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)</visible>
+					<visible>$EXP[VidView_CreditsOn]</visible>
 				</control>
 				<control type="label">
 					<width>760</width>
 					<height>30</height>
 					<font>ui_22_reg</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$INFO[ListItem.Genre][/COLOR]</label>
-					<visible>!String.IsEmpty(ListItem.Genre)</visible>
+					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<visible>$EXP[VidView_GenreOn]</visible>
 				</control>
 				<control type="image">
 					<width>10</width>
@@ -2682,7 +2763,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
-				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos)</visible>
+				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
 				<itemlayout width="162" height="312" infoupdate="100">
 					<include>VidView_StripItem</include>
 				</itemlayout>
