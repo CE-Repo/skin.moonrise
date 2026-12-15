@@ -1,19 +1,31 @@
 """The search window's query, URL-encoded for the result paths (Window(Home).Property(Moonrise.Search.Encoded)).
 
-RunScript(special://skin/scripts/moonrise_search.py)  -- Custom_1150_Search.xml <onload>
+main() is the task "search" of Moonrise's one Python instance (moonrise_service.py), asked for by
+Custom_1150_Search.xml (MR_PyRun), so opening the search starts no Python interpreter of its own. Run on its
+own it works as before: RunScript(special://skin/scripts/moonrise_search.py).
 
 Runs while the search window is open: watches the edit field 9001 and stores its text, escaped as
 $ESCINFO does (backslash and double quote get a backslash, the text sits inside the JSON of the
 library's xsp rules) and encoded with quote_plus. A new text waits SETTLE seconds, so typing a word
 starts one search, not one per letter. The window's <onunload> clears the property.
 """
+import sys
 from urllib.parse import quote_plus
 
 import xbmc
 import xbmcgui
+import xbmcvfs
 
-WINDOW = 1150
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_common import info_labels  # noqa: E402
+
 FIELD = 'Control.GetLabel(9001).index(1)'
+# what a tick reads, in one info label call (each call takes Kodi's GUI lock): the search window still open
+# ($VAR[MRPy_SearchOpen], Window.IsActive(1150), Includes_Moonrise.xml) and the field's text
+TICK_LABELS = ('$VAR[MRPy_SearchOpen]', FIELD)
 PROP = 'Moonrise.Search.Encoded'
 LOCK = 'moonrise.search.running'
 POLL = 0.1
@@ -33,8 +45,10 @@ def main():
         monitor = xbmc.Monitor()
         stored = None
         seen, since = None, 0.0
-        while not monitor.abortRequested() and xbmc.getCondVisibility('Window.IsActive(%d)' % WINDOW):
-            text = xbmc.getInfoLabel(FIELD)
+        while not monitor.abortRequested():
+            is_open, text = info_labels(*TICK_LABELS)
+            if is_open != '1':
+                break
             if text != seen:
                 seen, since = text, 0.0
             elif text != stored:

@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Common building blocks: background, top bar, navigation, buttons, artwork. -->
 <includes>
+	<!-- a conditional block of controls: <include content="MR_Nest" condition="$PARAM[focused]"><control .../></include>.
+	     The condition is decided once, as the window loads, so a control that can only show in a list's focused
+	     layout (its <visible> held "$PARAM[focused] + ...") is not there at all in the item layout of every other
+	     item, instead of being looked at (visibility, colours) in every frame for every item shown -->
+	<include name="MR_Nest">
+		<definition>
+			<nested/>
+		</definition>
+	</include>
 	<!-- page -->
 	<include name="MR_Background">
 		<control type="group">

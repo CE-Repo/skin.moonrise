@@ -1,10 +1,15 @@
 """Subtitle and audio streams of the playing video for the OSD's pop-ups (Includes_OSD_Moonrise.xml).
 
-RunScript(special://skin/scripts/moonrise_streams.py)            -- VideoOSD.xml <onload>
-RunScript(special://skin/scripts/moonrise_streams.py,audio:<i>)  -- play audio stream i
-RunScript(special://skin/scripts/moonrise_streams.py,sub:<i>)    -- show subtitle i
+Tasks of Moonrise's one Python instance (moonrise_service.py), so opening the OSD or choosing a stream
+starts no Python interpreter of its own:
 
-Without an argument it runs while the video OSD is open: a second after it opened (the cast's moment,
+    watch()           task "streams"     -- VideoOSD.xml <onload> (MR_PyRun)
+    pick('audio:<i>') task "streampick"  -- play audio stream i (MR_PyRunClick)
+    pick('sub:<i>')   task "streampick"  -- show subtitle i
+
+Run on its own it works as before: RunScript(special://skin/scripts/moonrise_streams.py[,audio:<i>|sub:<i>]).
+
+watch runs while the video OSD is open: a second after it opened (the cast's moment,
 moonrise.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
 
   moonrise.osd.<audio|sub>.<n>.index / language / name / codec / channels / iscurrent   n = 1..MAX
@@ -17,6 +22,13 @@ import sys
 
 import xbmc
 import xbmcgui
+import xbmcvfs
+
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_common import info_labels  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per pop-up (Includes_OSD_Moonrise.xml, MROSD_StreamSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -28,6 +40,9 @@ POLL = 0.5
 SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(moonrise.streams)]'
              '$INFO[VideoPlayer.AudioLanguage]$INFO[VideoPlayer.AudioCodec]$INFO[VideoPlayer.AudioChannels]'
              '$INFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]')
+# what a tick reads, in one info label call (each call takes Kodi's GUI lock): the OSD still open
+# ($VAR[MRPy_OsdOpen], Includes_Moonrise.xml), the cast's moment, the signature
+TICK_LABELS = ('$VAR[MRPy_OsdOpen]', 'Window(Home).Property(moonrise.osd.cast)', SIGNATURE)
 
 
 def rpc(method, params):
@@ -93,12 +108,13 @@ def watch():
             home.setProperty(FILE, playing)
             for kind in MAX:
                 store(home, kind, [], None)
-        while not monitor.abortRequested() and xbmc.getCondVisibility('Window.IsActive(videoosd)'):
-            if home.getProperty('moonrise.osd.cast'):
-                signature = xbmc.getInfoLabel(SIGNATURE)
-                if signature != seen:
-                    seen = signature
-                    load(home)
+        while not monitor.abortRequested():
+            osd_open, cast, signature = info_labels(*TICK_LABELS)
+            if osd_open != '1':
+                break
+            if cast and signature != seen:
+                seen = signature
+                load(home)
             if monitor.waitForAbort(POLL):
                 break
     finally:
@@ -116,13 +132,18 @@ def choose(kind, index):
     load(xbmcgui.Window(10000))
 
 
-def main(args):
-    if not args:
-        watch()
-        return
-    kind, _, index = args[0].partition(':')
+def pick(value):
+    """A stream chosen in a pop-up: value is audio:<i> or sub:<i>."""
+    kind, _, index = value.partition(':')
     if kind in MAX and index.isdigit():
         choose(kind, int(index))
+
+
+def main(args):
+    if args:
+        pick(args[0])
+    else:
+        watch()
 
 
 if __name__ == '__main__':

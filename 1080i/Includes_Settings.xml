@@ -642,22 +642,26 @@
 	<include name="Dlg_MenuOrderItem">
 		<param name="list">9560</param>
 		<definition>
-			<control type="image">
-				<left>4</left>
-				<top>4</top>
-				<width>900</width>
-				<height>80</height>
-				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
-			<control type="image">
-				<left>2</left>
-				<top>2</top>
-				<width>904</width>
-				<height>84</height>
-				<texture border="16" colordiffuse="$VAR[MR_Accent]">focus/outline_3_round.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>900</width>
+					<height>80</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>2</left>
+					<top>2</top>
+					<width>904</width>
+					<height>84</height>
+					<texture border="16" colordiffuse="$VAR[MR_Accent]">focus/outline_3_round.png</texture>
+					<visible>Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>24</left>
 				<top>4</top>

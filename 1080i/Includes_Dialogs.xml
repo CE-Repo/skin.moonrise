@@ -438,14 +438,16 @@
 				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/20/check.png</texture>
 				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="image">
-				<left>dlg_row_pad</left>
-				<top>19</top>
-				<width>20</width>
-				<height>20</height>
-				<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/20/check.png</texture>
-				<visible>[ListItem.IsSelected] + $PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>dlg_row_pad</left>
+					<top>19</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/20/check.png</texture>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>56</left>
 				<top>0</top>
@@ -456,17 +458,19 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>[!ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="label">
-				<left>56</left>
-				<top>0</top>
-				<right>150</right>
-				<height>dlg_track_row_h</height>
-				<font>button_22_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>[!ListItem.IsSelected] + $PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>56</left>
+					<top>0</top>
+					<right>150</right>
+					<height>dlg_track_row_h</height>
+					<font>button_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[!ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>56</left>
 				<top>0</top>
@@ -477,17 +481,19 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="label">
-				<left>56</left>
-				<top>0</top>
-				<right>150</right>
-				<height>dlg_track_row_h</height>
-				<font>button_22</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>[ListItem.IsSelected] + $PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>56</left>
+					<top>0</top>
+					<right>150</right>
+					<height>dlg_track_row_h</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<right>dlg_row_pad</right>
 				<top>0</top>
@@ -499,32 +505,36 @@
 				<label>$INFO[ListItem.Label2]</label>
 				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="label">
-				<right>dlg_row_pad</right>
-				<top>0</top>
-				<width>130</width>
-				<height>dlg_track_row_h</height>
-				<align>right</align>
-				<font>cap_20</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label2]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<right>dlg_row_pad</right>
+					<top>0</top>
+					<width>130</width>
+					<height>dlg_track_row_h</height>
+					<align>right</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 		</definition>
 	</include>
 	<include name="MR_DetailRow">
 		<param name="focused">false</param>
 		<param name="width">560</param>
 		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>4</top>
-				<width>$PARAM[width]</width>
-				<height>52</height>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<width>$PARAM[width]</width>
+					<height>52</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>18</left>
 				<top>0</top>
@@ -535,17 +545,19 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
-			<control type="label">
-				<left>18</left>
-				<top>0</top>
-				<width>240</width>
-				<height>60</height>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>18</left>
+					<top>0</top>
+					<width>240</width>
+					<height>60</height>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>260</left>
 				<top>0</top>
@@ -557,19 +569,21 @@
 				<label>$INFO[ListItem.Label2]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
-			<control type="label">
-				<left>260</left>
-				<top>0</top>
-				<right>18</right>
-				<height>60</height>
-				<align>right</align>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<scroll>true</scroll>
-				<label>$INFO[ListItem.Label2]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>260</left>
+					<top>0</top>
+					<right>18</right>
+					<height>60</height>
+					<align>right</align>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="image">
 				<left>18</left>
 				<top>59</top>
@@ -768,14 +782,16 @@
 				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/22/check.png</texture>
 				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="image">
-				<right>dlg_row_pad</right>
-				<top>42</top>
-				<width>dlg_check</width>
-				<height>dlg_check</height>
-				<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
-				<visible>[ListItem.IsSelected] + $PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<right>dlg_row_pad</right>
+					<top>42</top>
+					<width>dlg_check</width>
+					<height>dlg_check</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>116</left>
 				<top>14</top>
@@ -786,17 +802,19 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="label">
-				<left>116</left>
-				<top>14</top>
-				<right>56</right>
-				<height>40</height>
-				<font>ui_24_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>116</left>
+					<top>14</top>
+					<right>56</right>
+					<height>40</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>116</left>
 				<top>56</top>
@@ -807,17 +825,19 @@
 				<label>$INFO[ListItem.Label2]</label>
 				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
 			</control>
-			<control type="label">
-				<left>116</left>
-				<top>56</top>
-				<right>56</right>
-				<height>34</height>
-				<font>small_20</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.Label2]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>116</left>
+					<top>56</top>
+					<right>56</right>
+					<height>34</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
 		</definition>
 	</include>
 	<include name="Dlg_SelectPanel">
@@ -1057,14 +1077,16 @@
 				<texture border="24,0,24,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_48.png</texture>
 				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
 			</control>
-			<control type="image">
-				<left>4</left>
-				<top>4</top>
-				<width>264</width>
-				<height>48</height>
-				<texture border="24,0,24,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_48.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(9850)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>264</width>
+					<height>48</height>
+					<texture border="24,0,24,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_48.png</texture>
+					<visible>Control.HasFocus(9850)</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>24</left>
 				<top>4</top>
@@ -1077,20 +1099,22 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
 			</control>
-			<control type="label">
-				<left>24</left>
-				<top>4</top>
-				<width>224</width>
-				<height>48</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<scroll>true</scroll>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>$PARAM[focused] + Control.HasFocus(9850)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>24</left>
+					<top>4</top>
+					<width>224</width>
+					<height>48</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus(9850)</visible>
+				</control>
+			</include>
 		</definition>
 	</include>
 </includes>

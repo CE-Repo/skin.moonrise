@@ -118,14 +118,16 @@
 		<param name="ink">$VAR[MR_Ink]</param>
 		<param name="ink2">$VAR[MR_Ink2]</param>
 		<definition>
-			<control type="image">
-				<left>4</left>
-				<top>4</top>
-				<width>1068</width>
-				<height>68</height>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>1068</width>
+					<height>68</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>24</left>
 				<top>0</top>
@@ -274,20 +276,22 @@
 					<texture background="true" diffuse="masks/square_round8_168.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
-				<include content="MR_FocusRing">
-					<param name="visible" value="$PARAM[focused] + Control.HasFocus(508) + !$EXP[MusicView_IsArtist]"/>
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
+					<param name="visible" value="Control.HasFocus(508) + !$EXP[MusicView_IsArtist]"/>
 					<param name="r" value="14"/>
 				</include>
-				<control type="group">
-					<visible>$PARAM[focused] + Control.HasFocus(508) + $EXP[MusicView_IsArtist]</visible>
-					<control type="image">
-						<left>-9</left>
-						<top>-9</top>
-						<right>-9</right>
-						<bottom>-9</bottom>
-						<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle.png</texture>
+				<include content="MR_Nest" condition="$PARAM[focused]">
+					<control type="group">
+						<visible>Control.HasFocus(508) + $EXP[MusicView_IsArtist]</visible>
+						<control type="image">
+							<left>-9</left>
+							<top>-9</top>
+							<right>-9</right>
+							<bottom>-9</bottom>
+							<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle.png</texture>
+						</control>
 					</control>
-				</control>
+				</include>
 			</control>
 			<control type="label">
 				<left>18</left>
@@ -607,18 +611,20 @@
 					<texture background="true" diffuse="masks/square_round8_150.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[MusicView_Art]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,artist)</visible>
 				</control>
-				<include content="MR_FocusRing">
-					<param name="visible" value="$PARAM[focused] + Control.HasFocus(507) + !$EXP[MusicView_IsArtist]"/>
+				<include content="MR_FocusRing" condition="$PARAM[focused]">
+					<param name="visible" value="Control.HasFocus(507) + !$EXP[MusicView_IsArtist]"/>
 					<param name="r" value="14"/>
 				</include>
-				<control type="image">
-					<left>-9</left>
-					<top>-9</top>
-					<right>-9</right>
-					<bottom>-9</bottom>
-					<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle_168.png</texture>
-					<visible>$PARAM[focused] + Control.HasFocus(507) + $EXP[MusicView_IsArtist]</visible>
-				</control>
+				<include content="MR_Nest" condition="$PARAM[focused]">
+					<control type="image">
+						<left>-9</left>
+						<top>-9</top>
+						<right>-9</right>
+						<bottom>-9</bottom>
+						<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring_circle_168.png</texture>
+						<visible>Control.HasFocus(507) + $EXP[MusicView_IsArtist]</visible>
+					</control>
+				</include>
 			</control>
 			<control type="label">
 				<left>5</left>

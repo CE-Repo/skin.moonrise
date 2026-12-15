@@ -10,10 +10,14 @@ runs those loops as threads of its own:
     moonrise_home.player_main                 OSD ratings during playback         task "player"
     moonrise_studio.main                      while the video info dialog is open task "info"
     moonrise_studio.videos                    while the video library is open     task "videos"
+    moonrise_streams.watch                    OSD subtitle / audio lists          task "streams"
+    moonrise_streams.pick                     a stream chosen in those lists      task "streampick"
+    moonrise_search.main                      while the search window is open     task "search"
 
-A window asks for its task with the include MR_PyRun (Includes_Moonrise.xml):
+A window asks for its task with the include MR_PyRun (Includes_Moonrise.xml; MR_PyRunClick on a click):
 
-    SetProperty(moonrise.run.<task>,1,home)   the request, kept until this instance takes it
+    SetProperty(moonrise.run.<task>,1,home)   the request, kept until this instance takes it (a task that
+                                              takes a value gets the property's, e.g. "sub:3")
     NotifyAll(moonrise.run,<task>)            wakes it at once (Tasks.poll from onNotification)
     RunScript(.../moonrise_service.py)        only while no instance runs ($EXP[MR_PyHostDown])
 
@@ -42,15 +46,18 @@ log = logger('moonrise_service')
 
 RUN = 'moonrise.run.'
 SENDER = 'moonrise.run'
-# task: (module, function)
+# task: (module, function, whether the function is handed the request's value)
 TASKS = (
-    ('home', 'moonrise_home', 'home_main'),
-    ('player', 'moonrise_home', 'player_main'),
-    ('info', 'moonrise_studio', 'main'),
-    ('videos', 'moonrise_studio', 'videos'),
+    ('home', 'moonrise_home', 'home_main', False),
+    ('player', 'moonrise_home', 'player_main', False),
+    ('info', 'moonrise_studio', 'main', False),
+    ('videos', 'moonrise_studio', 'videos', False),
+    ('streams', 'moonrise_streams', 'watch', False),
+    ('streampick', 'moonrise_streams', 'pick', True),
+    ('search', 'moonrise_search', 'main', False),
 )
 # the requests, read by the colour loop with its tick (Tasks.poll)
-RUN_LABELS = window_labels(*(RUN + name for name, _module, _func in TASKS))
+RUN_LABELS = window_labels(*(RUN + task[0] for task in TASKS))
 
 
 class Tasks(object):
@@ -62,19 +69,22 @@ class Tasks(object):
 
     def poll(self, flags=None):
         """Start what has been asked for. flags: the values of RUN_LABELS the loop read with its tick
-        (only a hint: nothing set, nothing to do); None: look at the properties here."""
+        (only a hint: only the requests set there are looked at); None: look at all the properties here."""
         if flags is not None and not any(flags):
             return
         with self.lock:
-            for name, module, func in TASKS:
-                if self.home.getProperty(RUN + name):
+            for i, (name, module, func, with_value) in enumerate(TASKS):
+                if flags is not None and not flags[i]:
+                    continue
+                value = self.home.getProperty(RUN + name)
+                if value:
                     self.home.clearProperty(RUN + name)
-                    self.start(name, module, func)
+                    self.start(name, module, func, (value,) if with_value else ())
 
-    def start(self, name, module, func):
+    def start(self, name, module, func, args=()):
         def run():
             try:
-                getattr(importlib.import_module(module), func)()
+                getattr(importlib.import_module(module), func)(*args)
             except Exception:  # one task's error must not end the others
                 log('task %s failed:\n%s' % (name, traceback.format_exc()), xbmc.LOGERROR)
         log('task %s' % name)

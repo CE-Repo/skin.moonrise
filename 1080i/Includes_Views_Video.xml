@@ -1085,12 +1085,6 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<variable name="VidView_WhenLine">
-		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
-		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
-		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
-	</variable>
 	<variable name="VidView_ProgressTitle">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
 		<value condition="$EXP[VidView_TVDone] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31707]</value>
@@ -1715,8 +1709,8 @@
 			<include content="VidView_RatingsCount">
 				<param name="base" value="61"/>
 			</include>
-			<!-- status line (Ungesehen · hinzugefügt …): inside the "Wann passt es?" card; without that card
-			     it stands alone on the panel's bottom line -->
+			<!-- status line (Ungesehen · hinzugefügt …) alone on the panel's bottom line, for an item without the
+			     "Wann passt es?" card (that card shows the same in its columns) -->
 			<control type="group">
 				<left>0</left>
 				<top>820</top>
@@ -1789,6 +1783,9 @@
 				<include content="MR_Card">
 					<param name="page" value="true"/>
 				</include>
+				<!-- "Wann passt es?" in columns, a caption over a value: a film or episode Ende / Länge / Gesehen, a show
+				     or season Gesehen / noch offen / Staffeln, a collection Gesehen / noch offen. Top right what kind of
+				     evening it makes (a show: its status); the bottom line the date added, or the episode progress -->
 				<control type="image">
 					<left>30</left>
 					<top>28</top>
@@ -1799,68 +1796,104 @@
 				<control type="label">
 					<left>64</left>
 					<top>24</top>
-					<width>400</width>
+					<width>186</width>
 					<height>32</height>
 					<font>small_20_bold</font>
 					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[VidView_WhenHeading]</label>
 				</control>
 				<control type="label">
-					<left>30</left>
-					<top>64</top>
-					<width>440</width>
-					<height>42</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidView_WhenBig]</label>
-					<visible>!String.IsEqual(ListItem.DBType,set) + !$EXP[VidView_IsTVType]</visible>
-				</control>
-				<!-- a show / season: "x of y episodes seen" centred between the heading and the progress bar -->
-				<control type="label">
-					<left>30</left>
-					<top>56</top>
-					<width>440</width>
-					<height>100</height>
-					<font>serif_28</font>
-					<aligny>center</aligny>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidView_WhenBig]</label>
-					<visible>$EXP[VidView_IsTVType]</visible>
-				</control>
-				<!-- a collection: only "x of y films seen", centred vertically in the room under the heading -->
-				<control type="label">
-					<left>30</left>
-					<top>56</top>
-					<width>440</width>
-					<height>114</height>
-					<font>serif_28</font>
-					<aligny>center</aligny>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidView_WhenBig]</label>
-					<visible>String.IsEqual(ListItem.DBType,set)</visible>
-				</control>
-				<control type="textbox">
-					<left>30</left>
-					<top>112</top>
-					<width>440</width>
-					<height>28</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[MR_DurItem]</label>
-					<visible>$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)</visible>
-				</control>
-				<control type="textbox">
-					<left>30</left>
-					<top>140</top>
-					<width>465</width>
+					<left>258</left>
+					<top>24</top>
+					<width>212</width>
 					<height>32</height>
-					<font>ui_22_reg</font>
+					<font>small_20_semibold</font>
+					<align>right</align>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidView_WhenSmall]</label>
+					<label>$VAR[VidView_CardTag]</label>
+				</control>
+				<include content="VidView_CardColumn">
+					<param name="left" value="30"/>
+					<param name="width" value="156"/>
+					<param name="caption" value="$VAR[VidView_CardCap1]"/>
+					<param name="value" value="$VAR[VidView_CardVal1]"/>
+					<param name="sub" value="$VAR[VidView_CardSub1]"/>
+				</include>
+				<include content="VidView_CardColumn">
+					<param name="left" value="204"/>
+					<param name="width" value="152"/>
+					<param name="caption" value="$VAR[VidView_CardCap2]"/>
+					<param name="value" value="$VAR[VidView_CardVal2]"/>
+					<param name="sub" value="$VAR[VidView_CardSub2]"/>
+					<param name="visible" value="$EXP[VidView_CardCol2]"/>
+				</include>
+				<include content="VidView_CardColumn">
+					<param name="left" value="374"/>
+					<param name="width" value="96"/>
+					<param name="caption" value="$VAR[VidView_CardCap3]"/>
+					<param name="value" value="$VAR[VidView_CardVal3]"/>
+					<param name="sub" value=""/>
+					<param name="visible" value="$EXP[VidView_CardCol3]"/>
+				</include>
+				<control type="image">
+					<left>194</left>
+					<top>80</top>
+					<width>2</width>
+					<height>86</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<visible>$EXP[VidView_CardCol2]</visible>
+				</control>
+				<control type="image">
+					<left>364</left>
+					<top>80</top>
+					<width>2</width>
+					<height>86</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<visible>$EXP[VidView_CardCol3]</visible>
+				</control>
+				<!-- how much of a film is seen, under its percentage: part of it (resume point), none or all -->
+				<control type="progress">
+					<left>374</left>
+					<top>152</top>
+					<width>192</width>
+					<height>16</height>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
+					<info>ListItem.PercentPlayed</info>
+					<visible>$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]</visible>
+					<include>MR_Half</include>
+				</control>
+				<control type="image">
+					<left>374</left>
+					<top>152</top>
+					<width>192</width>
+					<height>16</height>
+					<texture border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texture>
+					<visible>$EXP[VidView_IsPlayable] + !$EXP[MR_LIResumable] + !$EXP[ListItemWatched]</visible>
+					<include>MR_Half</include>
+				</control>
+				<control type="image">
+					<left>374</left>
+					<top>152</top>
+					<width>192</width>
+					<height>16</height>
+					<texture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</texture>
+					<visible>$EXP[VidView_IsPlayable] + !$EXP[MR_LIResumable] + $EXP[ListItemWatched]</visible>
+					<include>MR_Half</include>
+				</control>
+				<control type="label">
+					<left>30</left>
+					<top>194</top>
+					<width>440</width>
+					<height>24</height>
+					<font>small_18_semibold</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$INFO[ListItem.DateAdded,$LOCALIZE[31178] ,]</label>
+					<visible>$EXP[VidView_IsPlayable]</visible>
 				</control>
 				<control type="progress">
 					<left>30</left>
-					<top>156</top>
+					<top>196</top>
 					<width>880</width>
 					<height>16</height>
 					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
@@ -1869,25 +1902,109 @@
 					<visible>$EXP[VidView_IsTVType]</visible>
 					<include>MR_Half</include>
 				</control>
-				<control type="image">
-					<left>30</left>
-					<top>189</top>
-					<width>10</width>
-					<height>10</height>
-					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
-				</control>
-				<control type="label">
-					<left>50</left>
-					<top>180</top>
-					<width>420</width>
-					<height>28</height>
-					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$VAR[VidView_Kicker]</label>
-				</control>
 			</control>
 		</control>
 	</include>
+	<!-- one column of the "Wann passt es?" card: caption, value, a line under it -->
+	<include name="VidView_CardColumn">
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>236</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left>
+					<top>76</top>
+					<width>$PARAM[width]</width>
+					<height>20</height>
+					<font>cap_15_bold</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>[UPPERCASE]$PARAM[caption][/UPPERCASE]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>96</top>
+					<width>$PARAM[width]</width>
+					<height>46</height>
+					<font>serif_34</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$PARAM[value]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>144</top>
+					<width>$PARAM[width]</width>
+					<height>24</height>
+					<font>small_18_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[sub]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<expression name="VidView_CardCol2">$EXP[VidView_IsPlayable] | $EXP[VidView_IsTVType] | !String.IsEmpty(ListItem.Property(UnWatched))</expression>
+	<expression name="VidView_CardCol3">$EXP[VidView_IsPlayable] | String.IsEqual(ListItem.DBType,season) | [String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Property(TotalSeasons))]</expression>
+	<variable name="VidView_CardTag">
+		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_WhenTitle]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31656]</value>
+		<value>$VAR[VidView_Status]</value>
+	</variable>
+	<variable name="VidView_CardCap1">
+		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31540]</value>
+		<value>$LOCALIZE[31301]</value>
+	</variable>
+	<variable name="VidView_CardVal1">
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
+		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.EndTime]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total), / ]</value>
+		<value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),999)">$INFO[ListItem.Property(WatchedEpisodes)]</value>
+		<value>$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes), / ]</value>
+	</variable>
+	<!-- under the end time: before or after midnight, in the evening (MR_CountdownOn). A resumable item is known to end
+	     before it only when even its whole length fits -->
+	<variable name="VidView_CardSub1">
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_ItemFits]">$LOCALIZE[31534] $VAR[MR_BedWord]</value>
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_CountdownOn] + !$EXP[MR_LIResumable]">$LOCALIZE[31705] $VAR[MR_BedWord]</value>
+		<value condition="$EXP[VidView_IsPlayable]"/>
+		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsEqual(ListItem.Property(Total),1)">$LOCALIZE[31657]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
+		<value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),999)">$LOCALIZE[31542] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31629]</value>
+		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31603]</value>
+		<value>$LOCALIZE[31314]</value>
+	</variable>
+	<variable name="VidView_CardCap2">
+		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31176]</value>
+		<value>$LOCALIZE[31710]</value>
+	</variable>
+	<variable name="VidView_CardVal2">
+		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
+		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
+	</variable>
+	<!-- under the minutes the same length in hours (string checks as in MR_DurItem) -->
+	<variable name="VidView_CardSub2">
+		<value condition="$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[VidView_IsPlayable]"/>
+		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsEqual(ListItem.Property(UnWatched),1)">$LOCALIZE[31657]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
+		<value condition="Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),1)">$LOCALIZE[31603]</value>
+		<value>$LOCALIZE[31314]</value>
+	</variable>
+	<variable name="VidView_CardCap3">
+		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31301]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$LOCALIZE[20373]</value>
+		<value>$LOCALIZE[31063]</value>
+	</variable>
+	<variable name="VidView_CardVal3">
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]">$INFO[ListItem.PercentPlayed,,%]</value>
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[ListItemWatched]">100%</value>
+		<value condition="$EXP[VidView_IsPlayable]">0%</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Season]</value>
+		<value>$INFO[ListItem.Property(TotalSeasons)]</value>
+	</variable>
 	<variable name="VidView_WhenIcon">
 		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">moonrise/icons/person.png</value>
 		<value condition="$EXP[VidView_IsPlayable] + [$EXP[MR_IsNight] | $EXP[MR_IsEvening]]">moonrise/icons/moon.png</value>
@@ -1908,7 +2025,7 @@
 	<variable name="VidView_WhenSmall">
 		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person) + !String.IsEmpty(ListItem.Property(deathday))">$INFO[ListItem.Property(birthday),$LOCALIZE[31846] ,]$INFO[ListItem.Property(born), $LOCALIZE[31847] ,]$INFO[ListItem.Property(age),  ·  , $LOCALIZE[31845]]</value>
 		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$INFO[ListItem.Property(birthday),$LOCALIZE[31846] ,]$INFO[ListItem.Property(born), $LOCALIZE[31847] ,]</value>
-		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_WhenLine]</value>
+		<value condition="$EXP[VidView_IsPlayable]"/>
 		<value condition="$EXP[VidView_IsTVType]"/>
 		<value>$VAR[VidView_ProgressLine]</value>
 	</variable>
@@ -2030,14 +2147,16 @@
 		<param name="id">503</param>
 		<param name="wide">false</param>
 		<definition>
-			<control type="image">
-				<left>4</left>
-				<top>4</top>
-				<width>1068</width>
-				<height>142</height>
-				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>1068</width>
+					<height>142</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="group">
 				<left>22</left>
 				<top>22</top>
@@ -2524,18 +2643,20 @@
 				<label>$VAR[VidView_StripCaption]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(502)</visible>
 			</control>
-			<control type="label">
-				<left>14</left>
-				<top>242</top>
-				<width>148</width>
-				<height>28</height>
-				<align>center</align>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
-				<selectedcolor>$VAR[MR_AccentText]</selectedcolor>
-				<label>$VAR[VidView_StripCaption]</label>
-				<visible>$PARAM[focused] + Control.HasFocus(502)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>14</left>
+					<top>242</top>
+					<width>148</width>
+					<height>28</height>
+					<align>center</align>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<selectedcolor>$VAR[MR_AccentText]</selectedcolor>
+					<label>$VAR[VidView_StripCaption]</label>
+					<visible>Control.HasFocus(502)</visible>
+				</control>
+			</include>
 		</definition>
 	</include>
 	<include name="VidView_502_Spotlight">
@@ -2776,14 +2897,16 @@
 	<include name="VidView_TimeRow">
 		<param name="focused">false</param>
 		<definition>
-			<control type="image">
-				<left>4</left>
-				<top>4</top>
-				<width>1628</width>
-				<height>88</height>
-				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(506)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>1628</width>
+					<height>88</height>
+					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus(506)</visible>
+				</control>
+			</include>
 			<control type="group">
 				<left>22</left>
 				<top>12</top>

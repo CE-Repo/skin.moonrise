@@ -86,8 +86,9 @@ TOKEN = 'moonrise.artcolour.token'
 VERSION = 'moonrise.artcolour.version'
 # the code revision of this loop: Home.xml / MyVideoNav.xml start a new run when the running one has another
 # (moonrise.artcolour.rev), so new code runs after an update even with the same skin version. Raise it with
-# every change to this file and change the number in both onload conditions with it
-REV = '12'
+# every change to the instance's code (this file, moonrise_service.py) and change the number in
+# $EXP[MR_PyHostDown] (Includes_Moonrise.xml) with it
+REV = '13'
 REV_PROP = 'moonrise.artcolour.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.moonrise)'
 # which artwork of the focused item, as 'Art(poster)||Art(fanart)||...' (set by the windows' onload)
@@ -106,8 +107,7 @@ TMDB_TARGET = 'TMDbHelper.ListItem.colorsimage'
 # the one fanart in Kodi this loop takes over: at once a random one, then every CYCLE_SECS another of the online fanarts TMDb Helper has for
 # it (its properties TMDbHelper.ListItem.fanart / fanart1-10, tvshow.fanart ... for episodes) goes to
 # CYCLE_PICTURE, with the tmdb_id it belongs to in CYCLE_ID. The fanart variables show it only while the item has
-# no fanart1 of its own and the id is the item's
-FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
+# no fanart1 of its own and the id is the item's. Whether the cycle is on is read as $VAR[MRPy_FanartCycle] (SETTINGS_LABELS)
 CYCLE_SECS = 10.0
 KNOWN_MAX = 300   # items whose online fanart is remembered
 FIRST_WAIT = 5.0   # how long a new item's online fanart is awaited for its random first picture
@@ -121,8 +121,9 @@ TICK = 0.1
 # nothing changed for IDLE_AFTER seconds: look only every IDLE_TICK seconds (back to TICK on the next change)
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
-# nobody has touched the remote for 15 seconds (moonrise_home.py then pauses TMDb Helper too, MRPy_HomeRest): REST_TICK
-REST = 'System.IdleTime(15)'
+# nobody has touched the remote for 15 seconds (moonrise_home.py then pauses TMDb Helper too, MRPy_HomeRest): REST_TICK.
+# Read with every tick, in its one info label call (REST_LABEL: System.IdleTime(15))
+REST_LABEL = '$VAR[MRPy_Idle15]'
 REST_TICK = 0.5
 # during playback the colour is the playing video's, taken once at its start and never changed: then the
 # loop sleeps (reads nothing, computes nothing) until Kodi reports that playback stopped or another video
@@ -158,10 +159,6 @@ BACKDROP_ONLY = ('glowa', 'main', 'main2')
 # so no picture is decoded for a film only passed over
 SETTLE = 0.08
 DECODE_SETTLE = 0.25
-# same as $EXP[MR_IsNight] (Includes_Moonrise.xml)
-NIGHT = ('String.IsEqual(Skin.String(moonrise.mood),night) | [[String.IsEmpty(Skin.String(moonrise.mood))'
-         ' | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]]'
-         ' + System.Time(22:00,06:00)]')
 # poster first, as TMDbHelper.Colors.SourceImage (Home.xml, MyVideoNav.xml)
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
@@ -229,8 +226,7 @@ RECHECK = 'moonrise.art.recheck'
 # values of the earlier three-step setting
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
-# second colour from the fanart (see the module doc): off while this skin bool is set
-FAN_OFF = 'Skin.HasSetting(moonrise.colour.fanart.off)'
+# second colour from the fanart (see the module doc): off while Skin.HasSetting(moonrise.colour.fanart.off) ($VAR[MRPy_FanOff])
 # its OKLab lightness kept in this range: darker would not glow on the dark page, lighter turns pale (and a light
 # colour mixed thinly over the page's own hue goes grey; the glow is strong instead, see glow_art_right_*.png)
 FAN_L = (0.46, 0.62)
@@ -250,9 +246,21 @@ SLIDER_FLOOR = 0.5
 log = logger('moonrise_artcolour')
 
 
-def strength():
-    """The slider's value as 0.0-1.0 (0.33 when unset or unreadable)."""
-    value = xbmc.getInfoLabel('Skin.String(%s)' % STRENGTH).strip().lower()
+# the settings the loop looks at every SLOW_EVERY seconds, read in one info label call (each call takes Kodi's GUI
+# lock): the night palette ($EXP[MR_IsNight]), the colour strength, the fanart's colour switched off, Cycle fanart on
+# (MRPy_* in Includes_Moonrise.xml)
+SETTINGS_LABELS = ('$VAR[MRPy_Night]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]')
+
+
+def settings():
+    """(mood 'n' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on), from one info label call."""
+    night, level, fan_off, cycle = info_labels(*SETTINGS_LABELS)
+    return 'n' if night == '1' else 'e', strength(level), fan_off == '1', cycle == '1'
+
+
+def strength(value):
+    """The slider's value (Skin.String(moonrise.colour.strength)) as 0.0-1.0 (0.33 when unset or unreadable)."""
+    value = value.strip().lower()
     value = LEGACY.get(value, value)
     if value == '':
         return DEFAULT_STRENGTH
@@ -665,9 +673,9 @@ def fanart_of(values, online, cycle_on):
     return base
 
 
-# Window(Home)'s properties a tick of the loop needs; read with one info label call together with the
-# focused item's artwork labels (Focus.labels, see main)
-HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE)
+# Window(Home)'s properties a tick of the loop needs and whether the remote rests (REST_LABEL); read with one info
+# label call together with the focused item's artwork labels (Focus.labels, see main)
+HOME_LABELS = window_labels(TOKEN, RECHECK, SOURCE_IMAGE, INFO_OPEN, WIDGET, TMDB_TARGET, TMDB_SOURCE) + (REST_LABEL,)
 # moonrise_service's task requests (moonrise.run.*, RUN_LABELS) are read in the same call
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 # TMDb Helper's id and online fanart of the focused item, read with them while Cycle fanart is on
@@ -823,10 +831,6 @@ def _argb(value):
 
 def _mix(a, b, t):
     return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
-
-
-def mood():
-    return 'n' if xbmc.getCondVisibility(NIGHT) else 'e'
 
 
 # tokens the see-through colours put their own alpha in front of (MR_SurfaceCard, MR_SurfaceOsd, MR_RaisedOsd,
@@ -1020,13 +1024,12 @@ def run(home, token, tasks=None):
     seen, seen_since, seen_rgb, seen_done = None, time.time(), None, False
     # the same for the focused item's fanart (second colour): its path, since when, its colour, done
     fan_seen, fan_since, fan_rgb, fan_done = None, time.time(), None, True
-    fan_on = own and not xbmc.getCondVisibility(FAN_OFF)
-    current_mood = new_mood = mood()
-    current_level = new_level = strength()
+    current_mood, current_level, fan_off, cycle_on = settings()
+    new_mood, new_level = current_mood, current_level
+    fan_on = own and not fan_off
     home.clearProperty(RECHECK)
     slow_due = time.time() + SLOW_EVERY
     online = OnlineFanart(home)
-    cycle_on = xbmc.getCondVisibility(FANART_CYCLE)
     last_widget = last_info = ''
 
     def show(rgb, fan, mood_key, instant=False):
@@ -1055,7 +1058,7 @@ def run(home, token, tasks=None):
             extra = ()
         fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on else ()
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels + (focus.labels if own else ())))
-        run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source = values[:len(HOME_LABELS)]
+        run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source, idle = values[:len(HOME_LABELS)]
         last_widget, last_info = widget, info_open
         if tasks:  # a window's request made while this instance was still starting, or a lost notification
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
@@ -1069,11 +1072,10 @@ def run(home, token, tasks=None):
             slow_due = now + SLOW_EVERY
             if recheck:
                 home.clearProperty(RECHECK)
-            new_mood = mood()
-            new_level = strength()
-            fan_on = own and not xbmc.getCondVisibility(FAN_OFF)
-            if xbmc.getCondVisibility(FANART_CYCLE) != cycle_on:
-                cycle_on = not cycle_on
+            new_mood, new_level, fan_off, cycle = settings()
+            fan_on = own and not fan_off
+            if cycle != cycle_on:
+                cycle_on = cycle
                 if not cycle_on:
                     online.clear()
         # only with the labels read this tick: the settings above may have switched the cycle on after they were read
@@ -1175,7 +1177,7 @@ def run(home, token, tasks=None):
         elif now - max(seen_since, changed) < IDLE_AFTER or (last and last != saved):
             wait = TICK
         else:
-            wait = REST_TICK if xbmc.getCondVisibility(REST) else IDLE_TICK
+            wait = REST_TICK if idle == '1' else IDLE_TICK
             if cycle_on:  # a new focus is seen quickly, so its own fanart barely shows before the random one
                 wait = TICK if wait == IDLE_TICK else IDLE_TICK
         if monitor.waitForAbort(wait):
