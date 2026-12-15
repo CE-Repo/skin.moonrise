@@ -98,6 +98,10 @@
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_Status]$INFO[ListItem.DateAdded,  ·  $LOCALIZE[31693] ,]</value>
 		<value>$INFO[Container.FolderName]</value>
 	</variable>
+	<variable name="VidView_CardState">
+		<value condition="$EXP[VidView_ResumePct]">$LOCALIZE[31178] $INFO[ListItem.DateAdded]</value>
+		<value>$VAR[VidView_Kicker]</value>
+	</variable>
 	<variable name="VidView_SeasonsWord">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalSeasons),1)">  ·  $LOCALIZE[31694]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(TotalSeasons),1)">$INFO[ListItem.Property(TotalSeasons),  ·  , $LOCALIZE[31695]]</value>
@@ -1085,7 +1089,12 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
+	<!-- "Wann passt es?" card: a resumable item's progress goes into this line ("Ab 26% fortsetzen, fertig um 10:45."),
+	     so the card's bottom line keeps only when it was added (VidView_CardState): "Fortsetzen bei 26%  ·  hinzugefügt am …"
+	     did not fit there. Without a date added the card stays as it was -->
+	<expression name="VidView_ResumePct">$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable] + Integer.IsGreater(ListItem.PercentPlayed,0) + !String.IsEmpty(ListItem.DateAdded)</expression>
 	<variable name="VidView_WhenLine">
+		<value condition="$EXP[VidView_ResumePct]">$LOCALIZE[31176] $INFO[ListItem.PercentPlayed]% $LOCALIZE[31177] $INFO[ListItem.EndTimeResume].</value>
 		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
 		<value condition="$EXP[MR_ItemFits]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31534] $VAR[MR_BedWord].</value>
 		<value condition="$EXP[MR_CountdownOn]">$LOCALIZE[31704] $INFO[ListItem.EndTime], $LOCALIZE[31705] $VAR[MR_BedWord].</value>
@@ -1883,7 +1892,7 @@
 					<height>28</height>
 					<font>ui_22_semibold</font>
 					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$VAR[VidView_Kicker]</label>
+					<label>$VAR[VidView_CardState]</label>
 				</control>
 			</control>
 		</control>
