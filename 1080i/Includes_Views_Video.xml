@@ -28,7 +28,9 @@
 	<expression name="VidView_HasRating">!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)</expression>
 	<expression name="VidView_TVDone">Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
-	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
+	<!-- an add-on video (no library type, or "video") with a running time counts too: it gets the "Wann passt es?"
+	     card (length, end time, resume) instead of an empty "Fortschritt" that only knows episode counts -->
+	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo) | [[String.IsEmpty(ListItem.DBType) | String.IsEqual(ListItem.DBType,video)] + !ListItem.IsFolder + !String.IsEmpty(ListItem.Duration)]</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
 	<!-- the button bar (9000) shows only while it has focus: items, top menu or anything else -> faded out -->
 	<expression name="VidView_BarHidden">!ControlGroup(9000).HasFocus</expression>
