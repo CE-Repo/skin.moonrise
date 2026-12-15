@@ -12,7 +12,8 @@
 	<onload>ClearProperty(moonrise.osd.cast,home)</onload>
 	<onload>CancelAlarm(moonrise_osdcast,true)</onload>
 	<onload>AlarmClock(moonrise_osdcast,SetProperty(moonrise.osd.cast,1,home),00:01,silent)</onload>
-	<onload>RunScript(special://skin/scripts/moonrise_streams.py)</onload>
+	<!-- the subtitle / audio lists (moonrise_streams.watch), a task of moonrise_service.py -->
+	<include content="MR_PyRun"><param name="task" value="streams"/></include>
 	<onunload>CancelAlarm(moonrise_osdcast,true)</onunload>
 	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
 	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->

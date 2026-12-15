@@ -1666,14 +1666,16 @@
 		<param name="title_top">6</param>
 		<param name="title_h">28</param>
 		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>2</top>
-				<width>516</width>
-				<height>56</height>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>0</left>
+					<top>2</top>
+					<width>516</width>
+					<height>56</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
 			<control type="image">
 				<left>14</left>
 				<top>19</top>
@@ -1682,22 +1684,26 @@
 				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/22/check.png</texture>
 				<visible>$EXP[$PARAM[current]] + !Control.HasFocus($PARAM[list])</visible>
 			</control>
-			<control type="image">
-				<left>14</left>
-				<top>19</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/22/check.png</texture>
-				<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list]) + !$PARAM[focused]</visible>
-			</control>
-			<control type="image">
-				<left>14</left>
-				<top>19</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
-				<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list]) + $PARAM[focused]</visible>
-			</control>
+			<include content="MR_Nest" condition="!$PARAM[focused]">
+				<control type="image">
+					<left>14</left>
+					<top>19</top>
+					<width>22</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/22/check.png</texture>
+					<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>14</left>
+					<top>19</top>
+					<width>22</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
+					<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>48</left>
 				<top>$PARAM[title_top]</top>
@@ -1709,19 +1715,21 @@
 				<label>$PARAM[title]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[list])</visible>
 			</control>
-			<control type="label">
-				<left>48</left>
-				<top>$PARAM[title_top]</top>
-				<width>452</width>
-				<height>$PARAM[title_h]</height>
-				<font>ui_22_semibold</font>
-				<aligny>center</aligny>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$PARAM[title]</label>
-				<scroll>true</scroll>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>48</left>
+					<top>$PARAM[title_top]</top>
+					<width>452</width>
+					<height>$PARAM[title_h]</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$PARAM[title]</label>
+					<scroll>true</scroll>
+					<visible>Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>48</left>
 				<top>33</top>
@@ -1732,17 +1740,19 @@
 				<label>$PARAM[meta]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[list])</visible>
 			</control>
-			<control type="label">
-				<left>48</left>
-				<top>33</top>
-				<width>452</width>
-				<height>22</height>
-				<font>small_20</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$PARAM[meta]</label>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>48</left>
+					<top>33</top>
+					<width>452</width>
+					<height>22</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$PARAM[meta]</label>
+					<visible>Control.HasFocus($PARAM[list])</visible>
+				</control>
+			</include>
 		</definition>
 	</include>
 	<include name="MROSD_StreamPopups">
@@ -1894,7 +1904,7 @@
 					<onleft>70049</onleft>
 					<onright>70048</onright>
 					<onback>70046</onback>
-					<onclick>RunScript(special://skin/scripts/moonrise_streams.py,sub:$VAR[MROSD_StreamIndex])</onclick>
+					<include content="MR_PyRunClick"><param name="task" value="streampick"/><param name="value" value="sub:$VAR[MROSD_StreamIndex]"/></include>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60" infoupdate="100">
 						<include content="MROSD_StreamItem">
@@ -2023,7 +2033,7 @@
 					<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
 					<onright>70046</onright>
 					<onback>70049</onback>
-					<onclick>RunScript(special://skin/scripts/moonrise_streams.py,audio:$VAR[MROSD_StreamIndex])</onclick>
+					<include content="MR_PyRunClick"><param name="task" value="streampick"/><param name="value" value="audio:$VAR[MROSD_StreamIndex]"/></include>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					<itemlayout width="516" height="60">
 						<include content="MROSD_StreamItem">

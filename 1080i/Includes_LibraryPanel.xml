@@ -139,17 +139,19 @@
 				<label>$INFO[ListItem.Label]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(100)</visible>
 			</control>
-			<control type="label">
-				<left>20</left>
-				<top>174</top>
-				<width>240</width>
-				<height>34</height>
-				<font>ui_24_bold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>$PARAM[focused] + Control.HasFocus(100)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>20</left>
+					<top>174</top>
+					<width>240</width>
+					<height>34</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<selectedcolor>$VAR[MR_Ink]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus(100)</visible>
+				</control>
+			</include>
 			<control type="image">
 				<left>21</left>
 				<top>222</top>

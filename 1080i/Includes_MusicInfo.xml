@@ -327,14 +327,16 @@
 	<include name="MusInfo_Row">
 		<param name="focused">false</param>
 		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>3</top>
-				<width>1000</width>
-				<height>64</height>
-				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
-				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>0</left>
+					<top>3</top>
+					<width>1000</width>
+					<height>64</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>20</left>
 				<top>0</top>
@@ -345,17 +347,19 @@
 				<label>$INFO[ListItem.TrackNumber]</label>
 				<visible>String.IsEqual(ListItem.DBType,song) + [!$PARAM[focused] | !Control.HasFocus(50)]</visible>
 			</control>
-			<control type="label">
-				<left>20</left>
-				<top>0</top>
-				<width>50</width>
-				<height>70</height>
-				<font>num_22</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$INFO[ListItem.TrackNumber]</label>
-				<visible>String.IsEqual(ListItem.DBType,song) + $PARAM[focused] + Control.HasFocus(50)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>50</width>
+					<height>70</height>
+					<font>num_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.TrackNumber]</label>
+					<visible>String.IsEqual(ListItem.DBType,song) + Control.HasFocus(50)</visible>
+				</control>
+			</include>
 			<control type="group">
 				<left>14</left>
 				<top>11</top>
@@ -395,18 +399,20 @@
 				<label>$VAR[MusInfo_RowTitle]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(50)</visible>
 			</control>
-			<control type="label">
-				<left>84</left>
-				<top>0</top>
-				<width>760</width>
-				<height>70</height>
-				<font>ui_24_semibold</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<scroll>true</scroll>
-				<label>$VAR[MusInfo_RowTitle]</label>
-				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>84</left>
+					<top>0</top>
+					<width>760</width>
+					<height>70</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$VAR[MusInfo_RowTitle]</label>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>850</left>
 				<top>0</top>
@@ -418,18 +424,20 @@
 				<label>$VAR[MusInfo_RowRight]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(50)</visible>
 			</control>
-			<control type="label">
-				<left>850</left>
-				<top>0</top>
-				<width>126</width>
-				<height>70</height>
-				<align>right</align>
-				<font>num_22</font>
-				<textcolor>$VAR[MR_OnAccent]</textcolor>
-				<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
-				<label>$VAR[MusInfo_RowRight]</label>
-				<visible>$PARAM[focused] + Control.HasFocus(50)</visible>
-			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>850</left>
+					<top>0</top>
+					<width>126</width>
+					<height>70</height>
+					<align>right</align>
+					<font>num_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$VAR[MusInfo_RowRight]</label>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+			</include>
 			<control type="image">
 				<left>20</left>
 				<top>69</top>

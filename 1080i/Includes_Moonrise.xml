@@ -26,20 +26,31 @@
 	     online fanart of the item (TMDbHelper.ListItem.fanart1-10), cycled the same way by moonrise_artcolour.py
 	     (OnlineFanart) -->
 	<!-- Moonrise's one Python instance (scripts/moonrise_service.py): the colour loop, and the loops of Home, the video
-	     info dialog, the video library and the video OSD as threads of it. MR_PyHostDown: none runs, or the running one
-	     is of another skin version or revision (after an update; the 12 is moonrise_artcolour.REV), or the palette
-	     went missing -->
-	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),12) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
-	<!-- a window asks the instance for its task (home, player, info, videos): the request property, a notification that
-	     wakes the instance at once, and the instance started first while none runs. While a new instance starts there is
-	     no notification: an outdated one (after a skin update) would otherwise take the request and run the task with its
-	     old code; the new instance takes it with its first tick -->
+	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
+	     MR_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 13 is
+	     moonrise_artcolour.REV), or the palette went missing -->
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.artcolour.token)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.version),System.AddonVersion(skin.moonrise)) | !String.IsEqual(Window(Home).Property(moonrise.artcolour.rev),13) | [$EXP[MR_ArtPalette] + String.IsEmpty(Window(Home).Property(moonrise.art.surface.rgb))]</expression>
+	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
+	     notification that wakes the instance at once, and the instance started first while none runs. While a new
+	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
+	     and run the task with its old code; the new instance takes it with its first tick. value: what the task is handed
+	     (only tasks that take one, see moonrise_service.TASKS) -->
 	<include name="MR_PyRun">
 		<param name="condition">true</param>
+		<param name="value">1</param>
 		<definition>
 			<onload condition="$PARAM[condition] + $EXP[MR_PyHostDown]">RunScript(special://skin/scripts/moonrise_service.py)</onload>
-			<onload condition="$PARAM[condition]">SetProperty(moonrise.run.$PARAM[task],1,home)</onload>
+			<onload condition="$PARAM[condition]">SetProperty(moonrise.run.$PARAM[task],$PARAM[value],home)</onload>
 			<onload condition="$PARAM[condition] + !$EXP[MR_PyHostDown]">NotifyAll(moonrise.run,$PARAM[task])</onload>
+		</definition>
+	</include>
+	<!-- the same request on a click (e.g. a subtitle or audio stream chosen in the Video OSD: task streampick) -->
+	<include name="MR_PyRunClick">
+		<param name="value">1</param>
+		<definition>
+			<onclick condition="$EXP[MR_PyHostDown]">RunScript(special://skin/scripts/moonrise_service.py)</onclick>
+			<onclick>SetProperty(moonrise.run.$PARAM[task],$PARAM[value],home)</onclick>
+			<onclick condition="!$EXP[MR_PyHostDown]">NotifyAll(moonrise.run,$PARAM[task])</onclick>
 		</definition>
 	</include>
 	<!-- Conditions of the Python loops (moonrise_home.py, moonrise_studio.py): each holds 1 while true. The loops read
@@ -65,6 +76,15 @@
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
 	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>
+	<!-- more conditions of the Python loops, read as the MRPy_* above. Borrowed colour (moonrise_artcolour.py): no key
+	     for 15 s (with every tick), and every few seconds its settings: night palette, second colour from the fanart
+	     off, Cycle fanart on. Video OSD lists (moonrise_streams.py) and search (moonrise_search.py): their window is open -->
+	<variable name="MRPy_Idle15"><value condition="System.IdleTime(15)">1</value></variable>
+	<variable name="MRPy_Night"><value condition="$EXP[MR_IsNight]">1</value></variable>
+	<variable name="MRPy_FanOff"><value condition="Skin.HasSetting(moonrise.colour.fanart.off)">1</value></variable>
+	<variable name="MRPy_FanartCycle"><value condition="$EXP[MR_FanartCycleOn]">1</value></variable>
+	<variable name="MRPy_OsdOpen"><value condition="Window.IsActive(videoosd)">1</value></variable>
+	<variable name="MRPy_SearchOpen"><value condition="Window.IsActive(1150)">1</value></variable>
 	<variable name="MR_MoodName">
 		<value condition="$EXP[MR_IsNight]">$LOCALIZE[31409]</value>
 		<value>$LOCALIZE[31410]</value>
