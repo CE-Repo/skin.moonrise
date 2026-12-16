@@ -895,7 +895,7 @@
 		<value>$LOCALIZE[31005]</value>
 	</variable>
 	<!-- focus pill: the last pill in the bar is rounded on the left only, the clock next to it on the right only.
-	     own menu items (Home only, pill 60001 on) come after the 13 slots. A button texture takes no $VAR, so the
+	     own menu items (Home and the library windows, pill 60001 on) come after the 13 slots. A button texture takes no $VAR, so the
 	     last pill's own focus pill turns transparent and MR_NavPills draws the left-capped one at the bar's right end
 	     (the buttons stay direct children of the grouplist: it only links its direct children for left/right) -->
 	<expression name="MR_NavLast1">!$EXP[MR_NavShown2] + !$EXP[MR_NavShown3] + !$EXP[MR_NavShown4] + !$EXP[MR_NavShown5] + !$EXP[MR_NavShown6] + !$EXP[MR_NavShown7] + !$EXP[MR_NavShown8] + !$EXP[MR_NavShown9] + !$EXP[MR_NavShown10] + !$EXP[MR_NavShown11] + !$EXP[MR_NavShown12] + !$EXP[MR_NavShown13] + !Control.IsVisible(60001)</expression>
@@ -1328,6 +1328,7 @@
 					</control>
 					<include content="MR_CustomMenuPills" condition="$PARAM[custom]">
 						<param name="ondown" value="$PARAM[ondown]"/>
+						<param name="open" value="$PARAM[open]"/>
 					</include>
 				</control>
 				<control type="image">
@@ -1435,6 +1436,7 @@
 				<param name="p" value="$PARAM[p]"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="open" value="ReplaceWindow"/>
+				<param name="custom" value="true"/>
 			</include>
 		</definition>
 	</include>

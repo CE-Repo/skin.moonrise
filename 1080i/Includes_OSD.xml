@@ -57,7 +57,11 @@
 		<value condition="!String.IsEmpty(VideoPlayer.Year)">$INFO[VideoPlayer.Year]$VAR[OSD_MPAA,  ·  ,]$INFO[VideoPlayer.Director,  ·  ,]</value>
 		<value>$VAR[OSD_MPAA]$INFO[VideoPlayer.Director,  ·  ,]</value>
 	</variable>
+	<!-- live TV or radio (not a recording, not an EPG tag): up / down switch the channel -->
+	<expression name="OSD_LiveChannel">PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
+	<!-- live: the channel first, so a channel preview (up / down, Player.ChannelPreviewActive) shows where you are -->
 	<variable name="OSD_ShortTitle">
+		<value condition="$EXP[OSD_LiveChannel] + !String.IsEmpty(VideoPlayer.ChannelName)">$INFO[VideoPlayer.ChannelNumberLabel,,  ]$INFO[VideoPlayer.ChannelName]$VAR[OSD_Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(episodes)">$VAR[OSD_Title]$VAR[OSD_EpisodeCode,  ·  ,]</value>
 		<value condition="Player.HasAudio + !Player.HasVideo">$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 		<value>$VAR[OSD_Title]</value>
