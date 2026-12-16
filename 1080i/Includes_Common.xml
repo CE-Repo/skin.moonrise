@@ -270,11 +270,14 @@
 	<include name="MR_PageHeader">
 		<param name="title"/>
 		<param name="sub"/>
+		<param name="width">1100</param>
+		<param name="titlemax">760</param>
+		<param name="submax">320</param>
 		<definition>
 			<control type="grouplist">
 				<left>page_margin</left>
 				<top>topbar_item_top</top>
-				<width>1100</width>
+				<width>$PARAM[width]</width>
 				<height>topbar_item_h</height>
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
@@ -286,7 +289,7 @@
 					<texture colordiffuse="$VAR[MR_Accent]">$VAR[MR_MoodIcon30]</texture>
 				</control>
 				<control type="label">
-					<width max="760">auto</width>
+					<width max="$PARAM[titlemax]">auto</width>
 					<height>topbar_item_h</height>
 					<font>serif_34</font>
 					<textcolor>$VAR[MR_Ink]</textcolor>
@@ -295,7 +298,7 @@
 				<!-- 6 px down: on the baseline of the larger serif title next to it -->
 				<control type="label">
 					<top>6</top>
-					<width max="320">auto</width>
+					<width max="$PARAM[submax]">auto</width>
 					<height>topbar_item_h</height>
 					<font>ui_22</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
@@ -304,15 +307,34 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the top bar of every full-screen window: page title on the left, the whole menu bar (MR_NavPills, own
+	     menu items included) on the right. Down from the bar goes to $PARAM[ondown]; the window's topmost controls
+	     go up to 9400. nav = false (login screen): only the clock -->
 	<include name="MR_TopBar">
 		<param name="title"/>
 		<param name="sub"/>
+		<param name="nav">true</param>
+		<param name="ondown">noop</param>
 		<definition>
-			<include content="MR_PageHeader">
+			<include content="MR_PageHeader" condition="$PARAM[nav]">
+				<param name="title" value="$PARAM[title]"/>
+				<param name="sub" value="$PARAM[sub]"/>
+				<param name="width" value="820"/>
+				<param name="titlemax" value="560"/>
+				<param name="submax" value="200"/>
+			</include>
+			<include content="MR_PageHeader" condition="![$PARAM[nav]]">
 				<param name="title" value="$PARAM[title]"/>
 				<param name="sub" value="$PARAM[sub]"/>
 			</include>
-			<include>MR_Clock</include>
+			<include content="MR_NavPills" condition="$PARAM[nav]">
+				<param name="gid" value="9400"/>
+				<param name="p" value="940"/>
+				<param name="ondown" value="$PARAM[ondown]"/>
+				<param name="open" value="ReplaceWindow"/>
+				<param name="custom" value="true"/>
+			</include>
+			<include content="MR_Clock" condition="![$PARAM[nav]]"/>
 		</definition>
 	</include>
 	<!-- nav pills -->
