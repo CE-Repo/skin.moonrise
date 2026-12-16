@@ -237,7 +237,7 @@ PILL = '''			<control type="button" id="{id}">
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
 				<onclick>SetProperty(moonrise.custommenu,{id},home)</onclick>
-				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">ActivateWindow($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
+				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$EXP[CustomMenu{n}Used]</visible>
