@@ -17,9 +17,14 @@
 			<texturefocus/>
 			<onright>StepForward</onright>
 			<onleft>StepBack</onleft>
-			<onup>ChapterOrBigStepForward</onup>
-			<ondown>ChapterOrBigStepBack</ondown>
-			<onclick>OSD</onclick>
+			<!-- live TV and radio: up / down switch the channel, as in plain full screen (Kodi's FullscreenLiveTV
+			     keymap); OK confirms a channel preview there (pvrplayback.confirmchannelswitch) -->
+			<onup condition="$EXP[OSD_LiveChannel]">ChannelUp</onup>
+			<onup condition="!$EXP[OSD_LiveChannel]">ChapterOrBigStepForward</onup>
+			<ondown condition="$EXP[OSD_LiveChannel]">ChannelDown</ondown>
+			<ondown condition="!$EXP[OSD_LiveChannel]">ChapterOrBigStepBack</ondown>
+			<onclick condition="Player.ChannelPreviewActive">Action(Select,12005)</onclick>
+			<onclick condition="!Player.ChannelPreviewActive">OSD</onclick>
 		</control>
 		<control type="group">
 			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdvideosettings)</visible>
