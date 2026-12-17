@@ -16,6 +16,8 @@
 	<onload condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onload>
 	<onload condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.animspeed))">Skin.Reset(moonrise.animspeed)</onload>
+	<!-- fixed colour: its stored palette derived again after the derivation changed (moonrise_accent.PALETTE_VERSION) -->
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.fix.colour)) + !String.IsEqual(Skin.String(moonrise.fix.version),3)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.eveningaccent))">Skin.Reset(moonrise.eveningaccent)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.eve.accent))">Skin.Reset(moonrise.eve.accent)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(moonrise.bedtime))">Skin.Reset(moonrise.bedtime)</onload>

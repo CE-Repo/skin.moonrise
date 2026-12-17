@@ -41,12 +41,15 @@ Second colour from the fanart (main2)
     the right side and covers the page's own colour there with a clear one instead of mixing to grey.
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
-while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
+while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (06:00 / 12:00 / 21:00
 or a pinned mood) the palette is rewritten for the new one.
 
 The last colour stays everywhere (settings included) until another cover brings a new one: an item
 without artwork (menus, settings) keeps the last one. It is also saved in Skin.String(moonrise.art.last),
 once it has stood for SAVE_AFTER seconds, so it comes back after a restart.
+
+While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) this loop stands down:
+it clears its palette and reads or computes no colour (the fixed palette is stored once by moonrise_accent.py).
 
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
 a slider from 0 to 100 % (empty = 50). The settings button also sets
@@ -127,13 +130,13 @@ REST_LABEL = '$VAR[MRPy_Idle15]'
 REST_TICK = 0.5
 # during playback the colour is the playing video's, taken once at its start and never changed: then the
 # loop sleeps (reads nothing, computes nothing) until Kodi reports that playback stopped or another video
-# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (22:00 / 06:00) or Kodi
+# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (06:00 / 12:00 / 21:00) or Kodi
 # quits. Kodi runs those reports only while the script waits in waitForAbort, so it wakes every PARK_TICK
 # seconds for a plain Python check of a flag
 PARK_TICK = 1.0
 NOTIFY_SENDER = 'moonrise.artcolour'
 WAKE_METHODS = ('Player.OnPlay', 'Player.OnAVStart', 'Player.OnStop', 'System.OnQuit')
-MOOD_SWITCH = (6, 22)   # hours at which the automatic mood changes (as MR_IsNight)
+MOOD_SWITCH = (6, 12, 21)   # hours at which the automatic mood changes (as MR_IsMorning / MR_IsNight)
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
 SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
@@ -179,7 +182,9 @@ COLOURFUL_C = 0.025       # OKLCH chroma below this: grey, no hue worth taking
 HUE_GROUP = math.radians(32)   # clusters this close in hue count as one colour
 CHROMA_BIAS = 0.03        # score = share x (chroma + CHROMA_BIAS): a big calm area beats a small loud spot
 
-# neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
+# neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone. The night palette
+# is the evening one a little darker (backgrounds -20 %, text -10 % OKLab lightness), so night and evening take the
+# film's colour alike; the morning palette is the evening one a little lighter (backgrounds +15 %, text +7 %)
 BASE = {
     'e': {
         'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
@@ -188,26 +193,33 @@ BASE = {
         'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
         'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
     },
+    'm': {
+        'ground': 'ff342c29', 'surface': 'ff50423d', 'raised': 'ff625149',
+        'ink': 'fffffbf8', 'body': 'fff6e7db', 'ink2': 'ffd7c8bd', 'ink3': 'ffb39f91',
+        'disabled': 'ffa58e82', 'line': 'ff6e5a51', 'line2': 'ff877064',
+        'scrimtrack': 'cc342c29', 'dimdialog': 'cc231d1c', 'shadow': '73170f0d',
+        'rain': '1efffbf8', 'chiptext': 'fffffbf8', 'panel': 'f050423d',
+    },
     'n': {
-        'ground': 'ff0e1424', 'surface': 'ff1d2843', 'raised': 'ff27355a',
-        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff9ca6ba', 'ink3': 'ff78849e',
-        'disabled': 'ff596991', 'line': 'ff2e3d6d', 'line2': 'ff3f4f81',
-        'scrimtrack': 'cc0e1424', 'dimdialog': 'cc070a14', 'shadow': '8c02040a',
-        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f01d2843',
+        'ground': 'ff1d1614', 'surface': 'ff30241f', 'raised': 'ff3d2d25',
+        'ink': 'ffd7cac1', 'body': 'ffc6b7ab', 'ink2': 'ffac9d94', 'ink3': 'ff8f7d6f',
+        'disabled': 'ff685349', 'line': 'ff45332a', 'line2': 'ff554035',
+        'scrimtrack': 'cc1d1614', 'dimdialog': 'cc130d0c', 'shadow': '8c0b0504',
+        'rain': '14d7cac1', 'chiptext': 'ffd7cac1', 'panel': 'f030241f',
     },
 }
 # chroma factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens (text)
 # get less (SAT_LIGHT), so text stays near-white. (Set so the palette is on average as colourful as the
 # earlier HLS one, which gained chroma whenever it turned the brownish neutrals to another hue.)
-SAT = {'e': 2.3, 'n': 1.2}
-SAT_LIGHT = {'e': 1.4, 'n': 1.2}
+SAT = {'e': 2.3, 'm': 2.3, 'n': 2.3}
+SAT_LIGHT = {'e': 1.4, 'm': 1.4, 'n': 1.4}
 # the film's accent: chroma factor on the mood accent's vividness (set so it is on average as colourful
 # as the earlier HLS accent; amber has more room in sRGB than most hues, hence above 1 in the evening)
-ACCENT_SAT = {'e': 1.1, 'n': 0.71}
+ACCENT_SAT = {'e': 1.1, 'm': 1.1, 'n': 1.1}
 # the mood's own accent: its lightness and its chroma relative to the most sRGB allows (so a red accent is
 # as vivid as the amber one, not as pale) are kept, only the hue follows the film
-ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
+ACCENT = {'e': 'f2a65a', 'm': 'ffb368', 'n': 'cd8435'}
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the mood's
 # palette stays as it is, above GREY_TO the hue shows fully, in between it is blended in
 GREY_FROM = 0.02
@@ -247,15 +259,17 @@ log = logger('moonrise_artcolour')
 
 
 # the settings the loop looks at every SLOW_EVERY seconds, read in one info label call (each call takes Kodi's GUI
-# lock): the night palette ($EXP[MR_IsNight]), the colour strength, the fanart's colour switched off, Cycle fanart on
-# (MRPy_* in Includes_Moonrise.xml)
-SETTINGS_LABELS = ('$VAR[MRPy_Night]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]')
+# lock): the palette mood ($VAR[MRPy_Mood]: n / m / e), the colour strength, the fanart's colour switched off, Cycle fanart on
+# (MRPy_* in Includes_Moonrise.xml), and Interface colour: Fixed (MRPy_Fixed)
+SETTINGS_LABELS = ('$VAR[MRPy_Mood]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]',
+                   '$VAR[MRPy_Fixed]')
 
 
 def settings():
-    """(mood 'n' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on), from one info label call."""
-    night, level, fan_off, cycle = info_labels(*SETTINGS_LABELS)
-    return 'n' if night == '1' else 'e', strength(level), fan_off == '1', cycle == '1'
+    """(mood 'n' / 'm' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on, colour fixed), from one info
+    label call."""
+    mood, level, fan_off, cycle, fixed = info_labels(*SETTINGS_LABELS)
+    return mood if mood in BASE else 'e', strength(level), fan_off == '1', cycle == '1', fixed == '1'
 
 
 def strength(value):
@@ -271,7 +285,8 @@ def strength(value):
 
 
 # alpha of the accent-derived tokens (colors/defaults.xml)
-ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'n': {'halo': '4d', 'glowa': '1f'}}
+ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'm': {'halo': '59', 'glowa': '42'},
+                'n': {'halo': '4d', 'glowa': '1f'}}
 
 
 # ==============================================================================================
@@ -404,7 +419,7 @@ def redness(hue):
 
 
 # how much darker (OKLab lightness) a red accent gets than the mood's own accent: a red as light as amber reads pink
-RED_DARKEN = {'e': 0.12, 'n': 0.14}
+RED_DARKEN = {'e': 0.12, 'm': 0.12, 'n': 0.14}
 
 
 def _film_hue(rgb):
@@ -961,7 +976,7 @@ class Events(xbmc.Monitor):
 
 
 def next_mood_switch(now):
-    """Seconds until the next automatic mood change (06:00 or 22:00 local time)."""
+    """Seconds until the next automatic mood change (06:00, 12:00 or 21:00 local time)."""
     t = time.localtime(now)
     today = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
     times = [today + h * 3600 for h in MOOD_SWITCH] + [today + 86400 + MOOD_SWITCH[0] * 3600]
@@ -1024,7 +1039,7 @@ def run(home, token, tasks=None):
     seen, seen_since, seen_rgb, seen_done = None, time.time(), None, False
     # the same for the focused item's fanart (second colour): its path, since when, its colour, done
     fan_seen, fan_since, fan_rgb, fan_done = None, time.time(), None, True
-    current_mood, current_level, fan_off, cycle_on = settings()
+    current_mood, current_level, fan_off, cycle_on, fixed = settings()
     new_mood, new_level = current_mood, current_level
     fan_on = own and not fan_off
     home.clearProperty(RECHECK)
@@ -1041,7 +1056,17 @@ def run(home, token, tasks=None):
         # The backdrop crossfades on the GPU at the same time
         fader.go(stepped(colours), instant=instant)
 
-    if last:  # restore the last film's colour at once (after a restart)
+    def stand_down():
+        # Interface colour: Fixed: the film palette's properties go (the skin shows the fixed colour's palette)
+        clear(home)
+        fader.shown, fader.target = {}, {}
+        backdrop.slot = ''
+        tmdb_colours(False)
+
+    standing_down = fixed
+    if fixed:
+        stand_down()
+    elif last:  # restore the last film's colour at once (after a restart)
         show(last, last_fan, current_mood, instant=True)
     else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
         clear(home)
@@ -1056,8 +1081,10 @@ def run(home, token, tasks=None):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)')
         else:
             extra = ()
-        fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on else ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels + (focus.labels if own else ())))
+        # Fixed: the focused item's artwork is not read at all
+        fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on and not fixed else ()
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels
+                               + (focus.labels if own and not fixed else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source, idle = values[:len(HOME_LABELS)]
         last_widget, last_info = widget, info_open
         if tasks:  # a window's request made while this instance was still starting, or a lost notification
@@ -1072,7 +1099,7 @@ def run(home, token, tasks=None):
             slow_due = now + SLOW_EVERY
             if recheck:
                 home.clearProperty(RECHECK)
-            new_mood, new_level, fan_off, cycle = settings()
+            new_mood, new_level, fan_off, cycle, fixed = settings()
             fan_on = own and not fan_off
             if cycle != cycle_on:
                 cycle_on = cycle
@@ -1082,6 +1109,28 @@ def run(home, token, tasks=None):
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
+        # Interface colour: Fixed: nothing is read or computed for the colour (the windows' tasks and the fanart
+        # cycle go on); settings are still looked at every SLOW_EVERY seconds
+        if fixed:
+            if not standing_down:
+                standing_down = True
+                stand_down()
+            current_mood, current_level = new_mood, new_level
+            if monitor.waitForAbort(REST_TICK):
+                break
+            continue
+        if standing_down:  # back to the film colour: the last film's colour at once
+            standing_down = False
+            tmdb_colours(not own and xbmc.getCondVisibility(TMDBH))
+            current_mood, current_level = new_mood, new_level
+            seen, seen_done = None, False
+            fan_seen, fan_done = None, True
+            if last:
+                show(last, last_fan, current_mood, instant=True)
+            # this tick read no artwork labels (they are read again from the next one)
+            if monitor.waitForAbort(TICK):
+                break
+            continue
         rgb = fan = None
         fan_pending = False
         current_file = playing_file(player) if own else ''

@@ -345,26 +345,41 @@
 						<control type="button" id="9510">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9520</onup>
-							<ondown>9526</ondown>
+							<ondown>9535</ondown>
 							<onback>9550</onback>
-							<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
-							<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
+							<!-- Auto > Morning > Day > Night > Auto (OK / right: next, left: previous) -->
+							<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,morning)</onclick>
+							<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,morning)</onright>
 							<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,evening)</onclick>
+							<onright condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,evening)</onright>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,auto)</onleft>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onclick>
 							<onright condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onright>
-							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,morning)</onleft>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
 							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
-							<!-- wakes moonrise_artcolour.py, which sleeps during playback, so the palette follows the new mood -->
+							<!-- the film palette follows the new mood at once (recheck) and wakes moonrise_artcolour.py, which sleeps
+							     during playback -->
+							<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
+							<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
+							<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
 							<onclick>NotifyAll(moonrise.artcolour,recheck)</onclick>
 							<onright>NotifyAll(moonrise.artcolour,recheck)</onright>
 							<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
 						</control>
 						<include content="Dlg_SegOption">
-							<param name="left" value="613"/>
+							<param name="left" value="515"/>
 							<param name="width" value="82"/>
 							<param name="label" value="$LOCALIZE[31757]"/>
 							<param name="selected" value="$EXP[MR_MoodAuto]"/>
+							<param name="row" value="9510"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="597"/>
+							<param name="width" value="98"/>
+							<param name="label" value="$LOCALIZE[31045]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),morning)"/>
 							<param name="row" value="9510"/>
 						</include>
 						<include content="Dlg_SegOption">
@@ -382,15 +397,112 @@
 							<param name="row" value="9510"/>
 						</include>
 						<include content="Dlg_SegFrame">
-							<param name="left" value="613"/>
-							<param name="width" value="247"/>
+							<param name="left" value="515"/>
+							<param name="width" value="345"/>
 						</include>
+					</control>
+					<!-- Interface colour: Film colour (the palette follows the film, moonrise_artcolour.py) or Fixed (one colour of
+					     your choice, Skin.String(moonrise.colour.mode) = fixed; the film-colour loop then computes nothing) -->
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9535"/>
+							<param name="label" value="$LOCALIZE[31177]"/>
+							<param name="hint" value="$LOCALIZE[31179]"/>
+						</include>
+						<control type="button" id="9535">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9510</onup>
+							<ondown>9536</ondown>
+							<onback>9550</onback>
+							<onclick condition="$EXP[MR_FixedMode]">Skin.Reset(moonrise.colour.mode)</onclick>
+							<onclick condition="!$EXP[MR_FixedMode]">Skin.SetString(moonrise.colour.mode,fixed)</onclick>
+							<onright condition="!$EXP[MR_FixedMode]">Skin.SetString(moonrise.colour.mode,fixed)</onright>
+							<onleft condition="$EXP[MR_FixedMode]">Skin.Reset(moonrise.colour.mode)</onleft>
+							<onleft condition="!$EXP[MR_FixedMode]">SetFocus(9550)</onleft>
+							<!-- the film-colour loop follows at once (and wakes when asleep during playback) -->
+							<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
+							<onright>SetProperty(moonrise.art.recheck,1,home)</onright>
+							<onleft>SetProperty(moonrise.art.recheck,1,home)</onleft>
+							<onclick>NotifyAll(moonrise.artcolour,recheck)</onclick>
+							<onright>NotifyAll(moonrise.artcolour,recheck)</onright>
+							<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="630"/>
+							<param name="width" value="140"/>
+							<param name="label" value="$LOCALIZE[31180]"/>
+							<param name="selected" value="!$EXP[MR_FixedMode]"/>
+							<param name="row" value="9535"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="770"/>
+							<param name="width" value="90"/>
+							<param name="label" value="$LOCALIZE[31181]"/>
+							<param name="selected" value="$EXP[MR_FixedMode]"/>
+							<param name="row" value="9535"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="630"/>
+							<param name="width" value="230"/>
+						</include>
+					</control>
+					<!-- Fixed colour (Film colour: Default colour, shown until a cover gives a colour): Kodi's colour picker
+					     with ready colours and a HEX entry (scripts/moonrise_accent.py derives and stores the palette once) -->
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9536"/>
+							<param name="label" value="$VAR[MR_FixColourLabel]"/>
+							<param name="hint" value="$VAR[MR_FixColourHint]"/>
+						</include>
+						<control type="button" id="9536">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9535</onup>
+							<ondown condition="$EXP[MR_FixedMode]">9529</ondown>
+							<ondown condition="!$EXP[MR_FixedMode]">9526</ondown>
+							<onback>9550</onback>
+							<onleft>SetFocus(9550)</onleft>
+							<onright>noop</onright>
+							<onclick>RunScript(special://skin/scripts/moonrise_accent.py,pick)</onclick>
+						</control>
+						<control type="image">
+							<left>540</left>
+							<top>28</top>
+							<width>44</width>
+							<height>44</height>
+							<texture colordiffuse="$VAR[MR_Line2]">moonrise/circle_48.png</texture>
+						</control>
+						<control type="image">
+							<left>544</left>
+							<top>32</top>
+							<width>36</width>
+							<height>36</height>
+							<texture colordiffuse="$VAR[MR_FixColour]">moonrise/circle_40.png</texture>
+						</control>
+						<control type="label">
+							<left>596</left>
+							<top>24</top>
+							<width>264</width>
+							<height>52</height>
+							<align>right</align>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$VAR[MR_FixColourName]</label>
+						</control>
 					</control>
 					<control type="group">
 						<left>24</left>
 						<top>2</top>
 						<width>880</width>
 						<height>102</height>
+						<visible>!$EXP[MR_FixedMode]</visible>
 						<include content="Dlg_SkinRowChrome">
 							<param name="id" value="9526"/>
 							<param name="label" value="$LOCALIZE[31035]"/>
@@ -400,7 +512,7 @@
 						     left / right move it, one fill and one knob image per step -->
 						<control type="button" id="9526">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9510</onup>
+							<onup>9536</onup>
 							<ondown>9511</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,1)</onclick>
@@ -2342,6 +2454,7 @@
 						<top>2</top>
 						<width>880</width>
 						<height>102</height>
+						<visible>!$EXP[MR_FixedMode]</visible>
 						<include content="Dlg_SkinRowChrome">
 							<param name="id" value="9511"/>
 							<param name="label" value="$LOCALIZE[31174]"/>
@@ -2399,7 +2512,8 @@
 						<!-- slider 40-100 % in steps of 1 (Skin.String(moonrise.home.cardalpha), empty = 55) -->
 						<control type="button" id="9529">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9511</onup>
+							<onup condition="$EXP[MR_FixedMode]">9536</onup>
+							<onup condition="!$EXP[MR_FixedMode]">9511</onup>
 							<ondown>9520</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),40)">Skin.SetString(moonrise.home.cardalpha,41)</onclick>
