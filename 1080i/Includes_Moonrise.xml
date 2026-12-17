@@ -74,9 +74,9 @@
 	<variable name="MRPy_LibRest"><value condition="System.IdleTime(15) + $EXP[MRPyE_LibFront] + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))">1</value></variable>
 	<expression name="MR_FanartCycleOn">$EXP[MR_TMDbH] + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))</expression>
 	<expression name="MR_MoodAuto">String.IsEmpty(Skin.String(moonrise.mood)) | String.IsEqual(Skin.String(moonrise.mood),auto) | [!String.IsEqual(Skin.String(moonrise.mood),morning) + !String.IsEqual(Skin.String(moonrise.mood),evening) + !String.IsEqual(Skin.String(moonrise.mood),night)]</expression>
-	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(22:00,06:00)]</expression>
-	<!-- morning (a little lighter than the day palette): pinned, or with Auto from 06:00 to 11:00 -->
-	<expression name="MR_IsMorning">!$EXP[MR_IsNight] + [String.IsEqual(Skin.String(moonrise.mood),morning) | [$EXP[MR_MoodAuto] + System.Time(06:00,11:00)]]</expression>
+	<expression name="MR_IsNight">String.IsEqual(Skin.String(moonrise.mood),night) | [$EXP[MR_MoodAuto] + System.Time(21:00,06:00)]</expression>
+	<!-- morning (a little lighter than the day palette): pinned, or with Auto from 06:00 to 12:00 (night: 21:00 to 06:00) -->
+	<expression name="MR_IsMorning">!$EXP[MR_IsNight] + [String.IsEqual(Skin.String(moonrise.mood),morning) | [$EXP[MR_MoodAuto] + System.Time(06:00,12:00)]]</expression>
 	<expression name="MR_IsEvening">!$EXP[MR_IsNight]</expression>
 	<!-- more conditions of the Python loops, read as the MRPy_* above. Borrowed colour (moonrise_artcolour.py): no key
 	     for 15 s (with every tick), and every few seconds its settings: night palette, second colour from the fanart

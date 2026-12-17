@@ -9,7 +9,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 ## Features
 
 ### Time & mood
-- **Automatic mood:** a slightly lighter morning from 6:00 to 11:00, warm day colours from 11:00 to 22:00, a slightly darker night in the same colour from 22:00 to 6:00. You can also pin one mood for the whole day.
+- **Automatic mood:** a slightly lighter morning from 6:00 to 12:00, warm day colours from 12:00 to 21:00, a slightly darker night in the same colour from 21:00 to 6:00. You can also pin one mood for the whole day.
 - **Midnight:** Home counts down to midnight, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
 - **"Sleep after this":** put the system to sleep once the current title ends.
 
