@@ -288,7 +288,6 @@
 	<!-- colour strength slider (SkinSettings.xml, Look): value text and fill colour (accent while focused) -->
 	<variable name="MR_ColourStrengthLabel">
 		<value condition="String.IsEmpty(Skin.String(moonrise.colour.strength))">33 %</value>
-		<value condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">$LOCALIZE[31072]</value>
 		<value>$INFO[Skin.String(moonrise.colour.strength)] %</value>
 	</variable>
 	<variable name="MR_PageCardAlphaLabel">
@@ -533,9 +532,8 @@
 	<!-- the film's colour for the page glows (the script's eased copy) -->
 	<!-- the last film's colour stays everywhere, settings included: the script keeps it while the focused
 	     item has no artwork and restores it after a restart -->
-	<!-- until a film's colour is known, and while the colour strength is 0 % (off): the original amber evening palette
-	     (night: the night palette) -->
-	<expression name="MR_ArtPalette">!String.IsEmpty(Window(Home).Property(moonrise.art.ground)) + !String.IsEqual(Skin.String(moonrise.colour.strength),0)</expression>
+	<!-- until a film's colour is known: the original amber evening palette (night: the night palette) -->
+	<expression name="MR_ArtPalette">!String.IsEmpty(Window(Home).Property(moonrise.art.ground))</expression>
 	<expression name="MR_HasArtColour">$EXP[MR_ArtPalette]</expression>
 	<!-- the borrowed-colour backdrop only once the shown slot (a/b) is painted: left-over palette properties
 	     (update, fresh install) without slot colours would show common/white.png undyed, i.e. a white page -->
