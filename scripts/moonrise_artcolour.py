@@ -220,6 +220,10 @@ ACCENT_SAT = {'e': 1.1, 'm': 1.1, 'n': 1.1}
 # the mood's own accent: its lightness and its chroma relative to the most sRGB allows (so a red accent is
 # as vivid as the amber one, not as pale) are kept, only the hue follows the film
 ACCENT = {'e': 'f2a65a', 'm': 'ffb368', 'n': 'cd8435'}
+# upper bound on the film accent's OKLCH chroma, whatever its hue: sRGB allows green, purple and red a far
+# higher chroma than amber, so 'as vivid as amber relative to the gamut' turned neon there. Capped a little
+# above the mood accent's own chroma (about 0.13), every film accent stays as calm as the amber one.
+ACCENT_MAX_C = 0.135
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the mood's
 # palette stays as it is, above GREY_TO the hue shows fully, in between it is blended in
 GREY_FROM = 0.02
@@ -507,7 +511,7 @@ def palette(mood, rgb, level=1.0, fan=None):
     aL, aC, ah = lch(own)
     tL = aL - RED_DARKEN[mood] * red
     vivid = aC / max_chroma(aL, ah)
-    tinted = from_lch(tL, vivid * max_chroma(tL, hue) * ACCENT_SAT[mood] * k_accent, hue)
+    tinted = from_lch(tL, min(vivid * max_chroma(tL, hue) * ACCENT_SAT[mood], ACCENT_MAX_C) * k_accent, hue)
     accent = lab_hex(mix_lab(own, tinted, weight))
     # contrast: never below the mood's own palette (at most TEXT_CONTRAST / ACCENT_CONTRAST)
     table = _base_contrast(mood)

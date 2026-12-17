@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Up Next (service.upnext): Moonrise's look for the add-on's popups. The add-on keeps all the logic: it finds the next
+     episode, times the popup and plays on; these windows only show what it puts in Window.Property(...). Kodi takes a
+     window from the skin when the skin has a file of the same name, so script-upnext-upnext.xml,
+     script-upnext-stillwatching.xml and script-upnext-skip.xml in 1080i replace the add-on's Fancy popups and its Skip
+     button; its Simple and Classic styles stay the add-on's own.
+     Controls the add-on uses: 3012 main button (Watch now / Still watching), 3013 Close or Stop (labelled by the
+     add-on in Up Next), 3014 countdown bar (optional), 3010 the Skip button. -->
+<includes>
+	<!-- seconds left, without the add-on's leading zero ("08") -->
+	<variable name="UpNext_Seconds">
+		<value condition="Integer.IsGreater(Window.Property(remaining),59)">$INFO[Window.Property(remaining_time)]</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),0)">0</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),1)">1</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),2)">2</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),3)">3</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),4)">4</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),5)">5</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),6)">6</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),7)">7</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),8)">8</value>
+		<value condition="Integer.IsEqual(Window.Property(remaining),9)">9</value>
+		<value>$INFO[Window.Property(remaining)]</value>
+	</variable>
+	<!-- Skip intro / Skip recap: the add-on's label, in the skin's words (the add-on falls back to English where it has no translation) -->
+	<variable name="UpNext_SkipLabel">
+		<value condition="String.IsEqual(Window.Property(label),Skip intro)">$LOCALIZE[31919]</value>
+		<value condition="String.IsEqual(Window.Property(label),Skip recap)">$LOCALIZE[31920]</value>
+		<value>$INFO[Window.Property(label)]</value>
+	</variable>
+	<!-- S1 · E4 · Title, as on the Home cards -->
+	<variable name="UpNext_Episode">
+		<value condition="!String.IsEmpty(Window.Property(season)) + !String.IsEmpty(Window.Property(episode))">S$INFO[Window.Property(season)]  ·  E$INFO[Window.Property(episode)]$INFO[Window.Property(title),  ·  ]</value>
+		<value>$INFO[Window.Property(title)]</value>
+	</variable>
+	<!-- the facts line: when it ends (with a word after midnight), the rating and the first-aired date; after midnight
+	     the date gives way to the note -->
+	<expression name="UpNext_LateNote">$EXP[MR_PastBedtime] + !String.IsEmpty(Window.Property(endtime))</expression>
+	<variable name="UpNext_When">
+		<value condition="$EXP[UpNext_LateNote]">$LOCALIZE[31659] $INFO[Window.Property(endtime)]  ·  $LOCALIZE[31912]</value>
+		<value condition="!String.IsEmpty(Window.Property(endtime))">$LOCALIZE[31659] $INFO[Window.Property(endtime)]</value>
+	</variable>
+	<variable name="UpNext_Still">
+		<value condition="!String.IsEmpty(Window.Property(thumb))">$INFO[Window.Property(thumb)]</value>
+		<value condition="!String.IsEmpty(Window.Property(landscape))">$INFO[Window.Property(landscape)]</value>
+		<value>$INFO[Window.Property(fanart)]</value>
+	</variable>
+	<!-- the seconds left in a ring in the corner; how far the countdown has run shows in the bar under the still (3014),
+	     which the add-on fills for any length of countdown -->
+	<include name="UpNext_Ring">
+		<control type="group">
+			<right>28</right>
+			<top>28</top>
+			<width>64</width>
+			<height>64</height>
+			<control type="image">
+				<width>64</width>
+				<height>64</height>
+				<texture colordiffuse="$VAR[MR_Raised]">moonrise/circle_64.png</texture>
+			</control>
+			<control type="image">
+				<width>64</width>
+				<height>64</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/track.png</texture>
+			</control>
+			<control type="label">
+				<width>64</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$VAR[UpNext_Seconds]</label>
+			</control>
+		</control>
+	</include>
+	<!-- a pill button in the card: the primary look (accent when focused, outline when not). With an icon the words are a
+	     label of their own beside it; without one they sit on the button itself, so the add-on can relabel it (3013). -->
+	<include name="UpNext_Button">
+		<param name="icon"/>
+		<param name="button_label"/>
+		<param name="text_label"/>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>button_h</height>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
+					<effect type="zoom" start="100" end="105" center="auto" time="250" tween="sine" easing="out"/>
+				</animation>
+				<control type="group">
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<include>MR_PillHalo</include>
+				</control>
+				<control type="button" id="$PARAM[id]">
+					<width>$PARAM[width]</width>
+					<height>button_h</height>
+					<label>$PARAM[button_label]</label>
+					<font>button_22</font>
+					<textoffsetx>20</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+					<include>MR_Tex_ButtonPrimary</include>
+					<pulseonselect>no</pulseonselect>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+				</control>
+				<control type="group">
+					<control type="image">
+						<left>26</left>
+						<top>17</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_OnAccent]">$PARAM[icon]</texture>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="image">
+						<left>26</left>
+						<top>17</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[MR_Ink]">$PARAM[icon]</texture>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="label">
+						<left>60</left>
+						<right>20</right>
+						<height>button_h</height>
+						<aligny>center</aligny>
+						<font>button_22</font>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
+						<label>$PARAM[text_label]</label>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="label">
+						<left>60</left>
+						<right>20</right>
+						<height>button_h</height>
+						<aligny>center</aligny>
+						<font>button_22</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$PARAM[text_label]</label>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- the card, bottom right over the running video: still on the left, kicker, show, episode and facts on the right,
+	     the countdown ring in the corner and the two buttons under the text -->
+	<include name="UpNext_Card">
+		<param name="kicker"/>
+		<param name="main_label"/>
+		<param name="main_icon">moonrise/icons/22/play.png</param>
+		<param name="close_label"/>
+		<param name="ring">true</param>
+		<definition>
+			<include content="MROSD_Scrims">
+				<param name="top" value="false"/>
+				<param name="bottomalpha" value="70"/>
+			</include>
+			<control type="group">
+				<right>page_margin</right>
+				<bottom>96</bottom>
+				<width>900</width>
+				<height>300</height>
+				<include>Anim_DialogFade</include>
+				<!-- stands back while the playback controls are open over it -->
+				<animation effect="fade" start="100" end="0" time="200" condition="Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)">Conditional</animation>
+				<include>MR_Card</include>
+				<!-- the next episode's still (or the show's art), rounded like the episode thumbs elsewhere -->
+				<control type="image">
+					<left>32</left>
+					<top>32</top>
+					<width>304</width>
+					<height>171</height>
+					<texture diffuse="moonrise/mask_land_304x171.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>132</left>
+					<top>85</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/play_l.png</texture>
+					<visible>String.IsEmpty(Window.Property(thumb)) + String.IsEmpty(Window.Property(landscape)) + String.IsEmpty(Window.Property(fanart))</visible>
+				</control>
+				<control type="image">
+					<left>32</left>
+					<top>32</top>
+					<width>304</width>
+					<height>171</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true" diffuse="moonrise/mask_land_304x171.png">$VAR[UpNext_Still]</texture>
+				</control>
+				<!-- the add-on's countdown bar, under the still -->
+				<control type="image">
+					<left>32</left>
+					<top>219</top>
+					<width>304</width>
+					<height>4</height>
+					<texture colordiffuse="$VAR[MR_Line2]">common/white.png</texture>
+					<visible>$PARAM[ring]</visible>
+				</control>
+				<control type="progress" id="3014">
+					<left>32</left>
+					<top>219</top>
+					<width>304</width>
+					<height>4</height>
+					<reveal>true</reveal>
+					<texturebg colordiffuse="00ffffff">common/white.png</texturebg>
+					<lefttexture/>
+					<righttexture/>
+					<overlaytexture/>
+					<midtexture colordiffuse="$VAR[MR_Accent]">common/white.png</midtexture>
+					<visible>$PARAM[ring]</visible>
+				</control>
+				<control type="group">
+					<visible>$PARAM[ring]</visible>
+					<include>UpNext_Ring</include>
+				</control>
+				<!-- the words -->
+				<control type="group">
+					<left>368</left>
+					<top>30</top>
+					<width>420</width>
+					<control type="label">
+						<width>420</width>
+						<height>30</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$PARAM[kicker]</label>
+					</control>
+					<control type="label">
+						<top>32</top>
+						<width>420</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>serif_34</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[Window.Property(tvshowtitle)]</label>
+					</control>
+					<control type="label">
+						<top>84</top>
+						<width>500</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>ui_24_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<scroll>true</scroll>
+						<label>$VAR[UpNext_Episode]</label>
+					</control>
+					<control type="grouplist">
+						<top>120</top>
+						<width>500</width>
+						<height>30</height>
+						<orientation>horizontal</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<control type="label">
+							<width>auto</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$VAR[UpNext_When]</label>
+							<visible>!String.IsEmpty(Window.Property(endtime))</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink3]</textcolor>
+							<label>  ·  </label>
+							<visible>!String.IsEmpty(Window.Property(endtime)) + !String.IsEmpty(Window.Property(rating))</visible>
+						</control>
+						<control type="image">
+							<top>6</top>
+							<width>18</width>
+							<height>18</height>
+							<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/18/star.png</texture>
+							<visible>!String.IsEmpty(Window.Property(rating))</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[Window.Property(rating), ]</label>
+							<visible>!String.IsEmpty(Window.Property(rating))</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink3]</textcolor>
+							<label>  ·  </label>
+							<visible>!String.IsEmpty(Window.Property(year)) + [!String.IsEmpty(Window.Property(endtime)) | !String.IsEmpty(Window.Property(rating))] + !$EXP[UpNext_LateNote]</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[Window.Property(year)]</label>
+							<visible>!String.IsEmpty(Window.Property(year)) + !$EXP[UpNext_LateNote]</visible>
+						</control>
+					</control>
+				</control>
+				<!-- the buttons -->
+				<control type="group">
+					<left>368</left>
+					<top>214</top>
+					<include content="UpNext_Button">
+						<param name="id" value="3012"/>
+						<param name="width" value="270"/>
+						<param name="text_label" value="$PARAM[main_label]"/>
+						<param name="icon" value="$PARAM[main_icon]"/>
+						<param name="onleft" value="3013"/>
+						<param name="onright" value="3013"/>
+					</include>
+					<control type="group">
+						<left>286</left>
+						<include content="UpNext_Button">
+							<param name="id" value="3013"/>
+							<param name="width" value="214"/>
+							<param name="button_label" value="$PARAM[close_label]"/>
+							<param name="icon" value=""/>
+							<param name="onleft" value="3012"/>
+							<param name="onright" value="3012"/>
+						</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>

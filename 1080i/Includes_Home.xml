@@ -402,12 +402,21 @@
 		<value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+	<!-- a show in progress: its next episode once moonrise_home.py has looked it up (next_episode: the focused
+	     show, kept when the focus moves on), the episodes left below it; the share watched is the bar on the art -->
+	<expression name="Home_EpNextKnown">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Window(Home).Property(moonrise.nextep)) + String.IsEqual(Window(Home).Property(moonrise.nextep.id),ListItem.DBID)</expression>
+	<variable name="Home_EpLeft">
+		<value condition="Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),1)">$LOCALIZE[31910]</value>
+		<value>$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31911]]</value>
+	</variable>
 	<variable name="Home_EpLine">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31542] ]$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31543]]</value>
+		<value condition="$EXP[Home_EpNextKnown]">$LOCALIZE[31909] $INFO[Window(Home).Property(moonrise.nextep)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[Home_EpLeft]</value>
 		<value>$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.Title, · ,]</value>
 	</variable>
 	<variable name="Home_EpNote">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31544]]</value>
+		<value condition="$EXP[Home_EpNextKnown]">$VAR[Home_EpLeft]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)"></value>
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
 	</variable>
@@ -2302,6 +2311,17 @@
 					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
 					<info>ListItem.PercentPlayed</info>
 					<visible>Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+				</control>
+				<!-- a show: the share of its episodes watched -->
+				<control type="progress">
+					<left>12</left>
+					<right>12</right>
+					<bottom>10</bottom>
+					<height>8</height>
+					<texturebg border="4,0,4,0" colordiffuse="$VAR[MR_ScrimTrack]">moonrise/track_8.png</texturebg>
+					<midtexture border="4,0,4,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8.png</midtexture>
+					<info>ListItem.Property(WatchedEpisodePercent)</info>
+					<visible>String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodePercent),0)</visible>
 				</control>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>

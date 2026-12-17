@@ -6160,19 +6160,32 @@
 					<width>72</width>
 					<height>72</height>
 					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_TitlePlaceholderIcon]</texture>
-					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.Property(tmdb_type),person)</visible>
+					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.Property(tmdb_type),person) + ![$PARAM[placeholder]]</visible>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="moonrise/mask_poster_146x219.png"/>
 				</include>
-				<control type="image">
-					<left>37</left>
-					<top>74</top>
-					<width>72</width>
-					<height>72</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">moonrise/icons/person_l.png</texture>
+				<!-- a person without a photo: a round avatar in the accent (the film icon above is left out, it lay
+				     under the person icon) -->
+				<control type="group">
+					<left>23</left>
+					<top>60</top>
+					<width>100</width>
+					<height>100</height>
 					<visible>$PARAM[placeholder]</visible>
+					<control type="image">
+						<width>100</width>
+						<height>100</height>
+						<texture colordiffuse="$VAR[MR_Halo]">moonrise/circle_60.png</texture>
+					</control>
+					<control type="image">
+						<left>22</left>
+						<top>22</top>
+						<width>56</width>
+						<height>56</height>
+						<texture colordiffuse="$VAR[MR_AccentText]">moonrise/icons/person_l.png</texture>
+					</control>
 				</control>
 				<include>MR_WatchedMarkers</include>
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
