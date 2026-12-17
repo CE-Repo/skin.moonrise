@@ -41,7 +41,7 @@ Second colour from the fanart (main2)
     the right side and covers the page's own colour there with a clear one instead of mixing to grey.
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
-while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (22:00 / 06:00
+while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (06:00 / 11:00 / 22:00
 or a pinned mood) the palette is rewritten for the new one.
 
 The last colour stays everywhere (settings included) until another cover brings a new one: an item
@@ -130,13 +130,13 @@ REST_LABEL = '$VAR[MRPy_Idle15]'
 REST_TICK = 0.5
 # during playback the colour is the playing video's, taken once at its start and never changed: then the
 # loop sleeps (reads nothing, computes nothing) until Kodi reports that playback stopped or another video
-# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (22:00 / 06:00) or Kodi
+# started, a setting changed (NotifyAll from SkinSettings.xml), the mood switches (06:00 / 11:00 / 22:00) or Kodi
 # quits. Kodi runs those reports only while the script waits in waitForAbort, so it wakes every PARK_TICK
 # seconds for a plain Python check of a flag
 PARK_TICK = 1.0
 NOTIFY_SENDER = 'moonrise.artcolour'
 WAKE_METHODS = ('Player.OnPlay', 'Player.OnAVStart', 'Player.OnStop', 'System.OnQuit')
-MOOD_SWITCH = (6, 22)   # hours at which the automatic mood changes (as MR_IsNight)
+MOOD_SWITCH = (6, 11, 22)   # hours at which the automatic mood changes (as MR_IsMorning / MR_IsNight)
 # settings and the mood change rarely: checked only every SLOW_EVERY seconds
 SLOW_EVERY = 5.0
 # the playing video's artwork may not be there at once: read again for this long after it started
@@ -184,7 +184,7 @@ CHROMA_BIAS = 0.03        # score = share x (chroma + CHROMA_BIAS): a big calm a
 
 # neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone. The night palette
 # is the evening one a little darker (backgrounds -20 %, text -10 % OKLab lightness), so night and evening take the
-# film's colour alike
+# film's colour alike; the morning palette is the evening one a little lighter (backgrounds +15 %, text +7 %)
 BASE = {
     'e': {
         'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
@@ -192,6 +192,13 @@ BASE = {
         'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
         'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
         'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
+    },
+    'm': {
+        'ground': 'ff342c29', 'surface': 'ff50423d', 'raised': 'ff625149',
+        'ink': 'fffffbf8', 'body': 'fff6e7db', 'ink2': 'ffd7c8bd', 'ink3': 'ffb39f91',
+        'disabled': 'ffa58e82', 'line': 'ff6e5a51', 'line2': 'ff877064',
+        'scrimtrack': 'cc342c29', 'dimdialog': 'cc231d1c', 'shadow': '73170f0d',
+        'rain': '1efffbf8', 'chiptext': 'fffffbf8', 'panel': 'f050423d',
     },
     'n': {
         'ground': 'ff1d1614', 'surface': 'ff30241f', 'raised': 'ff3d2d25',
@@ -205,14 +212,14 @@ BASE = {
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens (text)
 # get less (SAT_LIGHT), so text stays near-white. (Set so the palette is on average as colourful as the
 # earlier HLS one, which gained chroma whenever it turned the brownish neutrals to another hue.)
-SAT = {'e': 2.3, 'n': 2.3}
-SAT_LIGHT = {'e': 1.4, 'n': 1.4}
+SAT = {'e': 2.3, 'm': 2.3, 'n': 2.3}
+SAT_LIGHT = {'e': 1.4, 'm': 1.4, 'n': 1.4}
 # the film's accent: chroma factor on the mood accent's vividness (set so it is on average as colourful
 # as the earlier HLS accent; amber has more room in sRGB than most hues, hence above 1 in the evening)
-ACCENT_SAT = {'e': 1.1, 'n': 1.1}
+ACCENT_SAT = {'e': 1.1, 'm': 1.1, 'n': 1.1}
 # the mood's own accent: its lightness and its chroma relative to the most sRGB allows (so a red accent is
 # as vivid as the amber one, not as pale) are kept, only the hue follows the film
-ACCENT = {'e': 'f2a65a', 'n': 'cd8435'}
+ACCENT = {'e': 'f2a65a', 'm': 'ffb368', 'n': 'cd8435'}
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the mood's
 # palette stays as it is, above GREY_TO the hue shows fully, in between it is blended in
 GREY_FROM = 0.02
@@ -252,17 +259,17 @@ log = logger('moonrise_artcolour')
 
 
 # the settings the loop looks at every SLOW_EVERY seconds, read in one info label call (each call takes Kodi's GUI
-# lock): the night palette ($EXP[MR_IsNight]), the colour strength, the fanart's colour switched off, Cycle fanart on
+# lock): the palette mood ($VAR[MRPy_Mood]: n / m / e), the colour strength, the fanart's colour switched off, Cycle fanart on
 # (MRPy_* in Includes_Moonrise.xml), and Interface colour: Fixed (MRPy_Fixed)
-SETTINGS_LABELS = ('$VAR[MRPy_Night]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]',
+SETTINGS_LABELS = ('$VAR[MRPy_Mood]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]',
                    '$VAR[MRPy_Fixed]')
 
 
 def settings():
-    """(mood 'n' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on, colour fixed), from one info
+    """(mood 'n' / 'm' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on, colour fixed), from one info
     label call."""
-    night, level, fan_off, cycle, fixed = info_labels(*SETTINGS_LABELS)
-    return 'n' if night == '1' else 'e', strength(level), fan_off == '1', cycle == '1', fixed == '1'
+    mood, level, fan_off, cycle, fixed = info_labels(*SETTINGS_LABELS)
+    return mood if mood in BASE else 'e', strength(level), fan_off == '1', cycle == '1', fixed == '1'
 
 
 def strength(value):
@@ -278,7 +285,8 @@ def strength(value):
 
 
 # alpha of the accent-derived tokens (colors/defaults.xml)
-ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'n': {'halo': '4d', 'glowa': '1f'}}
+ACCENT_ALPHA = {'e': {'halo': '59', 'glowa': '42'}, 'm': {'halo': '59', 'glowa': '42'},
+                'n': {'halo': '4d', 'glowa': '1f'}}
 
 
 # ==============================================================================================
@@ -411,7 +419,7 @@ def redness(hue):
 
 
 # how much darker (OKLab lightness) a red accent gets than the mood's own accent: a red as light as amber reads pink
-RED_DARKEN = {'e': 0.12, 'n': 0.14}
+RED_DARKEN = {'e': 0.12, 'm': 0.12, 'n': 0.14}
 
 
 def _film_hue(rgb):
@@ -968,7 +976,7 @@ class Events(xbmc.Monitor):
 
 
 def next_mood_switch(now):
-    """Seconds until the next automatic mood change (06:00 or 22:00 local time)."""
+    """Seconds until the next automatic mood change (06:00, 11:00 or 22:00 local time)."""
     t = time.localtime(now)
     today = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
     times = [today + h * 3600 for h in MOOD_SWITCH] + [today + 86400 + MOOD_SWITCH[0] * 3600]

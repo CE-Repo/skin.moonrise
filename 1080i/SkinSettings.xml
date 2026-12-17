@@ -347,12 +347,16 @@
 							<onup>9520</onup>
 							<ondown>9535</ondown>
 							<onback>9550</onback>
-							<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onclick>
-							<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,evening)</onright>
+							<!-- Auto > Morning > Day > Night > Auto (OK / right: next, left: previous) -->
+							<onclick condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,morning)</onclick>
+							<onright condition="$EXP[MR_MoodAuto]">Skin.SetString(moonrise.mood,morning)</onright>
 							<onleft condition="$EXP[MR_MoodAuto]">SetFocus(9550)</onleft>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,evening)</onclick>
+							<onright condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,evening)</onright>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),morning)">Skin.SetString(moonrise.mood,auto)</onleft>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onclick>
 							<onright condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,night)</onright>
-							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,auto)</onleft>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),evening)">Skin.SetString(moonrise.mood,morning)</onleft>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,auto)</onclick>
 							<onleft condition="String.IsEqual(Skin.String(moonrise.mood),night)">Skin.SetString(moonrise.mood,evening)</onleft>
 							<!-- wakes moonrise_artcolour.py, which sleeps during playback, so the palette follows the new mood -->
@@ -361,10 +365,17 @@
 							<onleft>NotifyAll(moonrise.artcolour,recheck)</onleft>
 						</control>
 						<include content="Dlg_SegOption">
-							<param name="left" value="613"/>
+							<param name="left" value="515"/>
 							<param name="width" value="82"/>
 							<param name="label" value="$LOCALIZE[31757]"/>
 							<param name="selected" value="$EXP[MR_MoodAuto]"/>
+							<param name="row" value="9510"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="597"/>
+							<param name="width" value="98"/>
+							<param name="label" value="$LOCALIZE[31045]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.mood),morning)"/>
 							<param name="row" value="9510"/>
 						</include>
 						<include content="Dlg_SegOption">
@@ -382,8 +393,8 @@
 							<param name="row" value="9510"/>
 						</include>
 						<include content="Dlg_SegFrame">
-							<param name="left" value="613"/>
-							<param name="width" value="247"/>
+							<param name="left" value="515"/>
+							<param name="width" value="345"/>
 						</include>
 					</control>
 					<!-- Interface colour: Film colour (the palette follows the film, moonrise_artcolour.py) or Fixed (one colour of

@@ -9,7 +9,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 ## Features
 
 ### Time & mood
-- **Automatic mood:** warm day colours from 6:00 to 22:00, a slightly darker night in the same colour from 22:00 to 6:00. You can also pin one mood for the whole day.
+- **Automatic mood:** a slightly lighter morning from 6:00 to 11:00, warm day colours from 11:00 to 22:00, a slightly darker night in the same colour from 22:00 to 6:00. You can also pin one mood for the whole day.
 - **Midnight:** Home counts down to midnight, suggests films that end before it ("Fits tonight"), and the playback controls tell you when a film runs past it.
 - **"Sleep after this":** put the system to sleep once the current title ends.
 
@@ -77,7 +77,7 @@ The weather features need a weather add-on, set up in Kodi under **Settings → 
 Open the skin settings via the gear in the main menu → **Moonrise settings**:
 
 - **General**
-  - **Colours & mood** – mood (auto, day, night), interface colour (film colour or a fixed colour), colour strength, opacity of the cards and of the focus frame
+  - **Colours & mood** – mood (auto, morning, day, night), interface colour (film colour or a fixed colour), colour strength, opacity of the cards and of the focus frame
   - **Display** – titles as text or clearlogo, watched markers, watched in greyscale, rain, weather widget
   - **Spotlight** – auto-advance, following the cards, poster, buttons, trailer button, outline
   - **Playback** – OSD auto-hide, OSD opacity, title in the player, sync bar

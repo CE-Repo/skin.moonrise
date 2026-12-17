@@ -3,14 +3,14 @@
 RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|refresh|RRGGBB>)
 
 The script runs only when a colour is chosen (and once at start-up after PALETTE_VERSION changed): it derives the
-evening and the night palette from the colour with the same maths as the film colour (moonrise_artcolour.palette,
-at full strength) and stores them as Skin.String(moonrise.fix.<e|n>.<token>) (surface, raised and accent also as
+evening, morning and night palettes from the colour with the same maths as the film colour (moonrise_artcolour.palette,
+at full strength) and stores them as Skin.String(moonrise.fix.<e|m|n>.<token>) (surface, raised and accent also as
 <token>.rgb for the see-through colours). Includes_Moonrise.xml picks them up while $EXP[MR_FixPalette] is true:
 always while the colour is fixed, and with Film colour as the default until a cover gives a colour; nothing runs in
 the background. In the evening the accent is the chosen colour itself (only lightened where it would
-be unreadable on the page); at night it is the same colour a little darker, as the night palette is the evening one
-darkened.
-Amber (the skin's own colour) stores nothing: the skin then shows its own evening / night palette.
+be unreadable on the page); in the morning it is the same colour a little lighter, at night a little darker, as
+their palettes are the evening one lightened / darkened.
+Amber (the skin's own colour) stores nothing: the skin then shows its own morning / day / night palette.
 """
 import re
 import sys
@@ -26,15 +26,17 @@ import moonrise_artcolour as art  # noqa: E402
 
 AMBER = 'f2a65a'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
-PALETTE_VERSION = '2'
+PALETTE_VERSION = '3'
 COLOUR = 'moonrise.fix.colour'
 NAME = 'moonrise.fix.name'
 VERSION = 'moonrise.fix.version'
 PREFIX = 'moonrise.fix.'
 # second glow of the plain backdrop (MR_GlowB): the mood's own alpha (colors/defaults.xml e_ / n_glowb)
-GLOWB_ALPHA = {'e': '29', 'n': '14'}
-# night accent: the chosen colour's OKLab lightness times this (as colors/defaults.xml n_accent to e_accent)
-NIGHT_ACCENT = 0.86
+GLOWB_ALPHA = {'e': '29', 'm': '29', 'n': '14'}
+MOODS = ('e', 'm', 'n')
+# morning / night accent: the chosen colour's OKLab lightness times this (as colors/defaults.xml m_ / n_accent to
+# e_accent)
+MOOD_ACCENT = {'m': 1.05, 'n': 0.86}
 RGB_TOKENS = ('surface', 'raised', 'accent')
 TOKENS = list(art.BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'glowb', 'onaccent']
 
@@ -110,9 +112,10 @@ def mood_palette(mood, accent):
         # the chosen colour itself, lightened only where it would be unreadable on the page
         rgb = _readable(accent, backs, need)
     else:
-        # night: the chosen colour itself, a little darker (as the night palette is the evening one darkened)
+        # morning / night: the chosen colour itself, a little lighter / darker (as their palettes are the evening one
+        # lightened / darkened)
         L, C, h = art.lch(art.lab(accent))
-        L *= NIGHT_ACCENT
+        L = min(0.99, L * MOOD_ACCENT[mood])
         rgb = _readable(art.lab_hex(art.from_lch(L, min(C, art.max_chroma(L, h)), h)), backs, need)
     out['accent'] = out['accenttext'] = 'ff' + rgb
     out['halo'] = art.ACCENT_ALPHA[mood]['halo'] + rgb
@@ -126,7 +129,7 @@ def mood_palette(mood, accent):
 def reset():
     for key in (COLOUR, NAME, VERSION):
         builtin('Skin.Reset(%s)' % key)
-    for mood in ('e', 'n'):
+    for mood in MOODS:
         for name in TOKENS:
             builtin('Skin.Reset(%s%s.%s)' % (PREFIX, mood, name))
         for name in RGB_TOKENS:
@@ -140,7 +143,7 @@ def apply(accent, label=''):
         return
     # the colour key last: the skin uses the palette only once it is set (MR_FixPalette)
     builtin('Skin.Reset(%s)' % COLOUR)
-    for mood in ('e', 'n'):
+    for mood in MOODS:
         colours = mood_palette(mood, accent)
         for name, value in colours.items():
             builtin('Skin.SetString(%s%s.%s,%s)' % (PREFIX, mood, name, value))
