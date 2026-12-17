@@ -48,6 +48,9 @@ The last colour stays everywhere (settings included) until another cover brings 
 without artwork (menus, settings) keeps the last one. It is also saved in Skin.String(moonrise.art.last),
 once it has stood for SAVE_AFTER seconds, so it comes back after a restart.
 
+While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) this loop stands down:
+it clears its palette and reads or computes no colour (the fixed palette is stored once by moonrise_accent.py).
+
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
 a slider from 0 to 100 % (empty = 50). The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
@@ -248,14 +251,16 @@ log = logger('moonrise_artcolour')
 
 # the settings the loop looks at every SLOW_EVERY seconds, read in one info label call (each call takes Kodi's GUI
 # lock): the night palette ($EXP[MR_IsNight]), the colour strength, the fanart's colour switched off, Cycle fanart on
-# (MRPy_* in Includes_Moonrise.xml)
-SETTINGS_LABELS = ('$VAR[MRPy_Night]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]')
+# (MRPy_* in Includes_Moonrise.xml), and Interface colour: Fixed (MRPy_Fixed)
+SETTINGS_LABELS = ('$VAR[MRPy_Night]', 'Skin.String(%s)' % STRENGTH, '$VAR[MRPy_FanOff]', '$VAR[MRPy_FanartCycle]',
+                   '$VAR[MRPy_Fixed]')
 
 
 def settings():
-    """(mood 'n' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on), from one info label call."""
-    night, level, fan_off, cycle = info_labels(*SETTINGS_LABELS)
-    return 'n' if night == '1' else 'e', strength(level), fan_off == '1', cycle == '1'
+    """(mood 'n' / 'e', colour strength 0.0-1.0, fanart colour off, Cycle fanart on, colour fixed), from one info
+    label call."""
+    night, level, fan_off, cycle, fixed = info_labels(*SETTINGS_LABELS)
+    return 'n' if night == '1' else 'e', strength(level), fan_off == '1', cycle == '1', fixed == '1'
 
 
 def strength(value):
@@ -1024,7 +1029,7 @@ def run(home, token, tasks=None):
     seen, seen_since, seen_rgb, seen_done = None, time.time(), None, False
     # the same for the focused item's fanart (second colour): its path, since when, its colour, done
     fan_seen, fan_since, fan_rgb, fan_done = None, time.time(), None, True
-    current_mood, current_level, fan_off, cycle_on = settings()
+    current_mood, current_level, fan_off, cycle_on, fixed = settings()
     new_mood, new_level = current_mood, current_level
     fan_on = own and not fan_off
     home.clearProperty(RECHECK)
@@ -1041,7 +1046,17 @@ def run(home, token, tasks=None):
         # The backdrop crossfades on the GPU at the same time
         fader.go(stepped(colours), instant=instant)
 
-    if last:  # restore the last film's colour at once (after a restart)
+    def stand_down():
+        # Interface colour: Fixed: the film palette's properties go (the skin shows the fixed colour's palette)
+        clear(home)
+        fader.shown, fader.target = {}, {}
+        backdrop.slot = ''
+        tmdb_colours(False)
+
+    standing_down = fixed
+    if fixed:
+        stand_down()
+    elif last:  # restore the last film's colour at once (after a restart)
         show(last, last_fan, current_mood, instant=True)
     else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
         clear(home)
@@ -1056,8 +1071,10 @@ def run(home, token, tasks=None):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)')
         else:
             extra = ()
-        fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on else ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels + (focus.labels if own else ())))
+        # Fixed: the focused item's artwork is not read at all
+        fan_labels = tuple(item + part for part in FAN_ITEM) + FAN_HOME if fan_on and not fixed else ()
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + fan_labels
+                               + (focus.labels if own and not fixed else ())))
         run_token, recheck, spec, info_open, widget, tmdb_target, tmdb_source, idle = values[:len(HOME_LABELS)]
         last_widget, last_info = widget, info_open
         if tasks:  # a window's request made while this instance was still starting, or a lost notification
@@ -1072,7 +1089,7 @@ def run(home, token, tasks=None):
             slow_due = now + SLOW_EVERY
             if recheck:
                 home.clearProperty(RECHECK)
-            new_mood, new_level, fan_off, cycle = settings()
+            new_mood, new_level, fan_off, cycle, fixed = settings()
             fan_on = own and not fan_off
             if cycle != cycle_on:
                 cycle_on = cycle
@@ -1082,6 +1099,28 @@ def run(home, token, tasks=None):
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
+        # Interface colour: Fixed: nothing is read or computed for the colour (the windows' tasks and the fanart
+        # cycle go on); settings are still looked at every SLOW_EVERY seconds
+        if fixed:
+            if not standing_down:
+                standing_down = True
+                stand_down()
+            current_mood, current_level = new_mood, new_level
+            if monitor.waitForAbort(REST_TICK):
+                break
+            continue
+        if standing_down:  # back to the film colour: the last film's colour at once
+            standing_down = False
+            tmdb_colours(not own and xbmc.getCondVisibility(TMDBH))
+            current_mood, current_level = new_mood, new_level
+            seen, seen_done = None, False
+            fan_seen, fan_done = None, True
+            if last:
+                show(last, last_fan, current_mood, instant=True)
+            # this tick read no artwork labels (they are read again from the next one)
+            if monitor.waitForAbort(TICK):
+                break
+            continue
         rgb = fan = None
         fan_pending = False
         current_file = playing_file(player) if own else ''
