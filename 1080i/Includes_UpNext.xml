@@ -33,9 +33,11 @@
 		<value condition="!String.IsEmpty(Window.Property(season)) + !String.IsEmpty(Window.Property(episode))">S$INFO[Window.Property(season)]  ·  E$INFO[Window.Property(episode)]$INFO[Window.Property(title),  ·  ]</value>
 		<value>$INFO[Window.Property(title)]</value>
 	</variable>
-	<!-- the facts line: when it ends (with a word after midnight), the rating and the first-aired date -->
+	<!-- the facts line: when it ends (with a word after midnight), the rating and the first-aired date; after midnight
+	     the date gives way to the note -->
+	<expression name="UpNext_LateNote">$EXP[MR_PastBedtime] + !String.IsEmpty(Window.Property(endtime))</expression>
 	<variable name="UpNext_When">
-		<value condition="$EXP[MR_PastBedtime] + !String.IsEmpty(Window.Property(endtime))">$LOCALIZE[31659] $INFO[Window.Property(endtime)]  ·  $LOCALIZE[31912]</value>
+		<value condition="$EXP[UpNext_LateNote]">$LOCALIZE[31659] $INFO[Window.Property(endtime)]  ·  $LOCALIZE[31912]</value>
 		<value condition="!String.IsEmpty(Window.Property(endtime))">$LOCALIZE[31659] $INFO[Window.Property(endtime)]</value>
 	</variable>
 	<variable name="UpNext_Still">
@@ -298,7 +300,7 @@
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink3]</textcolor>
 							<label>  ·  </label>
-							<visible>!String.IsEmpty(Window.Property(year)) + [!String.IsEmpty(Window.Property(endtime)) | !String.IsEmpty(Window.Property(rating))]</visible>
+							<visible>!String.IsEmpty(Window.Property(year)) + [!String.IsEmpty(Window.Property(endtime)) | !String.IsEmpty(Window.Property(rating))] + !$EXP[UpNext_LateNote]</visible>
 						</control>
 						<control type="label">
 							<width>auto</width>
@@ -307,7 +309,7 @@
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
 							<label>$INFO[Window.Property(year)]</label>
-							<visible>!String.IsEmpty(Window.Property(year))</visible>
+							<visible>!String.IsEmpty(Window.Property(year)) + !$EXP[UpNext_LateNote]</visible>
 						</control>
 					</control>
 				</control>
