@@ -7,7 +7,8 @@ evening and the night palette from the colour with the same maths as the film co
 at full strength) and stores them as Skin.String(moonrise.fix.<e|n>.<token>) (surface, raised and accent also as
 <token>.rgb for the see-through colours). Includes_Moonrise.xml picks them up while $EXP[MR_FixPalette] is true;
 nothing runs in the background. In the evening the accent is the chosen colour itself (only lightened where it would
-be unreadable on the page); the night palette takes a calmer shade of it, as the night mood does.
+be unreadable on the page); at night it is the same colour a little darker, as the night palette is the evening one
+darkened.
 Amber (the skin's own colour) stores nothing: the skin then shows its own evening / night palette.
 """
 import re
@@ -24,13 +25,15 @@ import moonrise_artcolour as art  # noqa: E402
 
 AMBER = 'f2a65a'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
-PALETTE_VERSION = '1'
+PALETTE_VERSION = '2'
 COLOUR = 'moonrise.fix.colour'
 NAME = 'moonrise.fix.name'
 VERSION = 'moonrise.fix.version'
 PREFIX = 'moonrise.fix.'
 # second glow of the plain backdrop (MR_GlowB): the mood's own alpha (colors/defaults.xml e_ / n_glowb)
 GLOWB_ALPHA = {'e': '29', 'n': '14'}
+# night accent: the chosen colour's OKLab lightness times this (as colors/defaults.xml n_accent to e_accent)
+NIGHT_ACCENT = 0.86
 RGB_TOKENS = ('surface', 'raised', 'accent')
 TOKENS = list(art.BASE['e']) + ['paneltint', 'accent', 'accenttext', 'halo', 'glowa', 'glowb', 'onaccent']
 
@@ -106,14 +109,10 @@ def mood_palette(mood, accent):
         # the chosen colour itself, lightened only where it would be unreadable on the page
         rgb = _readable(accent, backs, need)
     else:
-        # night: a calmer shade, the night accent's lightness with the chosen colour's hue (palette()), or for a
-        # colour without hue the chosen colour at that lightness
-        rgb = out['accent'][2:]
-        if grey > 0.0:
-            nL = art.lch(art.lab(art.ACCENT['n']))[0]
-            _L, C, h = art.lch(art.lab(accent))
-            rgb = art.lab_hex(art.mix_lab(art.lab(rgb), art.from_lch(nL, C, h), grey))
-        rgb = _readable(rgb, backs, need)
+        # night: the chosen colour itself, a little darker (as the night palette is the evening one darkened)
+        L, C, h = art.lch(art.lab(accent))
+        L *= NIGHT_ACCENT
+        rgb = _readable(art.lab_hex(art.from_lch(L, min(C, art.max_chroma(L, h)), h)), backs, need)
     out['accent'] = out['accenttext'] = 'ff' + rgb
     out['halo'] = art.ACCENT_ALPHA[mood]['halo'] + rgb
     out['glowa'] = art.ACCENT_ALPHA[mood]['glowa'] + rgb

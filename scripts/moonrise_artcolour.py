@@ -182,7 +182,9 @@ COLOURFUL_C = 0.025       # OKLCH chroma below this: grey, no hue worth taking
 HUE_GROUP = math.radians(32)   # clusters this close in hue count as one colour
 CHROMA_BIAS = 0.03        # score = share x (chroma + CHROMA_BIAS): a big calm area beats a small loud spot
 
-# neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone
+# neutral tokens per mood (same values as colors/defaults.xml); the accent tokens are left alone. The night palette
+# is the evening one a little darker (backgrounds -20 %, text -10 % OKLab lightness), so night and evening take the
+# film's colour alike
 BASE = {
     'e': {
         'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
@@ -192,25 +194,25 @@ BASE = {
         'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
     },
     'n': {
-        'ground': 'ff0e1424', 'surface': 'ff1d2843', 'raised': 'ff27355a',
-        'ink': 'ffb9c3d6', 'body': 'ffa7b2c7', 'ink2': 'ff9ca6ba', 'ink3': 'ff78849e',
-        'disabled': 'ff596991', 'line': 'ff2e3d6d', 'line2': 'ff3f4f81',
-        'scrimtrack': 'cc0e1424', 'dimdialog': 'cc070a14', 'shadow': '8c02040a',
-        'rain': '14b9c3d6', 'chiptext': 'ffb9c3d6', 'panel': 'f01d2843',
+        'ground': 'ff1d1614', 'surface': 'ff30241f', 'raised': 'ff3d2d25',
+        'ink': 'ffd7cac1', 'body': 'ffc6b7ab', 'ink2': 'ffac9d94', 'ink3': 'ff8f7d6f',
+        'disabled': 'ff685349', 'line': 'ff45332a', 'line2': 'ff554035',
+        'scrimtrack': 'cc1d1614', 'dimdialog': 'cc130d0c', 'shadow': '8c0b0504',
+        'rain': '14d7cac1', 'chiptext': 'ffd7cac1', 'panel': 'f030241f',
     },
 }
 # chroma factor per mood for the dark tokens: the evening neutrals are nearly grey and need a
 # little more colour to show the film's hue; the night ones are already saturated. Light tokens (text)
 # get less (SAT_LIGHT), so text stays near-white. (Set so the palette is on average as colourful as the
 # earlier HLS one, which gained chroma whenever it turned the brownish neutrals to another hue.)
-SAT = {'e': 2.3, 'n': 1.2}
-SAT_LIGHT = {'e': 1.4, 'n': 1.2}
+SAT = {'e': 2.3, 'n': 2.3}
+SAT_LIGHT = {'e': 1.4, 'n': 1.4}
 # the film's accent: chroma factor on the mood accent's vividness (set so it is on average as colourful
 # as the earlier HLS accent; amber has more room in sRGB than most hues, hence above 1 in the evening)
-ACCENT_SAT = {'e': 1.1, 'n': 0.71}
+ACCENT_SAT = {'e': 1.1, 'n': 1.1}
 # the mood's own accent: its lightness and its chroma relative to the most sRGB allows (so a red accent is
 # as vivid as the amber one, not as pale) are kept, only the hue follows the film
-ACCENT = {'e': 'f2a65a', 'n': '7a9cff'}
+ACCENT = {'e': 'f2a65a', 'n': 'cd8435'}
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the mood's
 # palette stays as it is, above GREY_TO the hue shows fully, in between it is blended in
 GREY_FROM = 0.02
