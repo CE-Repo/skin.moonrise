@@ -163,6 +163,11 @@
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">SD</value>
 	</variable>
 	<variable name="MROSD_HDR">
+		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
+		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.Contains(VideoPlayer.HdrDetail,FEL)">DV P7 FEL</value>
+		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.Contains(VideoPlayer.HdrDetail,MEL)">DV P7 MEL</value>
+		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)">DV P$INFO[VideoPlayer.HdrDetail]</value>
+		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10)">HDR10</value>
