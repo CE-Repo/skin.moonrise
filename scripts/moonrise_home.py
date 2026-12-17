@@ -25,6 +25,7 @@ TMDb cache
     falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
+import json
 import os
 import sqlite3
 import sys
@@ -474,7 +475,8 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).U
                 'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
                 'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, 'Control.GetLabel(%d)' % ART_LABEL)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
-               + ('$VAR[MRPy_HomeFront]', '$VAR[MRPy_HomeReady]', '$VAR[MRPy_HomeCard]', '$VAR[MRPy_HomeRowsLost]'))
+               + ('$VAR[MRPy_HomeFront]', '$VAR[MRPy_HomeReady]', '$VAR[MRPy_HomeCard]', '$VAR[MRPy_HomeRowsLost]',
+                  'System.CurrentControlId'))
 
 
 def listitem_item():
@@ -528,6 +530,42 @@ def hero_item(offset=0):
     return hero_key(*info_labels(label + 'UniqueID(tmdb)', label + 'DBType'))
 
 
+# the next episode of the focused show in "Shows in progress" (Home_EpItem, lists 9130 / 9131): Kodi has no
+# info label for it, so it is looked up once per show and Home load and written to
+#     moonrise.nextep.id     the show's DBID (the card compares it with its own ListItem.DBID)
+#     moonrise.nextep        "S1 · E3 · Title"
+NEXTEP = 'moonrise.nextep'
+NEXTEP_LISTS = ('9130', '9131')
+
+
+def next_episode(home, known):
+    """Look up the focused show's first unwatched episode (specials last) when the focus is in the shows row."""
+    dbtype, dbid, control = info_labels('ListItem.DBType', 'ListItem.DBID', 'System.CurrentControlId')
+    if dbtype != 'tvshow' or not dbid.isdigit() or control not in NEXTEP_LISTS:
+        return
+    if home.getProperty(NEXTEP + '.id') == dbid:
+        return
+    if dbid not in known:
+        label = ''
+        query = {'jsonrpc': '2.0', 'id': 1, 'method': 'VideoLibrary.GetEpisodes', 'params': {
+            'tvshowid': int(dbid), 'properties': ['season', 'episode', 'title'],
+            'filter': {'and': [{'field': 'playcount', 'operator': 'is', 'value': '0'},
+                               {'field': 'season', 'operator': 'greaterthan', 'value': '0'}]},
+            'sort': {'method': 'episode', 'order': 'ascending'}, 'limits': {'end': 1}}}
+        try:
+            episodes = json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result', {}).get('episodes') or []
+        except (ValueError, TypeError):
+            episodes = []
+        if episodes:
+            ep = episodes[0]
+            label = 'S%s · E%s' % (ep.get('season', ''), ep.get('episode', ''))
+            if ep.get('title'):
+                label += ' · ' + ep['title']
+        known[dbid] = label
+    home.setProperty(NEXTEP, known[dbid])
+    home.setProperty(NEXTEP + '.id', dbid)
+
+
 def home_main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
@@ -572,6 +610,9 @@ def home_main():
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
     resting = False
+    next_known = {}  # next_episode(): show DBID -> label, for this Home load
+    next_seen = None
+    home.clearProperty(NEXTEP + '.id')
 
     while not monitor.abortRequested():
         now = time.time()
@@ -595,8 +636,12 @@ def home_main():
             activity = now
         # one info label call for everything this tick reads (TICK_LABELS)
         (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
-         rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
+         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id) = info_labels(*TICK_LABELS)
         front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
+        # the shows row: the focused show's next episode (once per show, see next_episode)
+        if front and focus_id in NEXTEP_LISTS and (li_path or li_label) != next_seen:
+            next_seen = li_path or li_label
+            next_episode(home, next_known)
         # Home in front implies Window.IsActive(home): the condition only while something covers Home
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
             away = 0.0

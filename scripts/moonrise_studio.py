@@ -253,7 +253,20 @@ class ViewMemory(object):
             view = xbmc.getInfoLabel('Skin.String(moonrise.view.%s.%s)' % (self.plugin, content))
             if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
                 xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
+        skip_parent()
         return True
+
+
+def skip_parent():
+    """A folder that has just opened with the focus on its ".." item (Kodi's 'Show parent folder items'):
+    the focus goes to the first real item, so OK opens a title, not the folder above. Coming back up a
+    level Kodi focuses the folder left, and a ".." picked on purpose stays (only new folders are looked at)."""
+    control = xbmc.getInfoLabel('System.CurrentControlId')
+    if not control.isdigit():
+        return
+    if xbmc.getCondVisibility('Container(%s).ListItem.IsParentFolder + Integer.IsEqual(Container(%s).Position,0)'
+                              ' + Integer.IsGreater(Container(%s).NumItems,0)' % (control, control, control)):
+        xbmc.executebuiltin('SetFocus(%s,1,absolute)' % control)
 
 
 # ==============================================================================================
