@@ -401,8 +401,7 @@
 						<control type="button" id="9535">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9510</onup>
-							<ondown condition="$EXP[MR_FixedMode]">9536</ondown>
-							<ondown condition="!$EXP[MR_FixedMode]">9526</ondown>
+							<ondown>9536</ondown>
 							<onback>9550</onback>
 							<onclick condition="$EXP[MR_FixedMode]">Skin.Reset(moonrise.colour.mode)</onclick>
 							<onclick condition="!$EXP[MR_FixedMode]">Skin.SetString(moonrise.colour.mode,fixed)</onclick>
@@ -436,23 +435,23 @@
 							<param name="width" value="230"/>
 						</include>
 					</control>
-					<!-- Fixed colour: Kodi's colour picker with ready colours and a HEX entry (scripts/moonrise_accent.py
-					     derives and stores the palette once) -->
+					<!-- Fixed colour (Film colour: Default colour, shown until a cover gives a colour): Kodi's colour picker
+					     with ready colours and a HEX entry (scripts/moonrise_accent.py derives and stores the palette once) -->
 					<control type="group">
 						<left>24</left>
 						<top>2</top>
 						<width>880</width>
 						<height>102</height>
-						<visible>$EXP[MR_FixedMode]</visible>
 						<include content="Dlg_SkinRowChrome">
 							<param name="id" value="9536"/>
-							<param name="label" value="$LOCALIZE[31182]"/>
-							<param name="hint" value="$LOCALIZE[31183]"/>
+							<param name="label" value="$VAR[MR_FixColourLabel]"/>
+							<param name="hint" value="$VAR[MR_FixColourHint]"/>
 						</include>
 						<control type="button" id="9536">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9535</onup>
-							<ondown>9529</ondown>
+							<ondown condition="$EXP[MR_FixedMode]">9529</ondown>
+							<ondown condition="!$EXP[MR_FixedMode]">9526</ondown>
 							<onback>9550</onback>
 							<onleft>SetFocus(9550)</onleft>
 							<onright>noop</onright>
@@ -498,7 +497,7 @@
 						     left / right move it, one fill and one knob image per step -->
 						<control type="button" id="9526">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9535</onup>
+							<onup>9536</onup>
 							<ondown>9511</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.colour.strength),0)">Skin.SetString(moonrise.colour.strength,1)</onclick>

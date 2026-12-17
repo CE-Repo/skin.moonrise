@@ -5,8 +5,9 @@ RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|refresh|RR
 The script runs only when a colour is chosen (and once at start-up after PALETTE_VERSION changed): it derives the
 evening and the night palette from the colour with the same maths as the film colour (moonrise_artcolour.palette,
 at full strength) and stores them as Skin.String(moonrise.fix.<e|n>.<token>) (surface, raised and accent also as
-<token>.rgb for the see-through colours). Includes_Moonrise.xml picks them up while $EXP[MR_FixPalette] is true;
-nothing runs in the background. In the evening the accent is the chosen colour itself (only lightened where it would
+<token>.rgb for the see-through colours). Includes_Moonrise.xml picks them up while $EXP[MR_FixPalette] is true:
+always while the colour is fixed, and with Film colour as the default until a cover gives a colour; nothing runs in
+the background. In the evening the accent is the chosen colour itself (only lightened where it would
 be unreadable on the page); at night it is the same colour a little darker, as the night palette is the evening one
 darkened.
 Amber (the skin's own colour) stores nothing: the skin then shows its own evening / night palette.

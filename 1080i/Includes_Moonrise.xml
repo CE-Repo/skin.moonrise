@@ -593,9 +593,20 @@
 	<!-- Interface colour (Skin settings > Colours, Skin.String(moonrise.colour.mode)): empty = Film colour (the palette
 	     follows the film, moonrise_artcolour.py), fixed = Fixed colour (one colour of your choice, derived once by
 	     scripts/moonrise_accent.py and stored as Skin.String(moonrise.fix.<e|n>.<token>); while fixed, the film-colour
-	     loop computes nothing). Fixed without a colour of its own (Amber): the skin's own palettes -->
+	     loop computes nothing). With Film colour the chosen colour is the default until a cover gives one. No colour of
+	     its own (Amber): the skin's own palettes -->
 	<expression name="MR_FixedMode">String.IsEqual(Skin.String(moonrise.colour.mode),fixed)</expression>
-	<expression name="MR_FixPalette">$EXP[MR_FixedMode] + !String.IsEmpty(Skin.String(moonrise.fix.colour))</expression>
+	<!-- the chosen colour's palette: while fixed always, with Film colour as the default until a cover gives a colour
+	     (the film palette, MR_ArtPalette, comes first in every token variable) -->
+	<expression name="MR_FixPalette">!String.IsEmpty(Skin.String(moonrise.fix.colour))</expression>
+	<variable name="MR_FixColourLabel">
+		<value condition="$EXP[MR_FixedMode]">$LOCALIZE[31182]</value>
+		<value>$LOCALIZE[31336]</value>
+	</variable>
+	<variable name="MR_FixColourHint">
+		<value condition="$EXP[MR_FixedMode]">$LOCALIZE[31183]</value>
+		<value>$LOCALIZE[31337]</value>
+	</variable>
 	<variable name="MRPy_Fixed"><value condition="$EXP[MR_FixedMode]">1</value></variable>
 	<variable name="MR_FixColour">
 		<value condition="!String.IsEmpty(Skin.String(moonrise.fix.colour))">ff$INFO[Skin.String(moonrise.fix.colour)]</value>
