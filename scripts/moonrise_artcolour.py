@@ -49,7 +49,8 @@ without artwork (menus, settings) keeps the last one. It is also saved in Skin.S
 once it has stood for SAVE_AFTER seconds, so it comes back after a restart.
 
 How strongly the film's colour shows is set in Skin.String(moonrise.colour.strength) (settings, Look):
-a slider from 0 to 100 % (empty = 50). The settings button also sets
+a slider from 0 to 100 % (empty = 33). At 0 % the borrowed colour is off: the palette properties are cleared, nothing
+is read or computed, and the skin shows its own amber evening / night palette. The settings button also sets
 Window(Home).Property(moonrise.art.recheck), so the palette follows at once instead of at the next slow check.
 
 One instance at a time: this loop is the main thread of Moonrise's one Python instance (moonrise_service.py,
@@ -1041,7 +1042,17 @@ def run(home, token, tasks=None):
         # The backdrop crossfades on the GPU at the same time
         fader.go(stepped(colours), instant=instant)
 
-    if last:  # restore the last film's colour at once (after a restart)
+    def switch_off():
+        # 0 % colour strength: the palette properties go, the skin shows its own amber / night palette
+        clear(home)
+        fader.shown, fader.target = {}, {}
+        backdrop.slot = ''
+        tmdb_colours(False)
+
+    colour_off = current_level <= 0.0
+    if colour_off:
+        switch_off()
+    elif last:  # restore the last film's colour at once (after a restart)
         show(last, last_fan, current_mood, instant=True)
     else:  # nothing saved yet (fresh install): drop palette properties an earlier version left behind
         clear(home)
@@ -1082,6 +1093,23 @@ def run(home, token, tasks=None):
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             online.update(fanart[:-5], fanart[-5], fanart[-4], fanart[-3], bool(fanart[-2] or fanart[-1]), now)
+        # colour strength 0 %: off, nothing is read or computed (the windows' tasks and the fanart cycle go on)
+        if new_level <= 0.0:
+            if not colour_off:
+                colour_off = True
+                switch_off()
+            current_mood, current_level = new_mood, new_level
+            if monitor.waitForAbort(REST_TICK if idle == '1' else IDLE_TICK):
+                break
+            continue
+        if colour_off:  # switched on again: the last film's colour at once
+            colour_off = False
+            tmdb_colours(not own and xbmc.getCondVisibility(TMDBH))
+            current_mood, current_level = new_mood, new_level
+            seen, seen_done = None, False
+            fan_seen, fan_done = None, True
+            if last:
+                show(last, last_fan, current_mood, instant=True)
         rgb = fan = None
         fan_pending = False
         current_file = playing_file(player) if own else ''
