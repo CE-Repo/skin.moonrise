@@ -1590,6 +1590,10 @@
 		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/44/music.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/44/film.png</value>
 	</variable>
+	<!-- card pieces (MR_Artwork, the progress ring): their palette colours sit on the control (<colordiffuse>), not on the
+	     texture. Kodi refreshes a control's colour every frame, but a texture's own colordiffuse in a list item only on
+	     infoupdate; this way the unfocused cards follow the film colour at once (both look alike: without its own
+	     colour the texture is drawn in the control's) -->
 	<include name="MR_Artwork">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask_round">masks/poster_round8.png</param>
@@ -1603,7 +1607,8 @@
 				<top>0</top>
 				<right>0</right>
 				<bottom>0</bottom>
-				<texture diffuse="$PARAM[mask_round]" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+				<colordiffuse>$VAR[MR_Raised]</colordiffuse>
+				<texture diffuse="$PARAM[mask_round]">common/white.png</texture>
 			</control>
 			<control type="label">
 				<left>16</left>
@@ -1620,7 +1625,8 @@
 				<centertop>50%</centertop>
 				<width>$PARAM[icon_size]</width>
 				<height>$PARAM[icon_size]</height>
-				<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[icon]</texture>
+				<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+				<texture>$PARAM[icon]</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -1629,7 +1635,8 @@
 				<bottom>0</bottom>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>250</fadetime>
-				<texture background="true" diffuse="$PARAM[mask_round]" colordiffuse="$VAR[MR_ArtDim]">$PARAM[art]</texture>
+				<colordiffuse>$VAR[MR_ArtDim]</colordiffuse>
+				<texture background="true" diffuse="$PARAM[mask_round]">$PARAM[art]</texture>
 			</control>
 		</definition>
 	</include>
@@ -1643,14 +1650,16 @@
 			<top>0</top>
 			<width>30</width>
 			<height>30</height>
-			<texture colordiffuse="$VAR[MR_ScrimTrack]">moonrise/circle_40.png</texture>
+			<colordiffuse>$VAR[MR_ScrimTrack]</colordiffuse>
+			<texture>moonrise/circle_40.png</texture>
 		</control>
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
 			<width>30</width>
 			<height>30</height>
-			<texture colordiffuse="$VAR[MR_Line2]">moonrise/ring/track.png</texture>
+			<colordiffuse>$VAR[MR_Line2]</colordiffuse>
+			<texture>moonrise/ring/track.png</texture>
 		</control>
 	</include>
 	<include name="MR_RingArcs">
@@ -1660,7 +1669,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_10.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_10.png</texture>
 				<visible>Integer.IsGreater($PARAM[value],0) + Integer.IsLess($PARAM[value],15)</visible>
 			</control>
 			<control type="image">
@@ -1668,7 +1678,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_20.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_20.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],15) + Integer.IsLess($PARAM[value],25)</visible>
 			</control>
 			<control type="image">
@@ -1676,7 +1687,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_30.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_30.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],25) + Integer.IsLess($PARAM[value],35)</visible>
 			</control>
 			<control type="image">
@@ -1684,7 +1696,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_40.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_40.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],35) + Integer.IsLess($PARAM[value],45)</visible>
 			</control>
 			<control type="image">
@@ -1692,7 +1705,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_50.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_50.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],45) + Integer.IsLess($PARAM[value],55)</visible>
 			</control>
 			<control type="image">
@@ -1700,7 +1714,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_60.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_60.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],55) + Integer.IsLess($PARAM[value],65)</visible>
 			</control>
 			<control type="image">
@@ -1708,7 +1723,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_70.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_70.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],65) + Integer.IsLess($PARAM[value],75)</visible>
 			</control>
 			<control type="image">
@@ -1716,7 +1732,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_80.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_80.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],75) + Integer.IsLess($PARAM[value],85)</visible>
 			</control>
 			<control type="image">
@@ -1724,7 +1741,8 @@
 				<top>0</top>
 				<width>30</width>
 				<height>30</height>
-				<texture colordiffuse="$VAR[MR_Accent]">moonrise/ring/arc_90.png</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>moonrise/ring/arc_90.png</texture>
 				<visible>Integer.IsGreaterOrEqual($PARAM[value],85)</visible>
 			</control>
 		</definition>
@@ -1743,14 +1761,16 @@
 					<top>0</top>
 					<width>30</width>
 					<height>30</height>
-					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_40.png</texture>
+					<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+					<texture>moonrise/circle_40.png</texture>
 				</control>
 				<control type="image">
 					<left>6</left>
 					<top>6</top>
 					<width>18</width>
 					<height>18</height>
-					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/18/check.png</texture>
+					<colordiffuse>$VAR[MR_OnAccent]</colordiffuse>
+					<texture>moonrise/icons/18/check.png</texture>
 				</control>
 			</control>
 		</definition>
