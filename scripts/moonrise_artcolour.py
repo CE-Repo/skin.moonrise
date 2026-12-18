@@ -36,9 +36,10 @@ Second colour from the fanart (main2)
     online one, OnlineFanart, or TMDb Helper's BlurImage.Original), so the colour changes with every picture;
     otherwise Art(fanart) / Art(tvshow.fanart). During playback it is Player.Art(fanart). Only the backdrop takes it:
     the accent, cards and text stay with the poster. It keeps the fanart's own hue, made clear and of a lightness
-    that glows (FAN_L, FAN_VIVID); without a fanart, or with a colourless one, main2 is main.
+    that glows (GLOW_L, GLOW_VIVID); without a fanart, or with a colourless one, main2 is main.
     Its glow (glow_art_right_*.png) reaches down the right side and covers the page's own colour there with a clear
-    one instead of mixing to grey; the poster's colour (main) has the same glow turned round, up the left side.
+    one instead of mixing to grey; the poster's colour (main) has the same glow turned round, up the left side, and is
+    made to glow the same way (a colourless poster's stays grey).
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
 while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (06:00 / 12:00 / 21:00
@@ -243,12 +244,13 @@ RECHECK = 'moonrise.art.recheck'
 LEGACY = {'subtle': 35, 'normal': 65, 'strong': 100}
 ACCENT_FLOOR = 0.55
 # second colour from the fanart (see the module doc): off while Skin.HasSetting(moonrise.colour.fanart.off) ($VAR[MRPy_FanOff])
-# its OKLab lightness kept in this range: darker would not glow on the dark page, lighter turns pale (and a light
-# colour mixed thinly over the page's own hue goes grey; the glow is strong instead, see glow_art_right_*.png)
-FAN_L = (0.46, 0.62)
-# its chroma at least this share of the most sRGB has at its lightness and hue (0 % / 100 % colour strength):
+# the two page glows (the cover's main bottom left, the fanart's main2 top right, _glowing): their OKLab lightness kept
+# in this range: darker would not glow on the dark page, lighter turns pale (and a light colour mixed thinly over the
+# page's own hue goes grey; the glows are strong instead, see glow_art_right_*.png)
+GLOW_L = (0.46, 0.62)
+# their chroma at least this share of the most sRGB has at its lightness and hue (0 % / 100 % colour strength):
 # a clear colour, not a muddy one, where it covers the page's own
-FAN_VIVID = (0.55, 0.85)
+GLOW_VIVID = (0.55, 0.85)
 # the focused item's fanart, as the fanart variables pick it (prefix: 'ListItem.' or 'Container(id).ListItem.')
 FAN_ITEM = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)')
 FAN_HOME = window_labels('TMDbHelper.ListItem.BlurImage.Original', 'TMDbHelper.ListItem.tmdb_id')
@@ -469,22 +471,28 @@ def _base_contrast(mood):
     return _BASE_CONTRAST[mood]
 
 
+def _glowing(colour, own, k, scale=1.0):
+    """A page glow (rrggbb): colour's hue made to glow on the dark page, blended over own (rrggbb) by how colourful
+    colour is. Its lightness kept within GLOW_L, its chroma (times scale) at least GLOW_VIVID of the most sRGB allows
+    (by the strength k). A colour without chroma: own as it is (a black and white picture gets no random hue)."""
+    cL, cC, ch = lch(lab(colour))
+    weight = _smoothstep(GREY_FROM, GREY_TO, cC)
+    if weight <= 0.0:
+        return own
+    L = max(GLOW_L[0], min(GLOW_L[1], cL))
+    level = max(0.0, min(1.0, (k - SLIDER_FLOOR) / (1.0 - SLIDER_FLOOR)))
+    vivid = GLOW_VIVID[0] + (GLOW_VIVID[1] - GLOW_VIVID[0]) * level
+    tinted = from_lch(L, max(cC * scale, vivid * max_chroma(L, ch)), ch)
+    return lab_hex(mix_lab(lab(own), tinted, weight))
+
+
 def second_glow(main, fan, k):
-    """main2: the fanart's colour fan (rrggbb or None) for the glow top right, next to the poster glow main
-    (rrggbb, already at strength k). Its lightness kept within FAN_L, its chroma at least FAN_VIVID of the most
-    sRGB allows (by the strength k); its hue is the fanart's own. No fanart or a colourless one: main."""
+    """main2: the fanart's colour fan (rrggbb or None) for the glow top right, next to the cover's glow main
+    (rrggbb, already at strength k), made to glow (_glowing); its hue is the fanart's own. No fanart or a colourless
+    one: main."""
     if not fan:
         return main
-    fL, fC, fh = lch(lab(fan))
-    weight = _smoothstep(GREY_FROM, GREY_TO, fC)
-    if weight <= 0.0:
-        return main
-    own = lab(main)
-    L = max(FAN_L[0], min(FAN_L[1], fL))
-    level = max(0.0, min(1.0, (k - SLIDER_FLOOR) / (1.0 - SLIDER_FLOOR)))
-    vivid = FAN_VIVID[0] + (FAN_VIVID[1] - FAN_VIVID[0]) * level
-    tinted = from_lch(L, max(fC, vivid * max_chroma(L, fh)), fh)
-    return lab_hex(mix_lab(own, tinted, weight))
+    return _glowing(fan, main, k)
 
 
 def palette(mood, rgb, level=1.0, fan=None):
@@ -528,12 +536,14 @@ def palette(mood, rgb, level=1.0, fan=None):
     # text on the accent: the page colour or the ink, whichever reads better
     dark, light = out['ground'][2:], out['ink'][2:]
     out['onaccent'] = 'ff' + (dark if contrast(accent, dark) >= contrast(accent, light) else light)
-    # the film's colour itself, for the glows behind the page (less chroma below full strength)
+    # the film's colour for the glow bottom left (less chroma below full strength), made to glow as the fanart's
+    # (_glowing): a dark or muddy cover colour still shows on the dark page, a grey one stays as it is
     if k < 1.0:
         L, C, h = lch(film)
-        out['main'] = 'ff' + lab_hex(from_lch(L, C * k, h))
+        plain = lab_hex(from_lch(L, C * k, h))
     else:
-        out['main'] = 'ff' + rgb
+        plain = rgb
+    out['main'] = 'ff' + _glowing(rgb, plain, k, k)
     out['main2'] = 'ff' + second_glow(out['main'][2:], fan, k)
     return out
 

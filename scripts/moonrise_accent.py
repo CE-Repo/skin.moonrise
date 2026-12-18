@@ -122,7 +122,8 @@ def mood_palette(mood, accent):
     out['glowa'] = art.ACCENT_ALPHA[mood]['glowa'] + rgb
     dark, light = out['ground'][2:], out['ink'][2:]
     out['onaccent'] = 'ff' + (dark if art.contrast(rgb, dark) >= art.contrast(rgb, light) else light)
-    out['glowb'] = GLOWB_ALPHA[mood] + out['main'][2:]
+    # the chosen colour itself (palette()'s main is the film-colour glow, lightened and made vivid to glow)
+    out['glowb'] = GLOWB_ALPHA[mood] + accent
     return dict((name, out[name]) for name in TOKENS)
 
 
