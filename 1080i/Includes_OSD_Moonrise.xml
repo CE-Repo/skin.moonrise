@@ -1867,7 +1867,10 @@
 					<onleft>70049</onleft>
 					<onright>70048</onright>
 					<onback>70046</onback>
-					<itemlayout width="516" height="60" infoupdate="100">
+					<!-- infoupdate on the unfocused rows only for their colours (palette images): the Video OSD stays in memory, so
+					     these static slots keep their layout. During playback the palette changes only at its start and with the time
+					     of day (moonrise_artcolour.py is parked), so once a second is enough; the same in the lists below -->
+					<itemlayout width="516" height="60" infoupdate="1000">
 						<include content="MROSD_StreamItem">
 							<param name="list" value="7203"/>
 							<param name="current" value="MROSD_OffCurrent"/>
@@ -1911,7 +1914,7 @@
 					<onback>70046</onback>
 					<include content="MR_PyRunClick"><param name="task" value="streampick"/><param name="value" value="sub:$VAR[MROSD_StreamIndex]"/></include>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
-					<itemlayout width="516" height="60" infoupdate="100">
+					<itemlayout width="516" height="60" infoupdate="1000">
 						<include content="MROSD_StreamItem">
 							<param name="list" value="7201"/>
 							<param name="current" value="MROSD_SubCurrent"/>
@@ -2040,9 +2043,9 @@
 					<onback>70049</onback>
 					<include content="MR_PyRunClick"><param name="task" value="streampick"/><param name="value" value="audio:$VAR[MROSD_StreamIndex]"/></include>
 					<onclick>AlarmClock(moonrisestreams,&quot;SetProperty(moonrise.streams,$VAR[MROSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
-					<!-- infoupdate also on the unfocused rows (as the subtitle list): the Video OSD stays in memory and these
-					     static slots keep their layout, so without it their colours stayed in the mood they were first drawn in -->
-					<itemlayout width="516" height="60" infoupdate="100">
+					<!-- infoupdate also on the unfocused rows, once a second (as the subtitle lists above): the Video OSD stays in memory
+					     and these static slots keep their layout, so without it their colours stayed in the mood they were first drawn in -->
+					<itemlayout width="516" height="60" infoupdate="1000">
 						<include content="MROSD_StreamItem">
 							<param name="list" value="7202"/>
 							<param name="current" value="MROSD_AudioCurrent"/>
@@ -2433,7 +2436,7 @@
 				<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
 				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 				<onclick condition="$EXP[MR_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7100).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
-				<itemlayout width="182" height="320" infoupdate="100">
+				<itemlayout width="182" height="320" infoupdate="1000">
 					<include content="VidInfo_CastItem">
 						<param name="listid" value="7100"/>
 						<param name="line2" value="$VAR[MROSD_CastLine2]"/>
@@ -2486,7 +2489,7 @@
 					<onclick condition="Player.Playing">PlayerControl(Play)</onclick>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7110).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
-					<itemlayout width="182" height="320" infoupdate="100">
+					<itemlayout width="182" height="320" infoupdate="1000">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="7110"/>
 						</include>
