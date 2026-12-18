@@ -37,8 +37,8 @@ Second colour from the fanart (main2)
     otherwise Art(fanart) / Art(tvshow.fanart). During playback it is Player.Art(fanart). Only the backdrop takes it:
     the accent, cards and text stay with the poster. It keeps the fanart's own hue, made clear and of a lightness
     that glows (FAN_L, FAN_VIVID); without a fanart, or with a colourless one, main2 is main.
-    Its glow (glow_art_right_*.png) is larger and much stronger than the poster's (up to 70-75 %): it reaches down
-    the right side and covers the page's own colour there with a clear one instead of mixing to grey.
+    Its glow (glow_art_right_*.png) reaches down the right side and covers the page's own colour there with a clear
+    one instead of mixing to grey; the poster's colour (main) has the same glow turned round, up the left side.
 
 The result is stored as Window(Home).Property(moonrise.art.<token>); Includes_Moonrise.xml picks it up
 while $EXP[MR_ArtPalette] is true. Only the active mood is written; when the mood changes (06:00 / 12:00 / 21:00
