@@ -1192,6 +1192,8 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
+	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
+	     so the cards need no fast infoupdate for them (see MR_Artwork, Includes_Common.xml) -->
 	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
@@ -1209,14 +1211,16 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					<colordiffuse>$VAR[MR_Raised]</colordiffuse>
+					<texture border="20">moonrise/card16.png</texture>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>46%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[MR_Ink2]">$PARAM[icon_tex]</texture>
+					<colordiffuse>$VAR[MR_Ink2]</colordiffuse>
+					<texture>$PARAM[icon_tex]</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -1259,7 +1263,8 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="$PARAM[mask]" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+					<colordiffuse>$VAR[MR_Raised]</colordiffuse>
+					<texture diffuse="$PARAM[mask]">common/white.png</texture>
 				</control>
 				<control type="textbox">
 					<left>16</left>
@@ -1276,7 +1281,8 @@
 					<centertop>50%</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$PARAM[type_icon]</texture>
+					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<texture>$PARAM[type_icon]</texture>
 					<visible>$PARAM[icon_visible] + $EXP[MR_HasTypeIcon]</visible>
 				</control>
 			</control>
@@ -1297,7 +1303,8 @@
 				<bottom>0</bottom>
 				<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 				<fadetime>$PARAM[fade]</fadetime>
-				<texture background="true" diffuse="$PARAM[mask]" colordiffuse="$PARAM[color]">$PARAM[art]</texture>
+				<colordiffuse>$PARAM[color]</colordiffuse>
+				<texture background="true" diffuse="$PARAM[mask]">$PARAM[art]</texture>
 				<visible>$PARAM[visible] + !ListItem.IsParentFolder</visible>
 			</control>
 		</definition>
@@ -2163,7 +2170,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="178" height="251" infoupdate="100">
+				<itemlayout width="178" height="251" infoupdate="1000">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
 						<param name="w" value="146"/>
@@ -2204,7 +2211,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
-				<itemlayout width="181" height="251" infoupdate="100">
+				<itemlayout width="181" height="251" infoupdate="1000">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
 						<param name="w" value="146"/>
@@ -2273,7 +2280,8 @@
 					<centertop>50%</centertop>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph40]</texture>
+					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<texture>$VAR[VidView_WideGlyph40]</texture>
 					<visible>$PARAM[wide] + !ListItem.IsParentFolder + !$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
@@ -2337,7 +2345,7 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31314">list</viewtype>
 				<visible>Container.Content(episodes)</visible>
-				<itemlayout width="1076" height="150" infoupdate="100">
+				<itemlayout width="1076" height="150" infoupdate="1000">
 					<include>VidView_EpisodeRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="150" infoupdate="100">
@@ -2367,7 +2375,7 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
-				<itemlayout width="1076" height="150" infoupdate="100">
+				<itemlayout width="1076" height="150" infoupdate="1000">
 					<include content="VidView_EpisodeRow">
 						<param name="id" value="509"/>
 						<param name="wide" value="true"/>
@@ -2764,7 +2772,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="162" height="312" infoupdate="100">
+				<itemlayout width="162" height="312" infoupdate="1000">
 					<include>VidView_StripItem</include>
 				</itemlayout>
 				<focusedlayout width="162" height="312" infoupdate="100">
@@ -2835,7 +2843,8 @@
 					<centertop>50%</centertop>
 					<width>48</width>
 					<height>48</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidView_WideGlyph]</texture>
+					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<texture>$VAR[VidView_WideGlyph]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon] + !ListItem.IsParentFolder</visible>
 				</control>
 				<include content="VidView_ArtImage">
@@ -2849,7 +2858,8 @@
 					<right>20</right>
 					<bottom>14</bottom>
 					<aspectratio>keep</aspectratio>
-					<texture background="true" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_WideIcon]</texture>
+					<colordiffuse>$VAR[MR_ArtDim]</colordiffuse>
+					<texture background="true">$VAR[VidView_WideIcon]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
@@ -2901,7 +2911,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
-				<itemlayout width="327" height="251" infoupdate="100">
+				<itemlayout width="327" height="251" infoupdate="1000">
 					<include>VidView_WideItem</include>
 				</itemlayout>
 				<focusedlayout width="327" height="251" infoupdate="100">
@@ -3022,7 +3032,8 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture diffuse="moonrise/mask_poster_56x84.png" colordiffuse="$VAR[MR_Raised]">common/white.png</texture>
+					<colordiffuse>$VAR[MR_Raised]</colordiffuse>
+					<texture diffuse="moonrise/mask_poster_56x84.png">common/white.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
@@ -3054,7 +3065,8 @@
 				<top>34</top>
 				<width>960</width>
 				<height>28</height>
-				<texture colordiffuse="$VAR[MR_Accent]">$VAR[VidView_TimeBar]</texture>
+				<colordiffuse>$VAR[MR_Accent]</colordiffuse>
+				<texture>$VAR[VidView_TimeBar]</texture>
 				<visible>$EXP[VidView_TimeHasRun]</visible>
 			</control>
 			<control type="label">
