@@ -1144,6 +1144,15 @@
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
+	<!-- MR_DurItem outside a list (info dialog, panel, card hero): the same text, but conditions of their own.
+	     Kodi keeps one value per condition text: a list that checks ListItem.Duration(h) for each of its cards
+	     overwrites it, and a label outside the list then reads the value of some card in the same frame - the
+	     chip jumped between "2 Std. 9 Min." and "129 Min.". hh/mm are not used in any list. -->
+	<variable name="MR_DurFocus">
+		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+	</variable>
 	<variable name="MR_DurHero">
 		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
 		     same item, so the label switched between "1 Std. 59 Min." and "120 Min." -->

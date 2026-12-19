@@ -480,7 +480,18 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).U
                 'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, ART_HOME)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[MRPy_HomeFront]', '$VAR[MRPy_HomeReady]', '$VAR[MRPy_HomeCard]', '$VAR[MRPy_HomeRowsLost]',
-                  'System.CurrentControlId'))
+                  'System.CurrentControlId', '$VAR[MRPy_HomeRowA]', '$VAR[MRPy_HomeRowC]'))
+
+
+ROW_A, ROW_C = 9120, 9140
+
+
+def first_card(row_id, current):
+    """Select the first card of a card row without focusing it. Control.Move is the only builtin that
+    selects in a list that has no focus, and it wraps: back by the position (1-based) lands on the last
+    card, one more step on the first."""
+    xbmc.executebuiltin('Control.Move(%d,-%d)' % (row_id, current))
+    xbmc.executebuiltin('Control.Move(%d,1)' % row_id)
 
 
 def listitem_item():
@@ -617,6 +628,7 @@ def home_main():
     next_known = {}  # next_episode(): show DBID -> label, for this Home load
     next_seen = None
     home.clearProperty(NEXTEP + '.id')
+    rows_first = {}  # card row -> when it was last moved back to its first card (the move takes a frame)
 
     while not monitor.abortRequested():
         now = time.time()
@@ -640,7 +652,7 @@ def home_main():
             activity = now
         # one info label call for everything this tick reads (TICK_LABELS)
         (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
-         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id) = info_labels(*TICK_LABELS)
+         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id, row_a, row_c) = info_labels(*TICK_LABELS)
         front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
         # the shows row: the focused show's next episode (once per show, see next_episode)
         if front and focus_id in NEXTEP_LISTS and (li_path or li_label) != next_seen:
@@ -659,6 +671,13 @@ def home_main():
             if monitor.waitForAbort(TICK):
                 break
             continue
+
+        # --- the first two card rows show their first card while not focused (MRPy_HomeRowA/C) ---------
+        if front:
+            for row_id, current in ((ROW_A, row_a), (ROW_C, row_c)):
+                if current.isdigit() and now - rows_first.get(row_id, 0.0) > 1.0:
+                    rows_first[row_id] = now
+                    first_card(row_id, int(current))
 
         # --- settings: rarely --------------------------------------------------------------
         if now >= slow_due:
