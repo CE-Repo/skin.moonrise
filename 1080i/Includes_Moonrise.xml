@@ -914,7 +914,9 @@
 	     Not chosen yet: 1 December to 6 January -->
 	<expression name="MR_SnowDatesSet">!String.IsEmpty(Skin.String(moonrise.snow.start)) + !String.IsEmpty(Skin.String(moonrise.snow.end))</expression>
 	<expression name="MR_SnowSeason">[!$EXP[MR_SnowDatesSet] + System.Date(12-01,01-07)] | [$EXP[MR_SnowDatesSet] + [[Integer.IsLessOrEqual(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) + Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))] | [Integer.IsGreater(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + [Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) | Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))]]]]</expression>
-	<expression name="MR_SnowShown">!Skin.HasSetting(moonrise.nosnow) + $EXP[MR_SnowSeason] + !$EXP[MR_RainOverlay] + !System.ScreenSaverActive + !VideoPlayer.IsFullscreen + !Window.IsVisible(slideshow) + !Window.IsVisible(visualisation) + !Window.IsVisible(startup)</expression>
+	<!-- no snow while a video plays (also in the background) nor in the first seconds after it ended
+	     (moonrise.snowpause, Custom_1158_SnowPause.xml): the display switches back then -->
+	<expression name="MR_SnowShown">!Skin.HasSetting(moonrise.nosnow) + $EXP[MR_SnowSeason] + !$EXP[MR_RainOverlay] + !System.ScreenSaverActive + !Player.HasVideo + String.IsEmpty(Window(Home).Property(moonrise.snowpause)) + !Window.IsVisible(slideshow) + !Window.IsVisible(visualisation) + !Window.IsVisible(startup)</expression>
 	<variable name="MR_SnowRange">
 		<value condition="$EXP[MR_SnowDatesSet] + !String.IsEmpty(Skin.String(moonrise.snow.range))">$INFO[Skin.String(moonrise.snow.range)]</value>
 		<value>$LOCALIZE[31192]</value>
