@@ -4927,7 +4927,7 @@
 						</include>
 						<control type="button" id="9500">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9512</onup>
+							<onup>9515</onup>
 							<ondown>9521</ondown>
 							<onback>9551</onback>
 							<onclick condition="!Skin.HasSetting(moonrise.title.logo)">Skin.SetBool(moonrise.title.logo)</onclick>
@@ -5118,7 +5118,7 @@
 						<control type="button" id="9512">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9513</onup>
-							<ondown>9500</ondown>
+							<ondown>9514</ondown>
 							<onback>9551</onback>
 							<onclick condition="!Skin.HasSetting(moonrise.noweather)">Skin.SetBool(moonrise.noweather)</onclick>
 							<onright condition="Control.HasFocus(9512) + [!Skin.HasSetting(moonrise.noweather)]">Skin.SetBool(moonrise.noweather)</onright>
@@ -5144,6 +5144,90 @@
 							<param name="left" value="730"/>
 							<param name="width" value="130"/>
 						</include>
+					</control>
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9514"/>
+							<param name="label" value="$LOCALIZE[31193]"/>
+							<param name="hint" value="$LOCALIZE[31194]"/>
+						</include>
+						<control type="button" id="9514">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9512</onup>
+							<ondown>9515</ondown>
+							<onback>9551</onback>
+							<onclick condition="!Skin.HasSetting(moonrise.nosnow)">Skin.SetBool(moonrise.nosnow)</onclick>
+							<onright condition="Control.HasFocus(9514) + [!Skin.HasSetting(moonrise.nosnow)]">Skin.SetBool(moonrise.nosnow)</onright>
+							<onleft condition="!Skin.HasSetting(moonrise.nosnow)">SetFocus(9551)</onleft>
+							<onclick condition="Skin.HasSetting(moonrise.nosnow)">Skin.Reset(moonrise.nosnow)</onclick>
+							<onleft condition="Control.HasFocus(9514) + [Skin.HasSetting(moonrise.nosnow)]">Skin.Reset(moonrise.nosnow)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="730"/>
+							<param name="width" value="62"/>
+							<param name="label" value="$LOCALIZE[31548]"/>
+							<param name="selected" value="!Skin.HasSetting(moonrise.nosnow)"/>
+							<param name="row" value="9514"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="792"/>
+							<param name="width" value="68"/>
+							<param name="label" value="$LOCALIZE[31072]"/>
+							<param name="selected" value="Skin.HasSetting(moonrise.nosnow)"/>
+							<param name="row" value="9514"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="730"/>
+							<param name="width" value="130"/>
+						</include>
+					</control>
+					<!-- the days it snows: scripts/moonrise_snow.py (first day, last day, default) -->
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9515"/>
+							<param name="label" value="$LOCALIZE[31195]"/>
+							<param name="hint" value="$LOCALIZE[31202]"/>
+							<param name="enable" value="!Skin.HasSetting(moonrise.nosnow)"/>
+						</include>
+						<control type="button" id="9515">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9514</onup>
+							<ondown>9500</ondown>
+							<onback>9551</onback>
+							<onleft>SetFocus(9551)</onleft>
+							<onright>noop</onright>
+							<onclick>RunScript(special://skin/scripts/moonrise_snow.py,pick)</onclick>
+						</control>
+						<control type="label">
+							<left>540</left>
+							<top>24</top>
+							<width>320</width>
+							<height>52</height>
+							<align>right</align>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$VAR[MR_SnowRange]</label>
+							<visible>!Skin.HasSetting(moonrise.nosnow)</visible>
+						</control>
+						<control type="label">
+							<left>540</left>
+							<top>24</top>
+							<width>320</width>
+							<height>52</height>
+							<align>right</align>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Disabled]</textcolor>
+							<label>$VAR[MR_SnowRange]</label>
+							<visible>Skin.HasSetting(moonrise.nosnow)</visible>
+						</control>
 					</control>
 				</control>
 			</control>

@@ -909,6 +909,16 @@
 	<expression name="MR_WeatherRow">!Skin.HasSetting(moonrise.noweather) + [$EXP[MR_Rain] | $EXP[MR_Snow]]</expression>
 	<!-- the weather row (moonrise.noweather) and the falling rain (moonrise.norain) are separate settings -->
 	<expression name="MR_RainOverlay">!Skin.HasSetting(moonrise.norain) + $EXP[MR_Rain]</expression>
+	<!-- Christmas snow (Custom_1156_Snow.xml, moonrise.nosnow): only between the chosen days, both included.
+	     scripts/moonrise_snow.py stores them as MMDD (moonrise.snow.start / .end); a range may run over New Year.
+	     Not chosen yet: 1 December to 6 January -->
+	<expression name="MR_SnowDatesSet">!String.IsEmpty(Skin.String(moonrise.snow.start)) + !String.IsEmpty(Skin.String(moonrise.snow.end))</expression>
+	<expression name="MR_SnowSeason">[!$EXP[MR_SnowDatesSet] + System.Date(12-01,01-07)] | [$EXP[MR_SnowDatesSet] + [[Integer.IsLessOrEqual(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) + Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))] | [Integer.IsGreater(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + [Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) | Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))]]]]</expression>
+	<expression name="MR_SnowShown">!Skin.HasSetting(moonrise.nosnow) + $EXP[MR_SnowSeason] + !$EXP[MR_RainOverlay] + !System.ScreenSaverActive + !VideoPlayer.IsFullscreen + !Window.IsVisible(slideshow) + !Window.IsVisible(visualisation) + !Window.IsVisible(startup)</expression>
+	<variable name="MR_SnowRange">
+		<value condition="$EXP[MR_SnowDatesSet] + !String.IsEmpty(Skin.String(moonrise.snow.range))">$INFO[Skin.String(moonrise.snow.range)]</value>
+		<value>$LOCALIZE[31192]</value>
+	</variable>
 	<variable name="MR_WeatherWord">
 		<value condition="String.IsEqual(Weather.FanartCode,0)">$LOCALIZE[31433]</value>
 		<value condition="String.IsEqual(Weather.FanartCode,1)">$LOCALIZE[31434]</value>
