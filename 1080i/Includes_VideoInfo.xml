@@ -2779,7 +2779,9 @@
 	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | $EXP[VidInfo_Fact_wri] | $EXP[VidInfo_Fact_dir] | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
 	<!-- audio tracks: names for the common codes, repeated languages (several tracks in English) once -->
 	<expression name="VidInfo_ALangProps">!String.IsEmpty(ListItem.Property(AudioLanguage.1))</expression>
-	<expression name="VidInfo_Fact_audio">$EXP[VidInfo_ALangProps] | [!String.IsEmpty(ListItem.AudioLanguage) + !String.IsEqual(ListItem.AudioLanguage,und)]</expression>
+	<!-- "und" (no language tagged) is never shown: a track without a language adds nothing to the row -->
+	<expression name="VidInfo_ALangOk1">!String.IsEmpty(ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.1),und)</expression>
+	<expression name="VidInfo_Fact_audio">[$EXP[VidInfo_ALangProps] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2] | $EXP[VidInfo_ALangNew3] | $EXP[VidInfo_ALangNew4]]] | [!$EXP[VidInfo_ALangProps] + !String.IsEmpty(ListItem.AudioLanguage) + !String.IsEqual(ListItem.AudioLanguage,und)]</expression>
 	<variable name="VidInfo_ALang0">
 		<value condition="String.IsEqual(ListItem.AudioLanguage,ger) | String.IsEqual(ListItem.AudioLanguage,deu) | String.IsEqual(ListItem.AudioLanguage,de)">$LOCALIZE[31968]</value>
 		<value condition="String.IsEqual(ListItem.AudioLanguage,eng) | String.IsEqual(ListItem.AudioLanguage,en)">$LOCALIZE[31969]</value>
@@ -2860,16 +2862,23 @@
 	<expression name="VidInfo_ALangNew4">!String.IsEmpty(ListItem.Property(AudioLanguage.4)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),und) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.2)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.3))</expression>
 	<variable name="VidInfo_AudioLangs">
 		<value condition="!$EXP[VidInfo_ALangProps]">$VAR[VidInfo_ALang0]</value>
-		<value>$VAR[VidInfo_ALang1]$VAR[VidInfo_ALangSep2]$VAR[VidInfo_ALangSep3]$VAR[VidInfo_ALangSep4]</value>
+		<value>$VAR[VidInfo_ALangFirst]$VAR[VidInfo_ALangSep2]$VAR[VidInfo_ALangSep3]$VAR[VidInfo_ALangSep4]</value>
 	</variable>
+	<variable name="VidInfo_ALangFirst">
+		<value condition="$EXP[VidInfo_ALangOk1]">$VAR[VidInfo_ALang1]</value>
+	</variable>
+	<!-- the comma only after a language that is shown (track 1 may be "und") -->
 	<variable name="VidInfo_ALangSep2">
-		<value condition="$EXP[VidInfo_ALangNew2]">, $VAR[VidInfo_ALang2]</value>
+		<value condition="$EXP[VidInfo_ALangNew2] + $EXP[VidInfo_ALangOk1]">, $VAR[VidInfo_ALang2]</value>
+		<value condition="$EXP[VidInfo_ALangNew2]">$VAR[VidInfo_ALang2]</value>
 	</variable>
 	<variable name="VidInfo_ALangSep3">
-		<value condition="$EXP[VidInfo_ALangNew3]">, $VAR[VidInfo_ALang3]</value>
+		<value condition="$EXP[VidInfo_ALangNew3] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2]]">, $VAR[VidInfo_ALang3]</value>
+		<value condition="$EXP[VidInfo_ALangNew3]">$VAR[VidInfo_ALang3]</value>
 	</variable>
 	<variable name="VidInfo_ALangSep4">
-		<value condition="$EXP[VidInfo_ALangNew4]">, $VAR[VidInfo_ALang4]</value>
+		<value condition="$EXP[VidInfo_ALangNew4] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2] | $EXP[VidInfo_ALangNew3]]">, $VAR[VidInfo_ALang4]</value>
+		<value condition="$EXP[VidInfo_ALangNew4]">$VAR[VidInfo_ALang4]</value>
 	</variable>
 	<!-- TMDb credits (items outside the library): the department lists, filtered by job (Label2);
 	     writers without the source credits (characters, comic book, novel), every name once -->
