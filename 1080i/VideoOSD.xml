@@ -12,9 +12,16 @@
 	<onload>ClearProperty(moonrise.osd.cast,home)</onload>
 	<onload>CancelAlarm(moonrise_osdcast,true)</onload>
 	<onload>AlarmClock(moonrise_osdcast,SetProperty(moonrise.osd.cast,1,home),00:01,silent)</onload>
+	<!-- the chapter window waits for cast and crew, at most 8 seconds (MROSD_ChaptersReady) -->
+	<onload>ClearProperty(moonrise.osd.castlate,home)</onload>
+	<onload>ClearProperty(moonrise.osd.chapterwait,home)</onload>
+	<onload>CancelAlarm(moonrise_osdcastlate,true)</onload>
+	<onload>AlarmClock(moonrise_osdcastlate,SetProperty(moonrise.osd.castlate,1,home),00:08,silent)</onload>
 	<!-- the subtitle / audio lists (moonrise_streams.watch), a task of moonrise_service.py -->
 	<include content="MR_PyRun"><param name="task" value="streams"/></include>
 	<onunload>CancelAlarm(moonrise_osdcast,true)</onunload>
+	<onunload>CancelAlarm(moonrise_osdcastlate,true)</onunload>
+	<onunload>ClearProperty(moonrise.osd.chapterwait,home)</onunload>
 	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
 	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
 	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">SetProperty(moonrise.osdplotkey,[B][/B],home)</onload>

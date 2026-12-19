@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Opens the chapter window that was asked for in the OSD before Besetzung and Regie & Crew had loaded
+     (moonrise.osd.chapterwait, MROSD_ChapterAction in Includes_OSD_Moonrise.xml). Modeless: the lists are
+     still read from the OSD, the topmost modal dialog. -->
+<window type="dialog" id="1157">
+	<visible>!String.IsEmpty(Window(Home).Property(moonrise.osd.chapterwait)) + Window.IsActive(videoosd) + !Window.IsVisible(videobookmarks) + [$EXP[MROSD_ChaptersReady]]</visible>
+	<onload>ClearProperty(moonrise.osd.chapterwait,home)</onload>
+	<onload>ActivateWindow(videobookmarks)</onload>
+	<controls/>
+</window>
