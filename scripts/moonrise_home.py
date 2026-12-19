@@ -137,8 +137,10 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
 #
 # No loop of its own: the loops that already run there call DarkArt.update() -
 # moonrise_home.py on Home, moonrise_studio.py in the info dialog. The art each hero shows is read
-# from a hidden label with id ART_LABEL (Control.GetLabel, so the window in front decides): the home
-# hero (Includes_Home.xml, Home_Hero) and the video info hero (Includes_VideoInfo.xml, VidInfo_Hero).
+# from the variable the hero's image shows (ART_HOME / ART_INFO): the home hero (Includes_Home.xml,
+# Home_Hero) and the video info hero (Includes_VideoInfo.xml, VidInfo_Hero). Not from a hidden label
+# (Control.GetLabel): read from this thread while the GUI tears the window down (playback ends, the skin
+# reloads), the label control can be gone already, and Kodi crashes in CGUILabelControl::GetDescription.
 # The average brightness of the corner under the buttons (REGION, as a share of the art box, mapped
 # through the "scale" crop of that box) decides:
 #
@@ -147,7 +149,8 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
 #
 # Needs PIL (script.module.pil, which TMDb Helper depends on); without it nothing is set and the
 # bar keeps its normal tone.
-ART_LABEL = 9198
+ART_HOME = '$VAR[Home_HeroArtNow]'
+ART_INFO = '$VAR[VidInfo_Fanart]'
 HOME_PROP, HOME_ASPECT = 'moonrise.dark.home', 980.0 / 468.0
 INFO_PROP, INFO_ASPECT = 'moonrise.dark.info', 980.0 / 520.0
 # the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
@@ -185,8 +188,9 @@ def corner_brightness(path, box_aspect):
 class DarkArt(object):
     """Keeps one Window(Home).Property(moonrise.dark.*) in step with the art of one hero."""
 
-    def __init__(self, home, prop, aspect):
+    def __init__(self, home, prop, aspect, label):
         self.home = home
+        self.label = label  # the info label of the art (ART_HOME / ART_INFO)
         self.prop = prop
         self.aspect = aspect
         self.shown = None   # art path the property was last set for
@@ -194,9 +198,9 @@ class DarkArt(object):
 
     def update(self, path=None):
         """Call while the hero's window is in front: one label read (none when the caller has read
-        Control.GetLabel(ART_LABEL) already and passes it as path), PIL only for new art."""
+        the label already and passes it as path), PIL only for new art."""
         if path is None:
-            path = xbmc.getInfoLabel('Control.GetLabel(%d)' % ART_LABEL)
+            path = xbmc.getInfoLabel(self.label)
         if not path or path == self.shown:
             return
         if path not in self.cache:
@@ -473,10 +477,21 @@ LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'Li
 # item TMDb Helper's service has answered for, and the conditions (MRPy_*, see above)
 TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
                 'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
-                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, 'Control.GetLabel(%d)' % ART_LABEL)
+                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, ART_HOME)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[MRPy_HomeFront]', '$VAR[MRPy_HomeReady]', '$VAR[MRPy_HomeCard]', '$VAR[MRPy_HomeRowsLost]',
-                  'System.CurrentControlId'))
+                  'System.CurrentControlId', '$VAR[MRPy_HomeRowA]', '$VAR[MRPy_HomeRowC]'))
+
+
+ROW_A, ROW_C = 9120, 9140
+
+
+def first_card(row_id, current):
+    """Select the first card of a card row without focusing it. Control.Move is the only builtin that
+    selects in a list that has no focus, and it wraps: back by the position (1-based) lands on the last
+    card, one more step on the first."""
+    xbmc.executebuiltin('Control.Move(%d,-%d)' % (row_id, current))
+    xbmc.executebuiltin('Control.Move(%d,1)' % row_id)
 
 
 def listitem_item():
@@ -597,7 +612,7 @@ def home_main():
     probe = read_probe = None
     token_at = 0.0
     dark_at = 0.0          # at idle the art under the button bar is looked at only this often
-    dark = DarkArt(home, HOME_PROP, HOME_ASPECT)
+    dark = DarkArt(home, HOME_PROP, HOME_ASPECT, ART_HOME)
     now = time.time()
     tick_at = now          # when the last tick ran: timers count the real time between ticks
     activity = now         # last time something changed (focus, spotlight item, a plugin call)
@@ -613,6 +628,7 @@ def home_main():
     next_known = {}  # next_episode(): show DBID -> label, for this Home load
     next_seen = None
     home.clearProperty(NEXTEP + '.id')
+    rows_first = {}  # card row -> when it was last moved back to its first card (the move takes a frame)
 
     while not monitor.abortRequested():
         now = time.time()
@@ -636,7 +652,7 @@ def home_main():
             activity = now
         # one info label call for everything this tick reads (TICK_LABELS)
         (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
-         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id) = info_labels(*TICK_LABELS)
+         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id, row_a, row_c) = info_labels(*TICK_LABELS)
         front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
         # the shows row: the focused show's next episode (once per show, see next_episode)
         if front and focus_id in NEXTEP_LISTS and (li_path or li_label) != next_seen:
@@ -655,6 +671,13 @@ def home_main():
             if monitor.waitForAbort(TICK):
                 break
             continue
+
+        # --- the first two card rows show their first card while not focused (MRPy_HomeRowA/C) ---------
+        if front:
+            for row_id, current in ((ROW_A, row_a), (ROW_C, row_c)):
+                if current.isdigit() and now - rows_first.get(row_id, 0.0) > 1.0:
+                    rows_first[row_id] = now
+                    first_card(row_id, int(current))
 
         # --- settings: rarely --------------------------------------------------------------
         if now >= slow_due:

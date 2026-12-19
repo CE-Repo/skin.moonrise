@@ -273,6 +273,37 @@
 					<param name="key" value="osdpills"/>
 					<param name="onright" value="9579"/>
 					<param name="onup" value="9546"/>
+					<param name="ondown" value="9557"/>
+					<param name="h" value="56"/>
+				</include>
+				<control type="group">
+					<width>360</width>
+					<height>44</height>
+					<control type="image">
+						<left>28</left>
+						<top>21</top>
+						<width>304</width>
+						<height>2</height>
+						<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>320</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[31991]</label>
+				</control>
+				<include content="Dlg_SkinCategory">
+					<param name="id" value="9557"/>
+					<param name="top" value="0"/>
+					<param name="label" value="$LOCALIZE[31487]"/>
+					<param name="key" value="snow"/>
+					<param name="onright" value="9514"/>
+					<param name="onup" value="9547"/>
 					<param name="ondown" value="9553"/>
 					<param name="h" value="56"/>
 				</include>
@@ -303,7 +334,7 @@
 					<param name="label" value="$LOCALIZE[31756]"/>
 					<param name="key" value="motion"/>
 					<param name="onright" value="9541"/>
-					<param name="onup" value="9547"/>
+					<param name="onup" value="9557"/>
 					<param name="ondown" value="9550"/>
 					<param name="h" value="56"/>
 				</include>
@@ -5144,6 +5175,208 @@
 							<param name="left" value="730"/>
 							<param name="width" value="130"/>
 						</include>
+					</control>
+				</control>
+			</control>
+			<!-- Snow at Christmas time (Custom_1156_Snow.xml): on / off, density, speed and the days it snows -->
+			<control type="group">
+				<left>600</left>
+				<visible>String.IsEqual(Window(Home).Property(moonrise.skincat),snow)</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="grouplist">
+					<left>-24</left>
+					<top>206</top>
+					<width>908</width>
+					<height>804</height>
+					<orientation>vertical</orientation>
+					<itemgap>12</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9514"/>
+							<param name="label" value="$LOCALIZE[31193]"/>
+							<param name="hint" value="$LOCALIZE[31194]"/>
+						</include>
+						<control type="button" id="9514">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9515</onup>
+							<ondown>9516</ondown>
+							<onback>9557</onback>
+							<onclick condition="!Skin.HasSetting(moonrise.nosnow)">Skin.SetBool(moonrise.nosnow)</onclick>
+							<onright condition="Control.HasFocus(9514) + [!Skin.HasSetting(moonrise.nosnow)]">Skin.SetBool(moonrise.nosnow)</onright>
+							<onleft condition="!Skin.HasSetting(moonrise.nosnow)">SetFocus(9557)</onleft>
+							<onclick condition="Skin.HasSetting(moonrise.nosnow)">Skin.Reset(moonrise.nosnow)</onclick>
+							<onleft condition="Control.HasFocus(9514) + [Skin.HasSetting(moonrise.nosnow)]">Skin.Reset(moonrise.nosnow)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="730"/>
+							<param name="width" value="62"/>
+							<param name="label" value="$LOCALIZE[31548]"/>
+							<param name="selected" value="!Skin.HasSetting(moonrise.nosnow)"/>
+							<param name="row" value="9514"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="792"/>
+							<param name="width" value="68"/>
+							<param name="label" value="$LOCALIZE[31072]"/>
+							<param name="selected" value="Skin.HasSetting(moonrise.nosnow)"/>
+							<param name="row" value="9514"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="730"/>
+							<param name="width" value="130"/>
+						</include>
+					</control>
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9516"/>
+							<param name="label" value="$LOCALIZE[31339]"/>
+							<param name="hint" value="$LOCALIZE[31344]"/>
+							<param name="enable" value="!Skin.HasSetting(moonrise.nosnow)"/>
+						</include>
+						<control type="button" id="9516">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9514</onup>
+							<ondown>9517</ondown>
+							<onback>9557</onback>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.snow.density),low)">Skin.Reset(moonrise.snow.density)</onclick>
+							<onright condition="Control.HasFocus(9516) + [String.IsEqual(Skin.String(moonrise.snow.density),low)]">Skin.Reset(moonrise.snow.density)</onright>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.snow.density),low)">SetFocus(9557)</onleft>
+							<onclick condition="String.IsEmpty(Skin.String(moonrise.snow.density))">Skin.SetString(moonrise.snow.density,high)</onclick>
+							<onright condition="Control.HasFocus(9516) + [String.IsEmpty(Skin.String(moonrise.snow.density))]">Skin.SetString(moonrise.snow.density,high)</onright>
+							<onleft condition="Control.HasFocus(9516) + [String.IsEmpty(Skin.String(moonrise.snow.density))]">Skin.SetString(moonrise.snow.density,low)</onleft>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.snow.density),high)">Skin.SetString(moonrise.snow.density,low)</onclick>
+							<onleft condition="Control.HasFocus(9516) + [String.IsEqual(Skin.String(moonrise.snow.density),high)]">Skin.Reset(moonrise.snow.density)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="540"/>
+							<param name="width" value="104"/>
+							<param name="label" value="$LOCALIZE[31345]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.snow.density),low)"/>
+							<param name="row" value="9516"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="644"/>
+							<param name="width" value="112"/>
+							<param name="label" value="$LOCALIZE[31520]"/>
+							<param name="selected" value="String.IsEmpty(Skin.String(moonrise.snow.density))"/>
+							<param name="row" value="9516"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="756"/>
+							<param name="width" value="104"/>
+							<param name="label" value="$LOCALIZE[31347]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.snow.density),high)"/>
+							<param name="row" value="9516"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="540"/>
+							<param name="width" value="320"/>
+						</include>
+					</control>
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9517"/>
+							<param name="label" value="$LOCALIZE[31349]"/>
+							<param name="hint" value="$LOCALIZE[31517]"/>
+							<param name="enable" value="!Skin.HasSetting(moonrise.nosnow)"/>
+						</include>
+						<control type="button" id="9517">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9516</onup>
+							<ondown>9515</ondown>
+							<onback>9557</onback>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.snow.speed),slow)">Skin.Reset(moonrise.snow.speed)</onclick>
+							<onright condition="Control.HasFocus(9517) + [String.IsEqual(Skin.String(moonrise.snow.speed),slow)]">Skin.Reset(moonrise.snow.speed)</onright>
+							<onleft condition="String.IsEqual(Skin.String(moonrise.snow.speed),slow)">SetFocus(9557)</onleft>
+							<onclick condition="String.IsEmpty(Skin.String(moonrise.snow.speed))">Skin.SetString(moonrise.snow.speed,fast)</onclick>
+							<onright condition="Control.HasFocus(9517) + [String.IsEmpty(Skin.String(moonrise.snow.speed))]">Skin.SetString(moonrise.snow.speed,fast)</onright>
+							<onleft condition="Control.HasFocus(9517) + [String.IsEmpty(Skin.String(moonrise.snow.speed))]">Skin.SetString(moonrise.snow.speed,slow)</onleft>
+							<onclick condition="String.IsEqual(Skin.String(moonrise.snow.speed),fast)">Skin.SetString(moonrise.snow.speed,slow)</onclick>
+							<onleft condition="Control.HasFocus(9517) + [String.IsEqual(Skin.String(moonrise.snow.speed),fast)]">Skin.Reset(moonrise.snow.speed)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="504"/>
+							<param name="width" value="124"/>
+							<param name="label" value="$LOCALIZE[31518]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.snow.speed),slow)"/>
+							<param name="row" value="9517"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="628"/>
+							<param name="width" value="112"/>
+							<param name="label" value="$LOCALIZE[31520]"/>
+							<param name="selected" value="String.IsEmpty(Skin.String(moonrise.snow.speed))"/>
+							<param name="row" value="9517"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="740"/>
+							<param name="width" value="120"/>
+							<param name="label" value="$LOCALIZE[31519]"/>
+							<param name="selected" value="String.IsEqual(Skin.String(moonrise.snow.speed),fast)"/>
+							<param name="row" value="9517"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="504"/>
+							<param name="width" value="356"/>
+						</include>
+					</control>
+					<!-- the days it snows: scripts/moonrise_snow.py (first day, last day, default) -->
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9515"/>
+							<param name="label" value="$LOCALIZE[31195]"/>
+							<param name="hint" value="$LOCALIZE[31202]"/>
+							<param name="enable" value="!Skin.HasSetting(moonrise.nosnow)"/>
+						</include>
+						<control type="button" id="9515">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9517</onup>
+							<ondown>9514</ondown>
+							<onback>9557</onback>
+							<onleft>SetFocus(9557)</onleft>
+							<onright>noop</onright>
+							<onclick>RunScript(special://skin/scripts/moonrise_snow.py,pick)</onclick>
+						</control>
+						<control type="label">
+							<left>540</left>
+							<top>24</top>
+							<width>320</width>
+							<height>52</height>
+							<align>right</align>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$VAR[MR_SnowRange]</label>
+							<visible>!Skin.HasSetting(moonrise.nosnow)</visible>
+						</control>
+						<control type="label">
+							<left>540</left>
+							<top>24</top>
+							<width>320</width>
+							<height>52</height>
+							<align>right</align>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Disabled]</textcolor>
+							<label>$VAR[MR_SnowRange]</label>
+							<visible>Skin.HasSetting(moonrise.nosnow)</visible>
+						</control>
 					</control>
 				</control>
 			</control>

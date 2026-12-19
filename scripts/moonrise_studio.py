@@ -484,7 +484,7 @@ def main():
     away = 0.0
     focus_state = {}
     lazy_state = {}
-    dark = mh.DarkArt(home, mh.INFO_PROP, mh.INFO_ASPECT)
+    dark = mh.DarkArt(home, mh.INFO_PROP, mh.INFO_ASPECT, mh.ART_INFO)
     tick_at = activity = time.time()
     token_at = full_at = 0.0
     focused_last = None

@@ -66,7 +66,14 @@
 	<variable name="MRPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]">1</value></variable>
 	<variable name="MRPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140)] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(moonrise.hero.stay)">1</value></variable>
 	<variable name="MRPy_HomeRowsLost"><value condition="$EXP[Home_RowsLost]">1</value></variable>
-	<variable name="MRPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[MRPyE_HomeFront] + ![$EXP[Home_RowsLost]]">1</value></variable>
+	<!-- the first two card rows (9120, 9140) show their first card while they are not focused (moonrise_home.py
+	     moves them back): their lists have three contents, the static "See all" tile is there first and Kodi
+	     keeps the selected item over the reload, so the tile - then the last card - stayed selected -->
+	<expression name="MRPyE_HomeRowA">!Control.HasFocus(9120) + Integer.IsGreater(Container(9120).CurrentItem,1)</expression>
+	<expression name="MRPyE_HomeRowC">!Control.HasFocus(9140) + Integer.IsGreater(Container(9140).CurrentItem,1)</expression>
+	<variable name="MRPy_HomeRowA"><value condition="$EXP[MRPyE_HomeRowA]">$INFO[Container(9120).CurrentItem]</value></variable>
+	<variable name="MRPy_HomeRowC"><value condition="$EXP[MRPyE_HomeRowC]">$INFO[Container(9140).CurrentItem]</value></variable>
+	<variable name="MRPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[MRPyE_HomeFront] + ![$EXP[Home_RowsLost]] + ![$EXP[MRPyE_HomeRowA] | $EXP[MRPyE_HomeRowC]]">1</value></variable>
 	<variable name="MRPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
 	<variable name="MRPy_InfoRowGone"><value condition="[Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
 	<expression name="MRPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
@@ -909,6 +916,18 @@
 	<expression name="MR_WeatherRow">!Skin.HasSetting(moonrise.noweather) + [$EXP[MR_Rain] | $EXP[MR_Snow]]</expression>
 	<!-- the weather row (moonrise.noweather) and the falling rain (moonrise.norain) are separate settings -->
 	<expression name="MR_RainOverlay">!Skin.HasSetting(moonrise.norain) + $EXP[MR_Rain]</expression>
+	<!-- Christmas snow (Custom_1156_Snow.xml, moonrise.nosnow): only between the chosen days, both included.
+	     scripts/moonrise_snow.py stores them as MMDD (moonrise.snow.start / .end); a range may run over New Year.
+	     Not chosen yet: 1 December to 6 January -->
+	<expression name="MR_SnowDatesSet">!String.IsEmpty(Skin.String(moonrise.snow.start)) + !String.IsEmpty(Skin.String(moonrise.snow.end))</expression>
+	<expression name="MR_SnowSeason">[!$EXP[MR_SnowDatesSet] + System.Date(12-01,01-07)] | [$EXP[MR_SnowDatesSet] + [[Integer.IsLessOrEqual(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) + Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))] | [Integer.IsGreater(Skin.String(moonrise.snow.start),Skin.String(moonrise.snow.end)) + [Integer.IsGreaterOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.start)) | Integer.IsLessOrEqual(System.Date(mmdd),Skin.String(moonrise.snow.end))]]]]</expression>
+	<!-- no snow while a video plays (also in the background) nor in the first seconds after it ended
+	     (moonrise.snowpause, Custom_1158_SnowPause.xml): the display switches back then -->
+	<expression name="MR_SnowShown">!Skin.HasSetting(moonrise.nosnow) + $EXP[MR_SnowSeason] + !$EXP[MR_RainOverlay] + !System.ScreenSaverActive + !Player.HasVideo + String.IsEmpty(Window(Home).Property(moonrise.snowpause)) + !Window.IsVisible(slideshow) + !Window.IsVisible(visualisation) + !Window.IsVisible(startup)</expression>
+	<variable name="MR_SnowRange">
+		<value condition="$EXP[MR_SnowDatesSet] + !String.IsEmpty(Skin.String(moonrise.snow.range))">$INFO[Skin.String(moonrise.snow.range)]</value>
+		<value>$LOCALIZE[31192]</value>
+	</variable>
 	<variable name="MR_WeatherWord">
 		<value condition="String.IsEqual(Weather.FanartCode,0)">$LOCALIZE[31433]</value>
 		<value condition="String.IsEqual(Weather.FanartCode,1)">$LOCALIZE[31434]</value>
