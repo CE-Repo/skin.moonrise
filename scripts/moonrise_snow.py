@@ -1,4 +1,4 @@
-"""Christmas snow (Skin settings > Display: Snow at Christmas time): the days it snows.
+"""Christmas snow (Skin settings > Snow): the days it snows.
 
 RunScript(special://skin/scripts/moonrise_snow.py,pick)
 
