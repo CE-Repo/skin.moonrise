@@ -26,7 +26,7 @@ import moonrise_artcolour as art  # noqa: E402
 
 AMBER = 'f2a65a'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
-PALETTE_VERSION = '3'
+PALETTE_VERSION = '4'
 COLOUR = 'moonrise.fix.colour'
 NAME = 'moonrise.fix.name'
 VERSION = 'moonrise.fix.version'

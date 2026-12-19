@@ -188,21 +188,21 @@ CHROMA_BIAS = 0.03        # score = share x (chroma + CHROMA_BIAS): a big calm a
 BASE = {
     'e': {
         'ground': 'ff2a2220', 'surface': 'ff423530', 'raised': 'ff524139',
-        'ink': 'fff6e9df', 'body': 'ffe2d3c7', 'ink2': 'ffc5b6ac', 'ink3': 'ffa49183',
+        'ink': 'fff6e9df', 'body': 'ffecddd1', 'ink2': 'ffd8c9bf', 'ink3': 'ffbaa698',
         'disabled': 'ff8a7469', 'line': 'ff5c4940', 'line2': 'ff715b4f',
         'scrimtrack': 'cc2a2220', 'dimdialog': 'cc1c1615', 'shadow': '73120a08',
         'rain': '1ef6e9df', 'chiptext': 'fff6e9df', 'panel': 'f0423530',
     },
     'm': {
         'ground': 'ff342c29', 'surface': 'ff50423d', 'raised': 'ff625149',
-        'ink': 'fffffbf8', 'body': 'fff6e7db', 'ink2': 'ffd7c8bd', 'ink3': 'ffb39f91',
+        'ink': 'fffffbf8', 'body': 'fffff1e5', 'ink2': 'ffebdbd0', 'ink3': 'ffc9b5a7',
         'disabled': 'ffa58e82', 'line': 'ff6e5a51', 'line2': 'ff877064',
         'scrimtrack': 'cc342c29', 'dimdialog': 'cc231d1c', 'shadow': '73170f0d',
         'rain': '1efffbf8', 'chiptext': 'fffffbf8', 'panel': 'f050423d',
     },
     'n': {
         'ground': 'ff1d1614', 'surface': 'ff30241f', 'raised': 'ff3d2d25',
-        'ink': 'ffd7cac1', 'body': 'ffc6b7ab', 'ink2': 'ffac9d94', 'ink3': 'ff8f7d6f',
+        'ink': 'ffd7cac1', 'body': 'ffd0c1b4', 'ink2': 'ffbfb0a6', 'ink3': 'ffa49284',
         'disabled': 'ff685349', 'line': 'ff45332a', 'line2': 'ff554035',
         'scrimtrack': 'cc1d1614', 'dimdialog': 'cc130d0c', 'shadow': '8c0b0504',
         'rain': '14d7cac1', 'chiptext': 'ffd7cac1', 'panel': 'f030241f',
