@@ -45,7 +45,7 @@ Moonrise is soft, rounded and calm. Its colours follow the day – the colour of
 - Custom fonts (Fraunces + Figtree), or Arial for wider script coverage.
 - Soft motion: every animation eases in and out gently (sine). Windows, dialogs and panels fade instead of sliding and zooming, tuned for the 24 Hz the display usually runs at during playback (where slides judder), and the film fades in slowly from black after the refresh-rate switch. In the library, the details of the focused title dim softly while the list moves.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
-- Languages: English and German.
+- Languages: English, German and Simplified Chinese.
 
 ## Requirements
 
@@ -96,7 +96,7 @@ Open the skin settings via the gear in the main menu → **Moonrise settings**:
 1080i/       Skin XML (windows, includes, variables)
 colors/      Colour definitions
 fonts/       Fonts (Fraunces/Figtree, OFL)
-language/    Translations (de_de, en_gb)
+language/    Translations (de_de, en_gb, zh_cn)
 media/       Graphics, packed into Textures.xbt
 playlists/   Smart playlists for Home
 scripts/     Python helpers (one instance: moonrise_service.py with borrowed colour, Home, info dialog, library, OSD and search loops; menu order, shortcut browser)
